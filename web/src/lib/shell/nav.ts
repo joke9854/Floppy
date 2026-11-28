@@ -112,10 +112,10 @@ export function isAppHref(href: string, base: string = BASE): boolean {
 
 /**
  * `data-sveltekit-reload` for a link: Django pages load in full; this app's
- * own screens navigate in place ("off").
+ * own screens navigate in place ("false").
  */
-export function reloadFor(href: string, base: string = BASE): '' | 'off' {
-	return isAppHref(href, base) ? 'off' : '';
+export function reloadFor(href: string, base: string = BASE): '' | 'false' {
+	return isAppHref(href, base) ? 'false' : '';
 }
 
 /** Whether a link names the page at `pathname` (Home only at its root). */

@@ -195,7 +195,7 @@
 			<a
 				{href}
 				class="ct-type-pill"
-				data-sveltekit-reload={href.startsWith(`${BASE}/`) ? 'off' : ''}
+				data-sveltekit-reload={href.startsWith(`${BASE}/`) ? 'false' : ''}
 				aria-current={type.media_type === screen.media_type ||
 				(screen.media_type === 'season' && type.media_type === 'tv')
 					? 'page'

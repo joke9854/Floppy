@@ -8,8 +8,8 @@ import { detailHref, libraryHref, reloadFor } from '#lib/shell/nav.ts';
 export function detailLink(url: string): Record<string, string> {
 	const href = detailHref(url);
 	const reload = reloadFor(href);
-	return reload === 'off'
-		? { href, 'data-sveltekit-reload': 'off', 'data-sveltekit-preload-data': 'tap' }
+	return reload === 'false'
+		? { href, 'data-sveltekit-reload': 'false', 'data-sveltekit-preload-data': 'tap' }
 		: { href, 'data-sveltekit-reload': '' };
 }
 

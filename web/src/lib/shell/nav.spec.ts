@@ -53,8 +53,8 @@ describe('app links', () => {
 	});
 
 	it('navigate in place inside the app and reload into Django pages', () => {
-		expect(reloadFor('/next/', '/next')).toBe('off');
-		expect(reloadFor('/next/library/tv', '/next')).toBe('off');
+		expect(reloadFor('/next/', '/next')).toBe('false');
+		expect(reloadFor('/next/library/tv', '/next')).toBe('false');
 		expect(reloadFor('/history', '/next')).toBe('');
 		expect(reloadFor('/nextcloud', '/next')).toBe('');
 	});
