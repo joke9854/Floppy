@@ -632,17 +632,18 @@ def _palette_pages(user):
     ]
 
 
-@require_GET
-def command_palette(request):
-    """Return the CineTrack command palette results (A1).
+def build_command_palette(request, default_media_type=""):
+    """Return the command palette's results for ``request`` (A1).
 
-    Pages whose name matches the query, saved-library matches across the
-    user's enabled media types, and a hand-off to the full online search.
+    Pages whose name matches the query and saved-library matches across the
+    user's enabled media types; ``media_type`` is the type the online search
+    hand-off uses (``default_media_type`` when the request names none). The
+    Django palette and the web's (v2 P4-M2) both read it.
     """
     query = request.GET.get("q", "").strip()
     folded = query.casefold()
     sidebar_types = request.user.get_sidebar_media_types()
-    media_type = request.GET.get("media_type", "")
+    media_type = request.GET.get("media_type", "") or default_media_type
     if media_type not in sidebar_types:
         media_type = sidebar_types[0] if sidebar_types else MediaTypes.TV.value
 
@@ -671,13 +672,23 @@ def command_palette(request):
                 match["subtitle"] = match["subtitle"] or MediaTypes(library_type).label
                 library.append(match)
 
+    return {
+        "query": query,
+        "media_type": media_type,
+        "pages": pages,
+        "library": library,
+    }
+
+
+@require_GET
+def command_palette(request):
+    """Return the CineTrack command palette results (A1).
+
+    Pages whose name matches the query, saved-library matches across the
+    user's enabled media types, and a hand-off to the full online search.
+    """
     return render(
         request,
         "app/components/ct/command_palette_results.html",
-        {
-            "query": query,
-            "media_type": media_type,
-            "pages": pages,
-            "library": library,
-        },
+        build_command_palette(request),
     )

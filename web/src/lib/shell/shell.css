@@ -1,3 +1,8 @@
+/* The search button's shortcut hint shows only in the wide sidebar. */
+.ct-rail-kbd {
+	display: none;
+}
+
 /* From lg the rail follows the sidebar style the user chose (data attributes on .ct-rail). */
 @media (width >= 64rem) {
 	.ct-rail[data-ct-sidebar='attached'] {
@@ -77,6 +82,16 @@
 		}
 		& .ct-rail-account {
 			display: flex;
+		}
+		& .ct-rail-search {
+			background-color: rgb(255 255 255 / 6%);
+		}
+		& .ct-rail-kbd {
+			display: block;
+			margin-left: auto;
+			color: var(--color-muted);
+			font-family: inherit;
+			font-size: 12px;
 		}
 	}
 }

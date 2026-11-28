@@ -15115,6 +15115,51 @@ paths:
                 $ref: '#/components/schemas/DetailError'
           description: The token does not hold the scope this operation requires.
       x-required-scope: catalog:read
+  /api/v1/search/palette/:
+    get:
+      operationId: getSearchPalette
+      description: 'The Django command palette''s results for `q`: the pages whose
+        name matches (Settings pages only once something is typed), up to eight saved-library
+        matches across the user''s sidebar types (from two characters), and the media
+        type the online search hand-off uses (`media_type`, else the user''s last
+        search type, when it is a sidebar type; else the first one). URLs are Django
+        paths. Built by the Django page''s own builder, so it shows what the page
+        shows. Like the page, the read can store metadata it resolves, so integration
+        tokens cannot call it.'
+      parameters:
+      - in: query
+        name: media_type
+        schema:
+          type: string
+      - in: query
+        name: q
+        schema:
+          type: string
+      tags:
+      - api
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchPalette'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Credentials are missing, invalid, or expired.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: The token does not hold the scope this operation requires.
+      x-required-scope: none (session or account token only)
   /api/v1/search/screen/:
     get:
       operationId: getSearchScreen
@@ -27923,6 +27968,41 @@ components:
       - offset
       - previous
       - total
+    PaletteLibrary:
+      type: object
+      description: A saved-library match in the search palette.
+      properties:
+        title:
+          type: string
+        subtitle:
+          type: string
+          nullable: true
+        image:
+          type: string
+          nullable: true
+        url:
+          type: string
+          description: The Django page's path.
+      required:
+      - image
+      - subtitle
+      - title
+      - url
+    PalettePage:
+      type: object
+      description: A page the search palette can jump to.
+      properties:
+        group:
+          type: string
+        title:
+          type: string
+        url:
+          type: string
+          description: The Django page's path.
+      required:
+      - group
+      - title
+      - url
     PasswordChangeRequest:
       type: object
       description: Current password and the new one twice.
@@ -29949,6 +30029,31 @@ components:
       required:
       - label
       - value
+    SearchPalette:
+      type: object
+      description: The shell's search palette.
+      properties:
+        query:
+          type: string
+        media_type:
+          type: string
+          description: The media type the online search hand-off uses.
+        media_type_label:
+          type: string
+        pages:
+          type: array
+          items:
+            $ref: '#/components/schemas/PalettePage'
+        library:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaletteLibrary'
+      required:
+      - library
+      - media_type
+      - media_type_label
+      - pages
+      - query
     SearchResult:
       type: object
       description: Fields guaranteed by every provider search result.

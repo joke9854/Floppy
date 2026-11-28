@@ -7,6 +7,7 @@
 	import EyeOff from '@lucide/svelte/icons/eye-off';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import Search from '@lucide/svelte/icons/search';
+	import { openPalette } from '#lib/search/palette.svelte.ts';
 	import X from '@lucide/svelte/icons/x';
 	import { untrack } from 'svelte';
 	import { goto, invalidate } from '$app/navigation';
@@ -249,9 +250,9 @@
 		<div class="ct-discover-head">
 			<div class="ct-page-head">
 				<h1 class="ct-page-title">{dc.title}</h1>
-				<a href="{BASE}/search" class="ct-discover-search" aria-label={dc.search}>
+				<button type="button" class="ct-discover-search" aria-label={dc.search} onclick={openPalette}>
 					<Search class="size-5" aria-hidden="true" />
-				</a>
+				</button>
 			</div>
 			<div class="ct-discover-tools">
 				<div class="ct-type-switch" role="group" aria-label={dc.mediaType}>

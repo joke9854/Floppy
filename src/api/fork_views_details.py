@@ -48,7 +48,12 @@ from .history_screen import HistoryScreenSerializer, build_history_screen
 from .list_detail_screen import ListPageSerializer, build_list_detail_screen
 from .lists_screen import ListsScreenSerializer, build_lists_screen
 from .person_screen import PersonScreenSerializer, build_person_screen
-from .search_screen import SearchScreenSerializer, build_search_screen
+from .search_screen import (
+    SearchPaletteSerializer,
+    SearchScreenSerializer,
+    build_search_palette,
+    build_search_screen,
+)
 from .sessions_screen import SessionsScreenSerializer, build_sessions_screen
 from .settings_screen import SettingsScreenSerializer, build_settings_screen
 from .statistics_screen import StatisticsScreenSerializer, build_statistics_screen
@@ -691,6 +696,32 @@ class SearchScreenView(drf_views.APIView):
         """Return the search screen."""
         data = build_search_screen(request._request)
         return Response(SearchScreenSerializer(data).data, status=HTTP.OK)
+
+
+class SearchPaletteView(drf_views.APIView):
+    """The shell's search palette for the web app (v2 P4-M2)."""
+
+    @extend_schema(
+        operation_id="getSearchPalette",
+        description=(
+            "The Django command palette's results for `q`: the pages whose "
+            "name matches (Settings pages only once something is typed), up "
+            "to eight saved-library matches across the user's sidebar types "
+            "(from two characters), and the media type the online search "
+            "hand-off uses (`media_type`, else the user's last search type, "
+            "when it is a sidebar type; else the first one). URLs are Django "
+            "paths." + _NOTE
+        ),
+        parameters=[
+            OpenApiParameter("q", str, required=False),
+            OpenApiParameter("media_type", str, required=False),
+        ],
+        responses={200: SearchPaletteSerializer},
+    )
+    def get(self, request):
+        """Return the palette's results."""
+        data = build_search_palette(request._request)
+        return Response(SearchPaletteSerializer(data).data, status=HTTP.OK)
 
 
 class HistoryScreenView(drf_views.APIView):

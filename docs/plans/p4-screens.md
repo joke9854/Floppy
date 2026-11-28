@@ -924,7 +924,19 @@ P4-M, Search and Add New Item:
       the cards link to the L2 pages, which have them), the "(N results)"
       count beside the page number, the grid/list `layout` switch (hidden
       in the A9 page too).
-- [ ] M2: the shell's search palette (`search/palette`).
+- [x] M2 (built 2026-11-28): the shell's search palette (`search/palette`).
+      `GET /api/v1/search/palette/` returns the Django palette's own
+      results (`build_command_palette`, now shared): matching pages
+      (Settings only once something is typed), up to eight library
+      matches across the sidebar types, and the online hand-off's type
+      (the request's, else the user's last search type). Ctrl/Cmd+K, `/`
+      (not while typing), the sidebar's Search button (with the Ctrl K
+      hint in the wide sidebar) and Discover's phone search button open
+      it; arrow keys and Enter as on Django; Search online opens the web
+      Search page. Pages with a web screen open in place, the rest load
+      Django's. The palette loads on first open; the loader and its
+      preload list cost every page about 1 kB, which leaves Discover at
+      115.0 of its 115 kB.
 - [ ] M3: Add New Item (`create`, with `search/parent_tv` and
       `search/parent_season`) and Add Recommendation (both now the
       Django search page); the web test for search, then track (the skipped

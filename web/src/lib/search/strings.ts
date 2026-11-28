@@ -24,3 +24,14 @@ export const sr = {
 	startTitle: 'Search',
 	startBody: 'Type a title and press Enter.'
 };
+
+/** The search palette's strings (P4-M2), as the Django palette words them. */
+export const pl = {
+	label: 'Command palette',
+	placeholder: 'Search or jump to a page',
+	results: 'Results',
+	library: 'In your library',
+	online: (q: string, types: string) => `Search online for “${q}” in ${types}`,
+	empty: 'Nothing in your library or pages matches. Press Enter to search online.',
+	failed: 'Could not load the results. Press Enter to search online.'
+};

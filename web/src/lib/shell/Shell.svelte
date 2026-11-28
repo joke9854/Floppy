@@ -25,6 +25,7 @@
 		type LibraryType,
 		type NavItem
 	} from './nav.ts';
+	import { openPalette, palette, paletteShortcut } from '#lib/search/palette.svelte.ts';
 	import './shell.css';
 	import logo from '#lib/assets/floppy-logo.png';
 
@@ -58,6 +59,11 @@
 
 	let librarySheet = $state(false);
 	let moreSheet = $state(false);
+	// The sidebar's search hint names the platform's palette shortcut.
+	let shortcutLabel = $state('Ctrl K');
+	$effect(() => {
+		if (/Mac|iPhone|iPad/.test(navigator.platform)) shortcutLabel = '⌘K';
+	});
 
 	const railButton =
 		'ct-rail-link ct-focus flex h-11 w-11 items-center justify-center rounded-full text-muted transition-colors duration-(--motion-short) ease-standard hover:bg-white/6 hover:text-text data-[state=open]:bg-white/12 data-[state=open]:text-text';
@@ -68,6 +74,8 @@
 	const sheetLink =
 		'ct-focus flex h-12 items-center gap-3 rounded-ct-sm px-3 text-[15px] font-semibold text-text-secondary hover:bg-white/6';
 </script>
+
+<svelte:window onkeydown={paletteShortcut} />
 
 {#snippet sheetLinks(items: NavItem[])}
 	<ul class="flex flex-col">
@@ -101,7 +109,17 @@
 			<span class="ct-rail-label sr-only text-[17px] font-bold">{t.appName}</span>
 		</a>
 
-		<NavLink item={{ label: t.search, href: `${BASE}/search`, icon: Search }} />
+		<button
+			type="button"
+			class="{railButton} ct-rail-search"
+			title={t.search}
+			aria-keyshortcuts="Control+K Meta+K"
+			onclick={openPalette}
+		>
+			<Search class="size-5 shrink-0" aria-hidden="true" />
+			<span class="ct-rail-label sr-only text-[14px] font-semibold">{t.search}</span>
+			<kbd class="ct-rail-kbd">{shortcutLabel}</kbd>
+		</button>
 
 		<!-- Many media types outgrow short screens: the list scrolls in the room left. -->
 		<ul
@@ -237,4 +255,9 @@
 			{t.signOut}
 		</button>
 	</Dialog>
+
+	{#if palette.Palette}
+		<!-- Loaded on the first open: no page carries the palette (bundle budget). -->
+		<palette.Palette />
+	{/if}
 </div>

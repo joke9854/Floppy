@@ -16,7 +16,7 @@ from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from app.models import MediaTypes, Status
-from app.search_views import build_media_search_context
+from app.search_views import build_command_palette, build_media_search_context
 from app.templatetags import app_tags
 from users.templatetags import user_tags
 
@@ -260,6 +260,47 @@ def build_search_screen(request) -> dict:
     }
 
 
+def build_search_palette(request) -> dict:
+    """Return the shell's search palette (v2 P4-M2) for ``request``.
+
+    The Django palette's own results: matching pages, saved-library matches
+    and the media type (with its plural label) of the online search hand-off:
+    the request's ``media_type``, else the user's last search type, as the
+    Django top bar's search form sends it.
+    """
+    context = build_command_palette(
+        request,
+        default_media_type=getattr(request.user, "last_search_type", "") or "",
+    )
+    media_type = context["media_type"]
+    try:
+        media_type_label = str(app_tags.media_type_readable_plural(media_type))
+    except (ValueError, KeyError):
+        media_type_label = str(media_type)
+    return {
+        "query": context["query"],
+        "media_type": media_type,
+        "media_type_label": media_type_label,
+        "pages": [
+            {
+                "group": str(page["group"]),
+                "title": str(page["title"]),
+                "url": str(page["url"]),
+            }
+            for page in context["pages"]
+        ],
+        "library": [
+            {
+                "title": str(match.get("title") or ""),
+                "subtitle": _text(match.get("subtitle")),
+                "image": _image(match.get("image")),
+                "url": str(match.get("url") or ""),
+            }
+            for match in context["library"]
+        ],
+    }
+
+
 class SearchOptionSerializer(serializers.Serializer):
     """The Search screen's Option."""
 
@@ -384,3 +425,32 @@ class SearchScreenSerializer(serializers.Serializer):
     local = SearchLocalSerializer()
     results = SearchResultsSerializer()
     music = SearchMusicSerializer(allow_null=True)
+
+
+class PalettePageSerializer(serializers.Serializer):
+    """A page the search palette can jump to."""
+
+    group = serializers.CharField()
+    title = serializers.CharField()
+    url = serializers.CharField(help_text="The Django page's path.")
+
+
+class PaletteLibrarySerializer(serializers.Serializer):
+    """A saved-library match in the search palette."""
+
+    title = serializers.CharField()
+    subtitle = serializers.CharField(allow_null=True)
+    image = serializers.CharField(allow_null=True)
+    url = serializers.CharField(help_text="The Django page's path.")
+
+
+class SearchPaletteSerializer(serializers.Serializer):
+    """The shell's search palette."""
+
+    query = serializers.CharField(allow_blank=True)
+    media_type = serializers.CharField(
+        help_text="The media type the online search hand-off uses.",
+    )
+    media_type_label = serializers.CharField()
+    pages = PalettePageSerializer(many=True)
+    library = PaletteLibrarySerializer(many=True)
