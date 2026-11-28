@@ -13,6 +13,7 @@
 	import { ld } from '#lib/lists/strings.ts';
 	import { listPageQuery, sortDirection, toggleValue, type ListsScreen } from '#lib/lists/types.ts';
 	import { BASE } from '#lib/paths.ts';
+	import { detailHref, reloadFor } from '#lib/shell/nav.ts';
 	import type { ListPage } from './+page.server.ts';
 	import type { PageProps } from './$types';
 
@@ -32,7 +33,6 @@
 	const list = $derived(screen.list!);
 	const reference = $derived(appPage.params.ref ?? '');
 	const here = $derived(`${BASE}/list/${encodeURIComponent(reference)}`);
-	const withNext = (url: string) => `${url}?next=${encodeURIComponent(here)}`;
 
 	// Pages fetched again before a refresh (a move, a bulk action), handed to
 	// the new data in the same update so the grid keeps its length and scroll.
@@ -238,15 +238,15 @@
 					{editingRules ? ld.doneEditing : ld.editRules}
 				</button>
 			{:else}
-				<a class="ct-lists-button is-primary" href={withNext(screen.urls!.add_item)} data-sveltekit-reload>{ld.addItem}</a>
+				<a class="ct-lists-button is-primary" href={detailHref(screen.urls!.add_item)} data-sveltekit-reload={reloadFor(detailHref(screen.urls!.add_item))}>{ld.addItem}</a>
 			{/if}
 			<details class="ct-lists-menu" bind:this={actionsMenu}>
 				<summary class="ct-lists-button is-primary is-icon" aria-label={ld.moreActions} title={ld.moreActions}>
 					<ChevronDown class="size-4" aria-hidden="true" />
 				</summary>
 				<div class="ct-lists-menu__panel">
-					{#if !screen.smart}<a href={withNext(screen.urls!.add_item)} data-sveltekit-reload>{ld.addItem}</a>{/if}
-					{#if list.can_recommend}<a href={screen.urls!.recommend} data-sveltekit-reload>{ld.addRecommendation}</a>{/if}
+					{#if !screen.smart}<a href={detailHref(screen.urls!.add_item)} data-sveltekit-reload={reloadFor(detailHref(screen.urls!.add_item))}>{ld.addItem}</a>{/if}
+					{#if list.can_recommend}<a href={detailHref(screen.urls!.recommend)} data-sveltekit-reload={reloadFor(detailHref(screen.urls!.recommend))}>{ld.addRecommendation}</a>{/if}
 					<button
 						type="button"
 						onclick={() => {
@@ -416,7 +416,7 @@
 	{:else}
 		<section class="ct-lists-empty">
 			<h2>{ld.empty}</h2>
-			{#if !screen.smart}<a class="ct-lists-button is-primary" href={withNext(screen.urls!.add_item)} data-sveltekit-reload>{ld.addItem}</a>{/if}
+			{#if !screen.smart}<a class="ct-lists-button is-primary" href={detailHref(screen.urls!.add_item)} data-sveltekit-reload={reloadFor(detailHref(screen.urls!.add_item))}>{ld.addItem}</a>{/if}
 		</section>
 	{/if}
 </main>

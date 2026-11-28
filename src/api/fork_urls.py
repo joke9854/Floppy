@@ -995,4 +995,15 @@ urlpatterns = [
         fork_views_details.CreateParentsView.as_view(),
         name="api_create_parents",
     ),
+    # A list's Add New Item and Add Recommendation pages (P4-M3b/c).
+    re_path(
+        r"^lists/(?P<list_id>\d+)/search/?$",
+        fork_views_details.ListSearchView.as_view(),
+        name="api_list_search",
+    ),
+    re_path(
+        r"^lists/(?P<list_id>\d+)/search/preview/?$",
+        fork_views_details.ListSearchPreviewView.as_view(),
+        name="api_list_search_preview",
+    ),
 ]

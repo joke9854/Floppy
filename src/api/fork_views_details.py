@@ -7,6 +7,7 @@ a season pill or "Show more" loads). Other media types answer 400, and the
 web keeps their Django page.
 """
 
+import logging
 from http import HTTPStatus as HTTP  # noqa: N814
 
 from django.http import HttpResponse
@@ -52,6 +53,14 @@ from .details_screen import (
 from .discover_screen import DiscoverScreenSerializer, build_discover_screen
 from .episode_screen import EpisodeScreenSerializer, build_episode_screen
 from .history_screen import HistoryScreenSerializer, build_history_screen
+from .list_add_screen import MODES as LIST_SEARCH_MODES
+from .list_add_screen import (
+    ListPreviewSerializer,
+    ListSearchSerializer,
+    build_list_preview,
+    build_list_search,
+    list_for_mode,
+)
 from .list_detail_screen import ListPageSerializer, build_list_detail_screen
 from .lists_screen import ListsScreenSerializer, build_lists_screen
 from .person_screen import PersonScreenSerializer, build_person_screen
@@ -76,6 +85,8 @@ from .track_screen import (
     build_tracker_screen,
     tracker_context,
 )
+
+logger = logging.getLogger(__name__)
 
 _NOTE = (
     " Built by the Django page's own builder, so it shows what the page shows. "
@@ -903,3 +914,101 @@ class CreateParentsView(drf_views.APIView):
             return Response({"detail": "kind must be tv or season."}, status=HTTP.BAD_REQUEST)
         results = build_create_parents(request.user, kind, request.query_params.get("q", ""))
         return Response(CreateParentsSerializer({"results": results}).data, status=HTTP.OK)
+
+
+_LIST_MODE_PARAMETER = OpenApiParameter(
+    "mode",
+    str,
+    enum=list(LIST_SEARCH_MODES),
+    required=True,
+    description="`add` (Add New Item, needs edit rights) or `recommend` "
+    "(Add Recommendation, needs a list that takes recommendations).",
+)
+
+
+def _list_mode(request):
+    mode = request.query_params.get("mode", "")
+    return mode if mode in LIST_SEARCH_MODES else None
+
+
+class ListSearchView(drf_views.APIView):
+    """A list's Add New Item or Add Recommendation page (v2 P4-M3b/c)."""
+
+    @extend_schema(
+        operation_id="getListSearch",
+        description=(
+            "The Django Add New Item or Add Recommendation page for a list "
+            "and its provider search for `q` (from two characters) in "
+            "`media_type` (the user's enabled types; the first by default) "
+            "at `page`: each result marked when the list already has it or "
+            "it was already recommended. `error` is set when the provider is "
+            "unavailable, or for a smart list's Add New Item. 404 when the "
+            "user may not use the page." + _NOTE
+        ),
+        parameters=[
+            _LIST_MODE_PARAMETER,
+            OpenApiParameter("q", str, required=False),
+            OpenApiParameter("media_type", str, required=False),
+            OpenApiParameter("page", int, required=False),
+        ],
+        responses={
+            200: ListSearchSerializer,
+            400: DetailErrorSerializer,
+            404: DetailErrorSerializer,
+        },
+    )
+    def get(self, request, list_id):
+        """Return the page and its search."""
+        mode = _list_mode(request)
+        if mode is None:
+            return Response(
+                {"detail": "mode must be add or recommend."},
+                status=HTTP.BAD_REQUEST,
+            )
+        custom_list = list_for_mode(request, list_id, mode)
+        data = build_list_search(request._request, custom_list, mode)
+        return Response(ListSearchSerializer(data).data, status=HTTP.OK)
+
+
+class ListSearchPreviewView(drf_views.APIView):
+    """A search result's details dialog on those pages (v2 P4-M3b/c)."""
+
+    @extend_schema(
+        operation_id="getListSearchPreview",
+        description=(
+            "A search result's details as the Django preview dialog shows "
+            "them (`media_type`, `media_id`, `source`), and whether the list "
+            "already has it or it was already recommended. 503 when the "
+            "provider cannot be reached." + _NOTE
+        ),
+        parameters=[
+            _LIST_MODE_PARAMETER,
+            OpenApiParameter("media_type", str, required=True),
+            OpenApiParameter("media_id", str, required=True),
+            OpenApiParameter("source", str, required=True),
+        ],
+        responses={
+            200: ListPreviewSerializer,
+            400: DetailErrorSerializer,
+            404: DetailErrorSerializer,
+            503: DetailErrorSerializer,
+        },
+    )
+    def get(self, request, list_id):
+        """Return the result's details."""
+        mode = _list_mode(request)
+        if mode is None:
+            return Response(
+                {"detail": "mode must be add or recommend."},
+                status=HTTP.BAD_REQUEST,
+            )
+        custom_list = list_for_mode(request, list_id, mode)
+        try:
+            data = build_list_preview(request._request, custom_list, mode)
+        except Exception:
+            logger.exception("List search preview failed: list_id=%s", custom_list.id)
+            return Response(
+                {"detail": "Unable to load details right now. Please try again."},
+                status=HTTP.SERVICE_UNAVAILABLE,
+            )
+        return Response(ListPreviewSerializer(data).data, status=HTTP.OK)

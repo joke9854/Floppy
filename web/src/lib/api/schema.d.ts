@@ -1605,6 +1605,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/lists/{list_id}/search/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The Django Add New Item or Add Recommendation page for a list and its provider search for `q` (from two characters) in `media_type` (the user's enabled types; the first by default) at `page`: each result marked when the list already has it or it was already recommended. `error` is set when the provider is unavailable, or for a smart list's Add New Item. 404 when the user may not use the page. Built by the Django page's own builder, so it shows what the page shows. Like the page, the read can store metadata it resolves, so integration tokens cannot call it. */
+        get: operations["getListSearch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lists/{list_id}/search/preview/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description A search result's details as the Django preview dialog shows them (`media_type`, `media_id`, `source`), and whether the list already has it or it was already recommended. 503 when the provider cannot be reached. Built by the Django page's own builder, so it shows what the page shows. Like the page, the read can store metadata it resolves, so integration tokens cannot call it. */
+        get: operations["getListSearchPreview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/lists/{list_id}/smart-rules/": {
         parameters: {
             query?: never;
@@ -7799,6 +7833,30 @@ export interface components {
             delete: string;
             url_template: string;
         };
+        /** @description A search result's details dialog. */
+        ListPreview: {
+            title: string;
+            media_type: string;
+            media_type_label: string;
+            media_id: string;
+            source: string;
+            image: string;
+            date: string | null;
+            has_score: boolean;
+            score: string | null;
+            score_count: string | null;
+            genres: string[];
+            synopsis: string | null;
+            details: components["schemas"]["ListPreviewDetail"][];
+            studios: string[];
+            already_in_list: boolean;
+            already_recommended: boolean;
+        };
+        /** @description A row of the Details grid. */
+        ListPreviewDetail: {
+            label: string;
+            value: string;
+        };
         /** @description A pending recommendation for a list. */
         ListRecommendation: {
             id: number;
@@ -7844,6 +7902,44 @@ export interface components {
             allow_recommendations: boolean;
             /** @description Tracked-media page (`pagination`, `results`) or an array. */
             items?: unknown;
+        };
+        /** @description A list's Add New Item or Add Recommendation page. */
+        ListSearch: {
+            list: components["schemas"]["ListSearchList"];
+            /** @description `add` or `recommend`. */
+            mode: string;
+            media_types: components["schemas"]["ListSearchOption"][];
+            media_type: string;
+            query: string;
+            page: number;
+            total_pages: number;
+            error: string | null;
+            results: components["schemas"]["ListSearchResult"][];
+        };
+        /** @description The list the page adds to. */
+        ListSearchList: {
+            id: number;
+            name: string;
+            /** @description The list's Django page. */
+            url: string;
+        };
+        /** @description A media type choice. */
+        ListSearchOption: {
+            value: string;
+            label: string;
+        };
+        /** @description A provider search result card. */
+        ListSearchResult: {
+            title: string;
+            year: string | null;
+            image: string;
+            media_type: string;
+            source: string;
+            media_id: string;
+            status: string | null;
+            status_label: string | null;
+            already_in_list: boolean;
+            already_recommended: boolean;
         };
         /** @description The public smart list holding the shared view. */
         ListShareView: {
@@ -17515,6 +17611,136 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+        };
+    };
+    getListSearch: {
+        parameters: {
+            query: {
+                media_type?: string;
+                /** @description `add` (Add New Item, needs edit rights) or `recommend` (Add Recommendation, needs a list that takes recommendations). */
+                mode: "add" | "recommend";
+                page?: number;
+                q?: string;
+            };
+            header?: never;
+            path: {
+                list_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListSearch"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            /** @description Credentials are missing, invalid, or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            /** @description The token does not hold the scope this operation requires. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+        };
+    };
+    getListSearchPreview: {
+        parameters: {
+            query: {
+                media_id: string;
+                media_type: string;
+                /** @description `add` (Add New Item, needs edit rights) or `recommend` (Add Recommendation, needs a list that takes recommendations). */
+                mode: "add" | "recommend";
+                source: string;
+            };
+            header?: never;
+            path: {
+                list_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListPreview"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            /** @description Credentials are missing, invalid, or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            /** @description The token does not hold the scope this operation requires. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

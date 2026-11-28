@@ -1,0 +1,459 @@
+/* A list's Add New Item and Add Recommendation pages (P4-M3b/c), as the
+   Django pages (lists/add_item.html, recommend_item.html). */
+.ct-listsearch__head {
+	margin-bottom: 24px;
+}
+
+.ct-listsearch__back {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin-bottom: 16px;
+	color: var(--color-muted);
+	transition: color var(--motion-short, 150ms);
+}
+
+.ct-listsearch__back:hover {
+	color: var(--color-text);
+}
+
+.ct-listsearch__sub {
+	margin-top: 8px;
+	color: var(--color-muted);
+}
+
+.ct-listsearch__card {
+	padding: 24px;
+	border-radius: 16px;
+	background-color: var(--color-surface);
+}
+
+.ct-listsearch__bar {
+	display: flex;
+	margin-bottom: 24px;
+}
+
+.ct-listsearch__field {
+	position: relative;
+	flex: 1;
+}
+
+.ct-listsearch__field input,
+.ct-listsearch__type select {
+	width: 100%;
+	height: 100%;
+	min-height: 48px;
+	background-color: var(--color-surface-strong);
+	color: var(--color-text-secondary);
+	color-scheme: dark;
+	outline: none;
+}
+
+.ct-listsearch__field input {
+	padding: 12px 16px 12px 40px;
+	border-radius: 16px 0 0 16px;
+}
+
+.ct-listsearch__field input::placeholder {
+	color: var(--color-muted);
+}
+
+.ct-listsearch__field input:focus-visible,
+.ct-listsearch__type select:focus-visible {
+	box-shadow: inset 0 0 0 2px oklch(0.585 0.233 277.117);
+}
+
+.ct-listsearch__icon {
+	position: absolute;
+	top: 50%;
+	left: 12px;
+	width: 20px;
+	height: 20px;
+	color: var(--color-muted);
+	pointer-events: none;
+	transform: translateY(-50%);
+}
+
+.ct-listsearch__type {
+	position: relative;
+	width: 144px;
+	flex: none;
+}
+
+.ct-listsearch__type select {
+	padding: 12px 36px 12px 16px;
+	border-radius: 0 16px 16px 0;
+	cursor: pointer;
+	appearance: none;
+}
+
+.ct-listsearch__type select:hover {
+	background-color: var(--color-surface-hover);
+}
+
+.ct-listsearch__chevron {
+	position: absolute;
+	top: 50%;
+	right: 14px;
+	width: 16px;
+	height: 16px;
+	color: var(--color-text-secondary);
+	pointer-events: none;
+	transform: translateY(-50%);
+}
+
+.ct-listsearch__empty {
+	padding-block: 48px;
+	color: var(--color-muted);
+	text-align: center;
+}
+
+.ct-listsearch__badge {
+	display: flex;
+	width: 64px;
+	height: 64px;
+	align-items: center;
+	justify-content: center;
+	margin: 0 auto 16px;
+	border-radius: 999px;
+	background-color: var(--color-surface-strong);
+}
+
+.ct-listsearch__error {
+	color: var(--color-text-secondary);
+	font-size: 14px;
+}
+
+.ct-listsearch__hint {
+	margin-top: 8px;
+	font-size: 14px;
+}
+
+.ct-listsearch__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+	gap: 16px;
+}
+
+.ct-listsearch__pages {
+	margin-top: 24px;
+	color: var(--color-muted);
+	font-size: 14px;
+	text-align: center;
+}
+
+.ct-listsearch-card {
+	display: flex;
+	width: 100%;
+	flex-direction: column;
+	gap: 2px;
+	border-radius: var(--radius-ct-sm);
+	color: var(--color-text);
+	cursor: pointer;
+	text-align: left;
+}
+
+.ct-listsearch-card__frame {
+	position: relative;
+	display: block;
+	overflow: hidden;
+	margin-bottom: 6px;
+	border-radius: var(--radius-ct-sm);
+	aspect-ratio: 2 / 3;
+	background-color: var(--color-surface-alt);
+	box-shadow: 0 2px 6px rgb(0 0 0 / 25%);
+	transition: transform var(--motion-short, 150ms) var(--ease-standard, ease);
+}
+
+.ct-listsearch-card__frame.is-square {
+	aspect-ratio: 1;
+}
+
+.ct-listsearch-card:hover .ct-listsearch-card__frame {
+	transform: translateY(-3px);
+}
+
+.ct-listsearch-card:focus-visible .ct-listsearch-card__frame {
+	box-shadow: 0 0 0 2px var(--color-accent);
+}
+
+.ct-listsearch-card__frame img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.ct-listsearch-card__status {
+	position: absolute;
+	top: 8px;
+	left: 8px;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background-color: rgb(0 0 0 / 65%);
+	color: #fff;
+	font-size: 11px;
+	font-weight: 600;
+	backdrop-filter: blur(8px);
+}
+
+.ct-listsearch-card__title {
+	overflow: hidden;
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 1.3;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.ct-listsearch-card__year {
+	color: var(--color-muted);
+	font-size: 12px;
+}
+
+/* The preview dialog. */
+.ct-listsearch-preview {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.ct-listsearch-preview__note {
+	color: var(--color-muted);
+	font-size: 14px;
+}
+
+.ct-listsearch-preview__head {
+	display: flex;
+	gap: 12px;
+}
+
+.ct-listsearch-preview__poster {
+	width: 80px;
+	flex: none;
+	align-self: flex-start;
+	border-radius: 12px;
+	aspect-ratio: 2 / 3;
+	background-color: var(--color-surface-alt);
+	object-fit: cover;
+}
+
+.ct-listsearch-preview__title {
+	margin-bottom: 4px;
+	color: var(--color-text);
+	font-size: 18px;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.ct-listsearch-preview__meta {
+	color: var(--color-muted);
+	font-size: 12px;
+}
+
+.ct-listsearch-preview__score {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	margin-top: 6px;
+	color: var(--color-muted);
+	font-size: 12px;
+}
+
+.ct-listsearch-preview__score strong {
+	color: var(--color-text);
+	font-size: 14px;
+}
+
+.ct-listsearch-preview__count {
+	margin-left: 4px;
+}
+
+.ct-listsearch-preview__genres {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.ct-listsearch-preview__genres span {
+	padding: 2px 8px;
+	border-radius: 999px;
+	background-color: oklch(0.541 0.281 293.009);
+	color: #fff;
+	font-size: 12px;
+}
+
+.ct-listsearch-preview__label {
+	margin-bottom: 4px;
+	color: var(--color-muted);
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+}
+
+.ct-listsearch-preview__synopsis {
+	color: var(--color-text-secondary);
+	font-size: 14px;
+	line-height: 1.6;
+	white-space: pre-line;
+}
+
+.ct-listsearch-preview__synopsis.is-clamped {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
+}
+
+.ct-listsearch-preview__more {
+	margin-top: 4px;
+	color: var(--color-link);
+	cursor: pointer;
+	font-size: 12px;
+}
+
+.ct-listsearch-preview__details {
+	padding-top: 12px;
+	border-top: 1px solid rgb(55 65 81 / 50%);
+	font-size: 12px;
+}
+
+.ct-listsearch-preview__details dl {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 6px 12px;
+}
+
+.ct-listsearch-preview__details dl div {
+	display: flex;
+	gap: 4px;
+}
+
+.ct-listsearch-preview__details dt,
+.ct-listsearch-preview__studios span {
+	color: var(--color-muted);
+}
+
+.ct-listsearch-preview__details dd,
+.ct-listsearch-preview__studios {
+	color: var(--color-text-secondary);
+}
+
+.ct-listsearch-preview__studios {
+	margin-top: 6px;
+}
+
+.ct-listsearch-preview__state {
+	padding: 10px 12px;
+	border-radius: 12px;
+	background-color: var(--color-surface-muted);
+	color: var(--color-muted);
+	font-size: 14px;
+	font-weight: 500;
+	text-align: center;
+}
+
+.ct-listsearch-preview__state.is-pending {
+	background-color: rgb(217 119 6 / 20%);
+	color: #fbbf24;
+}
+
+.ct-listsearch-preview__state small {
+	display: block;
+	margin-top: 2px;
+	font-size: 12px;
+	font-weight: 400;
+}
+
+.ct-listsearch-preview__form {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding-top: 16px;
+	border-top: 1px solid #374151;
+}
+
+.ct-listsearch-preview__field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	color: var(--color-text-secondary);
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.ct-listsearch-preview__field textarea {
+	padding: 10px;
+	border: 1px solid #4b5563;
+	border-radius: 12px;
+	background-color: var(--color-surface-strong);
+	color: var(--color-text);
+	font-size: 14px;
+	resize: none;
+}
+
+.ct-listsearch-preview__error {
+	color: rgb(254 205 211);
+	font-size: 13px;
+}
+
+.ct-listsearch-preview__actions {
+	display: flex;
+	gap: 8px;
+}
+
+.ct-listsearch-button {
+	display: inline-flex;
+	flex: 1;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	padding: 10px 12px;
+	border-radius: 12px;
+	background-color: var(--color-surface-strong);
+	color: var(--color-text);
+	cursor: pointer;
+	font-size: 14px;
+}
+
+.ct-listsearch-button:hover {
+	background-color: var(--color-surface-hover);
+}
+
+.ct-listsearch-button.is-primary {
+	background-color: oklch(0.511 0.262 276.966);
+	color: #fff;
+	font-weight: 600;
+}
+
+.ct-listsearch-button:disabled {
+	opacity: 0.6;
+	cursor: default;
+}
+
+.ct-listsearch-notice {
+	position: fixed;
+	bottom: calc(24px + env(safe-area-inset-bottom));
+	left: 50%;
+	z-index: 60;
+	max-width: min(92vw, 32rem);
+	padding: 12px 18px;
+	border: 1px solid rgb(255 255 255 / 10%);
+	border-radius: 16px;
+	background-color: rgb(28 28 34 / 94%);
+	color: var(--color-text);
+	font-size: 14px;
+	font-weight: 600;
+	box-shadow: 0 12px 30px rgb(0 0 0 / 45%);
+	transform: translateX(-50%);
+}
+
+@media (max-width: 767.98px) {
+	.ct-listsearch-notice {
+		bottom: calc(100px + env(safe-area-inset-bottom));
+	}
+
+	.ct-listsearch__type {
+		width: 120px;
+	}
+}

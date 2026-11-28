@@ -30,9 +30,10 @@ from lists.models import (
     ListActivityType,
 )
 from lists.views_helpers import (
-    _extract_list_search_results,
     _list_item_title_fields_from_metadata,
     _maybe_backfill_episode_title,
+    preview_for_list,
+    search_for_list,
 )
 
 logger = logging.getLogger(__name__)
@@ -122,7 +123,12 @@ def add_list_item_search(request, list_id):
         episode_number = request.GET.get("episode_number")
 
         try:
-            media_metadata = services.get_media_metadata(media_type, media_id, source)
+            media_metadata, already_in_list, _ = preview_for_list(
+                custom_list,
+                media_type,
+                media_id,
+                source,
+            )
         except Exception as exc:
             logger.exception(
                 "Quick add preview failed: list_id=%s media_type=%s media_id=%s",
@@ -135,16 +141,6 @@ def add_list_item_search(request, list_id):
                 {"error": "Unable to load details right now. Please try again."},
                 status=502,
             )
-
-        item = Item.objects.filter(
-            media_id=media_id,
-            media_type=media_type,
-            source=source,
-        ).first()
-
-        already_in_list = False
-        if item:
-            already_in_list = custom_list.items.filter(id=item.id).exists()
 
         query = request.GET.get("q", "").strip()
         search_media_type = request.GET.get("search_media_type")
@@ -192,60 +188,23 @@ def add_list_item_search(request, list_id):
             {"results": [], "custom_list": custom_list},
         )
 
-    from app import config
-
-    source = config.get_default_source_name(media_type).value
-
-    try:
-        data = services.search(media_type, query, page, source)
-    except Exception as exc:
-        logger.exception(
-            "Quick add search failed: list_id=%s media_type=%s query=%s",
-            custom_list.id,
-            media_type,
-            query,
-            exc_info=exc,
-        )
-        context = {
-            "results": [],
-            "custom_list": custom_list,
-            "query": query,
-            "media_type": media_type,
-            "page": page,
-            "total_pages": 1,
-            "error": "Search is temporarily unavailable. Please try again.",
-        }
-        return render(
-            request,
-            "lists/components/add_item_search_results.html",
-            context,
-            status=200,
-        )
-
-    existing_items = set(
-        custom_list.items.values_list("media_id", "source"),
-    )
-
-    results, total_pages = _extract_list_search_results(media_type, data)
-    for result in results:
-        key = (str(result["media_id"]), result["source"])
-        result["already_in_list"] = key in existing_items
-
-    enriched_results = helpers.enrich_items_with_user_data(request, results)
-
+    found = search_for_list(request, custom_list, media_type, query, page)
     context = {
-        "results": enriched_results,
+        "results": found["results"],
         "custom_list": custom_list,
         "query": query,
         "media_type": media_type,
         "page": page,
-        "total_pages": total_pages,
+        "total_pages": found["total_pages"],
     }
+    if found["error"]:
+        context["error"] = found["error"]
 
     return render(request, "lists/components/add_item_search_results.html", context)
 
 
 @require_POST
+@helpers.answers_json
 def add_list_item_submit(request, list_id):
     """Add a searched item directly to an editable manual list."""
     custom_list = get_object_or_404(

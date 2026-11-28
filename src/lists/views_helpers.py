@@ -552,6 +552,85 @@ def _extract_list_search_results(media_type, data):
     return data.get("results", []), data.get("total_pages", 1)
 
 
+LIST_SEARCH_UNAVAILABLE = "Search is temporarily unavailable. Please try again."
+
+
+def search_for_list(request, custom_list, media_type, query, page, *, recommend=False):
+    """Search the provider for a list's Add New Item or Recommend page.
+
+    Returns ``{"results", "total_pages", "error"}``: the enriched results,
+    each marked ``already_in_list`` (and ``already_recommended`` for
+    ``recommend``). The Django pages and the web's (v2 P4-M3b/c) both read it.
+    """
+    from app import config, helpers
+    from lists.models import ListRecommendation
+
+    source = config.get_default_source_name(media_type).value
+    try:
+        data = services.search(media_type, query, page, source)
+    except Exception as exc:
+        logger.exception(
+            "%s search failed: list_id=%s media_type=%s query=%s",
+            "Recommendation" if recommend else "Quick add",
+            custom_list.id,
+            media_type,
+            query,
+            exc_info=exc,
+        )
+        return {"results": [], "total_pages": 1, "error": LIST_SEARCH_UNAVAILABLE}
+
+    existing_items = set(custom_list.items.values_list("media_id", "source"))
+    recommended_items = (
+        set(
+            ListRecommendation.objects.filter(custom_list=custom_list).values_list(
+                "item__media_id",
+                "item__source",
+            ),
+        )
+        if recommend
+        else set()
+    )
+    results, total_pages = _extract_list_search_results(media_type, data)
+    for result in results:
+        key = (str(result["media_id"]), result["source"])
+        result["already_in_list"] = key in existing_items
+        if recommend:
+            result["already_recommended"] = key in recommended_items
+
+    return {
+        "results": helpers.enrich_items_with_user_data(request, results),
+        "total_pages": total_pages,
+        "error": None,
+    }
+
+
+def preview_for_list(custom_list, media_type, media_id, source, *, recommend=False):
+    """Return a search result's metadata and whether the list already has it.
+
+    Returns ``(metadata, already_in_list, already_recommended)``; the
+    provider's errors propagate to the caller.
+    """
+    from app.models import Item
+    from lists.models import ListRecommendation
+
+    metadata = services.get_media_metadata(media_type, media_id, source)
+    item = Item.objects.filter(
+        media_id=media_id,
+        media_type=media_type,
+        source=source,
+    ).first()
+    already_in_list = False
+    already_recommended = False
+    if item:
+        already_in_list = custom_list.items.filter(id=item.id).exists()
+        if recommend:
+            already_recommended = ListRecommendation.objects.filter(
+                custom_list=custom_list,
+                item=item,
+            ).exists()
+    return metadata, already_in_list, already_recommended
+
+
 # ---------------------------------------------------------------------------
 # Table adapter helpers
 # ---------------------------------------------------------------------------

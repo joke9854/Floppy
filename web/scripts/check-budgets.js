@@ -120,6 +120,15 @@ const PAGES = [
 		budgetKb: 115
 	},
 	{
+		name: 'List Add New Item with the shell',
+		routes: [
+			'src/routes/+layout.svelte',
+			'src/routes/(app)/+layout.svelte',
+			'src/routes/(app)/list/[ref]/add/+page.svelte'
+		],
+		budgetKb: 115
+	},
+	{
 		name: 'Create with the shell',
 		routes: [
 			'src/routes/+layout.svelte',

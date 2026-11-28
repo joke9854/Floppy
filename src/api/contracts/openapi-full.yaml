@@ -5564,6 +5564,167 @@ paths:
                 $ref: '#/components/schemas/DetailError'
           description: Credentials are missing, invalid, or expired.
       x-required-scope: lists:write
+  /api/v1/lists/{list_id}/search/:
+    get:
+      operationId: getListSearch
+      description: 'The Django Add New Item or Add Recommendation page for a list
+        and its provider search for `q` (from two characters) in `media_type` (the
+        user''s enabled types; the first by default) at `page`: each result marked
+        when the list already has it or it was already recommended. `error` is set
+        when the provider is unavailable, or for a smart list''s Add New Item. 404
+        when the user may not use the page. Built by the Django page''s own builder,
+        so it shows what the page shows. Like the page, the read can store metadata
+        it resolves, so integration tokens cannot call it.'
+      parameters:
+      - in: path
+        name: list_id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      - in: query
+        name: media_type
+        schema:
+          type: string
+      - in: query
+        name: mode
+        schema:
+          type: string
+          enum:
+          - add
+          - recommend
+        description: '`add` (Add New Item, needs edit rights) or `recommend` (Add
+          Recommendation, needs a list that takes recommendations).'
+        required: true
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+      tags:
+      - api
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListSearch'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Credentials are missing, invalid, or expired.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: The token does not hold the scope this operation requires.
+      x-required-scope: none (session or account token only)
+  /api/v1/lists/{list_id}/search/preview/:
+    get:
+      operationId: getListSearchPreview
+      description: A search result's details as the Django preview dialog shows them
+        (`media_type`, `media_id`, `source`), and whether the list already has it
+        or it was already recommended. 503 when the provider cannot be reached. Built
+        by the Django page's own builder, so it shows what the page shows. Like the
+        page, the read can store metadata it resolves, so integration tokens cannot
+        call it.
+      parameters:
+      - in: path
+        name: list_id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      - in: query
+        name: media_id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: media_type
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: mode
+        schema:
+          type: string
+          enum:
+          - add
+          - recommend
+        description: '`add` (Add New Item, needs edit rights) or `recommend` (Add
+          Recommendation, needs a list that takes recommendations).'
+        required: true
+      - in: query
+        name: source
+        schema:
+          type: string
+        required: true
+      tags:
+      - api
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListPreview'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Credentials are missing, invalid, or expired.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: The token does not hold the scope this operation requires.
+      x-required-scope: none (session or account token only)
   /api/v1/lists/{list_id}/smart-rules/:
     get:
       operationId: api_v1_lists_smart_rules_retrieve
@@ -26750,6 +26911,80 @@ components:
       - recommendations
       - reorder
       - url_template
+    ListPreview:
+      type: object
+      description: A search result's details dialog.
+      properties:
+        title:
+          type: string
+        media_type:
+          type: string
+        media_type_label:
+          type: string
+        media_id:
+          type: string
+        source:
+          type: string
+        image:
+          type: string
+        date:
+          type: string
+          nullable: true
+        has_score:
+          type: boolean
+        score:
+          type: string
+          nullable: true
+        score_count:
+          type: string
+          nullable: true
+        genres:
+          type: array
+          items:
+            type: string
+        synopsis:
+          type: string
+          nullable: true
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/ListPreviewDetail'
+        studios:
+          type: array
+          items:
+            type: string
+        already_in_list:
+          type: boolean
+        already_recommended:
+          type: boolean
+      required:
+      - already_in_list
+      - already_recommended
+      - date
+      - details
+      - genres
+      - has_score
+      - image
+      - media_id
+      - media_type
+      - media_type_label
+      - score
+      - score_count
+      - source
+      - studios
+      - synopsis
+      - title
+    ListPreviewDetail:
+      type: object
+      description: A row of the Details grid.
+      properties:
+        label:
+          type: string
+        value:
+          type: string
+      required:
+      - label
+      - value
     ListRecommendation:
       type: object
       description: A pending recommendation for a list.
@@ -26864,6 +27099,108 @@ components:
       - name
       - owner
       - public_slug
+    ListSearch:
+      type: object
+      description: A list's Add New Item or Add Recommendation page.
+      properties:
+        list:
+          $ref: '#/components/schemas/ListSearchList'
+        mode:
+          type: string
+          description: '`add` or `recommend`.'
+        media_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/ListSearchOption'
+        media_type:
+          type: string
+        query:
+          type: string
+        page:
+          type: integer
+        total_pages:
+          type: integer
+        error:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ListSearchResult'
+      required:
+      - error
+      - list
+      - media_type
+      - media_types
+      - mode
+      - page
+      - query
+      - results
+      - total_pages
+    ListSearchList:
+      type: object
+      description: The list the page adds to.
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        url:
+          type: string
+          description: The list's Django page.
+      required:
+      - id
+      - name
+      - url
+    ListSearchOption:
+      type: object
+      description: A media type choice.
+      properties:
+        value:
+          type: string
+        label:
+          type: string
+      required:
+      - label
+      - value
+    ListSearchResult:
+      type: object
+      description: A provider search result card.
+      properties:
+        title:
+          type: string
+        year:
+          type: string
+          nullable: true
+        image:
+          type: string
+        media_type:
+          type: string
+        source:
+          type: string
+        media_id:
+          type: string
+        status:
+          type: string
+          nullable: true
+        status_label:
+          type: string
+          nullable: true
+        already_in_list:
+          type: boolean
+        already_recommended:
+          type: boolean
+      required:
+      - already_in_list
+      - already_recommended
+      - image
+      - media_id
+      - media_type
+      - source
+      - status
+      - status_label
+      - title
+      - year
     ListShareView:
       type: object
       description: The public smart list holding the shared view.

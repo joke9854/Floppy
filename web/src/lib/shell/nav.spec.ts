@@ -134,7 +134,7 @@ describe('detail links', () => {
 		expect(detailHref('/list/7', '/next')).toBe('/next/list/7');
 		expect(detailHref('/list/my-list?sort=custom', '/next')).toBe('/next/list/my-list?sort=custom');
 		expect(detailHref('/list/create', '/next')).toBe('/list/create');
-		expect(detailHref('/list/7/add', '/next')).toBe('/list/7/add');
+		expect(detailHref('/list/7/add', '/next')).toBe('/next/list/7/add');
 		expect(detailHref('/list/7/rss', '/next')).toBe('/list/7/rss');
 		expect(detailHref('/settings/notifications', '/next')).toBe('/next/settings/notifications');
 		expect(detailHref('/settings/sidebar', '/next')).toBe('/next/settings/sidebar');
@@ -155,5 +155,15 @@ describe('detail links', () => {
 		expect(detailHref('/details/tmdb/movie/238/x?fragment=secondary', '/next')).toBe(
 			'/details/tmdb/movie/238/x?fragment=secondary'
 		);
+	});
+});
+
+describe('list search pages', () => {
+	it('open a list\'s Add New Item and Add Recommendation on the web', () => {
+		expect(detailHref('/list/12/add', '/next')).toBe('/next/list/12/add');
+		expect(detailHref('/list/12/recommend?q=dune&media_type=movie', '/next')).toBe(
+			'/next/list/12/recommend?q=dune&media_type=movie'
+		);
+		expect(detailHref('/list/12/add/submit', '/next')).toBe('/list/12/add/submit');
 	});
 });

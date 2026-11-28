@@ -659,7 +659,7 @@ Parity checklist:
       goes ("Saving…", "Save failed").
 - [x] I3: Recommendations (Approve and add, Deny) and Activity History as
       dialogs on the list page, for manual and smart lists.
-- [ ] Add Recommendation stays the Django search page, like Add New Item.
+- [x] Add New Item and Add Recommendation moved to the web in P4-M3b/c.
 - [ ] Lists the user can only view (shared read-only, others' public lists)
       still open the Django page.
 - [ ] The collaborator field takes exact usernames: the page's select2 user
@@ -953,10 +953,21 @@ P4-M, Search and Add New Item:
         it. Checked locally with real saves: a show, a season and an
         episode through the parent search, a duplicate, a missing parent, a
         game with hh:mm play time.
-  - [ ] M3b: a list's Add New Item (`list/<id>/add`, its search and preview
-        dialog, the submit).
-  - [ ] M3c: Add Recommendation (`list/<id>/recommend`, its search, preview
-        and submit); anonymous recommenders keep the Django page.
+  - [x] M3b and M3c (built 2026-11-28): a list's Add New Item
+        (`list/<id>/add`) and Add Recommendation (`list/<id>/recommend`), one
+        web screen with a mode, at `/next/list/<id>/add` and `/recommend`.
+        `GET /api/v1/lists/<id>/search/?mode=add|recommend` reads the pages'
+        own search (`search_for_list`, now shared with the Django views):
+        the user's enabled types, results from two characters, each marked
+        in the list or already recommended; a provider outage and a smart
+        list's Add New Item come back as `error`. `.../search/preview/` is
+        the details dialog (`preview_for_list`). Add to List and Recommend
+        (with its note) post to the Django views, which answer JSON
+        (`helpers.answers_json`); a save says so, keeps the search and
+        reloads the results. The search runs as you type (300 ms) and the
+        URL holds it; only "Showing page N of M", as the pages. The list
+        page's menu opens them. Anonymous recommenders keep the Django page
+        (the web is signed-in only).
   - [ ] The web test for search, then track (the skipped `test_tv_manual`,
         `test_tv_completed`, `test_season_*`): the web e2e runs without
         Django, so it needs a decision on a harness. Search → Add → save was
