@@ -19,7 +19,7 @@
 		type DetailSections,
 		type DetailShell
 	} from '#lib/details/api.ts';
-	import Dialog from '#lib/ui/Dialog.svelte';
+	import Dialog from '#lib/ui/LazyDialog.svelte';
 	import { csrfToken } from '#lib/csrf.ts';
 	import { markWatched, type CheckOutcome, type Click } from '#lib/home/check.ts';
 	import { fadeIn } from '#lib/media/fade.ts';

@@ -15,7 +15,7 @@
 	import { libraryHref } from '#lib/shell/nav.ts';
 	import { t } from '#lib/strings.ts';
 	import { openTrack, type TrackTarget } from '#lib/track/open.svelte.ts';
-	import Dialog from '#lib/ui/Dialog.svelte';
+	import Dialog from '#lib/ui/LazyDialog.svelte';
 	import { dt } from './strings.ts';
 	import { detailLink } from './link.ts';
 	import { activityLine, type MediaActivity, type MediaLinkSection } from './media.ts';

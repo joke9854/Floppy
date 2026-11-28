@@ -9,7 +9,7 @@
 	import { DropdownMenu } from 'bits-ui';
 	import { page } from '$app/state';
 	import { BASE } from '#lib/paths.ts';
-	import Dialog from '#lib/ui/Dialog.svelte';
+	import Dialog from '#lib/ui/LazyDialog.svelte';
 	import { signOut } from '#lib/session-client.ts';
 	import { t } from '#lib/strings.ts';
 	import LinkMenu from './LinkMenu.svelte';
