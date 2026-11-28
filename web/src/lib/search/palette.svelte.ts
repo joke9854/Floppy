@@ -34,13 +34,15 @@ function typing(target: EventTarget | null): boolean {
  * typing. Neither opens a second dialog over one already open.
  */
 export function paletteShortcut(event: KeyboardEvent): void {
-	if (event.defaultPrevented || palette.open) return;
+	if (event.defaultPrevented) return;
 	const key = event.key.toLowerCase();
 	const ctrlK = (event.ctrlKey || event.metaKey) && !event.altKey && key === 'k';
+	// Ctrl/Cmd+K is the shell's, as on Django: never the browser's search bar.
+	if (ctrlK) event.preventDefault();
 	const slash =
 		key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !typing(event.target);
 	if (!ctrlK && !slash) return;
-	if (document.querySelector('[role="dialog"]')) return;
+	if (palette.open || document.querySelector('[role="dialog"]')) return;
 	event.preventDefault();
 	openPalette();
 }

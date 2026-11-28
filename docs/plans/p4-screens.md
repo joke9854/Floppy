@@ -935,8 +935,9 @@ P4-M, Search and Add New Item:
       it; arrow keys and Enter as on Django; Search online opens the web
       Search page. Pages with a web screen open in place, the rest load
       Django's. The palette loads on first open; the loader and its
-      preload list cost every page about 1 kB, which leaves Discover at
-      115.0 of its 115 kB.
+      preload list cost every page about 1 kB. Discover's Lists dialog
+      now loads its dialog code on first open too (it still carried
+      bits-ui's), so Discover went from 115.0 to 111.1 kB.
 - [ ] M3: Add New Item (`create`, with `search/parent_tv` and
       `search/parent_season`) and Add Recommendation (both now the
       Django search page); the web test for search, then track (the skipped

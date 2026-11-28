@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { djangoForm } from '#lib/csrf.ts';
-	import Dialog from '#lib/ui/Dialog.svelte';
+	import Dialog from '#lib/ui/LazyDialog.svelte';
 	import { dc } from './strings.ts';
 
 	/**
