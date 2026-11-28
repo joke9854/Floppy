@@ -18,9 +18,13 @@
 
 	$effect(() => {
 		if (open && !Loaded) {
-			import('./Dialog.svelte').then((module) => {
-				Loaded = module.default;
-			});
+			import('./Dialog.svelte').then(
+				(module) => {
+					Loaded = module.default;
+				},
+				// Offline or a stale deploy: let the next tap try again.
+				() => (open = false)
+			);
 		}
 	});
 </script>

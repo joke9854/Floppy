@@ -62,7 +62,7 @@ adds a web test for its flow:
 | P4-J | Settings and integrations | J1 (2026-11-27): the settings route and nav, Account, Appearance, Notifications, Media types, About. J2 (2026-11-27): Preferences, Metadata, Connected apps, Export, Advanced. J3 (2026-11-27): Integrations and RSS. Import stays P4-K |
 | P4-K | Imports | K1 (2026-11-27): the Import page (settings, source tiles with the media-type filter, activity panel with cancel, undo, schedule and by-source delete) and the file and username imports (Floppy, Yamtrack, CLZ, HowLongToBeat, Grouvee, IMDB, Goodreads, Hardcover, StoryGraph, TV Time, MyAnimeList, Kitsu, Simkl, MDBList). K2 (2026-11-27): Trakt, AniList, Last.fm, Koito, Steam, Xbox, PlayStation, Pocket Casts, GPodder. K3 (2026-11-28): Plex, Radarr, Sonarr, Stremio, Audiobookshelf, Storyteller, KOReader. Every Import source is drawn by the web |
 | P4-L | Detail pages for the other types | L1 built (2026-11-28): manga, games, books, comics, board games. L3 built (2026-11-28): anime, sessions dialog, ratings graphs, studio page; P4-L done. L2 built (2026-11-28): music artist and album pages and podcast shows, with the song and podcast-episode play dialog. L3: anime (its page and episodes), the activity sessions dialog, the ratings graphs, the studio page |
-| P4-M | Search and Add New Item | Planned (2026-11-28). M1: the search page (with the parent-show search). M2: the shell's search palette. M3: Add New Item (manual create) and Add Recommendation; the search-then-track web test |
+| P4-M | Search and Add New Item | In progress (2026-11-28). M1: the search page. M2: the shell's search palette. M3: Add New Item (manual create, with its parent-show and parent-season search) and Add Recommendation; the search-then-track web test |
 | P4-N | Floating sidebar | Planned (2026-11-28). The shell honours Appearance's sidebar style: Floating (the detached bar) with Expand on hover, Always expanded or Icons only; Attached stays the default |
 | P4-O | Leftover pages | Planned (2026-11-28). Tags, Collection, the Monthly recap, lists the user can only view, the collaborator search |
 
@@ -701,6 +701,12 @@ passing: `can_recommend` is a model method, so every list offered Add
 Recommendation. The builder's and dialogs' styles load with them
 (`list-extras.css`).
 
+Headroom (2026-11-28, before P4-M): the shell's phone sheets loaded
+bits-ui's dialog on every page. `web/src/lib/ui/LazyDialog.svelte` fetches
+`Dialog.svelte` on first open (the shell, the detail page, the media hero),
+which took List from 115.0 to 111.8 kB and left Discover highest at 113.8.
+New tap-opened dialogs should use it too.
+
 Page budgets went from 110 to 115 kB with I1 (the user's call, 2026-11-23):
 each new route grows the shared route table and re-splits shared code, and
 an empty Lists route alone tipped Discover over.
@@ -903,9 +909,20 @@ P4-L, detail pages for the other types (C follow-ups):
       checks, the Django flat-MAL hint to convert to the grouped series.
 
 P4-M, Search and Add New Item:
-- [ ] M1: the search page (`search`, `search/parent_tv`).
+- [ ] M1: the search page (`search`). Scope (decided 2026-11-28): the Django
+      view's context moves into `build_media_search_context`, shared with
+      `GET /api/v1/search/screen/` (routed before the provider search's
+      `search/<media_type>`); a provider outage comes back as data (the
+      Django view adds its message, the API answers `error`), a junk page
+      reads as 1, and the GET still saves `last_search_type` as the page
+      does. The web page is URL-driven (submit, no live search); rows carry
+      their Django URL and open the web page where one exists; Add opens
+      the web Track dialog. Online music results keep their Django
+      create-then-redirect links. `search/parent_tv` and `parent_season`
+      only serve Add New Item, so they moved to M3.
 - [ ] M2: the shell's search palette (`search/palette`).
-- [ ] M3: Add New Item (`create`) and Add Recommendation (both now the
+- [ ] M3: Add New Item (`create`, with `search/parent_tv` and
+      `search/parent_season`) and Add Recommendation (both now the
       Django search page); the web test for search, then track (the skipped
       `test_tv_manual`, `test_tv_completed`, `test_season_*`).
 
