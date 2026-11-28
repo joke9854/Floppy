@@ -8,6 +8,7 @@ describe('paletteHref', () => {
 		expect(paletteHref('/medialist/movie', '/next')).toBe('/next/library/movie');
 		expect(paletteHref('/discover', '/next')).toBe('/next/discover');
 		expect(paletteHref('/settings/appearance', '/next')).toBe('/next/settings/appearance');
+		expect(paletteHref('/create', '/next')).toBe('/next/create');
 		expect(paletteHref('/details/tmdb/movie/238/the-godfather', '/next')).toBe(
 			'/next/details/tmdb/movie/238/the-godfather'
 		);
@@ -15,7 +16,7 @@ describe('paletteHref', () => {
 
 	it('keeps Django pages without a web screen', () => {
 		expect(paletteHref('/tags', '/next')).toBe('/tags');
-		expect(paletteHref('/create', '/next')).toBe('/create');
+		expect(paletteHref('/collection/', '/next')).toBe('/collection/');
 	});
 });
 

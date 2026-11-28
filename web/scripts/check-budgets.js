@@ -120,6 +120,15 @@ const PAGES = [
 		budgetKb: 115
 	},
 	{
+		name: 'Create with the shell',
+		routes: [
+			'src/routes/+layout.svelte',
+			'src/routes/(app)/+layout.svelte',
+			'src/routes/(app)/create/+page.svelte'
+		],
+		budgetKb: 115
+	},
+	{
 		name: 'Search with the shell',
 		routes: [
 			'src/routes/+layout.svelte',

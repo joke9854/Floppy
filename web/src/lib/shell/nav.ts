@@ -43,7 +43,7 @@ export const LIBRARY_MORE: NavItem[] = [
 	{ label: t.lists, href: `${BASE}/lists`, icon: List },
 	{ label: t.collection, href: '/collection/', icon: Box },
 	{ label: t.tags, href: '/tags', icon: Tag },
-	{ label: t.addEntry, href: '/create', icon: CirclePlus }
+	{ label: t.addEntry, href: `${BASE}/create`, icon: CirclePlus }
 ];
 
 export const YOU: NavItem[] = [
@@ -53,7 +53,7 @@ export const YOU: NavItem[] = [
 
 export const LIBRARY_ICON = LayoutGrid;
 
-const MEDIA_ICONS: Record<string, Component> = {
+export const MEDIA_ICONS: Record<string, Component> = {
 	tv: Tv,
 	season: Layers,
 	movie: Film,
@@ -147,6 +147,8 @@ const WEB_DETAIL = [
 	/^\/history\/?(\?|$)/,
 	// Search (P4-M1).
 	/^\/search\/?(\?|$)/,
+	// Create Custom Entry (P4-M3a).
+	/^\/create\/?$/,
 	// Discover (P4-G), any type.
 	/^\/discover\/?(\?|$)/,
 	// Statistics (P4-H), any range; the Monthly recap stays Django.

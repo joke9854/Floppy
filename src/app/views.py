@@ -1014,6 +1014,7 @@ def music_bulk_save(request):
 
 
 @require_http_methods(["GET", "POST"])
+@helpers.answers_json
 def create_entry(request):
     """Return the form for manually adding media items."""
     if request.method == "GET":
@@ -1082,6 +1083,30 @@ def create_entry(request):
     return redirect("create_entry")
 
 
+def parent_tv_matches(user, query):
+    """Return the user's manual TV shows whose title contains ``query``.
+
+    The Create Custom Entry page's parent search for a season; the web's
+    (v2 P4-M3a) reads the same five.
+    """
+    return TV.objects.filter(
+        user=user,
+        item__source=Sources.MANUAL.value,
+        item__media_type=MediaTypes.TV.value,
+        item__title__icontains=query,
+    ).select_related("item")[:5]
+
+
+def parent_season_matches(user, query):
+    """Return the user's manual seasons whose title contains ``query``."""
+    return Season.objects.filter(
+        user=user,
+        item__source=Sources.MANUAL.value,
+        item__media_type=MediaTypes.SEASON.value,
+        item__title__icontains=query,
+    ).select_related("item")[:5]
+
+
 @require_GET
 def search_parent_tv(request):
     """Return the search results for parent TV shows."""
@@ -1096,12 +1121,7 @@ def search_parent_tv(request):
         query,
     )
 
-    parent_tvs = TV.objects.filter(
-        user=request.user,
-        item__source=Sources.MANUAL.value,
-        item__media_type=MediaTypes.TV.value,
-        item__title__icontains=query,
-    )[:5]
+    parent_tvs = parent_tv_matches(request.user, query)
 
     return render(
         request,
@@ -1124,12 +1144,7 @@ def search_parent_season(request):
         query,
     )
 
-    parent_seasons = Season.objects.filter(
-        user=request.user,
-        item__source=Sources.MANUAL.value,
-        item__media_type=MediaTypes.SEASON.value,
-        item__title__icontains=query,
-    )[:5]
+    parent_seasons = parent_season_matches(request.user, query)
 
     return render(
         request,

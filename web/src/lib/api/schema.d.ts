@@ -404,6 +404,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/create/parents/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The user's manual TV shows (`kind=tv`, for a season) or seasons (`kind=season`, for an episode) whose title contains `q`: up to five, none below two characters, as the Django page's search. Built by the Django page's own builder, so it shows what the page shows. Like the page, the read can store metadata it resolves, so integration tokens cannot call it. */
+        get: operations["getCreateParents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/create/screen/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The choices the Django Create Custom Entry page draws its form from: every media type, the statuses (labelled with their stored values, as on the page) and the user's score scale. The form posts to the Django page (`POST /create`), which answers JSON for `Accept: application/json`. Built by the Django page's own builder, so it shows what the page shows. Like the page, the read can store metadata it resolves, so integration tokens cannot call it. */
+        get: operations["getCreateScreen"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/details/{media_type}/{source}/{media_id}/": {
         parameters: {
             query?: never;
@@ -3202,6 +3236,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/search/palette/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The Django command palette's results for `q`: the pages whose name matches (Settings pages only once something is typed), up to eight saved-library matches across the user's sidebar types (from two characters), and the media type the online search hand-off uses (`media_type`, else the user's last search type, when it is a sidebar type; else the first one). URLs are Django paths. Built by the Django page's own builder, so it shows what the page shows. Like the page, the read can store metadata it resolves, so integration tokens cannot call it. */
+        get: operations["getSearchPalette"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search/screen/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The Django Search page for `q`, `media_type`, `source` and `page` (saved as the user's last search type, as on the page): the type chips, the source options, the library matches, the provider results with their pagination, and the music groups. `error` is set when the provider is unavailable. Built by the Django page's own builder, so it shows what the page shows. Like the page, the read can store metadata it resolves, so integration tokens cannot call it. */
+        get: operations["getSearchScreen"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/settings/screen/{page}/": {
         parameters: {
             query?: never;
@@ -5309,6 +5377,28 @@ export interface components {
             season_number: number;
             episode_number: number;
             title: string | null;
+        };
+        /** @description A choice in the Create Custom Entry form. */
+        CreateOption: {
+            value: string;
+            label: string;
+        };
+        /** @description A parent TV show or season match. */
+        CreateParent: {
+            /** @description Post it as `parent_tv` or `parent_season`. */
+            id: number;
+            label: string;
+            selected: string;
+        };
+        /** @description The parent search's matches. */
+        CreateParents: {
+            results: components["schemas"]["CreateParent"][];
+        };
+        /** @description The Create Custom Entry form's choices. */
+        CreateScreen: {
+            media_types: components["schemas"]["CreateOption"][];
+            statuses: components["schemas"]["CreateOption"][];
+            score_max: number;
         };
         /** @description Body of a 409 when the client's cursor was compacted away. */
         CursorExpired: {
@@ -8297,6 +8387,21 @@ export interface components {
             /** Format: uri */
             previous: string | null;
         };
+        /** @description A saved-library match in the search palette. */
+        PaletteLibrary: {
+            title: string;
+            subtitle: string | null;
+            image: string | null;
+            /** @description The Django page's path. */
+            url: string;
+        };
+        /** @description A page the search palette can jump to. */
+        PalettePage: {
+            group: string;
+            title: string;
+            /** @description The Django page's path. */
+            url: string;
+        };
         /** @description Current password and the new one twice. */
         PasswordChangeRequest: {
             old_password: string;
@@ -9090,6 +9195,75 @@ export interface components {
             season_number?: number;
             episode_number?: number;
         };
+        /** @description The Search screen's Local. */
+        SearchLocal: {
+            total: number;
+            limit: number;
+            rows: components["schemas"]["SearchRow"][];
+        };
+        /** @description The Search screen's Music. */
+        SearchMusic: {
+            local_artists: components["schemas"]["SearchMusicLocalArtists"];
+            local_albums: components["schemas"]["SearchMusicLocalAlbums"];
+            online_artists: components["schemas"]["SearchMusicOnlineArtist"][];
+            online_releases: components["schemas"]["SearchMusicOnlineRelease"][];
+        };
+        /** @description The Search screen's Music local album. */
+        SearchMusicLocalAlbum: {
+            title: string;
+            subtitle: string | null;
+            image: string | null;
+            url: string;
+            status: string | null;
+            score: string | null;
+        };
+        /** @description The Search screen's Music local albums. */
+        SearchMusicLocalAlbums: {
+            total: number;
+            rows: components["schemas"]["SearchMusicLocalAlbum"][];
+        };
+        /** @description The Search screen's Music local artist. */
+        SearchMusicLocalArtist: {
+            name: string;
+            image: string | null;
+            url: string;
+            status: string | null;
+            score: string | null;
+        };
+        /** @description The Search screen's Music local artists. */
+        SearchMusicLocalArtists: {
+            total: number;
+            rows: components["schemas"]["SearchMusicLocalArtist"][];
+        };
+        /** @description The Search screen's Music online artist. */
+        SearchMusicOnlineArtist: {
+            name: string;
+            subtitle: string | null;
+            disambiguation: string | null;
+            image: string | null;
+            url: string | null;
+        };
+        /** @description The Search screen's Music online release. */
+        SearchMusicOnlineRelease: {
+            title: string;
+            subtitle: string | null;
+            image: string | null;
+            url: string | null;
+        };
+        /** @description The Search screen's Option. */
+        SearchOption: {
+            value: string;
+            label: string;
+        };
+        /** @description The shell's search palette. */
+        SearchPalette: {
+            query: string;
+            /** @description The media type the online search hand-off uses. */
+            media_type: string;
+            media_type_label: string;
+            pages: components["schemas"]["PalettePage"][];
+            library: components["schemas"]["PaletteLibrary"][];
+        };
         /** @description Fields guaranteed by every provider search result. */
         SearchResult: {
             media_id: string | number;
@@ -9098,6 +9272,44 @@ export interface components {
             title: string | null;
             image: string | null;
             provider_game_lengths_summary?: components["schemas"]["ProviderGameLengthsSummary"];
+        };
+        /** @description The Search screen's Results. */
+        SearchResults: {
+            page: number;
+            total_pages: number;
+            /** @description Page numbers to show; null is an ellipsis. */
+            pages: (number | null)[];
+            rows: components["schemas"]["SearchRow"][];
+        };
+        /** @description The Search screen's Row. */
+        SearchRow: {
+            title: string;
+            meta: string;
+            image: string;
+            url: string;
+            tracked: boolean;
+            status: string | null;
+            status_label: string | null;
+            state_line: string | null;
+            track: components["schemas"]["SearchTrack"];
+        };
+        /** @description The Search screen's Screen. */
+        SearchScreen: {
+            query: string;
+            media_type: string;
+            search_types: components["schemas"]["SearchOption"][];
+            source: string | null;
+            source_options: components["schemas"]["SearchOption"][];
+            error: string | null;
+            local: components["schemas"]["SearchLocal"];
+            results: components["schemas"]["SearchResults"];
+            music: components["schemas"]["SearchMusic"] | null;
+        };
+        /** @description The Search screen's Track. */
+        SearchTrack: {
+            media_type: string;
+            source: string;
+            media_id: string;
         };
         /**
          * @description * `servers` - servers
@@ -13024,6 +13236,91 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ContinueWatching"];
+                };
+            };
+            /** @description Credentials are missing, invalid, or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            /** @description The token does not hold the scope this operation requires. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+        };
+    };
+    getCreateParents: {
+        parameters: {
+            query: {
+                kind: "season" | "tv";
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateParents"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            /** @description Credentials are missing, invalid, or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            /** @description The token does not hold the scope this operation requires. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+        };
+    };
+    getCreateScreen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateScreen"];
                 };
             };
             /** @description Credentials are missing, invalid, or expired. */
@@ -25517,6 +25814,88 @@ export interface operations {
                 };
             };
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+        };
+    };
+    getSearchPalette: {
+        parameters: {
+            query?: {
+                media_type?: string;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchPalette"];
+                };
+            };
+            /** @description Credentials are missing, invalid, or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            /** @description The token does not hold the scope this operation requires. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+        };
+    };
+    getSearchScreen: {
+        parameters: {
+            query?: {
+                media_type?: string;
+                page?: number;
+                q?: string;
+                source?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchScreen"];
+                };
+            };
+            /** @description Credentials are missing, invalid, or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            /** @description The token does not hold the scope this operation requires. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

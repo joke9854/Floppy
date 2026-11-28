@@ -938,10 +938,29 @@ P4-M, Search and Add New Item:
       preload list cost every page about 1 kB. Discover's Lists dialog
       now loads its dialog code on first open too (it still carried
       bits-ui's), so Discover went from 115.0 to 111.1 kB.
-- [ ] M3: Add New Item (`create`, with `search/parent_tv` and
-      `search/parent_season`) and Add Recommendation (both now the
-      Django search page); the web test for search, then track (the skipped
-      `test_tv_manual`, `test_tv_completed`, `test_season_*`).
+- M3, split 2026-11-28 into three screens (one slice each):
+  - [x] M3a (built 2026-11-28): Create Custom Entry (`create`, with
+        `search/parent_tv` and `search/parent_season`). `GET
+        /api/v1/create/screen/` gives the media types, the statuses
+        (labelled with their stored values, as on the page) and the score
+        scale; `GET /api/v1/create/parents/?kind=tv|season` is the parent
+        search (`parent_tv_matches`/`parent_season_matches`, shared with the
+        Django views). The form posts the page's own fields (the hidden ones
+        too, dates as YYYY-MM-DD) to `POST /create`, which answers JSON
+        (`helpers.answers_json`); a save shows the message and starts a new
+        form, as the page's reload. Editing a picked parent clears the pick
+        (the page kept a stale id). The nav's Add entry and the palette open
+        it. Checked locally with real saves: a show, a season and an
+        episode through the parent search, a duplicate, a missing parent, a
+        game with hh:mm play time.
+  - [ ] M3b: a list's Add New Item (`list/<id>/add`, its search and preview
+        dialog, the submit).
+  - [ ] M3c: Add Recommendation (`list/<id>/recommend`, its search, preview
+        and submit); anonymous recommenders keep the Django page.
+  - [ ] The web test for search, then track (the skipped `test_tv_manual`,
+        `test_tv_completed`, `test_season_*`): the web e2e runs without
+        Django, so it needs a decision on a harness. Search → Add → save was
+        checked by hand on 2026-11-28.
 
 P4-N, the floating (detached) sidebar:
 - [x] (2026-11-28, built: `user/sidebar/` GET carries both settings; the lg modes

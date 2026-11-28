@@ -329,6 +329,8 @@ VIEW_SCOPES: dict[str, dict[str, str]] = {
     "api.fork_views_details.DiscoverScreenView": {"GET": NEVER},
     "api.fork_views_details.SearchScreenView": {"GET": NEVER},
     "api.fork_views_details.SearchPaletteView": {"GET": NEVER},
+    "api.fork_views_details.CreateScreenView": {"GET": NEVER},
+    "api.fork_views_details.CreateParentsView": {"GET": NEVER},
     "api.fork_views_details.StatisticsScreenView": {"GET": NEVER},
     "api.fork_views_details.ListsScreenView": {"GET": NEVER},
     "api.fork_views_details.ListPageView": {"GET": NEVER},

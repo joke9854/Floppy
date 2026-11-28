@@ -23,6 +23,13 @@ from app.providers import credentials
 
 from .calendar_screen import CalendarScreenSerializer, build_calendar_screen
 from .contract_serializers import DetailErrorSerializer
+from .create_screen import (
+    PARENT_KINDS,
+    CreateParentsSerializer,
+    CreateScreenSerializer,
+    build_create_parents,
+    build_create_screen,
+)
 from .details_media_screen import (
     PODCAST_SOURCES,
     AlbumScreenSerializer,
@@ -850,3 +857,49 @@ class TrackScreenView(drf_views.APIView):
                 status=HTTP.SERVICE_UNAVAILABLE,
             )
         return Response(TrackScreenSerializer(data).data, status=HTTP.OK)
+
+
+class CreateScreenView(drf_views.APIView):
+    """The Create Custom Entry page for the web app (v2 P4-M3a)."""
+
+    @extend_schema(
+        operation_id="getCreateScreen",
+        description=(
+            "The choices the Django Create Custom Entry page draws its form "
+            "from: every media type, the statuses (labelled with their stored "
+            "values, as on the page) and the user's score scale. The form posts "
+            "to the Django page (`POST /create`), which answers JSON for "
+            "`Accept: application/json`." + _NOTE
+        ),
+        responses={200: CreateScreenSerializer},
+    )
+    def get(self, request):
+        """Return the form's choices."""
+        data = build_create_screen(request.user)
+        return Response(CreateScreenSerializer(data).data, status=HTTP.OK)
+
+
+class CreateParentsView(drf_views.APIView):
+    """The Create Custom Entry page's parent search (v2 P4-M3a)."""
+
+    @extend_schema(
+        operation_id="getCreateParents",
+        description=(
+            "The user's manual TV shows (`kind=tv`, for a season) or seasons "
+            "(`kind=season`, for an episode) whose title contains `q`: up to "
+            "five, none below two characters, as the Django page's search."
+            + _NOTE
+        ),
+        parameters=[
+            OpenApiParameter("kind", str, enum=list(PARENT_KINDS), required=True),
+            OpenApiParameter("q", str, required=False),
+        ],
+        responses={200: CreateParentsSerializer, 400: DetailErrorSerializer},
+    )
+    def get(self, request):
+        """Return the matches."""
+        kind = request.query_params.get("kind", "")
+        if kind not in PARENT_KINDS:
+            return Response({"detail": "kind must be tv or season."}, status=HTTP.BAD_REQUEST)
+        results = build_create_parents(request.user, kind, request.query_params.get("q", ""))
+        return Response(CreateParentsSerializer({"results": results}).data, status=HTTP.OK)

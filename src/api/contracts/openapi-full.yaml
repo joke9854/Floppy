@@ -1433,6 +1433,93 @@ paths:
                 $ref: '#/components/schemas/DetailError'
           description: The token does not hold the scope this operation requires.
       x-required-scope: progress:read
+  /api/v1/create/parents/:
+    get:
+      operationId: getCreateParents
+      description: 'The user''s manual TV shows (`kind=tv`, for a season) or seasons
+        (`kind=season`, for an episode) whose title contains `q`: up to five, none
+        below two characters, as the Django page''s search. Built by the Django page''s
+        own builder, so it shows what the page shows. Like the page, the read can
+        store metadata it resolves, so integration tokens cannot call it.'
+      parameters:
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - season
+          - tv
+        required: true
+      - in: query
+        name: q
+        schema:
+          type: string
+      tags:
+      - api
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateParents'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Credentials are missing, invalid, or expired.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: The token does not hold the scope this operation requires.
+      x-required-scope: none (session or account token only)
+  /api/v1/create/screen/:
+    get:
+      operationId: getCreateScreen
+      description: 'The choices the Django Create Custom Entry page draws its form
+        from: every media type, the statuses (labelled with their stored values, as
+        on the page) and the user''s score scale. The form posts to the Django page
+        (`POST /create`), which answers JSON for `Accept: application/json`. Built
+        by the Django page''s own builder, so it shows what the page shows. Like the
+        page, the read can store metadata it resolves, so integration tokens cannot
+        call it.'
+      tags:
+      - api
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateScreen'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Credentials are missing, invalid, or expired.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: The token does not hold the scope this operation requires.
+      x-required-scope: none (session or account token only)
   /api/v1/details/{media_type}/{source}/{media_id}/:
     get:
       operationId: getDetailShell
@@ -20817,6 +20904,60 @@ components:
       - item_id
       - season_number
       - title
+    CreateOption:
+      type: object
+      description: A choice in the Create Custom Entry form.
+      properties:
+        value:
+          type: string
+        label:
+          type: string
+      required:
+      - label
+      - value
+    CreateParent:
+      type: object
+      description: A parent TV show or season match.
+      properties:
+        id:
+          type: integer
+          description: Post it as `parent_tv` or `parent_season`.
+        label:
+          type: string
+        selected:
+          type: string
+      required:
+      - id
+      - label
+      - selected
+    CreateParents:
+      type: object
+      description: The parent search's matches.
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreateParent'
+      required:
+      - results
+    CreateScreen:
+      type: object
+      description: The Create Custom Entry form's choices.
+      properties:
+        media_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreateOption'
+        statuses:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreateOption'
+        score_max:
+          type: integer
+      required:
+      - media_types
+      - score_max
+      - statuses
     CursorExpired:
       type: object
       description: Body of a 409 when the client's cursor was compacted away.

@@ -1,0 +1,268 @@
+/* Create Custom Entry (P4-M3a), as the Django page (app/create_entry.html). */
+.ct-create__head {
+	margin-bottom: 32px;
+}
+
+.ct-create__sub {
+	margin-top: 8px;
+	color: var(--color-muted);
+}
+
+.ct-create__card {
+	display: grid;
+	gap: 24px;
+	padding: 24px;
+	border-radius: 16px;
+	background-color: var(--color-surface);
+}
+
+.ct-create-field {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	color: var(--color-text-secondary);
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.ct-create-field :is(input, select, textarea) {
+	width: 100%;
+	padding: 8px;
+	border: 1px solid #4b5563;
+	border-radius: 16px;
+	background-color: var(--color-surface-strong);
+	color: var(--color-text);
+	color-scheme: dark;
+	font-size: 16px;
+	font-weight: 400;
+	appearance: none;
+}
+
+.ct-create-field :is(input, select, textarea):focus {
+	outline: none;
+	box-shadow: 0 0 0 2px var(--color-accent);
+}
+
+.ct-create-types {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+}
+
+@media (width >= 40rem) {
+	.ct-create-types {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+
+.ct-create-type {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 12px;
+	border: 1px solid var(--color-surface-border);
+	border-radius: 16px;
+	color: var(--color-text-secondary);
+	cursor: pointer;
+	font-size: 14px;
+	font-weight: 500;
+	text-align: left;
+	transition: background-color var(--motion-short, 150ms);
+}
+
+.ct-create-type:hover {
+	background-color: var(--color-surface-strong);
+	color: var(--color-text);
+}
+
+.ct-create-type[aria-pressed='true'] {
+	/* Django's indigo-600 / indigo-500 (the CineTrack theme keeps them). */
+	border-color: oklch(0.585 0.233 277.117);
+	background-color: oklch(0.511 0.262 276.966);
+	color: #fff;
+}
+
+.ct-create-number,
+.ct-create-select,
+.ct-create-parent {
+	position: relative;
+}
+
+.ct-create-number input {
+	padding-right: 48px;
+	appearance: textfield;
+}
+
+.ct-create-number input::-webkit-outer-spin-button,
+.ct-create-number input::-webkit-inner-spin-button {
+	appearance: none;
+	margin: 0;
+}
+
+.ct-create-number__steps {
+	position: absolute;
+	inset: 0 0 0 auto;
+	display: flex;
+	flex-direction: column;
+	border-left: 1px solid #4b5563;
+}
+
+.ct-create-number__steps button {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	padding-inline: 8px;
+	color: var(--color-text-secondary);
+	cursor: pointer;
+}
+
+.ct-create-number__steps button:hover {
+	background-color: #374151;
+}
+
+.ct-create-number__steps button:first-child {
+	border-top-right-radius: 16px;
+}
+
+.ct-create-number__steps button:last-child {
+	border-bottom-right-radius: 16px;
+}
+
+.ct-create-select__icon {
+	position: absolute;
+	top: 50%;
+	right: 8px;
+	width: 16px;
+	height: 16px;
+	pointer-events: none;
+	transform: translateY(-50%);
+}
+
+.ct-create-parent input {
+	padding-left: 36px;
+}
+
+.ct-create-parent__icon {
+	position: absolute;
+	top: 21px;
+	left: 10px;
+	width: 16px;
+	height: 16px;
+	color: var(--color-muted);
+	pointer-events: none;
+	transform: translateY(-50%);
+}
+
+.ct-create-parent__results {
+	position: absolute;
+	z-index: 10;
+	width: 100%;
+	margin-top: 4px;
+}
+
+.ct-create-parent__list,
+.ct-create-parent__empty {
+	overflow: auto;
+	max-height: 240px;
+	border: 1px solid #4b5563;
+	border-radius: 6px;
+	background-color: var(--color-surface-strong);
+	box-shadow: 0 10px 15px rgb(0 0 0 / 30%);
+}
+
+.ct-create-parent__list button {
+	width: 100%;
+	padding: 8px 16px;
+	color: var(--color-text-secondary);
+	cursor: pointer;
+	font-size: 14px;
+	text-align: left;
+}
+
+.ct-create-parent__list button:hover {
+	background-color: var(--color-surface);
+	color: var(--color-text);
+}
+
+.ct-create-parent__empty {
+	padding: 12px;
+	color: var(--color-muted);
+	font-size: 14px;
+	font-weight: 400;
+}
+
+.ct-create-image {
+	display: flex;
+	gap: 16px;
+}
+
+.ct-create-image input {
+	flex: 1;
+	align-self: flex-start;
+}
+
+.ct-create-image__preview {
+	display: flex;
+	width: 80px;
+	height: 80px;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	border: 1px solid #4b5563;
+	border-radius: 16px;
+	background-color: var(--color-surface-strong);
+}
+
+.ct-create-image__preview img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.ct-create__error {
+	color: rgb(254 205 211);
+	font-size: 14px;
+}
+
+.ct-create__submit {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 16px;
+	border-radius: 16px;
+	background-color: oklch(0.511 0.262 276.966);
+	color: #fff;
+	cursor: pointer;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.ct-create__submit:disabled {
+	opacity: 0.6;
+	cursor: default;
+}
+
+/* What a save said (the Django page's toast). */
+.ct-create-notice {
+	position: fixed;
+	bottom: calc(24px + env(safe-area-inset-bottom));
+	left: 50%;
+	z-index: 60;
+	max-width: min(92vw, 32rem);
+	padding: 12px 18px;
+	border: 1px solid rgb(255 255 255 / 10%);
+	border-radius: 16px;
+	background-color: rgb(28 28 34 / 94%);
+	color: var(--color-text);
+	font-size: 14px;
+	font-weight: 600;
+	box-shadow: 0 12px 30px rgb(0 0 0 / 45%);
+	transform: translateX(-50%);
+}
+
+@media (max-width: 767.98px) {
+	.ct-create-notice {
+		bottom: calc(100px + env(safe-area-inset-bottom));
+	}
+}

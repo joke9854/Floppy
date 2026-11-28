@@ -984,4 +984,15 @@ urlpatterns = [
         fork_views_watched_state.SyncConflictResolveView.as_view(),
         name="api_sync_conflict_resolve",
     ),
+    # The web Create Custom Entry page (P4-M3a).
+    re_path(
+        r"^create/screen/?$",
+        fork_views_details.CreateScreenView.as_view(),
+        name="api_create_screen",
+    ),
+    re_path(
+        r"^create/parents/?$",
+        fork_views_details.CreateParentsView.as_view(),
+        name="api_create_parents",
+    ),
 ]

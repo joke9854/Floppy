@@ -100,6 +100,8 @@ export default defineConfig({
 				'/sync/',
 				'/matches/',
 				'/rss/preview',
+				// Create Custom Entry's form (P4-M3a).
+				'/create',
 				// Import (P4-K): the import forms and the run/schedule actions.
 				'/import/',
 				'/delete_import_schedule',
