@@ -122,6 +122,8 @@ describe('detail links', () => {
 			'/next/history?media_type=movie&media_id=238&source=tmdb'
 		);
 		expect(detailHref('/history/sessions', '/next')).toBe('/history/sessions');
+		expect(detailHref('/search?q=dune&media_type=movie', '/next')).toBe('/next/search?q=dune&media_type=movie');
+		expect(detailHref('/search/id', '/next')).toBe('/search/id');
 		expect(detailHref('/discover?media_type=movie', '/next')).toBe('/next/discover?media_type=movie');
 		expect(detailHref('/discover/rows', '/next')).toBe('/discover/rows');
 		expect(detailHref('/statistics?start-date=all&end-date=all', '/next')).toBe(

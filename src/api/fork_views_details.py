@@ -48,6 +48,7 @@ from .history_screen import HistoryScreenSerializer, build_history_screen
 from .list_detail_screen import ListPageSerializer, build_list_detail_screen
 from .lists_screen import ListsScreenSerializer, build_lists_screen
 from .person_screen import PersonScreenSerializer, build_person_screen
+from .search_screen import SearchScreenSerializer, build_search_screen
 from .sessions_screen import SessionsScreenSerializer, build_sessions_screen
 from .settings_screen import SettingsScreenSerializer, build_settings_screen
 from .statistics_screen import StatisticsScreenSerializer, build_statistics_screen
@@ -664,6 +665,32 @@ class DiscoverScreenView(drf_views.APIView):
         """Return the discover screen."""
         data = build_discover_screen(request._request)
         return Response(DiscoverScreenSerializer(data).data, status=HTTP.OK)
+
+
+class SearchScreenView(drf_views.APIView):
+    """The Search page for the web app (v2 P4-M1)."""
+
+    @extend_schema(
+        operation_id="getSearchScreen",
+        description=(
+            "The Django Search page for `q`, `media_type`, `source` and `page` "
+            "(saved as the user's last search type, as on the page): the type "
+            "chips, the source options, the library matches, the provider "
+            "results with their pagination, and the music groups. `error` is "
+            "set when the provider is unavailable." + _NOTE
+        ),
+        parameters=[
+            OpenApiParameter("q", str, required=False),
+            OpenApiParameter("media_type", str, required=False),
+            OpenApiParameter("source", str, required=False),
+            OpenApiParameter("page", int, required=False),
+        ],
+        responses={200: SearchScreenSerializer},
+    )
+    def get(self, request):
+        """Return the search screen."""
+        data = build_search_screen(request._request)
+        return Response(SearchScreenSerializer(data).data, status=HTTP.OK)
 
 
 class HistoryScreenView(drf_views.APIView):

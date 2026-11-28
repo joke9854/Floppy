@@ -3,6 +3,7 @@ from django.urls import re_path
 from . import (
     cinetrack_connection_views,
     cinetrack_crash_report_views,
+    fork_views_details,
     fork_views_search_id,
     views,
 )
@@ -181,6 +182,14 @@ urlpatterns = [
         r"^search/id/?$",
         fork_views_search_id.SearchIdView.as_view(),
         name="api_search_id",
+    ),
+    # FORK: the web Search screen (P4-M1) must also come before the generic
+    # per-media-type route, which would take "screen" as a media type;
+    # fork_urls is appended after this list, so it cannot live there.
+    re_path(
+        r"^search/screen/?$",
+        fork_views_details.SearchScreenView.as_view(),
+        name="api_search_screen",
     ),
     re_path(
         r"^search/(?P<media_type>[^/]+)/?$",

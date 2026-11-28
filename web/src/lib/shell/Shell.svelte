@@ -101,7 +101,7 @@
 			<span class="ct-rail-label sr-only text-[17px] font-bold">{t.appName}</span>
 		</a>
 
-		<NavLink item={{ label: t.search, href: '/search', icon: Search }} />
+		<NavLink item={{ label: t.search, href: `${BASE}/search`, icon: Search }} />
 
 		<!-- Many media types outgrow short screens: the list scrolls in the room left. -->
 		<ul

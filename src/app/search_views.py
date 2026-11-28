@@ -111,9 +111,21 @@ def _matched_title(item_obj, search_query, user):
     return None
 
 
-@require_GET
-def media_search(request):
-    """Return the media search page."""
+def _parse_page(raw):
+    """Return a positive page number; junk or values below 1 fall back to 1."""
+    try:
+        page = int(raw)
+    except (TypeError, ValueError):
+        return 1
+    return max(page, 1)
+
+
+def build_media_search_context(request):
+    """Return the search page's template context (shared with the web API).
+
+    ``provider_error_label`` is set when the provider is unavailable; callers
+    decide how to report it (the page queues a Django message).
+    """
     requested_media_type = request.GET.get("media_type")
     if request.user.is_authenticated:
         media_type = request.user.update_preference(
@@ -125,7 +137,7 @@ def media_search(request):
     else:
         media_type = MediaTypes.TV.value
     query = request.GET.get("q", "")
-    page = int(request.GET.get("page", 1))
+    page = _parse_page(request.GET.get("page", 1))
     layout = request.GET.get("layout", "grid")
 
     local_results = []
@@ -318,6 +330,7 @@ def media_search(request):
         source = source_options[0].value
 
     search_page = 1 if media_type == MediaTypes.MUSIC.value else page
+    provider_error_label = None
     try:
         with services.interactive_request_scope():
             data = services.search(
@@ -335,15 +348,11 @@ def media_search(request):
             query,
             exception_summary(exc),
         )
-        messages.error(
-            request,
-            gettext("%(value_1)s is currently unavailable. Please try again shortly.")
-            % {"value_1": exc.provider_label},
-        )
+        provider_error_label = exc.provider_label
         data = {"page": 1, "total_results": 0, "total_pages": 0, "results": []}
 
     if media_type == MediaTypes.MUSIC.value:
-        context = {
+        return {
             "user": request.user,
             "data": data,
             "music_online_artists": data.get("artists", []),
@@ -360,8 +369,8 @@ def media_search(request):
             "local_music_artists_total": local_music_artists_total,
             "local_music_albums": local_music_albums,
             "local_music_albums_total": local_music_albums_total,
+            "provider_error_label": provider_error_label,
         }
-        return render(request, "app/search.html", context)
 
     # Enrich search results with user tracking data
     if data.get("results"):
@@ -375,7 +384,7 @@ def media_search(request):
                 result.get("item"), query, request.user
             )
 
-    context = {
+    return {
         "user": request.user,
         "data": data,
         "source": source,
@@ -386,8 +395,21 @@ def media_search(request):
         "local_results_total": local_results_total,
         "local_results_limit": local_results_limit,
         "local_results_kind": local_results_kind,
+        "provider_error_label": provider_error_label,
     }
 
+
+@require_GET
+def media_search(request):
+    """Return the media search page."""
+    context = build_media_search_context(request)
+    provider_error_label = context.pop("provider_error_label", None)
+    if provider_error_label:
+        messages.error(
+            request,
+            gettext("%(value_1)s is currently unavailable. Please try again shortly.")
+            % {"value_1": provider_error_label},
+        )
     return render(request, "app/search.html", context)
 
 

@@ -145,6 +145,8 @@ const WEB_DETAIL = [
 	/^\/details\/(?:pocketcasts|gpodder|audiobookshelf)\/podcast\/[^/?#]+(?:\/[^/?#]+)?\/?$/,
 	// History (P4-E), any of its filters.
 	/^\/history\/?(\?|$)/,
+	// Search (P4-M1).
+	/^\/search\/?(\?|$)/,
 	// Discover (P4-G), any type.
 	/^\/discover\/?(\?|$)/,
 	// Statistics (P4-H), any range; the Monthly recap stays Django.

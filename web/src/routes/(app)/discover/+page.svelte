@@ -249,7 +249,7 @@
 		<div class="ct-discover-head">
 			<div class="ct-page-head">
 				<h1 class="ct-page-title">{dc.title}</h1>
-				<a href="/search" class="ct-discover-search" aria-label={dc.search} data-sveltekit-reload>
+				<a href="{BASE}/search" class="ct-discover-search" aria-label={dc.search}>
 					<Search class="size-5" aria-hidden="true" />
 				</a>
 			</div>

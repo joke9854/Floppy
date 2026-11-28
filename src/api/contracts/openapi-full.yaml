@@ -15115,6 +15115,58 @@ paths:
                 $ref: '#/components/schemas/DetailError'
           description: The token does not hold the scope this operation requires.
       x-required-scope: catalog:read
+  /api/v1/search/screen/:
+    get:
+      operationId: getSearchScreen
+      description: 'The Django Search page for `q`, `media_type`, `source` and `page`
+        (saved as the user''s last search type, as on the page): the type chips, the
+        source options, the library matches, the provider results with their pagination,
+        and the music groups. `error` is set when the provider is unavailable. Built
+        by the Django page''s own builder, so it shows what the page shows. Like the
+        page, the read can store metadata it resolves, so integration tokens cannot
+        call it.'
+      parameters:
+      - in: query
+        name: media_type
+        schema:
+          type: string
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: source
+        schema:
+          type: string
+      tags:
+      - api
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchScreen'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Credentials are missing, invalid, or expired.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: The token does not hold the scope this operation requires.
+      x-required-scope: none (session or account token only)
   /api/v1/settings/screen/{page}/:
     get:
       operationId: getSettingsScreen
@@ -29729,6 +29781,174 @@ components:
       - title
       - type
       - year
+    SearchLocal:
+      type: object
+      description: The Search screen's Local.
+      properties:
+        total:
+          type: integer
+        limit:
+          type: integer
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchRow'
+      required:
+      - limit
+      - rows
+      - total
+    SearchMusic:
+      type: object
+      description: The Search screen's Music.
+      properties:
+        local_artists:
+          $ref: '#/components/schemas/SearchMusicLocalArtists'
+        local_albums:
+          $ref: '#/components/schemas/SearchMusicLocalAlbums'
+        online_artists:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchMusicOnlineArtist'
+        online_releases:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchMusicOnlineRelease'
+      required:
+      - local_albums
+      - local_artists
+      - online_artists
+      - online_releases
+    SearchMusicLocalAlbum:
+      type: object
+      description: The Search screen's Music local album.
+      properties:
+        title:
+          type: string
+        subtitle:
+          type: string
+          nullable: true
+        image:
+          type: string
+          nullable: true
+        url:
+          type: string
+        status:
+          type: string
+          nullable: true
+        score:
+          type: string
+          nullable: true
+      required:
+      - image
+      - score
+      - status
+      - subtitle
+      - title
+      - url
+    SearchMusicLocalAlbums:
+      type: object
+      description: The Search screen's Music local albums.
+      properties:
+        total:
+          type: integer
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchMusicLocalAlbum'
+      required:
+      - rows
+      - total
+    SearchMusicLocalArtist:
+      type: object
+      description: The Search screen's Music local artist.
+      properties:
+        name:
+          type: string
+        image:
+          type: string
+          nullable: true
+        url:
+          type: string
+        status:
+          type: string
+          nullable: true
+        score:
+          type: string
+          nullable: true
+      required:
+      - image
+      - name
+      - score
+      - status
+      - url
+    SearchMusicLocalArtists:
+      type: object
+      description: The Search screen's Music local artists.
+      properties:
+        total:
+          type: integer
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchMusicLocalArtist'
+      required:
+      - rows
+      - total
+    SearchMusicOnlineArtist:
+      type: object
+      description: The Search screen's Music online artist.
+      properties:
+        name:
+          type: string
+        subtitle:
+          type: string
+          nullable: true
+        disambiguation:
+          type: string
+          nullable: true
+        image:
+          type: string
+          nullable: true
+        url:
+          type: string
+          nullable: true
+      required:
+      - disambiguation
+      - image
+      - name
+      - subtitle
+      - url
+    SearchMusicOnlineRelease:
+      type: object
+      description: The Search screen's Music online release.
+      properties:
+        title:
+          type: string
+        subtitle:
+          type: string
+          nullable: true
+        image:
+          type: string
+          nullable: true
+        url:
+          type: string
+          nullable: true
+      required:
+      - image
+      - subtitle
+      - title
+      - url
+    SearchOption:
+      type: object
+      description: The Search screen's Option.
+      properties:
+        value:
+          type: string
+        label:
+          type: string
+      required:
+      - label
+      - value
     SearchResult:
       type: object
       description: Fields guaranteed by every provider search result.
@@ -29755,6 +29975,118 @@ components:
       - media_type
       - source
       - title
+    SearchResults:
+      type: object
+      description: The Search screen's Results.
+      properties:
+        page:
+          type: integer
+        total_pages:
+          type: integer
+        pages:
+          type: array
+          items:
+            type: integer
+            nullable: true
+          description: Page numbers to show; null is an ellipsis.
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchRow'
+      required:
+      - page
+      - pages
+      - rows
+      - total_pages
+    SearchRow:
+      type: object
+      description: The Search screen's Row.
+      properties:
+        title:
+          type: string
+        meta:
+          type: string
+        image:
+          type: string
+        url:
+          type: string
+        tracked:
+          type: boolean
+        status:
+          type: string
+          nullable: true
+        status_label:
+          type: string
+          nullable: true
+        state_line:
+          type: string
+          nullable: true
+        track:
+          $ref: '#/components/schemas/SearchTrack'
+      required:
+      - image
+      - meta
+      - state_line
+      - status
+      - status_label
+      - title
+      - track
+      - tracked
+      - url
+    SearchScreen:
+      type: object
+      description: The Search screen's Screen.
+      properties:
+        query:
+          type: string
+        media_type:
+          type: string
+        search_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchOption'
+        source:
+          type: string
+          nullable: true
+        source_options:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchOption'
+        error:
+          type: string
+          nullable: true
+        local:
+          $ref: '#/components/schemas/SearchLocal'
+        results:
+          $ref: '#/components/schemas/SearchResults'
+        music:
+          allOf:
+          - $ref: '#/components/schemas/SearchMusic'
+          nullable: true
+      required:
+      - error
+      - local
+      - media_type
+      - music
+      - query
+      - results
+      - search_types
+      - source
+      - source_options
+    SearchTrack:
+      type: object
+      description: The Search screen's Track.
+      properties:
+        media_type:
+          type: string
+        source:
+          type: string
+        media_id:
+          type: string
+      required:
+      - media_id
+      - media_type
+      - source
     SectionEnum:
       enum:
       - servers

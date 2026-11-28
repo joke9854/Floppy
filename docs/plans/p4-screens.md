@@ -909,7 +909,7 @@ P4-L, detail pages for the other types (C follow-ups):
       checks, the Django flat-MAL hint to convert to the grouped series.
 
 P4-M, Search and Add New Item:
-- [ ] M1: the search page (`search`). Scope (decided 2026-11-28): the Django
+- [x] M1 (2026-11-28, built): the search page (`search`). Scope (decided 2026-11-28): the Django
       view's context moves into `build_media_search_context`, shared with
       `GET /api/v1/search/screen/` (routed before the provider search's
       `search/<media_type>`); a provider outage comes back as data (the
@@ -920,6 +920,10 @@ P4-M, Search and Add New Item:
       the web Track dialog. Online music results keep their Django
       create-then-redirect links. `search/parent_tv` and `parent_season`
       only serve Add New Item, so they moved to M3.
+      Not in M1: the music cards' hover actions (edit tracking, history;
+      the cards link to the L2 pages, which have them), the "(N results)"
+      count beside the page number, the grid/list `layout` switch (hidden
+      in the A9 page too).
 - [ ] M2: the shell's search palette (`search/palette`).
 - [ ] M3: Add New Item (`create`, with `search/parent_tv` and
       `search/parent_season`) and Add Recommendation (both now the
