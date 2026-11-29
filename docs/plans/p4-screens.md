@@ -1050,3 +1050,29 @@ P4-O, leftover pages:
 
 Staying on Django on purpose: Discover's debug panel (`?discover_debug=1`).
 
+
+## Audit after P4-O: what is still Django (2026-11-29)
+
+Every Django route (408, from the URL resolver) was checked against the web
+routes and `WEB_DETAIL` in `web/src/lib/shell/nav.ts`. Everything a
+signed-in user reaches from the shell's nav (Home, Library, details, Track
+dialog, History, Calendar, Discover, Statistics and recap, Lists and list
+pages, Collection, Tags, Search, Create, Settings and Import) is on the web.
+The rest of the routes are actions, fragments, feeds or APIs. Pages still
+drawn by Django:
+
+| Page | Route | Reached from | Note |
+| --- | --- | --- | --- |
+| Episode ordering | `tv/<id>/episode-ordering/` | web show page (link added 2026-11-29) | The v2 hero had lost the link. |
+| Match fix | `matches/<item_id>/` | web Settings > Integrations | |
+| User profile | `user/<username>` | web Lists index, a viewed list's owner | Also the public profile. |
+| Podcast show (by id) | `podcast/show/<id>/` | Statistics, only for a show with no Pocket Casts uuid | The web podcast page is used when there is one. |
+| First-run setup | `setup/...` | new accounts | |
+| Sign-up, password recovery, social accounts, inactive account | `accounts/...` | signed-out flows | The web has `/login` only. |
+| OAuth device sign-in | `o/device/`, `o/device-confirm/...` | CineTrack and other apps | Auth flow. |
+| Stremio add-on configure | `stremio-addon/<token>/configure` | Stremio | External client page. |
+| Signed-out and public views | public lists, `?public_view=1` details, `list/share-view` | shared links | By design (O4b). |
+| Discover debug | `discover?discover_debug=1` | manual | On purpose. |
+
+And Django still serves `/`: the web lives under `/next/` until P5 (cutover).
+Before P5 the pages above need a web screen or a decision to keep them.
