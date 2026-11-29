@@ -3750,6 +3750,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tags/screen/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description What the Django Tags page (`/tags`) draws: the user's tags with their item counts and, per Library type using each, a chip linking to that type's list filtered by the tag. Deleting a tag posts to the Django page (`POST /tag_delete`). Built by the Django page's own builder, so it shows what the page shows. Like the page, the read can store metadata it resolves, so integration tokens cannot call it. */
+        get: operations["getTagsScreen"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tasks/{task_id}/": {
         parameters: {
             query?: never;
@@ -11052,6 +11069,27 @@ export interface components {
         /** @description Tag name. */
         TagRequest: {
             name: string;
+        };
+        /** @description The Tags page. */
+        TagsScreen: {
+            /** @description `name` or `count` (most used first). */
+            sort: string;
+            tags: components["schemas"]["TagsScreenTag"][];
+        };
+        /** @description One of the user's tags. */
+        TagsScreenTag: {
+            id: number;
+            name: string;
+            item_count: number;
+            types: components["schemas"]["TagsScreenType"][];
+        };
+        /** @description One Library type that uses a tag, as the page's chip. */
+        TagsScreenType: {
+            media_type: string;
+            label: string;
+            count: number;
+            /** @description Django's list of that type filtered by the tag. */
+            url: string;
         };
         /**
          * @description * `tv` - tv
@@ -27538,6 +27576,45 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+        };
+    };
+    getTagsScreen: {
+        parameters: {
+            query?: {
+                sort?: "count" | "name";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TagsScreen"];
+                };
+            };
+            /** @description Credentials are missing, invalid, or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            /** @description The token does not hold the scope this operation requires. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

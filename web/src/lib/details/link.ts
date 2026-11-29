@@ -14,7 +14,7 @@ export function detailLink(url: string): Record<string, string> {
 }
 
 /**
- * A genre chip's attributes (P4-L1): Django's `/medialist/<type>?genre=...`
+ * A genre or tag chip's attributes (P4-L1, O1): Django's `/medialist/<type>?genre=...` (or `?tag=`)
  * opens the web Library for the types that have one (its `genre` filter),
  * else the Django list.
  */

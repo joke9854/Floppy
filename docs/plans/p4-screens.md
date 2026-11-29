@@ -64,7 +64,7 @@ adds a web test for its flow:
 | P4-L | Detail pages for the other types | L1 built (2026-11-28): manga, games, books, comics, board games. L3 built (2026-11-28): anime, sessions dialog, ratings graphs, studio page; P4-L done. L2 built (2026-11-28): music artist and album pages and podcast shows, with the song and podcast-episode play dialog. L3: anime (its page and episodes), the activity sessions dialog, the ratings graphs, the studio page |
 | P4-M | Search and Add New Item | In progress (2026-11-28). M1: the search page. M2: the shell's search palette. M3: Add New Item (manual create, with its parent-show and parent-season search) and Add Recommendation; the search-then-track web test |
 | P4-N | Floating sidebar | Planned (2026-11-28). The shell honours Appearance's sidebar style: Floating (the detached bar) with Expand on hover, Always expanded or Icons only; Attached stays the default |
-| P4-O | Leftover pages | Planned (2026-11-28). Tags, Collection, the Monthly recap, lists the user can only view, the collaborator search |
+| P4-O | Leftover pages | Planned (2026-11-28). Tags (O1, built 2026-11-29), Collection, the Monthly recap, lists the user can only view, the collaborator search |
 
 ### P4-A: Home
 
@@ -985,7 +985,14 @@ P4-N, the floating (detached) sidebar:
       user's setting; Attached stays the default; phones keep the bottom bar.
 
 P4-O, leftover pages:
-- [ ] Tags (`tags`) and Collection (`collection/`).
+- [x] O1 (2026-11-29): Tags (`tags`). `GET /api/v1/tags/screen/?sort=name|count`
+      draws from `tag_index_rows`, which the Django page now shares: the tags
+      with their item counts, a chip per Library type (opening the web Library's
+      `tag` filter through `genreLink`), the delete button with the page's
+      confirm wording, posting to Django's `tag_delete`. Decided: chips show the
+      readable type ("TV Show") where Django title-cases the stored value ("Tv").
+      The nav's Tags and the palette open the web page.
+- [ ] Collection (`collection/`).
 - [ ] The Monthly recap (`statistics/recap`).
 - [ ] Lists the user can only view (shared read-only, others' public lists)
       and the collaborator search (needs a user-search endpoint).

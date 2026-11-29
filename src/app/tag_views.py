@@ -264,20 +264,25 @@ TAG_INDEX_LINKABLE_MEDIA_TYPES = {
 }
 
 
-@require_GET
-def tag_index(request):
-    """Render a page listing the user's tags with per-media-type usage counts."""
-    sort = request.GET.get("sort") or "name"
+TAG_INDEX_SORTS = ("name", "count")
 
+
+def tag_index_rows(user, sort="name"):
+    """Return ``user``'s tags for the Tags page, sorted by ``sort``.
+
+    Each tag carries ``item_count`` and ``type_breakdown``: one entry per
+    Library type that uses it, linking to that type's list filtered by the
+    tag. The Django page and the web one (P4-O1) both draw these.
+    """
     tags = list(
-        Tag.objects.filter(user=request.user).annotate(
+        Tag.objects.filter(user=user).annotate(
             item_count=Count("item_tags", distinct=True),
         ),
     )
     tags_by_id = {tag.id: tag for tag in tags}
 
     type_counts = (
-        ItemTag.objects.filter(tag__user=request.user)
+        ItemTag.objects.filter(tag__user=user)
         .values("tag_id", "item__media_type")
         .annotate(count=Count("id"))
         .order_by()
@@ -303,7 +308,14 @@ def tag_index(request):
         tags.sort(key=lambda tag: (-tag.item_count, tag.name.lower()))
     else:
         tags.sort(key=lambda tag: tag.name.lower())
+    return tags
 
+
+@require_GET
+def tag_index(request):
+    """Render a page listing the user's tags with per-media-type usage counts."""
+    sort = request.GET.get("sort") or "name"
+    tags = tag_index_rows(request.user, sort)
     return render(
         request,
         "app/tag_index.html",

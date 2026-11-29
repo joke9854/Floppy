@@ -16776,6 +16776,48 @@ paths:
                 $ref: '#/components/schemas/DetailError'
           description: The token does not hold the scope this operation requires.
       x-required-scope: watchlist:write
+  /api/v1/tags/screen/:
+    get:
+      operationId: getTagsScreen
+      description: 'What the Django Tags page (`/tags`) draws: the user''s tags with
+        their item counts and, per Library type using each, a chip linking to that
+        type''s list filtered by the tag. Deleting a tag posts to the Django page
+        (`POST /tag_delete`). Built by the Django page''s own builder, so it shows
+        what the page shows. Like the page, the read can store metadata it resolves,
+        so integration tokens cannot call it.'
+      parameters:
+      - in: query
+        name: sort
+        schema:
+          type: string
+          enum:
+          - count
+          - name
+      tags:
+      - api
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TagsScreen'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Credentials are missing, invalid, or expired.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: The token does not hold the scope this operation requires.
+      x-required-scope: none (session or account token only)
   /api/v1/tasks/{task_id}/:
     get:
       operationId: api_v1_tasks_retrieve
@@ -34833,6 +34875,57 @@ components:
           type: string
       required:
       - name
+    TagsScreen:
+      type: object
+      description: The Tags page.
+      properties:
+        sort:
+          type: string
+          description: '`name` or `count` (most used first).'
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/TagsScreenTag'
+      required:
+      - sort
+      - tags
+    TagsScreenTag:
+      type: object
+      description: One of the user's tags.
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        item_count:
+          type: integer
+        types:
+          type: array
+          items:
+            $ref: '#/components/schemas/TagsScreenType'
+      required:
+      - id
+      - item_count
+      - name
+      - types
+    TagsScreenType:
+      type: object
+      description: One Library type that uses a tag, as the page's chip.
+      properties:
+        media_type:
+          type: string
+        label:
+          type: string
+        count:
+          type: integer
+        url:
+          type: string
+          description: Django's list of that type filtered by the tag.
+      required:
+      - count
+      - label
+      - media_type
+      - url
     TargetMediaTypeEnum:
       enum:
       - tv

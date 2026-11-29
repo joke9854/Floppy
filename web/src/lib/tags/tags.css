@@ -1,0 +1,151 @@
+/* The Tags page (P4-O1), as the Django page (app/tag_index.html). */
+.ct-tags__head {
+	flex-wrap: wrap;
+	align-items: center;
+	margin-bottom: 28px;
+}
+
+.ct-tags__sort {
+	display: flex;
+	gap: 6px;
+}
+
+.ct-tags__list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.ct-tag-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 14px 16px;
+	border-radius: 16px;
+	background-color: var(--color-surface-strong);
+}
+
+.ct-tag-row__main {
+	min-width: 0;
+}
+
+.ct-tag-row__name {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.ct-tag-row__name strong {
+	overflow: hidden;
+	color: var(--color-text);
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.ct-tag-row__count {
+	flex: none;
+	color: var(--color-muted);
+	font-size: 12px;
+}
+
+.ct-tag-row__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 8px;
+}
+
+.ct-tag-row__chips a {
+	padding: 2px 9px;
+	border-radius: 999px;
+	background-color: var(--color-surface);
+	color: var(--color-text-secondary);
+	font-size: 12px;
+	transition:
+		background-color var(--motion-short) var(--ease-standard),
+		color var(--motion-short) var(--ease-standard);
+}
+
+.ct-tag-row__chips a:hover {
+	background-color: var(--color-surface-hover);
+	color: var(--color-text);
+}
+
+.ct-tag-row__delete {
+	display: inline-flex;
+	width: 36px;
+	height: 36px;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	border-radius: 10px;
+	color: rgb(248 113 113);
+	cursor: pointer;
+	transition: background-color var(--motion-short) var(--ease-standard);
+}
+
+.ct-tag-row__delete:hover {
+	background-color: rgb(239 68 68 / 10%);
+	color: rgb(252 165 165);
+}
+
+.ct-tag-row__delete:focus-visible {
+	outline: 2px solid rgb(239 68 68 / 50%);
+	outline-offset: 2px;
+}
+
+.ct-tags__empty {
+	color: var(--color-text-secondary);
+}
+
+.ct-tags-confirm p {
+	color: var(--color-text-secondary);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.ct-tags-confirm__error {
+	margin-top: 10px;
+	color: rgb(254 205 211);
+}
+
+.ct-tags-confirm__actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-top: 18px;
+}
+
+.ct-tags-confirm__delete {
+	background-color: rgb(220 38 38);
+	color: #fff;
+}
+
+.ct-tags-confirm__delete:hover {
+	filter: brightness(1.1);
+}
+
+.ct-tags-notice {
+	position: fixed;
+	bottom: calc(24px + env(safe-area-inset-bottom));
+	left: 50%;
+	z-index: 60;
+	max-width: min(92vw, 32rem);
+	padding: 12px 18px;
+	border: 1px solid rgb(255 255 255 / 10%);
+	border-radius: 16px;
+	background-color: rgb(28 28 34 / 94%);
+	color: var(--color-text);
+	font-size: 14px;
+	font-weight: 600;
+	box-shadow: 0 12px 30px rgb(0 0 0 / 45%);
+	transform: translateX(-50%);
+}
+
+@media (max-width: 767.98px) {
+	.ct-tags-notice {
+		bottom: calc(100px + env(safe-area-inset-bottom));
+	}
+}

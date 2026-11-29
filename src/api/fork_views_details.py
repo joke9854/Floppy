@@ -75,6 +75,7 @@ from .settings_screen import SettingsScreenSerializer, build_settings_screen
 from .statistics_screen import StatisticsScreenSerializer, build_statistics_screen
 from .statistics_talent_screen import StatisticsTalentSerializer, build_talent_screen
 from .studio_screen import StudioScreenSerializer, build_studio_screen
+from .tags_screen import TagsScreenSerializer, build_tags_screen
 from .track_screen import (
     TRACK_SCREEN_TYPES,
     TRACKER_SCREEN_TYPES,
@@ -1012,3 +1013,23 @@ class ListSearchPreviewView(drf_views.APIView):
                 status=HTTP.SERVICE_UNAVAILABLE,
             )
         return Response(ListPreviewSerializer(data).data, status=HTTP.OK)
+
+
+class TagsScreenView(drf_views.APIView):
+    """The Tags page for the web app (v2 P4-O1)."""
+
+    @extend_schema(
+        operation_id="getTagsScreen",
+        description=(
+            "What the Django Tags page (`/tags`) draws: the user's tags with "
+            "their item counts and, per Library type using each, a chip "
+            "linking to that type's list filtered by the tag. Deleting a tag "
+            "posts to the Django page (`POST /tag_delete`)." + _NOTE
+        ),
+        parameters=[OpenApiParameter("sort", str, enum=["name", "count"], required=False)],
+        responses={200: TagsScreenSerializer},
+    )
+    def get(self, request):
+        """Return the user's tags, sorted by name or by use."""
+        data = build_tags_screen(request.user, request.query_params.get("sort", "name"))
+        return Response(TagsScreenSerializer(data).data, status=HTTP.OK)

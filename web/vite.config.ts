@@ -26,6 +26,7 @@ export default defineConfig({
 				'/bulk',
 				'/list/',
 				'/tag_bulk_toggle',
+				'/tag_delete',
 				'/medialist',
 				'/media_save',
 				'/media_delete',

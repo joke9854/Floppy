@@ -42,7 +42,7 @@ export const PRIMARY: NavItem[] = [
 export const LIBRARY_MORE: NavItem[] = [
 	{ label: t.lists, href: `${BASE}/lists`, icon: List },
 	{ label: t.collection, href: '/collection/', icon: Box },
-	{ label: t.tags, href: '/tags', icon: Tag },
+	{ label: t.tags, href: `${BASE}/tags`, icon: Tag },
 	{ label: t.addEntry, href: `${BASE}/create`, icon: CirclePlus }
 ];
 
@@ -149,6 +149,8 @@ const WEB_DETAIL = [
 	/^\/search\/?(\?|$)/,
 	// Create Custom Entry (P4-M3a).
 	/^\/create\/?$/,
+	// Tags (P4-O1), either sort.
+	/^\/tags\/?(\?|$)/,
 	// Discover (P4-G), any type.
 	/^\/discover\/?(\?|$)/,
 	// Statistics (P4-H), any range; the Monthly recap stays Django.

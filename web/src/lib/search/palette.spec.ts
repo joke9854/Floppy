@@ -9,13 +9,14 @@ describe('paletteHref', () => {
 		expect(paletteHref('/discover', '/next')).toBe('/next/discover');
 		expect(paletteHref('/settings/appearance', '/next')).toBe('/next/settings/appearance');
 		expect(paletteHref('/create', '/next')).toBe('/next/create');
+		expect(paletteHref('/tags', '/next')).toBe('/next/tags');
+		expect(paletteHref('/tags?sort=count', '/next')).toBe('/next/tags?sort=count');
 		expect(paletteHref('/details/tmdb/movie/238/the-godfather', '/next')).toBe(
 			'/next/details/tmdb/movie/238/the-godfather'
 		);
 	});
 
 	it('keeps Django pages without a web screen', () => {
-		expect(paletteHref('/tags', '/next')).toBe('/tags');
 		expect(paletteHref('/collection/', '/next')).toBe('/collection/');
 	});
 });

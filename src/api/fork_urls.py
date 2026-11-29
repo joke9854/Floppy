@@ -272,6 +272,12 @@ urlpatterns = [
         fork_views_tracking.HistoryRecordView.as_view(),
         name="api_history_record",
     ),
+    # The web Tags page (P4-O1).
+    re_path(
+        r"^tags/screen/?$",
+        fork_views_details.TagsScreenView.as_view(),
+        name="api_tags_screen",
+    ),
     re_path(
         r"^tags/?$",
         fork_views_tracking.TagsView.as_view(),
