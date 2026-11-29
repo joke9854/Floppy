@@ -26,7 +26,8 @@
 	 * on scroll. A smart list (smart_list_detail.html, P4-I3) shows its rules
 	 * summary, and Edit Smart Rules opens the builder, which saves as it goes.
 	 * Recommendations and Activity History open as dialogs; Add New Item, Add
-	 * Recommendation and Export are the Django pages.
+	 * Recommendation and Export are the Django pages. Another user's public list
+	 * opens view-only (P4-O4b): its owner, Recommend Item and Export, no editing.
 	 */
 	let { data }: PageProps = $props();
 	const screen = $derived(data.page);
@@ -207,6 +208,7 @@
 				{#if list.completion_percent !== null && list.completion_percent !== undefined}
 					· <span title={ld.completedOf(list.completed_count, list.items_count)}>{ld.complete(list.completion_percent)}</span>
 				{/if}
+				{#if list.owner}· <a class="ct-list-page__owner" href={list.owner_url} data-sveltekit-reload>{list.owner}</a>{/if}
 			</p>
 			<div class="ct-list-page__chips">
 				{#if screen.smart}<span class="ct-chip is-static">{ld.smartList}</span>{/if}
@@ -233,35 +235,46 @@
 			{#if list.description}<p class="ct-list-page__description">{list.description}</p>{/if}
 		</div>
 		<div class="ct-lists-split">
-			{#if screen.smart}
+			{#if !list.can_edit}
+				<!-- Another user's list (P4-O4b): what Django offers a viewer. -->
+				{#if list.can_recommend}
+					<a class="ct-lists-button is-primary" href={detailHref(screen.urls!.recommend)} data-sveltekit-reload={reloadFor(detailHref(screen.urls!.recommend))}>{ld.recommendItem}</a>
+				{:else}
+					<a class="ct-lists-button is-primary" href={screen.urls!.export} data-sveltekit-reload>{ld.exportCsv}</a>
+				{/if}
+			{:else if screen.smart}
 				<button type="button" class="ct-lists-button is-primary" aria-pressed={editingRules} onclick={() => (editingRules = !editingRules)}>
 					{editingRules ? ld.doneEditing : ld.editRules}
 				</button>
 			{:else}
 				<a class="ct-lists-button is-primary" href={detailHref(screen.urls!.add_item)} data-sveltekit-reload={reloadFor(detailHref(screen.urls!.add_item))}>{ld.addItem}</a>
 			{/if}
+			{#if list.can_edit || list.can_recommend}
 			<details class="ct-lists-menu" bind:this={actionsMenu}>
 				<summary class="ct-lists-button is-primary is-icon" aria-label={ld.moreActions} title={ld.moreActions}>
 					<ChevronDown class="size-4" aria-hidden="true" />
 				</summary>
 				<div class="ct-lists-menu__panel">
-					{#if !screen.smart}<a href={detailHref(screen.urls!.add_item)} data-sveltekit-reload={reloadFor(detailHref(screen.urls!.add_item))}>{ld.addItem}</a>{/if}
+					{#if list.can_edit && !screen.smart}<a href={detailHref(screen.urls!.add_item)} data-sveltekit-reload={reloadFor(detailHref(screen.urls!.add_item))}>{ld.addItem}</a>{/if}
 					{#if list.can_recommend}<a href={detailHref(screen.urls!.recommend)} data-sveltekit-reload={reloadFor(detailHref(screen.urls!.recommend))}>{ld.addRecommendation}</a>{/if}
-					<button
-						type="button"
-						onclick={() => {
-							if (actionsMenu) actionsMenu.open = false;
-							formLoaded = true;
-							formOpen = true;
-						}}>{ld.editList}</button
-					>
-					<button type="button" onclick={() => openDialog('activity')}>{ld.activity}</button>
-					{#if list.can_recommend && list.recommendation_count > 0}
-						<button type="button" onclick={() => openDialog('recommendations')}>{ld.recommendations}</button>
+					{#if list.can_edit}
+						<button
+							type="button"
+							onclick={() => {
+								if (actionsMenu) actionsMenu.open = false;
+								formLoaded = true;
+								formOpen = true;
+							}}>{ld.editList}</button
+						>
+						<button type="button" onclick={() => openDialog('activity')}>{ld.activity}</button>
+						{#if list.can_recommend && list.recommendation_count > 0}
+							<button type="button" onclick={() => openDialog('recommendations')}>{ld.recommendations}</button>
+						{/if}
 					{/if}
 					<a href={screen.urls!.export} data-sveltekit-reload>{ld.exportCsv}</a>
 				</div>
 			</details>
+			{/if}
 		</div>
 	</header>
 
@@ -416,7 +429,7 @@
 	{:else}
 		<section class="ct-lists-empty">
 			<h2>{ld.empty}</h2>
-			{#if !screen.smart}<a class="ct-lists-button is-primary" href={detailHref(screen.urls!.add_item)} data-sveltekit-reload={reloadFor(detailHref(screen.urls!.add_item))}>{ld.addItem}</a>{/if}
+			{#if list.can_edit && !screen.smart}<a class="ct-lists-button is-primary" href={detailHref(screen.urls!.add_item)} data-sveltekit-reload={reloadFor(detailHref(screen.urls!.add_item))}>{ld.addItem}</a>{/if}
 		</section>
 	{/if}
 </main>

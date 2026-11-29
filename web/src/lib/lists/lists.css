@@ -581,3 +581,8 @@
 	color: var(--color-text-muted);
 	font-weight: 400;
 }
+
+/* A viewer's header names the list's owner (P4-O4b). */
+.ct-list-page__owner {
+	color: var(--color-link);
+}

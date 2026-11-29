@@ -1020,30 +1020,33 @@ P4-O, leftover pages:
       The web list form suggests them as you type (a datalist, as its tags);
       picking one adds it at once. The form still sends usernames, so a typed
       name works as before.
-- [ ] O4b: lists the user can only view. Findings (2026-11-29), to start from:
-      - Who: private lists are visible only to the owner and collaborators,
-        and collaborators can edit, so view-only means another user's public
-        list (`is_public_view` in `build_list_detail_context`). Signed-out
-        visitors and `share-view` stay Django.
-      - Whose data: Django draws a viewer's cards from the owner's tracking
-        (`media_user = custom_list.owner`), and the owner's notes only when
-        `include_notes` (`show_public_notes`). `list_detail_screen._card`
-        reuses the Library card (`request.user` track targets with entry ids,
-        `_build_collection_platforms_by_item_id(request.user, ...)`); for a
-        viewer, read the owner's data as Django does, send no instance ids
-        (they are the owner's rows), and drop `bulk`, `ordering`, the edit,
-        delete, reorder and columns URLs from the payload, not only the UI.
-      - What Django shows a viewer (`list_detail.html`, the `{% if can_edit %}`
-        blocks are the checklist): no Add Item, bulk select, reorder, Edit or
-        Delete, no empty-state "Start adding"; the header offers Recommend
-        Item or View Recommendations (when `can_recommend`; the web
-        `/recommend` page exists since M3c), View Activity History and Export
-        as CSV, else Export as CSV and the type breakdown.
-      - Budget: the List page is at 113.6 of 115 kB, so gate existing markup
-        on a `can_edit` flag rather than adding components.
-      - Tests: a second user owning a public list, a private list (404) and
-        one shared as collaborator (editable); page 2 as a viewer; compare
-        the hidden fields with the Django context.
+- [x] O4b (2026-11-29): lists the user can only view. Another user's public
+      list now opens on the web, view-only, as Django draws it for a signed-in
+      viewer (`is_public_view`). Private lists of others stay 404; signed-out
+      visitors and `share-view` stay Django.
+      - Data: the cards read the owner's tracking (`media_user`), the table's
+        Notes cells follow `show_public_notes` (owner's notes only with
+        `include_notes`), and the payload carries no owner row ids
+        (`track.instance_id` null) and no next-episode link (it is worked out
+        from the owner's progress).
+      - Payload: `list.can_edit`, `list.owner`, `list.owner_url`; `bulk` null,
+        `ordering` false; `add_item`, `reorder`, `edit_form`, `edit`,
+        `delete`, `activity` and `recommendations` blank (Activity and
+        Recommendations 404 for non-editors although Django's menu links
+        them). `columns` stays: the column menu saves the viewer's own
+        preference (`user_can_view`). A smart list sends its rules summary
+        only (no saved rules, builder options or save URL).
+      - Card titles link to Django's public detail view
+        (`?public_view=1&public_list=<ref>`), as the Django card does; the web
+        detail regex does not match that query.
+      - Web: the header names the owner; the primary button is Recommend Item
+        (when recommendations are on) or Export as CSV; the menu holds
+        Recommend and Export; no Add Item, Edit List, empty-state Add, Edit
+        Smart Rules, reorder or select. List page 113.8 of 115 kB.
+      - Also fixed: table cells and sort lines came through with HTML
+        escapes (`Owner&#x27;s note`); they are unescaped now (Library too).
+      - Not done: a viewer's card has no Lists submenu (it reads the bulk
+        data's lists, which a viewer does not get).
 
 Staying on Django on purpose: Discover's debug panel (`?discover_debug=1`).
 

@@ -97,13 +97,103 @@ class ListPageTests(TestCase):
         self.assertTrue(screen["columns"])
         self.assertTrue(screen["cards"][0]["cells"])
 
-    def test_read_only_and_missing_lists_go_to_django(self):
-        other = get_user_model().objects.create_user(username="i2-other", password="12345")
-        theirs = CustomList.objects.create(name="Theirs", owner=other, visibility="public")
-        screen = self._page(theirs.id)
+    def test_missing_lists_go_to_django(self):
+        screen = self._page("999999")
         self.assertFalse(screen["handled"])
-        self.assertEqual(screen["django_url"], reverse("list_detail", args=[theirs.id]))
-        self.assertFalse(self._page("999999")["handled"])
+        self.assertEqual(screen["django_url"], reverse("list_detail", args=["999999"]))
+
+    def _as_viewer(self, *, include_notes=False):
+        """Make the list public with its owner's notes, and sign in as someone else (P4-O4b)."""
+        self.custom_list.visibility = "public"
+        self.custom_list.include_notes = include_notes
+        self.custom_list.save(update_fields=["visibility", "include_notes"])
+        Movie.objects.filter(user=self.user).update(notes="Owner's note")
+        viewer = get_user_model().objects.create_user(username="o4b-viewer", password="12345")
+        self.client.force_login(viewer)
+        return viewer
+
+    def test_another_users_public_list_opens_view_only(self):
+        self._as_viewer()
+        query = "?sort=custom&layout=grid"
+        page = self.client.get(reverse("list_detail", args=[self.custom_list.id]) + query)
+        screen = self._page(self.custom_list.id, query)
+
+        self.assertTrue(screen["handled"])
+        self.assertFalse(page.context["can_edit"])
+        self.assertFalse(screen["list"]["can_edit"])
+        self.assertEqual(screen["list"]["owner"], self.user.username)
+        self.assertEqual(screen["list"]["owner_url"], reverse("user_profile", args=[self.user.username]))
+        # The Django page's editor-only parts (enable_bulk_select, list_ordering_enabled).
+        self.assertFalse(page.context["enable_bulk_select"])
+        self.assertIsNone(screen["bulk"])
+        self.assertFalse(page.context["list_ordering_enabled"])
+        self.assertFalse(screen["ordering"])
+        urls = screen["urls"]
+        for key in ("add_item", "reorder", "edit_form", "edit", "delete", "activity", "recommendations"):
+            self.assertEqual(urls[key], "", key)
+        self.assertTrue(urls["export"])
+        self.assertTrue(urls["columns"])
+        self.assertEqual([card["key"] for card in screen["cards"]], [item.id for item in page.context["items"]])
+
+    def test_a_viewer_sees_the_owners_tracking_without_its_ids(self):
+        self._as_viewer()
+        screen = self._page(self.custom_list.id, "?sort=custom&layout=grid")
+        tracked = next(card for card in screen["cards"] if card["key"] == self.items[0].id)
+        self.assertEqual(tracked["status"], Status.COMPLETED.value)
+        self.assertIsNone(tracked["track"]["instance_id"])
+        self.assertEqual(tracked["next_episode_url"], "")
+        reference = self.custom_list.public_reference
+        self.assertTrue(tracked["url"].endswith(f"?public_view=1&public_list={reference}"))
+        page_two = self._page(self.custom_list.id, "?sort=custom&layout=grid&page=2")
+        self.assertEqual(len(page_two["cards"]), 4)
+        self.assertFalse(page_two["has_next"])
+
+    def test_a_viewer_sees_the_owners_notes_only_when_the_list_includes_them(self):
+        def notes(screen):
+            return [cell["text"] for card in screen["cards"] for cell in card["cells"] if cell["key"] == "notes"]
+
+        self._as_viewer(include_notes=False)
+        query = "?layout=table"
+        page = self.client.get(reverse("list_detail", args=[self.custom_list.id]) + query)
+        self.assertFalse(page.context["show_public_notes"])
+        hidden = notes(self._page(self.custom_list.id, query))
+        self.assertTrue(hidden, "the notes column is shown by default")
+        self.assertNotIn("Owner's note", hidden)
+
+        self.custom_list.include_notes = True
+        self.custom_list.save(update_fields=["include_notes"])
+        self.assertIn("Owner's note", notes(self._page(self.custom_list.id, query)))
+
+    def test_private_lists_of_others_are_not_found(self):
+        self._as_viewer()
+        self.custom_list.visibility = "private"
+        self.custom_list.save(update_fields=["visibility"])
+        response = self.client.get(reverse("api_list_page", args=[self.custom_list.id]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_a_collaborator_edits(self):
+        viewer = self._as_viewer()
+        self.custom_list.collaborators.add(viewer)
+        screen = self._page(self.custom_list.id, "?sort=custom")
+        self.assertTrue(screen["list"]["can_edit"])
+        self.assertEqual(screen["list"]["owner"], "")
+        self.assertIsNotNone(screen["bulk"])
+        self.assertTrue(screen["ordering"])
+        self.assertTrue(screen["urls"]["edit"])
+
+    def test_a_viewer_gets_a_smart_lists_summary_only(self):
+        smart = self._smart_list()
+        smart.visibility = "public"
+        smart.save(update_fields=["visibility"])
+        self._as_viewer()
+        screen = self._page(smart.id)
+        self.assertTrue(screen["handled"])
+        self.assertFalse(screen["list"]["can_edit"])
+        summary = {chip["label"]: chip["value"] for chip in screen["smart"]["summary"]}
+        self.assertEqual(summary["Rating:"], "Rated")
+        self.assertEqual(screen["smart"]["save_url"], "")
+        self.assertEqual(screen["smart"]["rules"]["status"], [])
+        self.assertEqual(screen["smart"]["lists"], [])
 
     def test_moving_an_item_keeps_the_rest_in_order(self):
         before = list(

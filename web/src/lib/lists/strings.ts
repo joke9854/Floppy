@@ -114,6 +114,7 @@ export const ld = {
 	breakdown: 'Media type breakdown',
 	addItem: 'Add New Item',
 	addRecommendation: 'Add Recommendation',
+	recommendItem: 'Recommend Item',
 	editList: 'Edit List',
 	activity: 'View Activity History',
 	recommendations: 'View Recommendations',

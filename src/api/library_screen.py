@@ -14,6 +14,7 @@ carries an Item. Both draw square cards.
 from __future__ import annotations
 
 import re
+from html import unescape
 
 from django.conf import settings
 from django.template.loader import render_to_string
@@ -77,7 +78,7 @@ def _sort_detail(request, entry, current_sort) -> str:
         {"media": entry, "current_sort": current_sort, "user": request.user},
         request=request,
     )
-    return _SPACES.sub(" ", strip_tags(html)).strip()
+    return unescape(_SPACES.sub(" ", strip_tags(html)).strip())
 
 
 def _history_url(entry) -> str:
@@ -292,9 +293,10 @@ def _shows_repeats(entry, user) -> bool:
 def _cell_text(html: str) -> dict:
     """Split a rendered cell into its value and its small note (Latest, Total...)."""
     note_match = _CELL_NOTE.search(html)
-    note = _SPACES.sub(" ", strip_tags(note_match.group(1))).strip() if note_match else ""
+    note = unescape(_SPACES.sub(" ", strip_tags(note_match.group(1))).strip()) if note_match else ""
     main = _CELL_NOTE.sub("", html) if note_match else html
-    text = _SPACES.sub(" ", strip_tags(main)).strip()
+    # strip_tags leaves the escapes ("&#x27;"); the web escapes text itself.
+    text = unescape(_SPACES.sub(" ", strip_tags(main)).strip())
     return {
         "text": None if text in _EMPTY_CELL else text,
         "note": note or None,
@@ -337,7 +339,9 @@ class _Table:
             if column.key not in _CARD_COLUMNS | _LIST_COLUMNS
         }
         self._context = Context
-        keys = {column.key for column in self.columns}
+        # A list viewer sees the owner's notes only when the list includes them.
+        self._show_notes = context.get("show_public_notes", True)
+        keys ={column.key for column in self.columns}
         self._tags = (
             _tag_names(self.user, [entry.item for entry in entries])
             if "tags" in keys and context.get("table_type", "media") == "media"
@@ -372,6 +376,7 @@ class _Table:
                             "user": self.user,
                             "media_type": self.media_type,
                             "MediaTypes": MediaTypes,
+                            "show_public_notes": self._show_notes,
                         }
                     )
                 )

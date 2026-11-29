@@ -7913,6 +7913,10 @@ export interface components {
             links: components["schemas"]["ListPageLink"][];
             can_recommend: boolean;
             recommendation_count: number;
+            can_edit: boolean;
+            /** @description Another user's list (view-only): its owner. */
+            owner: string;
+            owner_url: string;
         };
         /** @description A smart list's rules, summary and builder options. */
         ListPageSmart: {

@@ -27129,7 +27129,15 @@ components:
           type: boolean
         recommendation_count:
           type: integer
+        can_edit:
+          type: boolean
+        owner:
+          type: string
+          description: 'Another user''s list (view-only): its owner.'
+        owner_url:
+          type: string
       required:
+      - can_edit
       - can_recommend
       - collaborators_count
       - completed_count
@@ -27141,6 +27149,8 @@ components:
       - items_count
       - links
       - name
+      - owner
+      - owner_url
       - recommendation_count
       - reference
     ListPageSmart:

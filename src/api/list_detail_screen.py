@@ -7,8 +7,10 @@ adapter, so the Library's card and table builders draw them (cards in the
 grid, cells in the table). A smart list reads its page's context too and
 adds `smart`: the saved rules (every key, so the web posts them all back to
 `list_smart_rules_update`), the rules summary, and the builder's options.
-Lists the web does not draw (lists the user cannot edit, a missing list)
-answer `handled: false` with the Django page to open.
+Another user's public list opens view-only (P4-O4b), as Django draws it for
+a viewer: the owner's tracking on the cards, the owner's notes only when the
+list includes them, and no editor actions or ids. A missing list answers
+`handled: false` with the Django page to open.
 """
 
 from __future__ import annotations
@@ -129,6 +131,36 @@ def _smart(context, custom_list) -> dict:
     }
 
 
+def _summary_only(smart: dict) -> dict:
+    """Return a viewer's smart list: the rules summary, not the saved rules or the builder."""
+    from lists import smart_rules
+
+    rules = {key: [] if isinstance(default, list) else "" for key, default in smart_rules.SMART_FILTER_DEFAULTS.items()}
+    rules["media_types"] = []
+    return {
+        **smart,
+        "rules": rules,
+        "media_types": [],
+        "statuses": [],
+        "filter_options": _filter_options({}),
+        "lists": [],
+        "save_url": "",
+    }
+
+
+def _viewer_card(card: dict, reference: str) -> dict:
+    """Return a card on another user's list: no owner row ids, the public detail link."""
+    from urllib.parse import urlencode
+
+    if card.get("track"):
+        card["track"] = {**card["track"], "instance_id": None}
+    # The Django card's link for a viewer (media_card.html, public_list_reference).
+    card["url"] = f"{card['url']}?{urlencode({'public_view': 1, 'public_list': reference})}"
+    # Worked out from the owner's progress, so it is not the viewer's next episode.
+    card["next_episode_url"] = ""
+    return card
+
+
 def _unhandled(url: str) -> dict:
     return {"handled": False, "django_url": url}
 
@@ -147,8 +179,11 @@ def build_list_detail_screen(request, reference: str) -> dict:
     if isinstance(context, HttpResponseBase):
         return _unhandled(django_url)
     custom_list = context["custom_list"]
-    if not context["can_edit"]:
+    can_edit = bool(context["can_edit"])
+    if not can_edit and not context["is_public_view"]:
         return _unhandled(django_url)
+    # A viewer sees the owner's tracking, as the Django page (media_user).
+    media_user = request.user if can_edit else custom_list.owner
     is_smart = bool(custom_list.is_smart)
     breakdown = (
         _build_media_type_breakdown(custom_list)
@@ -163,12 +198,26 @@ def build_list_detail_screen(request, reference: str) -> dict:
         # The table adapts its rows already; the grid's go through the same
         # adapter so one card builder reads tracked and untracked items.
         platforms = _build_collection_platforms_by_item_id(
-            request.user, [item.id for item in page.object_list]
+            media_user, [item.id for item in page.object_list]
         )
         _adapt_list_items_for_table(page, platforms)
     entries = list(page.object_list)
     media_type = context.get("table_column_media_type") or "all"
-    table = _Table(request, {"current_sort": sort, "table_type": "list"}, entries, media_type) if layout == "table" else None
+    table_context = {
+        "current_sort": sort,
+        "table_type": "list",
+        "show_public_notes": context["show_public_notes"],
+    }
+    table = _Table(request, table_context, entries, media_type) if layout == "table" else None
+    cards = [_card(request, entry, sort, table) for entry in entries]
+    if not can_edit:
+        cards = [_viewer_card(card, custom_list.public_reference) for card in cards]
+    smart = _smart(context, custom_list) if is_smart else None
+    if smart and not can_edit:
+        smart = _summary_only(smart)
+
+    def edit_url(name, *args):
+        return reverse(name, args=args) if can_edit else ""
 
     public = custom_list.visibility == "public"
     links = []
@@ -198,6 +247,9 @@ def build_list_detail_screen(request, reference: str) -> dict:
             "links": links,
             "can_recommend": can_recommend,
             "recommendation_count": int(context.get("recommendation_count") or 0),
+            "can_edit": can_edit,
+            "owner": "" if can_edit else custom_list.owner.username,
+            "owner_url": "" if can_edit else reverse("user_profile", args=[custom_list.owner.username]),
         },
         "breakdown": [
             {
@@ -230,20 +282,22 @@ def build_list_detail_screen(request, reference: str) -> dict:
         "column_config": _column_config(context.get("column_config")),
         "default_column_config": _column_config(context.get("default_column_config")),
         "column_media_type": media_type,
-        "cards": [_card(request, entry, sort, table) for entry in entries],
+        "cards": cards,
         "bulk": _bulk(context),
-        "smart": _smart(context, custom_list) if is_smart else None,
+        "smart": smart,
+        # A viewer's are blank: Activity and Recommendations are editor-only
+        # pages too. Columns are the viewer's own (user_can_view).
         "urls": {
-            "add_item": "" if is_smart else reverse("list_add_item", args=[custom_list.id]),
+            "add_item": "" if is_smart else edit_url("list_add_item", custom_list.id),
             "recommend": reverse("recommend_item", args=[custom_list.id]) if can_recommend else "",
-            "recommendations": reverse("list_recommendations", args=[custom_list.id]),
-            "activity": reverse("list_activity", args=[custom_list.id]),
+            "recommendations": edit_url("list_recommendations", custom_list.id),
+            "activity": edit_url("list_activity", custom_list.id),
             "export": reverse("list_export_csv", args=[custom_list.public_reference]),
-            "reorder": reverse("list_reorder_item", args=[custom_list.id]),
+            "reorder": edit_url("list_reorder_item", custom_list.id),
             "columns": reverse("list_detail_columns", args=[custom_list.id]),
-            "edit_form": reverse("list_edit_form", args=[custom_list.id]),
-            "edit": reverse("list_edit"),
-            "delete": reverse("list_delete"),
+            "edit_form": edit_url("list_edit_form", custom_list.id),
+            "edit": edit_url("list_edit"),
+            "delete": edit_url("list_delete"),
             "url_template": request.build_absolute_uri(reverse("list_detail", args=["__ref__"])),
         },
     }
@@ -311,7 +365,7 @@ class ListPageSmartSerializer(serializers.Serializer):
     statuses = ListPageChoiceSerializer(many=True)
     filter_options = LibraryFilterOptionsSerializer()
     lists = ListPageChoiceSerializer(many=True)
-    save_url = serializers.CharField()
+    save_url = serializers.CharField(allow_blank=True)
 
 
 class ListPageListSerializer(serializers.Serializer):
@@ -330,6 +384,9 @@ class ListPageListSerializer(serializers.Serializer):
     links = ListPageLinkSerializer(many=True)
     can_recommend = serializers.BooleanField()
     recommendation_count = serializers.IntegerField()
+    can_edit = serializers.BooleanField()
+    owner = serializers.CharField(allow_blank=True, help_text="Another user's list (view-only): its owner.")
+    owner_url = serializers.CharField(allow_blank=True)
 
 
 class ListPageUrlsSerializer(serializers.Serializer):
@@ -337,14 +394,14 @@ class ListPageUrlsSerializer(serializers.Serializer):
 
     add_item = serializers.CharField(allow_blank=True)
     recommend = serializers.CharField(allow_blank=True)
-    recommendations = serializers.CharField()
-    activity = serializers.CharField()
+    recommendations = serializers.CharField(allow_blank=True)
+    activity = serializers.CharField(allow_blank=True)
     export = serializers.CharField()
-    reorder = serializers.CharField()
+    reorder = serializers.CharField(allow_blank=True)
     columns = serializers.CharField()
-    edit_form = serializers.CharField()
-    edit = serializers.CharField()
-    delete = serializers.CharField()
+    edit_form = serializers.CharField(allow_blank=True)
+    edit = serializers.CharField(allow_blank=True)
+    delete = serializers.CharField(allow_blank=True)
     url_template = serializers.CharField()
 
 
