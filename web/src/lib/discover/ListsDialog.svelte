@@ -1,4 +1,5 @@
 <script lang="ts">
+	import './lists-dialog.css';
 	import { djangoForm } from '#lib/csrf.ts';
 	import Dialog from '#lib/ui/LazyDialog.svelte';
 	import { dc } from './strings.ts';
@@ -117,11 +118,11 @@
 					</button>
 				</li>
 			{:else}
-				<li class="ct-lists-empty">{dc.noLists}</li>
+				<li class="ct-lists-dialog-empty">{dc.noLists}</li>
 			{/each}
 		</ul>
 	{:else if !failed}
-		<p class="ct-lists-empty" aria-live="polite">{dc.loadingLists}</p>
+		<p class="ct-lists-dialog-empty" aria-live="polite">{dc.loadingLists}</p>
 	{/if}
 	{#if failed}<p class="ct-lists-error" role="alert">{failed}</p>{/if}
 </Dialog>

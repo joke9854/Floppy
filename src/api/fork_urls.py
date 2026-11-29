@@ -192,6 +192,12 @@ urlpatterns = [
         fork_views_library.TagItemsView.as_view(),
         name="api_tag_items",
     ),
+    # The web Collection page (P4-O2).
+    re_path(
+        r"^collection/screen/?$",
+        fork_views_details.CollectionScreenView.as_view(),
+        name="api_collection_screen",
+    ),
     re_path(
         r"^collection/bulk/?$",
         fork_views_library.CollectionBulkAddView.as_view(),

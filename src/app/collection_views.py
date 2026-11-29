@@ -102,42 +102,45 @@ def _shows_for_keys(show_keys):
     ]
 
 
-@require_GET
-def collection_list(request, media_type=None):
-    """Display user's collection, filterable by type, format, and rating."""
-    effective_media_type = media_type or request.GET.get("type", "")
+def collection_list_context(user, params, media_type=None, page_number=1):
+    """Return the Collection page's entries and choices for ``user``.
+
+    ``params`` holds the page's query (type, q, sort, direction, layout and
+    the filters). The Django page and the web one (P4-O2) both draw this.
+    """
+    effective_media_type = media_type or params.get("type", "")
     if effective_media_type == "all":
         effective_media_type = ""
 
-    search_query = request.GET.get("q", "").strip()
-    sort_by = request.GET.get("sort", "collected_at")
+    search_query = params.get("q", "").strip()
+    sort_by = params.get("sort", "collected_at")
     if sort_by not in COLLECTION_SORT_FIELDS:
         sort_by = "collected_at"
-    direction = request.GET.get("direction") or (
+    direction = params.get("direction") or (
         "desc" if sort_by == "collected_at" else "asc"
     )
     if direction not in ("asc", "desc"):
         direction = "asc"
-    layout = request.GET.get("layout", "grid")
+    layout = params.get("layout", "grid")
     if layout not in ("grid", "table"):
         layout = "grid"
-    format_filter = request.GET.get("format", "")
+    format_filter = params.get("format", "")
     if format_filter == "all":
         format_filter = ""
-    resolution_filter = request.GET.get("resolution", "")
+    resolution_filter = params.get("resolution", "")
     if resolution_filter == "all":
         resolution_filter = ""
-    hdr_filter = request.GET.get("hdr", "")
+    hdr_filter = params.get("hdr", "")
     if hdr_filter == "all":
         hdr_filter = ""
-    rating_filter = request.GET.get("rating", "all")
+    rating_filter = params.get("rating", "all")
     if rating_filter not in COLLECTION_RATING_CHOICES:
         rating_filter = "all"
-    completeness_filter = request.GET.get("completeness", "all")
+    completeness_filter = params.get("completeness", "all")
     if completeness_filter not in COLLECTION_COMPLETENESS_CHOICES:
         completeness_filter = "all"
 
-    collection = helpers.get_user_collection(request.user, effective_media_type)
+    collection = helpers.get_user_collection(user, effective_media_type)
     if search_query:
         collection = collection.filter(item__title__icontains=search_query)
     if format_filter:
@@ -154,7 +157,7 @@ def collection_list(request, media_type=None):
             "item__media_type",
         ).distinct():
             item_ids_by_media_type[item_media_type].append(item_id)
-        scored_ids = _scored_item_ids(request.user, item_ids_by_media_type)
+        scored_ids = _scored_item_ids(user, item_ids_by_media_type)
         if rating_filter == "rated":
             collection = collection.filter(item_id__in=scored_ids)
         else:
@@ -168,7 +171,7 @@ def collection_list(request, media_type=None):
         )
         show_items = _shows_for_keys(show_keys)
         completeness_map = helpers.get_collection_completeness_map(
-            request.user,
+            user,
             show_items,
         )
         matching_keys = set()
@@ -201,8 +204,6 @@ def collection_list(request, media_type=None):
     collection = collection.order_by(order_field, "-id")
 
     paginator = Paginator(collection, 20)
-    page_number = int(request.GET.get("page", 1))
-
     try:
         page_obj = paginator.page(page_number)
     except EmptyPage:
@@ -219,13 +220,13 @@ def collection_list(request, media_type=None):
             (entry.item.media_id, entry.item.source) for entry in badge_entries
         }
         badge_completeness_map = helpers.get_collection_completeness_map(
-            request.user,
+            user,
             _shows_for_keys(badge_show_keys),
         )
         for entry in badge_entries:
             entry.completeness = badge_completeness_map.get(entry.item_id)
 
-    base_collection = CollectionEntry.objects.filter(user=request.user)
+    base_collection = CollectionEntry.objects.filter(user=user)
     available_media_types = set(
         base_collection.order_by()
         .values_list("item__media_type", flat=True)
@@ -259,8 +260,7 @@ def collection_list(request, media_type=None):
         if value
     )
 
-    is_fragment = helpers.is_htmx_fragment(request)
-    context = {
+    return {
         "collection_entries": page_obj,
         "media_type": effective_media_type,
         "media_types": media_types,
@@ -280,8 +280,21 @@ def collection_list(request, media_type=None):
             _TV_FAMILY_MEDIA_TYPES & available_media_types,
         ),
         "search_query": search_query,
-        "is_pagination": is_fragment and page_number > 1,
     }
+
+
+@require_GET
+def collection_list(request, media_type=None):
+    """Display user's collection, filterable by type, format, and rating."""
+    page_number = int(request.GET.get("page", 1))
+    context = collection_list_context(
+        request.user,
+        request.GET,
+        media_type,
+        page_number,
+    )
+    is_fragment = helpers.is_htmx_fragment(request)
+    context["is_pagination"] = is_fragment and page_number > 1
 
     if is_fragment:
         return render(request, "app/components/collection_items.html", context)

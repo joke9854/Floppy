@@ -1320,6 +1320,104 @@ paths:
                 $ref: '#/components/schemas/DetailError'
           description: The token does not hold the scope this operation requires.
       x-required-scope: watchlist:write
+  /api/v1/collection/screen/:
+    get:
+      operationId: getCollectionScreen
+      description: 'What the Django Collection page (`/collection/`) draws, one page
+        (20) at a time: the search (`q`), the filters (`type`, `format`, `resolution`,
+        `hdr`, `rating`, `completeness`; `all` is none), the sort and direction, the
+        layout, the menus'' choices and the entries with the partial-collection badge.
+        A too-high `page` answers the last one, as the page. Built by the Django page''s
+        own builder, so it shows what the page shows. Like the page, the read can
+        store metadata it resolves, so integration tokens cannot call it.'
+      parameters:
+      - in: query
+        name: completeness
+        schema:
+          type: string
+          enum:
+          - all
+          - full
+          - partial
+      - in: query
+        name: direction
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+      - in: query
+        name: format
+        schema:
+          type: string
+      - in: query
+        name: hdr
+        schema:
+          type: string
+      - in: query
+        name: layout
+        schema:
+          type: string
+          enum:
+          - grid
+          - table
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: rating
+        schema:
+          type: string
+          enum:
+          - all
+          - not_rated
+          - rated
+      - in: query
+        name: resolution
+        schema:
+          type: string
+      - in: query
+        name: sort
+        schema:
+          type: string
+          enum:
+          - collected_at
+          - release_date
+          - title
+      - in: query
+        name: type
+        schema:
+          type: string
+      tags:
+      - api
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CollectionScreen'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Credentials are missing, invalid, or expired.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: The token does not hold the scope this operation requires.
+      x-required-scope: none (session or account token only)
   /api/v1/collection/seasons/{season_item_id}/:
     delete:
       operationId: api_v1_collection_seasons_destroy
@@ -20531,6 +20629,214 @@ components:
       required:
       - pagination
       - results
+    CollectionScreen:
+      type: object
+      description: The Collection page, one page of entries.
+      properties:
+        q:
+          type: string
+        sort:
+          type: string
+        direction:
+          type: string
+        layout:
+          type: string
+        filters:
+          $ref: '#/components/schemas/CollectionScreenFilters'
+        filtered:
+          type: boolean
+          description: A search or filter is on (the empty state's wording).
+        page:
+          type: integer
+        has_next:
+          type: boolean
+        count:
+          type: integer
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/CollectionScreenEntry'
+        choices:
+          $ref: '#/components/schemas/CollectionScreenChoices'
+      required:
+      - choices
+      - count
+      - direction
+      - entries
+      - filtered
+      - filters
+      - has_next
+      - layout
+      - page
+      - q
+      - sort
+    CollectionScreenChoice:
+      type: object
+      description: A menu choice.
+      properties:
+        value:
+          type: string
+        label:
+          type: string
+      required:
+      - label
+      - value
+    CollectionScreenChoices:
+      type: object
+      description: What the page's filter and sort menus offer.
+      properties:
+        media_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/CollectionScreenChoice'
+        formats:
+          type: array
+          items:
+            type: string
+        resolutions:
+          type: array
+          items:
+            type: string
+        hdr:
+          type: array
+          items:
+            type: string
+        sorts:
+          type: array
+          items:
+            $ref: '#/components/schemas/CollectionScreenChoice'
+        completeness:
+          type: boolean
+          description: Whether the Completeness filter shows (a TV or anime entry
+            exists).
+      required:
+      - completeness
+      - formats
+      - hdr
+      - media_types
+      - resolutions
+      - sorts
+    CollectionScreenCompleteness:
+      type: object
+      description: A show's or season's collected episodes (the partial badge).
+      properties:
+        collected:
+          type: integer
+        total:
+          type: integer
+        is_partial:
+          type: boolean
+      required:
+      - collected
+      - is_partial
+      - total
+    CollectionScreenEntry:
+      type: object
+      description: 'A collection entry: a grid card or a table row.'
+      properties:
+        key:
+          type: integer
+          description: The collection entry id.
+        item_id:
+          type: integer
+        media_type:
+          type: string
+        type_label:
+          type: string
+        title:
+          type: string
+        url:
+          type: string
+          description: The Django page the card opens.
+        poster:
+          type: string
+        poster_srcset:
+          type: string
+        year:
+          type: integer
+          nullable: true
+        format:
+          type: string
+        resolution:
+          type: string
+        collected:
+          type: string
+          description: In the user's date format.
+        completeness:
+          allOf:
+          - $ref: '#/components/schemas/CollectionScreenCompleteness'
+          nullable: true
+        track:
+          allOf:
+          - $ref: '#/components/schemas/CollectionScreenTrack'
+          nullable: true
+        lists_url:
+          type: string
+        history_url:
+          type: string
+          description: An episode's history (Django path), else empty.
+      required:
+      - collected
+      - completeness
+      - format
+      - history_url
+      - item_id
+      - key
+      - lists_url
+      - media_type
+      - poster
+      - poster_srcset
+      - resolution
+      - title
+      - track
+      - type_label
+      - url
+      - year
+    CollectionScreenFilters:
+      type: object
+      description: The filters in effect; `all` is none.
+      properties:
+        type:
+          type: string
+        format:
+          type: string
+        resolution:
+          type: string
+        hdr:
+          type: string
+        rating:
+          type: string
+        completeness:
+          type: string
+      required:
+      - completeness
+      - format
+      - hdr
+      - rating
+      - resolution
+      - type
+    CollectionScreenTrack:
+      type: object
+      description: What the card's Track button opens (`/api/v1/track/...`).
+      properties:
+        media_type:
+          type: string
+        source:
+          type: string
+        media_id:
+          type: string
+        season_number:
+          type: integer
+          nullable: true
+        episode_number:
+          type: integer
+          nullable: true
+      required:
+      - episode_number
+      - media_id
+      - media_type
+      - season_number
+      - source
     CollectionSeasonDelete:
       type: object
       description: Number of collected episode entries removed.

@@ -353,6 +353,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/collection/screen/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description What the Django Collection page (`/collection/`) draws, one page (20) at a time: the search (`q`), the filters (`type`, `format`, `resolution`, `hdr`, `rating`, `completeness`; `all` is none), the sort and direction, the layout, the menus' choices and the entries with the partial-collection badge. A too-high `page` answers the last one, as the page. Built by the Django page's own builder, so it shows what the page shows. Like the page, the read can store metadata it resolves, so integration tokens cannot call it. */
+        get: operations["getCollectionScreen"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/collection/seasons/{season_item_id}/": {
         parameters: {
             query?: never;
@@ -5232,6 +5249,82 @@ export interface components {
         CollectionListResponse: {
             pagination: components["schemas"]["Pagination"];
             results: components["schemas"]["CollectionEntryResponse"][];
+        };
+        /** @description The Collection page, one page of entries. */
+        CollectionScreen: {
+            q: string;
+            sort: string;
+            direction: string;
+            layout: string;
+            filters: components["schemas"]["CollectionScreenFilters"];
+            /** @description A search or filter is on (the empty state's wording). */
+            filtered: boolean;
+            page: number;
+            has_next: boolean;
+            count: number;
+            entries: components["schemas"]["CollectionScreenEntry"][];
+            choices: components["schemas"]["CollectionScreenChoices"];
+        };
+        /** @description A menu choice. */
+        CollectionScreenChoice: {
+            value: string;
+            label: string;
+        };
+        /** @description What the page's filter and sort menus offer. */
+        CollectionScreenChoices: {
+            media_types: components["schemas"]["CollectionScreenChoice"][];
+            formats: string[];
+            resolutions: string[];
+            hdr: string[];
+            sorts: components["schemas"]["CollectionScreenChoice"][];
+            /** @description Whether the Completeness filter shows (a TV or anime entry exists). */
+            completeness: boolean;
+        };
+        /** @description A show's or season's collected episodes (the partial badge). */
+        CollectionScreenCompleteness: {
+            collected: number;
+            total: number;
+            is_partial: boolean;
+        };
+        /** @description A collection entry: a grid card or a table row. */
+        CollectionScreenEntry: {
+            /** @description The collection entry id. */
+            key: number;
+            item_id: number;
+            media_type: string;
+            type_label: string;
+            title: string;
+            /** @description The Django page the card opens. */
+            url: string;
+            poster: string;
+            poster_srcset: string;
+            year: number | null;
+            format: string;
+            resolution: string;
+            /** @description In the user's date format. */
+            collected: string;
+            completeness: components["schemas"]["CollectionScreenCompleteness"] | null;
+            track: components["schemas"]["CollectionScreenTrack"] | null;
+            lists_url: string;
+            /** @description An episode's history (Django path), else empty. */
+            history_url: string;
+        };
+        /** @description The filters in effect; `all` is none. */
+        CollectionScreenFilters: {
+            type: string;
+            format: string;
+            resolution: string;
+            hdr: string;
+            rating: string;
+            completeness: string;
+        };
+        /** @description What the card's Track button opens (`/api/v1/track/...`). */
+        CollectionScreenTrack: {
+            media_type: string;
+            source: string;
+            media_id: string;
+            season_number: number | null;
+            episode_number: number | null;
         };
         /** @description Number of collected episode entries removed. */
         CollectionSeasonDelete: {
@@ -13252,6 +13345,55 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+        };
+    };
+    getCollectionScreen: {
+        parameters: {
+            query?: {
+                completeness?: "all" | "full" | "partial";
+                direction?: "asc" | "desc";
+                format?: string;
+                hdr?: string;
+                layout?: "grid" | "table";
+                page?: number;
+                q?: string;
+                rating?: "all" | "not_rated" | "rated";
+                resolution?: string;
+                sort?: "collected_at" | "release_date" | "title";
+                type?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionScreen"];
+                };
+            };
+            /** @description Credentials are missing, invalid, or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            /** @description The token does not hold the scope this operation requires. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -36,7 +36,7 @@ describe('shell links', () => {
 			'/discover',
 			'/calendar',
 			'/lists',
-			'/collection/',
+			'/collection',
 			'/tags',
 			'/create',
 			'/history',

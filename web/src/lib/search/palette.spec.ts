@@ -10,6 +10,8 @@ describe('paletteHref', () => {
 		expect(paletteHref('/settings/appearance', '/next')).toBe('/next/settings/appearance');
 		expect(paletteHref('/create', '/next')).toBe('/next/create');
 		expect(paletteHref('/tags', '/next')).toBe('/next/tags');
+		expect(paletteHref('/collection/', '/next')).toBe('/next/collection/');
+		expect(paletteHref('/collection/?type=movie', '/next')).toBe('/next/collection/?type=movie');
 		expect(paletteHref('/tags?sort=count', '/next')).toBe('/next/tags?sort=count');
 		expect(paletteHref('/details/tmdb/movie/238/the-godfather', '/next')).toBe(
 			'/next/details/tmdb/movie/238/the-godfather'
@@ -17,7 +19,9 @@ describe('paletteHref', () => {
 	});
 
 	it('keeps Django pages without a web screen', () => {
-		expect(paletteHref('/collection/', '/next')).toBe('/collection/');
+		expect(paletteHref('/collection/add/', '/next')).toBe('/collection/add/');
+		expect(paletteHref('/collection/12/update/', '/next')).toBe('/collection/12/update/');
+		expect(paletteHref('/collection/movie/', '/next')).toBe('/collection/movie/');
 	});
 });
 

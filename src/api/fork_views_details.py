@@ -23,6 +23,7 @@ from app.models import MediaTypes
 from app.providers import credentials
 
 from .calendar_screen import CalendarScreenSerializer, build_calendar_screen
+from .collection_screen import CollectionScreenSerializer, build_collection_screen
 from .contract_serializers import DetailErrorSerializer
 from .create_screen import (
     PARENT_KINDS,
@@ -1033,3 +1034,45 @@ class TagsScreenView(drf_views.APIView):
         """Return the user's tags, sorted by name or by use."""
         data = build_tags_screen(request.user, request.query_params.get("sort", "name"))
         return Response(TagsScreenSerializer(data).data, status=HTTP.OK)
+
+
+class CollectionScreenView(drf_views.APIView):
+    """The Collection page for the web app (v2 P4-O2)."""
+
+    @extend_schema(
+        operation_id="getCollectionScreen",
+        description=(
+            "What the Django Collection page (`/collection/`) draws, one page "
+            "(20) at a time: the search (`q`), the filters (`type`, `format`, "
+            "`resolution`, `hdr`, `rating`, `completeness`; `all` is none), "
+            "the sort and direction, the layout, the menus' choices and the "
+            "entries with the partial-collection badge. A too-high `page` "
+            "answers the last one, as the page." + _NOTE
+        ),
+        parameters=[
+            OpenApiParameter("q", str, required=False),
+            OpenApiParameter("type", str, required=False),
+            OpenApiParameter("format", str, required=False),
+            OpenApiParameter("resolution", str, required=False),
+            OpenApiParameter("hdr", str, required=False),
+            OpenApiParameter("rating", str, enum=["all", "rated", "not_rated"], required=False),
+            OpenApiParameter(
+                "completeness", str, enum=["all", "partial", "full"], required=False
+            ),
+            OpenApiParameter(
+                "sort", str, enum=["collected_at", "title", "release_date"], required=False
+            ),
+            OpenApiParameter("direction", str, enum=["asc", "desc"], required=False),
+            OpenApiParameter("layout", str, enum=["grid", "table"], required=False),
+            OpenApiParameter("page", int, required=False),
+        ],
+        responses={200: CollectionScreenSerializer},
+    )
+    def get(self, request):
+        """Return one page of the user's collection."""
+        try:
+            page = max(int(request.query_params.get("page", 1)), 1)
+        except ValueError:
+            page = 1
+        data = build_collection_screen(request.user, request.query_params, page)
+        return Response(CollectionScreenSerializer(data).data, status=HTTP.OK)
