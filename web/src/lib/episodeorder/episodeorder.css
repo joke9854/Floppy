@@ -1,0 +1,143 @@
+/* Episode ordering (P4-P1), as the Django page (app/episode_ordering.html). */
+.ct-order {
+	display: grid;
+	gap: 24px;
+	max-width: 56rem;
+	margin-inline: auto;
+}
+
+.ct-order__show {
+	margin-top: 8px;
+	font-size: 18px;
+}
+
+.ct-order__show a {
+	color: var(--color-link);
+}
+
+.ct-order__muted {
+	color: var(--color-muted);
+}
+
+.ct-order__alert {
+	padding: 16px;
+	border: 1px solid var(--color-border);
+	border-radius: 12px;
+}
+
+.ct-order__notice {
+	color: var(--color-success, var(--color-text));
+}
+
+.ct-order__choices {
+	display: grid;
+	gap: 12px;
+}
+
+.ct-order__choice,
+.ct-order__box {
+	padding: 16px;
+	border: 1px solid var(--color-border);
+	border-radius: 12px;
+	background-color: var(--color-surface);
+}
+
+.ct-order__choice {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.ct-order__button {
+	flex-shrink: 0;
+	padding: 8px 16px;
+	border: 1px solid var(--color-border);
+	border-radius: 12px;
+	cursor: pointer;
+	font-weight: 500;
+}
+
+.ct-order__button:hover {
+	background-color: var(--color-surface-strong);
+}
+
+.ct-order__button--primary {
+	border-color: transparent;
+	background-color: oklch(0.511 0.262 276.966);
+	color: #fff;
+	font-weight: 600;
+}
+
+.ct-order__button--primary:hover {
+	background-color: oklch(0.457 0.24 277.023);
+}
+
+.ct-order__button:disabled {
+	opacity: 0.6;
+	cursor: default;
+}
+
+.ct-order__heading {
+	font-size: 20px;
+	font-weight: 600;
+}
+
+.ct-order__episodes {
+	display: grid;
+	gap: 8px;
+	margin-top: 16px;
+	padding-left: 24px;
+	list-style: decimal;
+}
+
+.ct-order__box summary {
+	cursor: pointer;
+}
+
+.ct-order__watch {
+	display: grid;
+	gap: 12px;
+}
+
+.ct-order__watch legend {
+	padding-inline: 8px;
+	font-weight: 600;
+}
+
+.ct-order__watch label {
+	color: var(--color-text-secondary);
+	font-size: 14px;
+}
+
+.ct-order__watch select {
+	width: 100%;
+	padding: 8px;
+	border: 1px solid #4b5563;
+	border-radius: 12px;
+	background-color: var(--color-surface-strong);
+	color: var(--color-text);
+	color-scheme: dark;
+	font-size: 15px;
+}
+
+.ct-order__watch select:focus {
+	outline: none;
+	box-shadow: 0 0 0 2px var(--color-accent);
+}
+
+.ct-order__check {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.ct-order__check input {
+	accent-color: var(--color-accent);
+}
+
+.ct-order__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+}

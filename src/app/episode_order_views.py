@@ -4,9 +4,11 @@ import requests
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
+from app.helpers import wants_json
 from app.models import TV, Item
 from app.models.episode_order import EpisodeOrder
 from app.providers import credentials, episode_orders, services
@@ -93,13 +95,37 @@ def _preview_context(order, preview):
     }
 
 
+def _preview_json(context):
+    """Return the preview as the web page reads it (P4-P1): the form's own rows."""
+    return {
+        "order": {"id": context["order"].pk, "label": context["order"].label},
+        "token": context["preview"]["token"],
+        "episodes": [
+            {field: episode[field] for field in
+             ("provider_episode_id", "season_number", "episode_number", "title")}
+            for episode in context["episodes"]
+        ],
+        "watches": [
+            {**{field: watch[field] for field in
+                ("id", "title", "start_date", "end_date", "score", "status", "notes")},
+             "proposed": watch["proposed"]}
+            for watch in context["watches"]
+        ],
+    }
+
+
 @login_required
 @require_http_methods(["GET", "POST"])
 def episode_ordering_settings(request, tv_id):
-    """Preview and apply episode ordering without changing another user's items."""
+    """Preview and apply episode ordering without changing another user's items.
+
+    The web page (P4-P1) posts the same form with `Accept: application/json`
+    and reads `{saved, preview}`, `{saved, message}` or `{saved: false, error}`.
+    """
     tv = owned_tv(request.user, tv_id)
     context = {"tv": tv}
     status = 200
+    as_json = request.method == "POST" and wants_json(request)
     if request.method == "POST":
         try:
             if request.POST.get("action") == "apply":
@@ -109,17 +135,23 @@ def episode_ordering_settings(request, tv_id):
                     tv, order, token=request.POST.get("token", ""),
                     resolutions=_form_resolutions(request.POST, preview),
                 )
+                if as_json:
+                    return JsonResponse({"saved": True, "message": "Episode ordering updated."})
                 messages.success(request, "Episode ordering updated.")
                 return redirect("episode_ordering_settings", tv_id=tv.pk)
             order = selected_order(
                 tv, request.user, request.POST.get("provider"), request.POST.get("key"),
             )
             context.update(_preview_context(order, episode_ordering.preview_change(tv, order)))
+            if as_json:
+                return JsonResponse({"saved": True, "preview": _preview_json(context)})
         except (ValueError, ValidationError) as error:
             context["error"] = str(error)
             status = 400
         except (services.ProviderAPIError, requests.RequestException, KeyError):
             context["error"] = "Provider data is unavailable. Your current ordering has been preserved."
             status = 503
+        if as_json:
+            return JsonResponse({"saved": False, "error": context["error"]}, status=status)
     context["orders"], context["provider_errors"] = available_orders(tv, request.user)
     return render(request, "app/episode_ordering.html", context, status=status)

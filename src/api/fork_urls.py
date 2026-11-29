@@ -218,6 +218,12 @@ urlpatterns = [
         fork_views_details.ListPageView.as_view(),
         name="api_list_page",
     ),
+    # A tracked show's Episode ordering page (P4-P1).
+    re_path(
+        r"^tv/(?P<tv_id>\d+)/episode-ordering/screen/?$",
+        fork_views_details.EpisodeOrderingScreenView.as_view(),
+        name="api_episode_ordering_screen",
+    ),
     # The web list form's collaborator search (P4-O4).
     re_path(
         r"^lists/collaborators/search/?$",

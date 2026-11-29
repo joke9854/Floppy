@@ -1063,7 +1063,7 @@ drawn by Django:
 
 | Page | Route | Reached from | Note |
 | --- | --- | --- | --- |
-| Episode ordering | `tv/<id>/episode-ordering/` | web show page (link added 2026-11-29) | The v2 hero had lost the link. |
+| Episode ordering | `tv/<id>/episode-ordering/` | web show page (link added 2026-11-29) | Web page since P4-P1. |
 | Match fix | `matches/<item_id>/` | web Settings > Integrations | |
 | User profile | `user/<username>` | web Lists index, a viewed list's owner | Also the public profile. |
 | Podcast show (by id) | `podcast/show/<id>/` | Statistics, only for a show with no Pocket Casts uuid | The web podcast page is used when there is one. |
@@ -1076,3 +1076,22 @@ drawn by Django:
 
 And Django still serves `/`: the web lives under `/next/` until P5 (cutover).
 Before P5 the pages above need a web screen or a decision to keep them.
+
+## P4-P: the last Django pages (agreed 2026-11-30)
+
+Each page above gets a web screen, or goes on a short kept list. In order:
+
+| Slice | Page | Web screen | Status |
+| --- | --- | --- | --- |
+| P4-P1 | Episode ordering | `/next/tv/<id>/episode-ordering`: the orders, a preview with each viewing's destination, combine and archive choices, and Apply. The choices come from `GET /api/v1/tv/<id>/episode-ordering/screen/`; Preview and Apply post the Django form, which answers JSON for `Accept: application/json`. The show page's link opens it. | Built 2026-11-30 |
+| P4-P2 | Integrations match fix | A web page under Settings > Integrations. | Planned |
+| P4-P3 | User profile | A read-only web profile (name, public lists). Follows and comments wait for the social phase. | Planned |
+| P4-P4 | Public lists, signed out | The O4b view-only list page, open to signed-out visitors for public lists. | Planned |
+| P4-P5 | Sign-up, password reset, email confirmation, inactive account | Web pages on allauth's headless API, like `/login`. The social providers' callbacks stay Django endpoints. | Planned |
+| P4-P6 | First-run setup | A web page. | Planned |
+| P4-P7 | Podcast show by id | The web podcast page takes the id as a fallback. | Planned |
+
+Kept on Django, on a plain layout with no app nav (the app nav links to
+pages P5 removes): the OAuth device sign-in pages (CineTrack signs in
+through them), the Stremio add-on configure page, Discover debug and
+`/admin/`. P5 then reads "Django templates removed except the kept list".

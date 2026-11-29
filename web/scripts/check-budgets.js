@@ -122,6 +122,15 @@ const PAGES = [
 		budgetKb: 115
 	},
 	{
+		name: 'Episode ordering with the shell',
+		routes: [
+			'src/routes/+layout.svelte',
+			'src/routes/(app)/+layout.svelte',
+			'src/routes/(app)/tv/[id]/episode-ordering/+page.svelte'
+		],
+		budgetKb: 115
+	},
+	{
 		name: 'Tags with the shell',
 		routes: ['src/routes/+layout.svelte', 'src/routes/(app)/+layout.svelte', 'src/routes/(app)/tags/+page.svelte'],
 		budgetKb: 115

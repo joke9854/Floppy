@@ -3870,6 +3870,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tv/{tv_id}/episode-ordering/screen/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The Django Episode ordering page for the user's tracked show `tv_id`: the active order and the orders its providers offer (asked of TMDB and TVDB, as the page does). A show outside the user's library is a 404. Previews and applies post `form_url`, which answers JSON for `Accept: application/json`. Built by the Django page's own builder, so it shows what the page shows. Like the page, the read can store metadata it resolves, so integration tokens cannot call it. */
+        get: operations["getEpisodeOrderingScreen"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/user/account/": {
         parameters: {
             query?: never;
@@ -6201,6 +6218,13 @@ export interface components {
             resolutions?: components["schemas"]["EpisodeOrderResolution"][];
         };
         EpisodeOrderChangeResponse: components["schemas"]["EpisodeOrderPreview"] | components["schemas"]["EpisodeOrderApplied"];
+        /** @description An order a provider has for the series. */
+        EpisodeOrderChoice: {
+            /** @description tmdb or tvdb. */
+            provider: string;
+            key: string;
+            label: string;
+        };
         /** @description Available orders and the one currently applied. */
         EpisodeOrderList: {
             active: number | null;
@@ -6245,6 +6269,19 @@ export interface components {
             notes: string;
             dropped: boolean;
             status: string;
+        };
+        /** @description The Episode ordering page before a preview. */
+        EpisodeOrderingScreen: {
+            tv_id: number;
+            title: string;
+            /** @description The show's page. */
+            show_url: string;
+            /** @description The active order's label, or 'Original numbering'. */
+            current_order: string;
+            orders: components["schemas"]["EpisodeOrderChoice"][];
+            provider_errors: string[];
+            /** @description The Django form. Post `provider` and `key` for a preview, or `action=apply` with `order_id`, `token` and the per-viewing fields. */
+            form_url: string;
         };
         /** @description The episode's score after the change. */
         EpisodeScore: {
@@ -28140,6 +28177,45 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+        };
+    };
+    getEpisodeOrderingScreen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tv_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EpisodeOrderingScreen"];
+                };
+            };
+            /** @description Credentials are missing, invalid, or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            /** @description The token does not hold the scope this operation requires. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

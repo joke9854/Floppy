@@ -55,6 +55,10 @@ from .details_screen import (
     build_detail_screen,
 )
 from .discover_screen import DiscoverScreenSerializer, build_discover_screen
+from .episode_ordering_screen import (
+    EpisodeOrderingScreenSerializer,
+    build_episode_ordering_screen,
+)
 from .episode_screen import EpisodeScreenSerializer, build_episode_screen
 from .history_screen import HistoryScreenSerializer, build_history_screen
 from .list_add_screen import MODES as LIST_SEARCH_MODES
@@ -567,6 +571,26 @@ class ListPageView(drf_views.APIView):
         """Return the list page."""
         data = build_list_detail_screen(request._request, reference)
         return Response(ListPageSerializer(data).data, status=HTTP.OK)
+
+
+class EpisodeOrderingScreenView(drf_views.APIView):
+    """A tracked show's Episode ordering page for the web app (v2 P4-P1)."""
+
+    @extend_schema(
+        operation_id="getEpisodeOrderingScreen",
+        description=(
+            "The Django Episode ordering page for the user's tracked show `tv_id`: "
+            "the active order and the orders its providers offer (asked of "
+            "TMDB and TVDB, as the page does). A show outside the user's "
+            "library is a 404. Previews and applies post `form_url`, which "
+            "answers JSON for `Accept: application/json`." + _NOTE
+        ),
+        responses={200: EpisodeOrderingScreenSerializer},
+    )
+    def get(self, request, tv_id):
+        """Return the Episode ordering page."""
+        data = build_episode_ordering_screen(request._request, int(tv_id))
+        return Response(EpisodeOrderingScreenSerializer(data).data, status=HTTP.OK)
 
 
 class SettingsScreenView(drf_views.APIView):

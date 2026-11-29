@@ -23,7 +23,7 @@
 	import { csrfToken } from '#lib/csrf.ts';
 	import { markWatched, type CheckOutcome, type Click } from '#lib/home/check.ts';
 	import { fadeIn } from '#lib/media/fade.ts';
-	import { libraryHref } from '#lib/shell/nav.ts';
+	import { detailHref, libraryHref } from '#lib/shell/nav.ts';
 	import { t } from '#lib/strings.ts';
 	import { dt } from '#lib/details/strings.ts';
 	import { openTrack } from '#lib/track/open.svelte.ts';
@@ -363,7 +363,7 @@
 					{#if shell.meta.seasons}<span>{dt.seasonsCount(shell.meta.seasons)}</span>{/if}
 					{#if shell.episode_ordering_url}
 						<span>
-							<a class="ct-meta-link" href={shell.episode_ordering_url} data-sveltekit-reload>{dt.episodeOrdering}</a>
+							<a class="ct-meta-link" href={detailHref(shell.episode_ordering_url)}>{dt.episodeOrdering}</a>
 						</span>
 					{/if}
 					{#snippet line(text: string)}

@@ -17222,6 +17222,48 @@ paths:
                 $ref: '#/components/schemas/DetailError'
           description: The token does not hold the scope this operation requires.
       x-required-scope: watchlist:write
+  /api/v1/tv/{tv_id}/episode-ordering/screen/:
+    get:
+      operationId: getEpisodeOrderingScreen
+      description: 'The Django Episode ordering page for the user''s tracked show
+        `tv_id`: the active order and the orders its providers offer (asked of TMDB
+        and TVDB, as the page does). A show outside the user''s library is a 404.
+        Previews and applies post `form_url`, which answers JSON for `Accept: application/json`.
+        Built by the Django page''s own builder, so it shows what the page shows.
+        Like the page, the read can store metadata it resolves, so integration tokens
+        cannot call it.'
+      parameters:
+      - in: path
+        name: tv_id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - api
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EpisodeOrderingScreen'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Credentials are missing, invalid, or expired.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: The token does not hold the scope this operation requires.
+      x-required-scope: none (session or account token only)
   /api/v1/user/account/:
     get:
       operationId: getAccount
@@ -23190,6 +23232,21 @@ components:
       oneOf:
       - $ref: '#/components/schemas/EpisodeOrderPreview'
       - $ref: '#/components/schemas/EpisodeOrderApplied'
+    EpisodeOrderChoice:
+      type: object
+      description: An order a provider has for the series.
+      properties:
+        provider:
+          type: string
+          description: tmdb or tvdb.
+        key:
+          type: string
+        label:
+          type: string
+      required:
+      - key
+      - label
+      - provider
     EpisodeOrderList:
       type: object
       description: Available orders and the one currently applied.
@@ -23314,6 +23371,40 @@ components:
       - start_date
       - status
       - watch_operation_id
+    EpisodeOrderingScreen:
+      type: object
+      description: The Episode ordering page before a preview.
+      properties:
+        tv_id:
+          type: integer
+        title:
+          type: string
+        show_url:
+          type: string
+          description: The show's page.
+        current_order:
+          type: string
+          description: The active order's label, or 'Original numbering'.
+        orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/EpisodeOrderChoice'
+        provider_errors:
+          type: array
+          items:
+            type: string
+        form_url:
+          type: string
+          description: The Django form. Post `provider` and `key` for a preview, or
+            `action=apply` with `order_id`, `token` and the per-viewing fields.
+      required:
+      - current_order
+      - form_url
+      - orders
+      - provider_errors
+      - show_url
+      - title
+      - tv_id
     EpisodeScore:
       type: object
       description: The episode's score after the change.
