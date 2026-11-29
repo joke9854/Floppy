@@ -1,0 +1,5 @@
+# Formatting-only commits: git blame --ignore-revs-file .git-blame-ignore-revs
+# (or git config blame.ignoreRevsFile .git-blame-ignore-revs)
+
+# Web: add prettier and format the web code with it
+2faa45818d35041b6da5b33ea383eafd9a0f281b
