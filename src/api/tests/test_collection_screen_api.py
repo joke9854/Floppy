@@ -86,7 +86,9 @@ class CollectionScreenTests(TestCase):
         self.assertTrue(movie["collected"])
         self.assertEqual(movie["track"]["media_type"], "movie")
         self.assertIn("lists_modal", movie["lists_url"])
-        self.assertEqual(movie["history_url"], "")
+        self.assertEqual(
+            movie["history_url"], "/history?media_type=movie&media_id=603&source=tmdb"
+        )
         choices = data["choices"]
         self.assertEqual(
             {choice["value"] for choice in choices["media_types"]},
@@ -113,7 +115,8 @@ class CollectionScreenTests(TestCase):
         self.assertEqual(episode["track"]["season_number"], 1)
         self.assertEqual(episode["track"]["episode_number"], 1)
         self.assertIn("media_type=tv", episode["history_url"])
-        self.assertIn("episode_number=1", episode["history_url"])
+        self.assertIn("season_number=1", episode["history_url"])
+        self.assertNotIn("episode_number", episode["history_url"])
 
     def test_filters_search_and_sort(self):
         data = self.client.get(URL, {"type": "movie"}).json()

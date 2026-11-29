@@ -997,8 +997,8 @@ P4-O, leftover pages:
       the search, the type, format, resolution, HDR, rating and completeness
       filters, the sort and its direction, grid or table, 20 entries a page
       loaded as the page scrolls, the partial-collection badge, both empty
-      states. A card opens the web Track dialog and the Lists dialog, and an
-      episode card its history, as the page's card. The page edits nothing
+      states. A card opens the web Track dialog ("Add to tracker", "Mark watched" on
+      an episode), the Lists dialog and its history, as the page's card. The page edits nothing
       itself, as Django's; the collection modal and custom collection fields
       stay on the detail pages. Phones get one sideways-scrolling row of menus.
       `/collection/<media_type>/` and the action URLs stay Django. The Lists

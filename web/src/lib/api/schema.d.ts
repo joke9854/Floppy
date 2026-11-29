@@ -5306,7 +5306,7 @@ export interface components {
             completeness: components["schemas"]["CollectionScreenCompleteness"] | null;
             track: components["schemas"]["CollectionScreenTrack"] | null;
             lists_url: string;
-            /** @description An episode's history (Django path), else empty. */
+            /** @description The card's history (Django path). */
             history_url: string;
         };
         /** @description The filters in effect; `all` is none. */

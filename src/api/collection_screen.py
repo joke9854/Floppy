@@ -23,8 +23,6 @@ from app.models import MediaTypes
 from app.templatetags import app_tags
 from users.templatetags.user_tags import user_date_format
 
-FILTER_KEYS = ("type", "format", "resolution", "hdr", "rating", "completeness")
-
 
 def _poster(item) -> tuple[str, str]:
     image = app_tags.ct_poster(item) or settings.IMG_NONE
@@ -52,16 +50,23 @@ def _track(item) -> dict | None:
 
 
 def _history(item) -> str:
-    """Return an episode card's history link, as the page's (`history?...`)."""
-    if item.media_type != MediaTypes.EPISODE.value:
-        return ""
-    query = {
-        "media_type": MediaTypes.TV.value,
-        "media_id": item.media_id,
-        "source": item.source,
-        "season_number": item.season_number,
-        "episode_number": item.episode_number,
-    }
+    """Return the card's history link, as the page's (`history?...`)."""
+    if item.media_type in (MediaTypes.SEASON.value, MediaTypes.EPISODE.value):
+        query = {
+            "media_type": MediaTypes.TV.value,
+            "media_id": item.media_id,
+            "source": item.source,
+        }
+        if item.season_number:
+            query["season_number"] = item.season_number
+    else:
+        query = {
+            "media_type": item.media_type,
+            "media_id": item.media_id,
+            "source": item.source,
+        }
+        if item.media_type in (MediaTypes.GAME.value, MediaTypes.BOARDGAME.value):
+            query["logging_style"] = "sessions"
     return f"/history?{urlencode(query)}"
 
 
@@ -206,7 +211,7 @@ class CollectionScreenEntrySerializer(serializers.Serializer):
     track = CollectionScreenTrackSerializer(allow_null=True)
     lists_url = serializers.CharField(allow_blank=True)
     history_url = serializers.CharField(
-        allow_blank=True, help_text="An episode's history (Django path), else empty."
+        allow_blank=True, help_text="The card's history (Django path)."
     )
 
 

@@ -11,13 +11,15 @@
 	/**
 	 * A Collection card, as the page's (media_card.html with no tracked
 	 * media): the poster with the partial-collection badge, the title and
-	 * year, and the card's actions over the poster (Edit tracking, Add to
-	 * custom lists, and an episode's history): on hover or focus with a
+	 * year, and the card's actions over the poster (Add to tracker, Add to
+	 * custom lists, the history): on hover or focus with a
 	 * mouse, always on touch screens.
 	 */
 	let { entry, onlists }: { entry: CollectionEntry; onlists: (url: string) => void } = $props();
 
 	const square = $derived(entry.media_type === 'music' || entry.media_type === 'podcast');
+	// The page's card: Mark watched on an episode, Add to tracker otherwise.
+	const trackLabel = $derived(entry.media_type === 'episode' ? co.markWatched : co.track);
 	const partial = $derived(entry.completeness?.is_partial ? entry.completeness : null);
 
 	function track() {
@@ -60,7 +62,7 @@
 	</a>
 	<div class="ct-collection-card__actions">
 		{#if entry.track}
-			<button type="button" class="ct-collection-card__action" title={co.track} aria-label="{co.track}: {entry.title}" onclick={track}>
+			<button type="button" class="ct-collection-card__action" title={trackLabel} aria-label="{trackLabel}: {entry.title}" onclick={track}>
 				<Pencil class="size-4" aria-hidden="true" />
 			</button>
 		{/if}

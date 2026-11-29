@@ -20774,7 +20774,7 @@ components:
           type: string
         history_url:
           type: string
-          description: An episode's history (Django path), else empty.
+          description: The card's history (Django path).
       required:
       - collected
       - completeness
