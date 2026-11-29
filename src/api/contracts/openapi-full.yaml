@@ -15669,6 +15669,46 @@ paths:
                 $ref: '#/components/schemas/DetailError'
           description: The token does not hold the scope this operation requires.
       x-required-scope: statistics:read
+  /api/v1/statistics/recap/screen/:
+    get:
+      operationId: getRecapScreen
+      description: 'What the Django Monthly recap page (`/statistics/recap`) draws:
+        the month''s total time, play counts and top five per type, from the same
+        statistics as Statistics. A bad or future `month` is the current one; `counting`
+        says the month is still being built. Built by the Django page''s own builder,
+        so it shows what the page shows. Like the page, the read can store metadata
+        it resolves, so integration tokens cannot call it.'
+      parameters:
+      - in: query
+        name: month
+        schema:
+          type: string
+        description: YYYY-MM
+      tags:
+      - api
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecapScreen'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Credentials are missing, invalid, or expired.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: The token does not hold the scope this operation requires.
+      x-required-scope: none (session or account token only)
   /api/v1/statistics/refresh/:
     post:
       operationId: api_v1_statistics_refresh_create
@@ -30475,6 +30515,97 @@ components:
       - score
       - season_number
       - votes
+    RecapScreen:
+      type: object
+      description: The Monthly recap page.
+      properties:
+        recap:
+          $ref: '#/components/schemas/RecapScreenCard'
+        counting:
+          type: boolean
+          description: The month's statistics are still being built in the background.
+        previous_month:
+          type: string
+        next_month:
+          type: string
+          nullable: true
+          description: Null for the current month.
+      required:
+      - counting
+      - next_month
+      - previous_month
+      - recap
+    RecapScreenCard:
+      type: object
+      description: The recap card.
+      properties:
+        month:
+          type: string
+          description: YYYY-MM
+        month_label:
+          type: string
+        total_time:
+          type: string
+        plays:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecapScreenPlay'
+        top:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecapScreenTop'
+      required:
+      - month
+      - month_label
+      - plays
+      - top
+      - total_time
+    RecapScreenPlay:
+      type: object
+      description: One type's play count (only types played that month).
+      properties:
+        media_type:
+          type: string
+        label:
+          type: string
+        count:
+          type: integer
+      required:
+      - count
+      - label
+      - media_type
+    RecapScreenTop:
+      type: object
+      description: A type's top five ("Top Movies").
+      properties:
+        label:
+          type: string
+          description: The type, plural (`Movies`).
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecapScreenTopEntry'
+      required:
+      - entries
+      - label
+    RecapScreenTopEntry:
+      type: object
+      description: A title in a top-five list.
+      properties:
+        title:
+          type: string
+        duration:
+          type: string
+        episodes:
+          type: integer
+          description: Episodes watched; 0 for a movie.
+        plays:
+          type: integer
+      required:
+      - duration
+      - episodes
+      - plays
+      - title
     RewatchSeason:
       type: object
       description: One season's pass.

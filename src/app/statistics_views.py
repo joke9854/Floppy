@@ -1679,12 +1679,15 @@ def _recap_top(top_played, media_type):
     ]
 
 
-@require_GET
-def statistics_recap(request):
-    """Return a one-month recap card built from the same data as Statistics."""
+def build_recap(user, month: str) -> dict:
+    """Return the one-month recap for ``user``, as the Recap page draws it.
+
+    ``month`` is "YYYY-MM"; a bad or future one is the current month. The
+    Django page and the web one (P4-O3) both draw this.
+    """
     today = timezone.localdate()
     try:
-        month_start = datetime.strptime(request.GET.get("month", ""), "%Y-%m").date()
+        month_start = datetime.strptime(month or "", "%Y-%m").date()
     except ValueError:
         month_start = today.replace(day=1)
     month_start = min(month_start, today.replace(day=1))
@@ -1692,12 +1695,12 @@ def statistics_recap(request):
 
     start = _statistics_day_boundary(month_start)
     end = _statistics_day_boundary(month_end, end_of_day=True)
-    data = statistics_cache.get_statistics_data(request.user, start, end)
+    data = statistics_cache.get_statistics_data(user, start, end)
     # Missing day caches are built in the background, never inline, so a cold
     # month says so instead of looking empty.
     counting = statistics_cache._has_missing_day_caches(
-        request.user.id,
-        statistics_cache._resolve_day_list(request.user, start, end),
+        user.id,
+        statistics_cache._resolve_day_list(user, start, end),
     )
     total_minutes = sum(_get_statistics_minutes_by_type(data).values())
     plays = [
@@ -1714,12 +1717,12 @@ def statistics_recap(request):
         "month_label": date_format(month_start, "F Y"),
         "total_time": stats._format_hours_minutes(
             total_minutes,
-            getattr(request.user, "duration_format", "hours_minutes"),
+            getattr(user, "duration_format", "hours_minutes"),
         ),
         "plays": [play for play in plays if play["count"]],
         "top": [
             {
-                "label": app_tags.media_type_readable_plural(play["media_type"]),
+                "label": str(app_tags.media_type_readable_plural(play["media_type"])),
                 "entries": entries,
             }
             for play in plays
@@ -1728,15 +1731,19 @@ def statistics_recap(request):
     }
     previous_month = month_start - relativedelta(months=1)
     next_month = month_start + relativedelta(months=1)
+    return {
+        "recap": recap,
+        "counting": counting,
+        "previous_month": previous_month.strftime("%Y-%m"),
+        "next_month": next_month.strftime("%Y-%m") if next_month <= today else None,
+    }
+
+
+@require_GET
+def statistics_recap(request):
+    """Return a one-month recap card built from the same data as Statistics."""
     return render(
         request,
         "app/statistics_recap.html",
-        {
-            "recap": recap,
-            "counting": counting,
-            "previous_month": previous_month.strftime("%Y-%m"),
-            "next_month": next_month.strftime("%Y-%m")
-            if next_month <= today
-            else None,
-        },
+        build_recap(request.user, request.GET.get("month", "")),
     )

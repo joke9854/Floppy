@@ -228,6 +228,12 @@ urlpatterns = [
         fork_views_details.StatisticsTalentView.as_view(),
         name="api_statistics_talent",
     ),
+    # The web Monthly recap page (P4-O3).
+    re_path(
+        r"^statistics/recap/screen/?$",
+        fork_views_details.RecapScreenView.as_view(),
+        name="api_recap_screen",
+    ),
     re_path(
         r"^statistics/screen/?$",
         fork_views_details.StatisticsScreenView.as_view(),

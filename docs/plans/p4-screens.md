@@ -64,7 +64,7 @@ adds a web test for its flow:
 | P4-L | Detail pages for the other types | L1 built (2026-11-28): manga, games, books, comics, board games. L3 built (2026-11-28): anime, sessions dialog, ratings graphs, studio page; P4-L done. L2 built (2026-11-28): music artist and album pages and podcast shows, with the song and podcast-episode play dialog. L3: anime (its page and episodes), the activity sessions dialog, the ratings graphs, the studio page |
 | P4-M | Search and Add New Item | In progress (2026-11-28). M1: the search page. M2: the shell's search palette. M3: Add New Item (manual create, with its parent-show and parent-season search) and Add Recommendation; the search-then-track web test |
 | P4-N | Floating sidebar | Planned (2026-11-28). The shell honours Appearance's sidebar style: Floating (the detached bar) with Expand on hover, Always expanded or Icons only; Attached stays the default |
-| P4-O | Leftover pages | Planned (2026-11-28). Tags (O1, built 2026-11-29), Collection (O2, built 2026-11-29), the Monthly recap, lists the user can only view, the collaborator search |
+| P4-O | Leftover pages | Planned (2026-11-28). Tags (O1, built 2026-11-29), Collection (O2, built 2026-11-29), the Monthly recap (O3, built 2026-11-29), lists the user can only view, the collaborator search |
 
 ### P4-A: Home
 
@@ -1001,10 +1001,18 @@ P4-O, leftover pages:
       an episode), the Lists dialog and its history, as the page's card. The page edits nothing
       itself, as Django's; the collection modal and custom collection fields
       stay on the detail pages. Phones get one sideways-scrolling row of menus.
+      Decided: episode cards read "S02 E10" where Django's show only the year.
       `/collection/<media_type>/` and the action URLs stay Django. The Lists
       dialog's styles moved out of discover.css into its own file, so it is
       styled on any page.
-- [ ] The Monthly recap (`statistics/recap`).
+- [x] O3 (2026-11-29): the Monthly recap (`statistics/recap`).
+      `GET /api/v1/statistics/recap/screen/?month=YYYY-MM` draws from
+      `build_recap`, which the Django page now shares: the month and its
+      neighbours, the total time, play counts, the top five per type and the
+      still-counting note. Save image draws the same 1080x1350 PNG as the
+      page's statisticsRecap.js (ported to `lib/statistics/recap.ts`): the
+      share sheet on phones, a download elsewhere. Statistics' Monthly recap
+      button opens it in place.
 - [ ] Lists the user can only view (shared read-only, others' public lists)
       and the collaborator search (needs a user-search endpoint).
 

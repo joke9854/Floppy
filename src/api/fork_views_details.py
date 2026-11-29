@@ -65,6 +65,7 @@ from .list_add_screen import (
 from .list_detail_screen import ListPageSerializer, build_list_detail_screen
 from .lists_screen import ListsScreenSerializer, build_lists_screen
 from .person_screen import PersonScreenSerializer, build_person_screen
+from .recap_screen import RecapScreenSerializer, build_recap_screen
 from .search_screen import (
     SearchPaletteSerializer,
     SearchScreenSerializer,
@@ -1076,3 +1077,23 @@ class CollectionScreenView(drf_views.APIView):
             page = 1
         data = build_collection_screen(request.user, request.query_params, page)
         return Response(CollectionScreenSerializer(data).data, status=HTTP.OK)
+
+
+class RecapScreenView(drf_views.APIView):
+    """The Monthly recap page for the web app (v2 P4-O3)."""
+
+    @extend_schema(
+        operation_id="getRecapScreen",
+        description=(
+            "What the Django Monthly recap page (`/statistics/recap`) draws: "
+            "the month's total time, play counts and top five per type, from "
+            "the same statistics as Statistics. A bad or future `month` is the "
+            "current one; `counting` says the month is still being built." + _NOTE
+        ),
+        parameters=[OpenApiParameter("month", str, required=False, description="YYYY-MM")],
+        responses={200: RecapScreenSerializer},
+    )
+    def get(self, request):
+        """Return the month's recap."""
+        data = build_recap_screen(request.user, request.query_params.get("month", ""))
+        return Response(RecapScreenSerializer(data).data, status=HTTP.OK)

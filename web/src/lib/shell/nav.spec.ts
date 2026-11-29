@@ -129,7 +129,9 @@ describe('detail links', () => {
 		expect(detailHref('/statistics?start-date=all&end-date=all', '/next')).toBe(
 			'/next/statistics?start-date=all&end-date=all'
 		);
-		expect(detailHref('/statistics/recap?month=2026-11', '/next')).toBe('/statistics/recap?month=2026-11');
+		expect(detailHref('/statistics/recap?month=2026-11', '/next')).toBe('/next/statistics/recap?month=2026-11');
+		expect(detailHref('/statistics/recap', '/next')).toBe('/next/statistics/recap');
+		expect(detailHref('/statistics/refresh', '/next')).toBe('/statistics/refresh');
 		expect(detailHref('/lists?scope=shared', '/next')).toBe('/next/lists?scope=shared');
 		expect(detailHref('/list/7', '/next')).toBe('/next/list/7');
 		expect(detailHref('/list/my-list?sort=custom', '/next')).toBe('/next/list/my-list?sort=custom');

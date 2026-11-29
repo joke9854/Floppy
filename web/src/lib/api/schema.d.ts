@@ -3372,6 +3372,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/statistics/recap/screen/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description What the Django Monthly recap page (`/statistics/recap`) draws: the month's total time, play counts and top five per type, from the same statistics as Statistics. A bad or future `month` is the current one; `counting` says the month is still being built. Built by the Django page's own builder, so it shows what the page shows. Like the page, the read can store metadata it resolves, so integration tokens cannot call it. */
+        get: operations["getRecapScreen"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/statistics/refresh/": {
         parameters: {
             query?: never;
@@ -9302,6 +9319,44 @@ export interface components {
             score: number | null;
             votes: number;
             episodes: components["schemas"]["RatingsGraphEpisode"][];
+        };
+        /** @description The Monthly recap page. */
+        RecapScreen: {
+            recap: components["schemas"]["RecapScreenCard"];
+            /** @description The month's statistics are still being built in the background. */
+            counting: boolean;
+            previous_month: string;
+            /** @description Null for the current month. */
+            next_month: string | null;
+        };
+        /** @description The recap card. */
+        RecapScreenCard: {
+            /** @description YYYY-MM */
+            month: string;
+            month_label: string;
+            total_time: string;
+            plays: components["schemas"]["RecapScreenPlay"][];
+            top: components["schemas"]["RecapScreenTop"][];
+        };
+        /** @description One type's play count (only types played that month). */
+        RecapScreenPlay: {
+            media_type: string;
+            label: string;
+            count: number;
+        };
+        /** @description A type's top five ("Top Movies"). */
+        RecapScreenTop: {
+            /** @description The type, plural (`Movies`). */
+            label: string;
+            entries: components["schemas"]["RecapScreenTopEntry"][];
+        };
+        /** @description A title in a top-five list. */
+        RecapScreenTopEntry: {
+            title: string;
+            duration: string;
+            /** @description Episodes watched; 0 for a movie. */
+            episodes: number;
+            plays: number;
         };
         /** @description One season's pass. */
         RewatchSeason: {
@@ -26420,6 +26475,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            /** @description Credentials are missing, invalid, or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            /** @description The token does not hold the scope this operation requires. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+        };
+    };
+    getRecapScreen: {
+        parameters: {
+            query?: {
+                /** @description YYYY-MM */
+                month?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecapScreen"];
                 };
             };
             /** @description Credentials are missing, invalid, or expired. */

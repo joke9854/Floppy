@@ -9,6 +9,7 @@
 	import { goto, invalidate, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { djangoForm } from '#lib/csrf.ts';
+	import { detailLink } from '#lib/details/link.ts';
 	import { BASE } from '#lib/paths.ts';
 	import Heatmap from '#lib/statistics/Heatmap.svelte';
 	import Highlights from '#lib/statistics/Highlights.svelte';
@@ -292,7 +293,7 @@
 		>
 			<RefreshCw class={['size-5', refreshing && 'ct-stats-spin']} aria-hidden="true" />
 		</button>
-		<a class="ct-stats-button" href={screen.urls.recap} data-sveltekit-reload>{st.recap}</a>
+		<a class="ct-stats-button" {...detailLink(screen.urls.recap)}>{st.recap}</a>
 	</div>
 
 	{#if screen.database_error}

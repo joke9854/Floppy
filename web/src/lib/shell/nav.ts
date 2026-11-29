@@ -155,8 +155,9 @@ const WEB_DETAIL = [
 	/^\/collection\/?(\?|$)/,
 	// Discover (P4-G), any type.
 	/^\/discover\/?(\?|$)/,
-	// Statistics (P4-H), any range; the Monthly recap stays Django.
+	// Statistics (P4-H), any range, and its Monthly recap (P4-O3), any month.
 	/^\/statistics\/?(\?|$)/,
+	/^\/statistics\/recap\/?(\?|$)/,
 	// The Lists index (P4-I1); a list's own page (/list/...) stays Django until I2.
 	/^\/lists\/?(\?|$)/,
 	// A list's page (P4-I2): /list/<id or custom URL>, not the actions beside it.
