@@ -22430,6 +22430,9 @@ components:
           nullable: true
         track_time:
           type: boolean
+        episode_ordering_url:
+          type: string
+          description: A tracked show's Episode ordering page (Django); blank otherwise.
         graphs:
           type: array
           items:
@@ -22439,6 +22442,7 @@ components:
       required:
       - action
       - backdrop
+      - episode_ordering_url
       - fanart_poster
       - graphs
       - links

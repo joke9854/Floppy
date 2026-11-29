@@ -101,6 +101,8 @@ export default defineConfig({
 				'/sync/',
 				'/matches/',
 				'/rss/preview',
+				// A tracked show's Episode ordering page, linked from the show page.
+				'/tv/',
 				// Create Custom Entry's form (P4-M3a).
 				'/create',
 				// Import (P4-K): the import forms and the run/schedule actions.

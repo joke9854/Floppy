@@ -330,6 +330,13 @@ def build_detail_shell(request, context) -> dict:
         "synopsis": strip_tags(_text(media.get("synopsis"))).strip(),
         "watch_on": _watch_on(context.get("watch_on")),
         "track_time": settings.TRACK_TIME,
+        # Beside the title on the Django page (detail_title_block.html): a
+        # tracked show's episode ordering settings.
+        "episode_ordering_url": reverse("episode_ordering_settings", args=[current.pk])
+        if context["media_type"] == MediaTypes.TV.value
+        and current is not None
+        and not context.get("public_view")
+        else "",
         "graphs": [
             kind
             for kind, key in _GRAPH_KEYS
@@ -1116,6 +1123,9 @@ class DetailShellSerializer(serializers.Serializer):
     synopsis = serializers.CharField(allow_blank=True)
     watch_on = DetailWatchOnSerializer(allow_null=True)
     track_time = serializers.BooleanField()
+    episode_ordering_url = serializers.CharField(
+        allow_blank=True, help_text="A tracked show's Episode ordering page (Django); blank otherwise."
+    )
     graphs = serializers.ListField(
         child=serializers.CharField(),
         help_text="The ratings graphs this show has (provider, trakt, imdb): GET details/<type>/<source>/<id>/graphs/.",

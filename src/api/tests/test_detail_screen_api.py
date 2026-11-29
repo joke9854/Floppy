@@ -373,6 +373,12 @@ class DetailScreenApiTests(TestCase):
         self.assertIn(f'data-season-number="{episode["season_number"]}"', hero)
         self.assertIn(f'data-episode-number="{episode["episode_number"]}"', hero)
         self.assertEqual((episode["season_number"], episode["episode_number"]), (1, 2))
+        # A tracked show's Episode ordering page: the old title block linked
+        # it; the v2 hero (this page) and the web had lost the way there.
+        self.assertEqual(
+            shell["episode_ordering_url"],
+            reverse("episode_ordering_settings", args=[tv.pk]),
+        )
         self.assertEqual(
             [cover["short"] for cover in sections["seasons"]], ["S1", "S2"]
         )
@@ -435,6 +441,7 @@ class DetailScreenApiTests(TestCase):
 
         self.assertIsNone(shell["meta"]["progress"])
         self.assertIsNone(shell["meta"]["series"])
+        self.assertEqual(shell["episode_ordering_url"], "")
         self.assertEqual(sections["issues"], [])
         self.assertIsNone(sections["issues_more"])
         self.assertIsNone(sections["game_lengths"])

@@ -361,6 +361,11 @@
 					{#if shell.meta.runtime}<span>{shell.meta.runtime}</span>{/if}
 					{#if shell.meta.certification}<span>{shell.meta.certification}</span>{/if}
 					{#if shell.meta.seasons}<span>{dt.seasonsCount(shell.meta.seasons)}</span>{/if}
+					{#if shell.episode_ordering_url}
+						<span>
+							<a class="ct-meta-link" href={shell.episode_ordering_url} data-sveltekit-reload>{dt.episodeOrdering}</a>
+						</span>
+					{/if}
 					{#snippet line(text: string)}
 						{#if shell.meta.sessions_query}
 							<span>

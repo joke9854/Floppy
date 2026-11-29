@@ -13,6 +13,7 @@ export const dt = {
 	watchOn: 'Watch on',
 	viaJustWatch: 'via JustWatch',
 	seasonsCount: (count: number) => `${count} ${count === 1 ? 'Season' : 'Seasons'}`,
+	episodeOrdering: 'Episode ordering',
 	percentWatched: (percent: number) => `${percent}% watched`,
 	votes: (count: number) => `${count.toLocaleString('en-US')} ${count === 1 ? 'vote' : 'votes'}`,
 	episodes: 'Episodes',

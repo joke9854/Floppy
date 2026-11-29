@@ -5913,6 +5913,8 @@ export interface components {
             synopsis: string;
             watch_on: components["schemas"]["DetailWatchOn"] | null;
             track_time: boolean;
+            /** @description A tracked show's Episode ordering page (Django); blank otherwise. */
+            episode_ordering_url: string;
             /** @description The ratings graphs this show has (provider, trakt, imdb): GET details/<type>/<source>/<id>/graphs/. */
             graphs: string[];
         };
