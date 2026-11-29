@@ -5299,6 +5299,8 @@ export interface components {
             poster: string;
             poster_srcset: string;
             year: number | null;
+            /** @description The card's second line: "S02 E10" for an episode, else the year. */
+            subtitle: string;
             format: string;
             resolution: string;
             /** @description In the user's date format. */

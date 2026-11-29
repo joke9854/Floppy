@@ -11,7 +11,7 @@
 	/**
 	 * A Collection card, as the page's (media_card.html with no tracked
 	 * media): the poster with the partial-collection badge, the title and
-	 * year, and the card's actions over the poster (Add to tracker, Add to
+	 * year (an episode's number instead), and the card's actions over the poster (Add to tracker, Add to
 	 * custom lists, the history): on hover or focus with a
 	 * mouse, always on touch screens.
 	 */
@@ -58,7 +58,7 @@
 			{/if}
 		</span>
 		<span class="ct-poster-title">{entry.title}</span>
-		<span class="ct-poster-sub">{entry.year ?? ''}</span>
+		<span class="ct-poster-sub">{entry.subtitle}</span>
 	</a>
 	<div class="ct-collection-card__actions">
 		{#if entry.track}

@@ -20755,6 +20755,10 @@ components:
         year:
           type: integer
           nullable: true
+        subtitle:
+          type: string
+          description: 'The card''s second line: "S02 E10" for an episode, else the
+            year.'
         format:
           type: string
         resolution:
@@ -20787,6 +20791,7 @@ components:
       - poster
       - poster_srcset
       - resolution
+      - subtitle
       - title
       - track
       - type_label

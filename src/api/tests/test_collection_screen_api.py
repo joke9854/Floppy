@@ -111,6 +111,7 @@ class CollectionScreenTests(TestCase):
     def test_episode_opens_its_track_and_history(self):
         episode = self._entries(self.client.get(URL).json())[self.episode_entry.id]
         self.assertIsNone(episode["completeness"])
+        self.assertEqual(episode["subtitle"], "S01 E01")
         self.assertEqual(episode["track"]["media_type"], "episode")
         self.assertEqual(episode["track"]["season_number"], 1)
         self.assertEqual(episode["track"]["episode_number"], 1)

@@ -70,6 +70,21 @@ def _history(item) -> str:
     return f"/history?{urlencode(query)}"
 
 
+def _subtitle(item, released) -> str:
+    """Return the card's second line: "S02 E10" for an episode, else the year.
+
+    The Django collection card shows only the year, so a show's episodes all
+    read alike; Django's own cards use "S01 E01" where they name episodes.
+    """
+    if (
+        item.media_type == MediaTypes.EPISODE.value
+        and item.season_number is not None
+        and item.episode_number is not None
+    ):
+        return f"S{item.season_number:02d} E{item.episode_number:02d}"
+    return str(released.year) if released else ""
+
+
 def _entry(entry, user) -> dict:
     item = entry.item
     poster, srcset = _poster(item)
@@ -85,6 +100,7 @@ def _entry(entry, user) -> dict:
         "poster": poster,
         "poster_srcset": srcset,
         "year": released.year if released else None,
+        "subtitle": _subtitle(item, released),
         "format": entry.media_type or "",
         "resolution": entry.resolution or "",
         "collected": user_date_format(entry.collected_at, user) or "",
@@ -202,6 +218,10 @@ class CollectionScreenEntrySerializer(serializers.Serializer):
     poster = serializers.CharField()
     poster_srcset = serializers.CharField(allow_blank=True)
     year = serializers.IntegerField(allow_null=True)
+    subtitle = serializers.CharField(
+        allow_blank=True,
+        help_text='The card\'s second line: "S02 E10" for an episode, else the year.',
+    )
     format = serializers.CharField(allow_blank=True)
     resolution = serializers.CharField(allow_blank=True)
     collected = serializers.CharField(
