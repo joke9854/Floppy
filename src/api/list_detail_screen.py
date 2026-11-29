@@ -161,6 +161,20 @@ def _viewer_card(card: dict, reference: str) -> dict:
     return card
 
 
+def _own_lists(user) -> list[dict]:
+    """Return the user's manual lists for a card's menu, as the bulk data reads them."""
+    from lists.models import CustomList
+
+    rows = (
+        CustomList.objects.get_user_lists(user)
+        .filter(is_smart=False)
+        .prefetch_related(None)
+        .order_by("name")
+        .values_list("id", "name")
+    )
+    return [{"value": str(list_id), "label": str(name)} for list_id, name in rows]
+
+
 def _unhandled(url: str) -> dict:
     return {"handled": False, "django_url": url}
 
@@ -212,6 +226,7 @@ def build_list_detail_screen(request, reference: str) -> dict:
     cards = [_card(request, entry, sort, table) for entry in entries]
     if not can_edit:
         cards = [_viewer_card(card, custom_list.public_reference) for card in cards]
+    bulk = _bulk(context)
     smart = _smart(context, custom_list) if is_smart else None
     if smart and not can_edit:
         smart = _summary_only(smart)
@@ -283,7 +298,9 @@ def build_list_detail_screen(request, reference: str) -> dict:
         "default_column_config": _column_config(context.get("default_column_config")),
         "column_media_type": media_type,
         "cards": cards,
-        "bulk": _bulk(context),
+        "bulk": bulk,
+        # A card's Add to list menu: the signed-in user's own lists, a viewer's too.
+        "card_lists": bulk["lists"] if bulk else _own_lists(request.user),
         "smart": smart,
         # A viewer's are blank: Activity and Recommendations are editor-only
         # pages too. Columns are the viewer's own (user_can_view).
@@ -430,5 +447,6 @@ class ListPageSerializer(serializers.Serializer):
     column_media_type = serializers.CharField(required=False)
     cards = LibraryCardSerializer(many=True, required=False)
     bulk = LibraryBulkSerializer(allow_null=True, required=False)
+    card_lists = ListPageChoiceSerializer(many=True, required=False)
     smart = ListPageSmartSerializer(allow_null=True, required=False)
     urls = ListPageUrlsSerializer(required=False)

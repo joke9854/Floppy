@@ -136,7 +136,7 @@ class ListPageTests(TestCase):
         self.assertEqual([card["key"] for card in screen["cards"]], [item.id for item in page.context["items"]])
 
     def test_a_viewer_sees_the_owners_tracking_without_its_ids(self):
-        self._as_viewer()
+        viewer = self._as_viewer()
         screen = self._page(self.custom_list.id, "?sort=custom&layout=grid")
         tracked = next(card for card in screen["cards"] if card["key"] == self.items[0].id)
         self.assertEqual(tracked["status"], Status.COMPLETED.value)
@@ -144,6 +144,11 @@ class ListPageTests(TestCase):
         self.assertEqual(tracked["next_episode_url"], "")
         reference = self.custom_list.public_reference
         self.assertTrue(tracked["url"].endswith(f"?public_view=1&public_list={reference}"))
+        # The card's Add to list menu offers the viewer's own lists, not the owner's.
+        self.assertEqual(screen["card_lists"], [])
+        CustomList.objects.create(name="Viewer's", owner=viewer)
+        labels = [row["label"] for row in self._page(self.custom_list.id)["card_lists"]]
+        self.assertEqual(labels, ["Viewer's"])
         page_two = self._page(self.custom_list.id, "?sort=custom&layout=grid&page=2")
         self.assertEqual(len(page_two["cards"]), 4)
         self.assertFalse(page_two["has_next"])

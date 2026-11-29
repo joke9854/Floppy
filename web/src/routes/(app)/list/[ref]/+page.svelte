@@ -471,7 +471,7 @@
 						<div class={['ct-list-page__cell', moving === card.key && 'is-busy']}>
 							<LibraryCard
 								{card}
-								lists={screen.bulk?.lists ?? []}
+								lists={screen.card_lists ?? []}
 								{selecting}
 								selected={selected.includes(card.key)}
 								ontoggle={toggleSelected}

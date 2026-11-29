@@ -7877,6 +7877,7 @@ export interface components {
             column_media_type?: string;
             cards?: components["schemas"]["LibraryCard"][];
             bulk?: components["schemas"]["LibraryBulk"] | null;
+            card_lists?: components["schemas"]["ListPageChoice"][];
             smart?: components["schemas"]["ListPageSmart"] | null;
             urls?: components["schemas"]["ListPageUrls"];
         };

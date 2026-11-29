@@ -27045,6 +27045,10 @@ components:
           allOf:
           - $ref: '#/components/schemas/LibraryBulk'
           nullable: true
+        card_lists:
+          type: array
+          items:
+            $ref: '#/components/schemas/ListPageChoice'
         smart:
           allOf:
           - $ref: '#/components/schemas/ListPageSmart'
