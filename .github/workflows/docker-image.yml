@@ -294,6 +294,9 @@ jobs:
   build:
     needs: test
     runs-on: ubuntu-latest
+    # A normal multi-arch build takes about 6 minutes; an emulated arm64
+    # step once hung for the full 6-hour job limit (2026-11-28).
+    timeout-minutes: 60
     if: github.actor != 'dependabot[bot]'
     permissions:
       contents: read
