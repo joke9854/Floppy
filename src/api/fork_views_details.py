@@ -10,12 +10,15 @@ web keeps their Django page.
 import logging
 from http import HTTPStatus as HTTP  # noqa: N814
 
+from django.contrib.auth import get_user_model
+from django.db.models.functions import Lower
 from django.http import HttpResponse
 from drf_spectacular.utils import (
     OpenApiParameter,
     PolymorphicProxySerializer,
     extend_schema,
 )
+from rest_framework import serializers
 from rest_framework import views as drf_views
 from rest_framework.response import Response
 
@@ -1097,3 +1100,39 @@ class RecapScreenView(drf_views.APIView):
         """Return the month's recap."""
         data = build_recap_screen(request.user, request.query_params.get("month", ""))
         return Response(RecapScreenSerializer(data).data, status=HTTP.OK)
+
+
+class CollaboratorSearchSerializer(serializers.Serializer):
+    """Usernames matching the search."""
+
+    results = serializers.ListField(child=serializers.CharField())
+
+
+class CollaboratorSearchView(drf_views.APIView):
+    """The list form's collaborator search for the web app (v2 P4-O4)."""
+
+    LIMIT = 20
+
+    @extend_schema(
+        operation_id="searchListCollaborators",
+        description=(
+            "Usernames containing `q`, as the Django list form's collaborator "
+            "picker (select2, `username__icontains`, from one character) "
+            "offers them; the signed-in user is left out. At most 20." + _NOTE
+        ),
+        parameters=[OpenApiParameter("q", str, required=False)],
+        responses={200: CollaboratorSearchSerializer},
+    )
+    def get(self, request):
+        """Return matching usernames."""
+        query = (request.query_params.get("q") or "").strip()
+        results = []
+        if query:
+            results = list(
+                get_user_model()
+                .objects.filter(username__icontains=query)
+                .exclude(pk=request.user.pk)
+                .order_by(Lower("username"), "username")
+                .values_list("username", flat=True)[: self.LIMIT]
+            )
+        return Response({"results": results}, status=HTTP.OK)

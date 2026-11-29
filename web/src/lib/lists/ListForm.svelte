@@ -62,6 +62,44 @@
 	let errors = $state<Record<string, string[]>>({});
 	let tagDraft = $state('');
 	let userDraft = $state('');
+	// Usernames offered as you type, as the Django form's select2 picker (P4-O4).
+	let userOptions = $state<string[]>([]);
+	let userTimer: ReturnType<typeof setTimeout> | undefined;
+
+	/** A picked suggestion (no inputType, or a replacement) adds the user at once. */
+	function typedUser(event: Event & { currentTarget: HTMLInputElement }) {
+		const value = event.currentTarget.value;
+		const kind = event instanceof InputEvent ? event.inputType : '';
+		if ((!kind || kind === 'insertReplacementText') && userOptions.includes(value)) {
+			values.collaborators = addTag(values.collaborators, value);
+			userDraft = '';
+			userOptions = [];
+			return;
+		}
+		searchUsers(value);
+	}
+
+	function searchUsers(value: string) {
+		clearTimeout(userTimer);
+		const query = value.trim();
+		if (!query) {
+			userOptions = [];
+			return;
+		}
+		userTimer = setTimeout(async () => {
+			try {
+				const response = await fetch(`/api/v1/lists/collaborators/search/?${new URLSearchParams({ q: query })}`, {
+					credentials: 'same-origin',
+					headers: { accept: 'application/json' }
+				});
+				if (!response.ok || userDraft.trim() !== query) return;
+				const { results } = (await response.json()) as { results: string[] };
+				userOptions = results.filter((name) => !values.collaborators.includes(name));
+			} catch {
+				// Offline: typing a username still works.
+			}
+		}, 200);
+	}
 	let confirming = $state(false);
 
 	$effect(() => {
@@ -221,12 +259,17 @@
 						bind:value={userDraft}
 						placeholder={lf.collaboratorsPlaceholder}
 						autocomplete="off"
+						list="ct-list-user-options"
+						oninput={(event) => typedUser(event)}
 						onkeydown={(event) => keyAdd(event, 'user')}
 						onblur={() => {
 							values.collaborators = addTag(values.collaborators, userDraft);
 							userDraft = '';
 						}}
 					/>
+					<datalist id="ct-list-user-options">
+						{#each userOptions as name (name)}<option value={name}></option>{/each}
+					</datalist>
 				</div>
 				{#if errors.collaborators}
 					<small class="ct-list-form__error">{errors.collaborators.join(' ')}</small>

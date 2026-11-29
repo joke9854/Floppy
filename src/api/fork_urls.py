@@ -218,6 +218,12 @@ urlpatterns = [
         fork_views_details.ListPageView.as_view(),
         name="api_list_page",
     ),
+    # The web list form's collaborator search (P4-O4).
+    re_path(
+        r"^lists/collaborators/search/?$",
+        fork_views_details.CollaboratorSearchView.as_view(),
+        name="api_list_collaborator_search",
+    ),
     re_path(
         r"^lists/screen/?$",
         fork_views_details.ListsScreenView.as_view(),

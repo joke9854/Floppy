@@ -5971,6 +5971,44 @@ paths:
                 $ref: '#/components/schemas/DetailError'
           description: Credentials are missing, invalid, or expired.
       x-required-scope: lists:write
+  /api/v1/lists/collaborators/search/:
+    get:
+      operationId: searchListCollaborators
+      description: Usernames containing `q`, as the Django list form's collaborator
+        picker (select2, `username__icontains`, from one character) offers them; the
+        signed-in user is left out. At most 20. Built by the Django page's own builder,
+        so it shows what the page shows. Like the page, the read can store metadata
+        it resolves, so integration tokens cannot call it.
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+      tags:
+      - api
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CollaboratorSearch'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Credentials are missing, invalid, or expired.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: The token does not hold the scope this operation requires.
+      x-required-scope: none (session or account token only)
   /api/v1/lists/import/:
     post:
       operationId: importListCsv
@@ -20133,6 +20171,16 @@ components:
             $ref: '#/components/schemas/CineTrackShowInput'
       required:
       - shows
+    CollaboratorSearch:
+      type: object
+      description: Usernames matching the search.
+      properties:
+        results:
+          type: array
+          items:
+            type: string
+      required:
+      - results
     CollectionBulkRequest:
       type: object
       description: Items to add to the collection.

@@ -1013,8 +1013,15 @@ P4-O, leftover pages:
       page's statisticsRecap.js (ported to `lib/statistics/recap.ts`): the
       share sheet on phones, a download elsewhere. Statistics' Monthly recap
       button opens it in place.
-- [ ] Lists the user can only view (shared read-only, others' public lists)
-      and the collaborator search (needs a user-search endpoint).
+- [x] O4a (2026-11-29): the collaborator search. `GET
+      /api/v1/lists/collaborators/search/?q=` offers usernames as the Django
+      form's select2 picker (`username__icontains`, from one character; any
+      user), leaving out the signed-in user, at most 20, sorted ignoring case.
+      The web list form suggests them as you type (a datalist, as its tags);
+      picking one adds it at once. The form still sends usernames, so a typed
+      name works as before.
+- [ ] O4b: lists the user can only view (shared read-only, others' public
+      lists); the web list page hands these to Django today.
 
 Staying on Django on purpose: Discover's debug panel (`?discover_debug=1`).
 
