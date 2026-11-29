@@ -26,9 +26,7 @@
 	const music = $derived(screen.music);
 	const page = $derived(screen.results.page);
 	const total = $derived(screen.results.total_pages);
-	const typeLabel = $derived(
-		screen.search_types.find((type) => type.value === screen.media_type)?.label ?? ''
-	);
+	const typeLabel = $derived(screen.search_types.find((type) => type.value === screen.media_type)?.label ?? '');
 	const hasLocal = $derived(screen.local.rows.length > 0);
 	const hasMusic = $derived(
 		!!music &&
@@ -37,9 +35,7 @@
 				music.online_artists.length > 0 ||
 				music.online_releases.length > 0)
 	);
-	const empty = $derived(
-		music ? !hasMusic : !hasLocal && screen.results.rows.length === 0
-	);
+	const empty = $derived(music ? !hasMusic : !hasLocal && screen.results.rows.length === 0);
 
 	const href = (params: { media_type?: string; source?: string | null; page?: number }) =>
 		`${BASE}/search${searchQuery({ q: screen.query, ...params })}`;
@@ -52,7 +48,15 @@
 	{@const link = detailHref(item.url)}
 	<div class="ct-search-row">
 		<a href={link} data-sveltekit-reload={reloadFor(link)} class="ct-search-row__link">
-			<img class="ct-search-row__poster" src={item.image} alt="" width="44" height="64" loading="lazy" decoding="async" />
+			<img
+				class="ct-search-row__poster"
+				src={item.image}
+				alt=""
+				width="44"
+				height="64"
+				loading="lazy"
+				decoding="async"
+			/>
 			<span class="ct-search-row__text">
 				<span class="ct-search-row__title">{item.title}</span>
 				<span class="ct-search-row__meta">{item.meta}</span>
@@ -160,8 +164,10 @@
 				{#each screen.search_types as type (type.value)}
 					<a
 						href={`${BASE}/search${searchQuery({ q: screen.query, media_type: type.value })}`}
-						aria-current={screen.media_type === type.value ? 'page' : undefined}>{type.label}</a
+						aria-current={screen.media_type === type.value ? 'page' : undefined}
 					>
+						{type.label}
+					</a>
 				{/each}
 			</nav>
 			{#if screen.source_options.length > 1}
@@ -172,8 +178,9 @@
 							<a
 								href={href({ media_type: screen.media_type, source: option.value })}
 								aria-current={screen.source === option.value ? 'page' : undefined}
-								>{sourceLabel(option)}</a
 							>
+								{sourceLabel(option)}
+							</a>
 						{/each}
 					</nav>
 				</div>
@@ -307,8 +314,10 @@
 					{#if page > 1}
 						<a
 							href={href({ media_type: screen.media_type, source: withSource, page: page - 1 })}
-							aria-label={sr.previous}><ChevronLeft class="size-5" aria-hidden="true" /></a
+							aria-label={sr.previous}
 						>
+							<ChevronLeft class="size-5" aria-hidden="true" />
+						</a>
 					{:else}
 						<span aria-disabled="true"><ChevronLeft class="size-5" aria-hidden="true" /></span>
 					{/if}
@@ -316,17 +325,18 @@
 						{#if n}
 							<a
 								href={href({ media_type: screen.media_type, source: withSource, page: n })}
-								aria-current={n === page ? 'page' : undefined}>{n}</a
+								aria-current={n === page ? 'page' : undefined}
 							>
+								{n}
+							</a>
 						{:else}
 							<span aria-hidden="true"><Ellipsis class="size-5" /></span>
 						{/if}
 					{/each}
 					{#if page < total}
-						<a
-							href={href({ media_type: screen.media_type, source: withSource, page: page + 1 })}
-							aria-label={sr.next}><ChevronRight class="size-5" aria-hidden="true" /></a
-						>
+						<a href={href({ media_type: screen.media_type, source: withSource, page: page + 1 })} aria-label={sr.next}>
+							<ChevronRight class="size-5" aria-hidden="true" />
+						</a>
 					{:else}
 						<span aria-disabled="true"><ChevronRight class="size-5" aria-hidden="true" /></span>
 					{/if}

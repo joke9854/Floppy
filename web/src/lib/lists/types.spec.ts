@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-	addTag,
-	listPageQuery,
-	listsQuery,
-	previewUrl,
-	readDevicePoll,
-	sortDirection,
-	toggleValue
-} from './types.ts';
+import { addTag, listPageQuery, listsQuery, previewUrl, readDevicePoll, sortDirection, toggleValue } from './types.ts';
 
 describe('listsQuery', () => {
 	it('keeps the page query and applies changes', () => {

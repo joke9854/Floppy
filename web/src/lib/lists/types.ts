@@ -6,7 +6,10 @@ export type ListCard = components['schemas']['ListsScreenCard'];
 /** The query the index reads (and the API takes), as the Django page writes it. */
 export const LIST_KEYS = ['scope', 'q', 'media_type', 'sort', 'direction'] as const;
 
-export function listsQuery(params: { get(key: string): string | null }, changes: Record<string, string | null> = {}): string {
+export function listsQuery(
+	params: { get(key: string): string | null },
+	changes: Record<string, string | null> = {}
+): string {
 	const query = new URLSearchParams();
 	for (const key of LIST_KEYS) {
 		const value = key in changes ? changes[key] : params.get(key);
@@ -44,7 +47,10 @@ export type DevicePoll =
 	| { kind: 'error'; message: string };
 
 /** What a Trakt device poll answer means (the imports API's device/poll). */
-export function readDevicePoll(status: number, body: { status?: string; interval?: number; detail?: string }): DevicePoll {
+export function readDevicePoll(
+	status: number,
+	body: { status?: string; interval?: number; detail?: string }
+): DevicePoll {
 	if (status === 200 && body.status === 'importing') return { kind: 'importing' };
 	if (status === 200) return { kind: 'pending', interval: Math.max(1, Number(body.interval) || 5) };
 	if (status === 410) return { kind: 'expired' };
@@ -54,7 +60,14 @@ export function readDevicePoll(status: number, body: { status?: string; interval
 /** A list page's query (list_detail): q, repeated type and status, sort, direction, layout. */
 export function listPageQuery(
 	params: { get(key: string): string | null; getAll(key: string): string[] },
-	changes: { q?: string | null; type?: string[]; status?: string[]; sort?: string | null; direction?: string | null; layout?: string | null } = {}
+	changes: {
+		q?: string | null;
+		type?: string[];
+		status?: string[];
+		sort?: string | null;
+		direction?: string | null;
+		layout?: string | null;
+	} = {}
 ): string {
 	const query = new URLSearchParams();
 	const q = 'q' in changes ? changes.q : params.get('q');
@@ -72,5 +85,7 @@ export function listPageQuery(
 /** Toggle a value in a multi-select; "all" (or none left) clears the filter. */
 export function toggleValue(current: string[], value: string, all = 'all'): string[] {
 	if (value === all) return [];
-	return current.includes(value) ? current.filter((entry) => entry !== value) : [...current.filter((entry) => entry !== all), value];
+	return current.includes(value)
+		? current.filter((entry) => entry !== value)
+		: [...current.filter((entry) => entry !== all), value];
 }

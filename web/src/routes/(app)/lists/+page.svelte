@@ -47,7 +47,6 @@
 	let formLoaded = $state(false);
 	let importLoaded = $state(false);
 
-
 	function go(changes: Record<string, string | null>) {
 		goto(`${BASE}/lists${listsQuery(page.url.searchParams, changes)}`, { reset: false });
 	}
@@ -100,9 +99,12 @@
 
 	$effect(() => {
 		if (!sentinel || !nextPage) return;
-		const observer = new IntersectionObserver((entries) => {
-			if (entries.some((entry) => entry.isIntersecting)) loadMore();
-		}, { rootMargin: '400px 0px' });
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (entries.some((entry) => entry.isIntersecting)) loadMore();
+			},
+			{ rootMargin: '400px 0px' }
+		);
 		observer.observe(sentinel);
 		return () => observer.disconnect();
 	});
@@ -124,7 +126,8 @@
 		<div>
 			<h1 class="ct-page-title">{ls.title}</h1>
 			<p class="ct-page-sub">
-				{ls.count(total)}{#if screen.shared_count} · {ls.sharedWithYou(screen.shared_count)}{/if}
+				{ls.count(total)}{#if screen.shared_count}
+					· {ls.sharedWithYou(screen.shared_count)}{/if}
 			</p>
 		</div>
 		<div class="ct-lists-split">
@@ -147,10 +150,20 @@
 
 	{#if screen.shared_count || screen.scope === 'shared'}
 		<div class="ct-status-tabs" role="group">
-			<button type="button" class="ct-status-tab" aria-pressed={screen.scope === 'mine'} onclick={() => go({ scope: null })}>
+			<button
+				type="button"
+				class="ct-status-tab"
+				aria-pressed={screen.scope === 'mine'}
+				onclick={() => go({ scope: null })}
+			>
 				{ls.myLists}
 			</button>
-			<button type="button" class="ct-status-tab" aria-pressed={screen.scope === 'shared'} onclick={() => go({ scope: 'shared' })}>
+			<button
+				type="button"
+				class="ct-status-tab"
+				aria-pressed={screen.scope === 'shared'}
+				onclick={() => go({ scope: 'shared' })}
+			>
 				{ls.sharedWithMe}
 			</button>
 		</div>
@@ -183,7 +196,11 @@
 				</summary>
 				<div class="ct-lists-menu__panel">
 					{#each screen.sorts as option (option.value)}
-						<button type="button" aria-current={screen.sort === option.value ? 'true' : undefined} onclick={() => pickSort(option.value)}>
+						<button
+							type="button"
+							aria-current={screen.sort === option.value ? 'true' : undefined}
+							onclick={() => pickSort(option.value)}
+						>
 							{option.label}
 						</button>
 					{/each}
@@ -199,7 +216,9 @@
 			{/each}
 		</div>
 		{#if nextPage}
-			<div bind:this={sentinel} class="ct-lists-more" aria-live="polite">{#if loadingMore}{ls.loadingMore}{/if}</div>
+			<div bind:this={sentinel} class="ct-lists-more" aria-live="polite">
+				{#if loadingMore}{ls.loadingMore}{/if}
+			</div>
 		{/if}
 	{:else if screen.q || screen.media_type !== 'all' || screen.scope === 'shared'}
 		<p class="ct-lists-none">{ls.noMatches}</p>

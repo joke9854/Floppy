@@ -6,13 +6,7 @@
 	import { BASE } from '#lib/paths.ts';
 	import { isAppHref } from '#lib/shell/nav.ts';
 	import { palette } from './palette.svelte.ts';
-	import {
-		onlineHref,
-		paletteOptions,
-		paletteUrl,
-		type PaletteOption,
-		type PaletteResults
-	} from './palette.ts';
+	import { onlineHref, paletteOptions, paletteUrl, type PaletteOption, type PaletteResults } from './palette.ts';
 	import { pl } from './strings.ts';
 	import './palette.css';
 
@@ -39,9 +33,7 @@
 		return url.pathname.startsWith(`${BASE}/search`) ? (url.searchParams.get('media_type') ?? '') : '';
 	}
 
-	const options = $derived(
-		results ? paletteOptions(results, pl.online(results.query, results.media_type_label)) : []
-	);
+	const options = $derived(results ? paletteOptions(results, pl.online(results.query, results.media_type_label)) : []);
 
 	async function load(q: string) {
 		const mine = ++ticket;
@@ -157,13 +149,7 @@
 				/>
 				<kbd class="ct-palette__kbd">Esc</kbd>
 			</div>
-			<div
-				bind:this={list}
-				id="ct-palette-results"
-				class="ct-palette__results"
-				role="listbox"
-				aria-label={pl.results}
-			>
+			<div bind:this={list} id="ct-palette-results" class="ct-palette__results" role="listbox" aria-label={pl.results}>
 				{#each options as option, i (option.id)}
 					{@const group = heading(i)}
 					{#if group}

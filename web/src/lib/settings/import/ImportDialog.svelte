@@ -47,7 +47,11 @@
 	const shared = $derived(sharedFields({ frequency, time, mode }));
 	const standardOff = $derived(standardImportsDisabled(mode));
 	const uploadOff = $derived(frequency !== 'once' || standardOff || data.is_demo);
-	const description = $derived(source && (source.kind === 'file' || source.kind === 'files') && frequency !== 'once' ? PERIODIC_UPLOAD_NOTE : source?.description);
+	const description = $derived(
+		source && (source.kind === 'file' || source.kind === 'files') && frequency !== 'once'
+			? PERIODIC_UPLOAD_NOTE
+			: source?.description
+	);
 
 	let dialog = $state<HTMLDialogElement>();
 	let busy = $state(false);
@@ -79,7 +83,10 @@
 		notice = null;
 		try {
 			const answer = await send();
-			notice = { text: answer.saved ? answer.message || st.saved : (answer.message ?? st.failed), failed: !answer.saved };
+			notice = {
+				text: answer.saved ? answer.message || st.saved : (answer.message ?? st.failed),
+				failed: !answer.saved
+			};
 			if (answer.saved) {
 				reset();
 				onsaved();
@@ -98,7 +105,10 @@
 		let answer: SavedAnswer | null = null;
 		try {
 			answer = await send();
-			notice = { text: answer.saved ? answer.message || st.saved : (answer.message ?? st.failed), failed: !answer.saved };
+			notice = {
+				text: answer.saved ? answer.message || st.saved : (answer.message ?? st.failed),
+				failed: !answer.saved
+			};
 		} catch {
 			notice = { text: st.failed, failed: true };
 		}
@@ -128,7 +138,9 @@
 		} else if (source.kind === 'username') {
 			void run(() => postForm(urls[source.url!], { ...shared, user: user.trim() }));
 		} else if (source.kind === 'mdblist') {
-			void run(() => postForm(urls[source.url!], data.mdblist_connected ? shared : { ...shared, api_key: apiKey.trim() }));
+			void run(() =>
+				postForm(urls[source.url!], data.mdblist_connected ? shared : { ...shared, api_key: apiKey.trim() })
+			);
 		} else if (source.kind === 'hardcover') {
 			const fields = hardcoverKey.trim() ? { ...shared, hardcover_api_key: hardcoverKey.trim() } : shared;
 			void run(() => postUpload(urls.hardcover, fields, chosenFiles()));
@@ -140,22 +152,43 @@
 	}
 </script>
 
-<dialog class="ct-settings-dialog ct-import-dialog" bind:this={dialog} aria-labelledby="ct-import-title" {onclose} onclick={backdrop}>
+<dialog
+	class="ct-settings-dialog ct-import-dialog"
+	bind:this={dialog}
+	aria-labelledby="ct-import-title"
+	{onclose}
+	onclick={backdrop}
+>
 	{#if source}
 		<div class="ct-import-dialog-head">
-			{#if tile?.logo}<img src={tile.logo} alt="" class="ct-import-logo" />{:else}<FileUp class="size-6" aria-hidden="true" />{/if}
+			{#if tile?.logo}<img src={tile.logo} alt="" class="ct-import-logo" />{:else}<FileUp
+					class="size-6"
+					aria-hidden="true"
+				/>{/if}
 			<h2 id="ct-import-title">{tile?.name ?? source.key}</h2>
-			<button type="button" class="ct-import-close" aria-label="Close" onclick={() => dialog?.close()}><X class="size-5" aria-hidden="true" /></button>
+			<button type="button" class="ct-import-close" aria-label="Close" onclick={() => dialog?.close()}>
+				<X class="size-5" aria-hidden="true" />
+			</button>
 		</div>
 		{#if source.docs}
-			<a class="ct-settings-link" href={urls.csv_docs} target="_blank" rel="noopener noreferrer"
-				>View CSV format documentation <ExternalLink class="inline size-4" aria-hidden="true" /><span class="sr-only">{st.newTab}</span></a
-			>
+			<a class="ct-settings-link" href={urls.csv_docs} target="_blank" rel="noopener noreferrer">
+				View CSV format documentation <ExternalLink class="inline size-4" aria-hidden="true" /><span class="sr-only">
+					{st.newTab}
+				</span>
+			</a>
 		{/if}
 		{#if description}<p class="ct-settings-note">{description}</p>{/if}
 
 		{#if source.kind === 'simkl'}
-			<OAuthForm action={urls.simkl} button={source.button ?? ''} disabled={standardOff || data.is_demo} note="You will sign in on Simkl and come back here." {frequency} {time} {mode} />
+			<OAuthForm
+				action={urls.simkl}
+				button={source.button ?? ''}
+				disabled={standardOff || data.is_demo}
+				note="You will sign in on Simkl and come back here."
+				{frequency}
+				{time}
+				{mode}
+			/>
 		{:else if source.kind === 'trakt'}
 			<TraktPanel {data} {frequency} {time} {mode} {busy} run={runRemote} />
 		{:else if source.kind === 'anilist'}
@@ -177,30 +210,57 @@
 						{#each source.files ?? [] as field (field.name)}
 							<label class="ct-settings-field">
 								{field.label}
-								<input type="file" accept={field.accept} disabled={uploadOff || busy} onchange={(event) => pick(field.name, event)} />
+								<input
+									type="file"
+									accept={field.accept}
+									disabled={uploadOff || busy}
+									onchange={(event) => pick(field.name, event)}
+								/>
 							</label>
 						{/each}
 						<div class="ct-settings-actions">
-							<button type="submit" class="ct-settings-button is-primary" disabled={uploadOff || busy || !hasFile}>Import</button>
+							<button type="submit" class="ct-settings-button is-primary" disabled={uploadOff || busy || !hasFile}>
+								Import
+							</button>
 						</div>
 					{:else if source.kind === 'files'}
 						{#each source.files ?? [] as field (field.name)}
 							<label class="ct-settings-field">
 								{field.title ?? field.label}
-								<input type="file" accept={field.accept} disabled={uploadOff || busy} onchange={(event) => pick(field.name, event)} />
+								<input
+									type="file"
+									accept={field.accept}
+									disabled={uploadOff || busy}
+									onchange={(event) => pick(field.name, event)}
+								/>
 							</label>
 						{/each}
 						<div class="ct-settings-actions">
-							<button type="submit" class="ct-settings-button is-primary" disabled={uploadOff || busy || !hasFile}>{source.button ?? 'Import'}</button>
+							<button type="submit" class="ct-settings-button is-primary" disabled={uploadOff || busy || !hasFile}>
+								{source.button ?? 'Import'}
+							</button>
 						</div>
 					{:else if source.kind === 'username'}
 						<label class="ct-settings-field">
 							{source.placeholder}
-							<input type="text" name="user" autocomplete="off" spellcheck="false" placeholder={source.placeholder} bind:value={user} />
+							<input
+								type="text"
+								name="user"
+								autocomplete="off"
+								spellcheck="false"
+								placeholder={source.placeholder}
+								bind:value={user}
+							/>
 							{#if source.hint}<small class="ct-settings-note">{source.hint}</small>{/if}
 						</label>
 						<div class="ct-settings-actions">
-							<button type="submit" class="ct-settings-button is-primary" disabled={busy || standardOff || data.is_demo || !user.trim()}>{source.button}</button>
+							<button
+								type="submit"
+								class="ct-settings-button is-primary"
+								disabled={busy || standardOff || data.is_demo || !user.trim()}
+							>
+								{source.button}
+							</button>
 						</div>
 					{:else if source.kind === 'mdblist'}
 						{#if data.mdblist_connected}
@@ -208,40 +268,68 @@
 						{:else}
 							<label class="ct-settings-field">
 								MDBList API key
-								<input type="password" name="api_key" autocomplete="off" required placeholder={source.placeholder} bind:value={apiKey} />
+								<input
+									type="password"
+									name="api_key"
+									autocomplete="off"
+									required
+									placeholder={source.placeholder}
+									bind:value={apiKey}
+								/>
 							</label>
 							<p class="ct-settings-note">
 								Get your API key from
-								<a class="ct-settings-link" href="https://mdblist.com/preferences/" target="_blank" rel="noopener noreferrer"
-									>MDBList Preferences<span class="sr-only"> {st.newTab}</span></a
-								>. Connecting also enables list sync from the Lists page.
+								<a
+									class="ct-settings-link"
+									href="https://mdblist.com/preferences/"
+									target="_blank"
+									rel="noopener noreferrer"
+								>
+									MDBList Preferences<span class="sr-only"> {st.newTab}</span>
+								</a>. Connecting also enables list sync from the Lists page.
 							</p>
 						{/if}
 						<div class="ct-settings-actions">
 							<button
 								type="submit"
 								class="ct-settings-button is-primary"
-								disabled={busy || standardOff || data.is_demo || (!data.mdblist_connected && !apiKey.trim())}>{source.button}</button
+								disabled={busy || standardOff || data.is_demo || (!data.mdblist_connected && !apiKey.trim())}
 							>
+								{source.button}
+							</button>
 						</div>
 					{:else if source.kind === 'hardcover'}
 						{#if data.hardcover_key_saved}<p class="ct-settings-note">A personal Hardcover key is saved.</p>{/if}
 						<label class="ct-settings-field">
 							Hardcover API Key
-							<input type="password" name="hardcover_api_key" autocomplete="off" placeholder={source.placeholder} disabled={standardOff || data.is_demo} bind:value={hardcoverKey} />
+							<input
+								type="password"
+								name="hardcover_api_key"
+								autocomplete="off"
+								placeholder={source.placeholder}
+								disabled={standardOff || data.is_demo}
+								bind:value={hardcoverKey}
+							/>
 						</label>
 						{#each source.files ?? [] as field (field.name)}
 							<label class="ct-settings-field">
 								{field.label}
-								<input type="file" accept={field.accept} disabled={uploadOff || busy} onchange={(event) => pick(field.name, event)} />
+								<input
+									type="file"
+									accept={field.accept}
+									disabled={uploadOff || busy}
+									onchange={(event) => pick(field.name, event)}
+								/>
 							</label>
 						{/each}
 						<div class="ct-settings-actions">
 							<button
 								type="submit"
 								class="ct-settings-button is-primary"
-								disabled={busy || standardOff || data.is_demo || (!hardcoverKey.trim() && !hasFile)}>{source.button}</button
+								disabled={busy || standardOff || data.is_demo || (!hardcoverKey.trim() && !hasFile)}
 							>
+								{source.button}
+							</button>
 						</div>
 					{/if}
 				</form>

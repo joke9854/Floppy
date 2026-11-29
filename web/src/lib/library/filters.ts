@@ -121,9 +121,7 @@ export function filterLabel(filters: LibraryFilters, options: LibraryFilterOptio
 	if (options.show_origins && filters.origin) labels.push(short(filters.origin));
 	if (options.show_formats && filters.format) {
 		labels.push(
-			filters.format === 'ebook'
-				? 'eBook'
-				: filters.format.charAt(0).toUpperCase() + filters.format.slice(1)
+			filters.format === 'ebook' ? 'eBook' : filters.format.charAt(0).toUpperCase() + filters.format.slice(1)
 		);
 	}
 	if (options.show_authors && filters.author) labels.push(filters.author);

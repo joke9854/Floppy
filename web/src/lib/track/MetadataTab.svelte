@@ -79,54 +79,54 @@
 	{#if metadata.provider}
 		{@const p = metadata.provider}
 		<section class="ct-metadata__section">
-		<form
-			class="ct-metadata__form"
-			novalidate
-			onsubmit={(event) => {
-				event.preventDefault();
-				send('provider', p.save_url, { provider });
-			}}
-		>
-			<div>
-				<h3 class="ct-discover__title">{tt.metadataProvider}</h3>
-				<p class="ct-track__help">{tt.metadataProviderHelp(p.identity_label)}</p>
-			</div>
-			<div class="ct-discover__row">
+			<form
+				class="ct-metadata__form"
+				novalidate
+				onsubmit={(event) => {
+					event.preventDefault();
+					send('provider', p.save_url, { provider });
+				}}
+			>
 				<div>
-					<p class="ct-metadata__text">{tt.displayProvider(p.display_label)}</p>
-					<p class="ct-track__help">{tt.trackingProvider(p.identity_label)}</p>
+					<h3 class="ct-discover__title">{tt.metadataProvider}</h3>
+					<p class="ct-track__help">{tt.metadataProviderHelp(p.identity_label)}</p>
 				</div>
-				{#if p.mapping_status === 'missing'}
-					<span class="ct-metadata__badge is-warning">{tt.mappingNeeded}</span>
-				{:else if p.mapping_status === 'mapped'}
-					<span class="ct-metadata__badge is-ok">{tt.mapped}</span>
-				{/if}
-			</div>
-			<div class="ct-metadata__row">
-				<select class="ct-track-input" aria-label={tt.metadataProvider} bind:value={provider}>
-					{#each p.options as option (option.value)}
-						<option value={option.value}>{option.label}</option>
-					{/each}
-				</select>
-				{@render saveButton(tt.saveProvider)}
-			</div>
-			{@render outcome('provider')}
-		</form>
-		{#if p.remap}
-			{@const r = p.remap}
-			<div class="ct-metadata__form">
-				<p class="ct-track__help">{r.prompt}</p>
-				<PickerSearch
-					url={r.search_url}
-					label={r.placeholder}
-					placeholder={r.placeholder}
-					busy={busy !== null}
-					pickLabel={tt.useMatch}
-					onpick={(id) => send('remap', r.save_url, { provider: r.provider, provider_media_id: id })}
-				/>
-				{@render outcome('remap')}
-			</div>
-		{/if}
+				<div class="ct-discover__row">
+					<div>
+						<p class="ct-metadata__text">{tt.displayProvider(p.display_label)}</p>
+						<p class="ct-track__help">{tt.trackingProvider(p.identity_label)}</p>
+					</div>
+					{#if p.mapping_status === 'missing'}
+						<span class="ct-metadata__badge is-warning">{tt.mappingNeeded}</span>
+					{:else if p.mapping_status === 'mapped'}
+						<span class="ct-metadata__badge is-ok">{tt.mapped}</span>
+					{/if}
+				</div>
+				<div class="ct-metadata__row">
+					<select class="ct-track-input" aria-label={tt.metadataProvider} bind:value={provider}>
+						{#each p.options as option (option.value)}
+							<option value={option.value}>{option.label}</option>
+						{/each}
+					</select>
+					{@render saveButton(tt.saveProvider)}
+				</div>
+				{@render outcome('provider')}
+			</form>
+			{#if p.remap}
+				{@const r = p.remap}
+				<div class="ct-metadata__form">
+					<p class="ct-track__help">{r.prompt}</p>
+					<PickerSearch
+						url={r.search_url}
+						label={r.placeholder}
+						placeholder={r.placeholder}
+						busy={busy !== null}
+						pickLabel={tt.useMatch}
+						onpick={(id) => send('remap', r.save_url, { provider: r.provider, provider_media_id: id })}
+					/>
+					{@render outcome('remap')}
+				</div>
+			{/if}
 		</section>
 	{/if}
 
@@ -239,7 +239,12 @@
 					<div class={['ct-track__field', c.wide.includes(field.name) && 'is-first']}>
 						<label class="ct-track-label" for={id}>{field.label}</label>
 						{#if field.kind === 'textarea'}
-							<textarea {id} class="ct-track-input" rows="4" placeholder={field.placeholder} bind:value={custom[field.name]}></textarea>
+							<textarea
+								{id}
+								class="ct-track-input"
+								rows="4"
+								placeholder={field.placeholder}
+								bind:value={custom[field.name]}></textarea>
 						{:else if field.kind === 'number'}
 							<input
 								{id}
@@ -322,7 +327,9 @@
 						<li class={['ct-picker__result', season.target && 'is-selected']}>
 							<span class="min-w-0 flex-1">
 								<span class="ct-picker__title">
-									{season.label}{#if season.target}<span class="ct-metadata__badge is-ok ml-2">{tt.conversionTarget}</span>{/if}
+									{season.label}{#if season.target}<span class="ct-metadata__badge is-ok ml-2">
+											{tt.conversionTarget}
+										</span>{/if}
 								</span>
 								{#if season.date}<span class="ct-picker__line">{season.date}</span>{/if}
 								{#if season.mapped}<span class="ct-picker__line">{season.mapped}</span>{/if}

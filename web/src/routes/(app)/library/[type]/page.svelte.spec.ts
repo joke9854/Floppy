@@ -195,12 +195,8 @@ describe('/next Library', () => {
 	it('links music to the web Library and unknown types to Django', async () => {
 		renderLibrary();
 
-		await expect
-			.element(page.getByRole('link', { name: 'Music' }))
-			.toHaveAttribute('href', '/library/music');
-		await expect
-			.element(page.getByRole('link', { name: 'Episodes' }))
-			.toHaveAttribute('href', '/medialist/episode');
+		await expect.element(page.getByRole('link', { name: 'Music' })).toHaveAttribute('href', '/library/music');
+		await expect.element(page.getByRole('link', { name: 'Episodes' })).toHaveAttribute('href', '/medialist/episode');
 	});
 
 	it('draws the table layout with the cells and notes', async () => {
@@ -247,9 +243,7 @@ describe('/next Library', () => {
 	});
 
 	it('selects cards and posts a bulk status to the page endpoint', async () => {
-		const fetch = vi.fn(
-			async () => new Response(JSON.stringify({ success: true, message: 'Updated 1 item(s).' }))
-		);
+		const fetch = vi.fn(async () => new Response(JSON.stringify({ success: true, message: 'Updated 1 item(s).' })));
 		vi.stubGlobal('fetch', fetch);
 		document.cookie = 'csrftoken=test-token';
 		renderLibrary();
@@ -295,9 +289,7 @@ describe('/next Library', () => {
 			results: [card(9, 'Björk', 'Completed', { media_type: 'music', shape: 'square' })]
 		});
 
-		await expect
-			.element(page.getByRole('button', { name: 'Artists' }))
-			.toHaveAttribute('aria-pressed', 'true');
+		await expect.element(page.getByRole('button', { name: 'Artists' })).toHaveAttribute('aria-pressed', 'true');
 		expect(document.querySelector('[data-shape="square"]')).not.toBeNull();
 	});
 

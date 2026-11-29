@@ -43,10 +43,12 @@
 		busy = 'save';
 		status = '';
 		try {
-			const answer = await readAnswer(await djangoForm(notifications.urls.save, notificationsForm(values), { json: true }));
+			const answer = await readAnswer(
+				await djangoForm(notifications.urls.save, notificationsForm(values), { json: true })
+			);
 			errors = answer.errors ?? {};
 			failed = !answer.saved;
-			status = answer.saved ? st.notificationsSaved : Object.values(errors).flat()[0] ?? st.failed;
+			status = answer.saved ? st.notificationsSaved : (Object.values(errors).flat()[0] ?? st.failed);
 			if (answer.saved) await invalidate('floppy:settings');
 		} catch {
 			failed = true;
@@ -93,7 +95,9 @@
 	async function setExcluded(item: SettingsItem, excluded: boolean) {
 		changing = item.id;
 		try {
-			const response = await djangoWrite(notifications.urls.exclusions, excluded ? 'POST' : 'DELETE', { item_id: item.id });
+			const response = await djangoWrite(notifications.urls.exclusions, excluded ? 'POST' : 'DELETE', {
+				item_id: item.id
+			});
 			if (!response.ok) throw new Error(String(response.status));
 			if (excluded) results = (results ?? []).filter((row) => row.id !== item.id);
 			await invalidate('floppy:settings');
@@ -115,14 +119,21 @@
 		<label class="ct-settings-field">
 			{st.appriseUrls}
 			<textarea rows="5" wrap="off" spellcheck="false" bind:value={values.notification_urls}></textarea>
-			{#each errors.notification_urls ?? [] as message (message)}<small class="ct-settings-error">{message}</small>{/each}
+			{#each errors.notification_urls ?? [] as message (message)}<small class="ct-settings-error">
+					{message}
+				</small>{/each}
 		</label>
 		<p class="ct-settings-note">
 			{st.appriseMore}
 			{st.appriseHelp}
-			<a class="ct-settings-link" href="https://github.com/caronc/apprise/wiki" target="_blank" rel="noopener noreferrer"
-				>Apprise <span class="sr-only">{st.newTab}</span></a
+			<a
+				class="ct-settings-link"
+				href="https://github.com/caronc/apprise/wiki"
+				target="_blank"
+				rel="noopener noreferrer"
 			>
+				Apprise <span class="sr-only">{st.newTab}</span>
+			</a>
 		</p>
 		<h3>{st.notificationSettings}</h3>
 		{#each switches as option (option.key)}
@@ -132,7 +143,9 @@
 			</label>
 		{/each}
 		<div class="ct-settings-actions is-split">
-			<button type="button" class="ct-settings-button" disabled={busy !== ''} onclick={test}>{st.testNotifications}</button>
+			<button type="button" class="ct-settings-button" disabled={busy !== ''} onclick={test}>
+				{st.testNotifications}
+			</button>
 			<div class="ct-settings-actions">
 				{#if status}<span class={['ct-settings-status', failed && 'is-error']} role="status">{status}</span>{/if}
 				<button type="submit" class="ct-settings-button is-primary" disabled={busy !== ''}>{st.saveSettings}</button>
@@ -147,7 +160,13 @@
 		<p class="ct-settings-note">{st.excludedNote}</p>
 	</div>
 	<label class="ct-settings-search">
-		<input type="search" placeholder={st.searchExclude} aria-label={st.searchExclude} value={query} oninput={(event) => search(event.currentTarget.value)} />
+		<input
+			type="search"
+			placeholder={st.searchExclude}
+			aria-label={st.searchExclude}
+			value={query}
+			oninput={(event) => search(event.currentTarget.value)}
+		/>
 	</label>
 	{#if results}
 		{#if results.length}
@@ -156,7 +175,14 @@
 					<li class="ct-settings-row">
 						<img src={item.image} alt="" loading="lazy" />
 						<span>{item.title}<small>{item.media_type}</small></span>
-						<button type="button" class="ct-settings-button" disabled={changing !== null} onclick={() => setExcluded(item, true)}>{st.exclude}</button>
+						<button
+							type="button"
+							class="ct-settings-button"
+							disabled={changing !== null}
+							onclick={() => setExcluded(item, true)}
+						>
+							{st.exclude}
+						</button>
 					</li>
 				{/each}
 			</ul>
@@ -171,7 +197,13 @@
 				<li class="ct-settings-row">
 					<img src={item.image} alt="" loading="lazy" />
 					<span>{item.title}<small>{item.media_type}</small></span>
-					<button type="button" class="is-icon" aria-label="{st.include}: {item.title}" disabled={changing !== null} onclick={() => setExcluded(item, false)}>
+					<button
+						type="button"
+						class="is-icon"
+						aria-label="{st.include}: {item.title}"
+						disabled={changing !== null}
+						onclick={() => setExcluded(item, false)}
+					>
 						<X class="size-4" aria-hidden="true" />
 					</button>
 				</li>

@@ -19,9 +19,7 @@ export const load: PageServerLoad = async ({ fetch, url, params }) => {
 	)
 		.then((response) => (response.ok ? (response.json() as Promise<DetailSections>) : null))
 		.catch(() => null);
-	const response = await fetch(
-		`${url.origin}${detailApiPath(params.type, params.source, params.id)}`
-	);
+	const response = await fetch(`${url.origin}${detailApiPath(params.type, params.source, params.id)}`);
 	if (response.status === 400) redirect(307, django);
 	if (!response.ok) {
 		error(response.status >= 500 ? 503 : response.status, 'This page could not load.');

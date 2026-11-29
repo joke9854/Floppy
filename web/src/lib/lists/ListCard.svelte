@@ -20,7 +20,13 @@
 		{/each}
 	</a>
 	{#if card.can_edit}
-		<button type="button" class="ct-list-card__edit" title={ls.editList} aria-label={ls.editNamed(card.name)} onclick={() => onedit(card)}>
+		<button
+			type="button"
+			class="ct-list-card__edit"
+			title={ls.editList}
+			aria-label={ls.editNamed(card.name)}
+			onclick={() => onedit(card)}
+		>
 			<SlidersHorizontal class="size-4" aria-hidden="true" />
 		</button>
 	{/if}

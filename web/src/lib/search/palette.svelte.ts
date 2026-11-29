@@ -24,8 +24,7 @@ export function openPalette(): void {
 
 function typing(target: EventTarget | null): boolean {
 	return (
-		target instanceof HTMLElement &&
-		(target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
+		target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
 	);
 }
 
@@ -39,8 +38,7 @@ export function paletteShortcut(event: KeyboardEvent): void {
 	const ctrlK = (event.ctrlKey || event.metaKey) && !event.altKey && key === 'k';
 	// Ctrl/Cmd+K is the shell's, as on Django: never the browser's search bar.
 	if (ctrlK) event.preventDefault();
-	const slash =
-		key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !typing(event.target);
+	const slash = key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !typing(event.target);
 	if (!ctrlK && !slash) return;
 	if (palette.open || document.querySelector('[role="dialog"]')) return;
 	event.preventDefault();

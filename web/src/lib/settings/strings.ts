@@ -42,7 +42,8 @@ export const st = {
 	notificationsNote: 'Configure how you want to receive notifications about your media.',
 	appriseUrls: 'Apprise URLs',
 	appriseHelp: 'Enter one URL per line, for example discord://webhook_id/webhook_token or notifiarr://api_key.',
-	appriseMore: 'Apprise supports many platforms, including Discord, Notifiarr, Telegram, Slack, Email, Pushover and ntfy.',
+	appriseMore:
+		'Apprise supports many platforms, including Discord, Notifiarr, Telegram, Slack, Email, Pushover and ntfy.',
 	notificationSettings: 'Notification Settings',
 	dailyDigest: 'Enable Daily Digest',
 	dailyDigestNote: 'Receive a single notification each day with all media scheduled to release that day',
@@ -83,13 +84,15 @@ export const st = {
 	description: 'Description',
 	descriptionBody:
 		'Floppy is an open-source, self-hosted media tracker and personal diary. Track, rate, and organize movies, shows, video games, books, music, podcasts, anime, comics, and more in one unified place.',
-	forkNote: 'Floppy began as a fork of Yamtrack and has diverged substantially since. Yamtrack CSV exports import directly.',
+	forkNote:
+		'Floppy began as a fork of Yamtrack and has diverged substantially since. Yamtrack CSV exports import directly.',
 	editionNote:
 		'This server runs the CineTrack edition of Floppy, maintained at joke9854/Floppy. It adds the sync API used by CineTrack and Nuvio, built on Floppy by dannyvfilms.',
 	install: 'Install Floppy',
-	installNote: 'Floppy is an installable PWA. Add it to your Home Screen to launch it like an app directly from your browser.',
+	installNote:
+		'Floppy is an installable PWA. Add it to your Home Screen to launch it like an app directly from your browser.',
 	installSteps:
-		"On iPhone and iPad: Share, then Add to Home Screen. On Android: the browser menu, then Install app. On a computer: the install icon in the address bar.",
+		'On iPhone and iPad: Share, then Add to Home Screen. On Android: the browser menu, then Install app. On a computer: the install icon in the address bar.',
 	resources: 'Project Resources',
 	specs: 'Developer & API Specifications',
 	open: 'Open',

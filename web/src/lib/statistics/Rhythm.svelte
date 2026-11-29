@@ -24,19 +24,34 @@
 
 	const tiers = $derived(rhythmTiers(matrix, TIERS));
 	const radius = (tier: number) => (tier === 0 ? 1.5 : 2 + (tier / TIERS) * (MAX_R - 2));
-	const fill = (tier: number) => (tier === 0 ? 'rgba(255,255,255,0.05)' : `rgba(99,102,241,${(0.2 + 0.8 * (tier / TIERS)).toFixed(2)})`);
+	const fill = (tier: number) =>
+		tier === 0 ? 'rgba(255,255,255,0.05)' : `rgba(99,102,241,${(0.2 + 0.8 * (tier / TIERS)).toFixed(2)})`;
 	const hour = (h: number) => `${h % 12 === 0 ? 12 : h % 12} ${h < 12 ? 'AM' : 'PM'}`;
 </script>
 
-<svg width="100%" viewBox="0 0 {LABEL_W + 24 * AREA} {LABEL_H + 7 * AREA}" class="ct-rhythm" role="img" aria-label="Activity Rhythm">
+<svg
+	width="100%"
+	viewBox="0 0 {LABEL_W + 24 * AREA} {LABEL_H + 7 * AREA}"
+	class="ct-rhythm"
+	role="img"
+	aria-label="Activity Rhythm"
+>
 	{#each HOURS as [h, text] (h)}
 		<text x={LABEL_W + h * AREA + CELL / 2} y={LABEL_H - 2} text-anchor="middle">{text}</text>
 	{/each}
 	{#each tiers as row, r (r)}
 		<text x={LABEL_W - 4} y={LABEL_H + r * AREA + CELL / 2 + 3.5} text-anchor="end">{DAYS[r]}</text>
 		{#each row as tier, c (c)}
-			<circle cx={LABEL_W + c * AREA + CELL / 2} cy={LABEL_H + r * AREA + CELL / 2} r={radius(tier).toFixed(1)} fill={fill(tier)}>
-				{#if matrix[r][c] > 0}<title>{DAYS[r]} {hour(c)} — {matrix[r][c]} session{matrix[r][c] === 1 ? '' : 's'}</title>{/if}
+			<circle
+				cx={LABEL_W + c * AREA + CELL / 2}
+				cy={LABEL_H + r * AREA + CELL / 2}
+				r={radius(tier).toFixed(1)}
+				fill={fill(tier)}
+			>
+				{#if matrix[r][c] > 0}<title>
+						{DAYS[r]}
+						{hour(c)} — {matrix[r][c]} session{matrix[r][c] === 1 ? '' : 's'}
+					</title>{/if}
 			</circle>
 		{/each}
 	{/each}

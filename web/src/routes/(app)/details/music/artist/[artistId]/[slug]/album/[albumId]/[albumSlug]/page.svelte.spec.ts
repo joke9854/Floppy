@@ -62,7 +62,7 @@ const screen = {
 };
 
 describe('/next album page', () => {
-	it('lists the tracks with their play counts, and opens a track\'s plays', async () => {
+	it("lists the tracks with their play counts, and opens a track's plays", async () => {
 		render(Page, { props: { data: { screen } } as never });
 
 		await expect.element(page.getByRole('heading', { name: 'Souvlaki' })).toBeVisible();

@@ -48,7 +48,9 @@
 		busy = true;
 		status = '';
 		try {
-			const answer = await readAnswer(await djangoForm(preferences.save_url, preferencesForm(values, rules), { json: true }));
+			const answer = await readAnswer(
+				await djangoForm(preferences.save_url, preferencesForm(values, rules), { json: true })
+			);
 			failed = !answer.saved;
 			status = answer.saved ? local.saved : (answer.message ?? st.failed);
 			if (answer.saved) await invalidate('floppy:settings');
@@ -104,7 +106,9 @@
 		</div>
 		<div class="ct-settings-pref">
 			<span>{local.autoPause}<small>{local.autoPauseNote}</small></span>
-			<button type="button" class="ct-settings-button" onclick={addRule}>{rules.length ? local.enabledAdd : local.disabledAdd}</button>
+			<button type="button" class="ct-settings-button" onclick={addRule}>
+				{rules.length ? local.enabledAdd : local.disabledAdd}
+			</button>
 		</div>
 		{#if rules.length}
 			<ul class="ct-settings-rows">
@@ -119,7 +123,9 @@
 							<input type="number" min="1" bind:value={rule.weeks} aria-label={local.weeks} />
 							{local.weeks}
 						</label>
-						<button type="button" class="ct-settings-button" onclick={() => rules.splice(index, 1)}>{local.remove}</button>
+						<button type="button" class="ct-settings-button" onclick={() => rules.splice(index, 1)}>
+							{local.remove}
+						</button>
 					</li>
 				{/each}
 			</ul>
@@ -133,7 +139,9 @@
 			<p class="ct-settings-note">{preferences.is_demo ? st.demo : st.changesAfterSaving}</p>
 			<div class="ct-settings-actions">
 				{#if status}<span class={['ct-settings-status', failed && 'is-error']} role="status">{status}</span>{/if}
-				<button type="submit" class="ct-settings-button is-primary" disabled={busy || preferences.is_demo}>{local.save}</button>
+				<button type="submit" class="ct-settings-button is-primary" disabled={busy || preferences.is_demo}>
+					{local.save}
+				</button>
 			</div>
 		</div>
 	</div>

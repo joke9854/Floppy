@@ -71,7 +71,12 @@
 			<button type="button" class="ct-status-tab" aria-pressed={screen.sort === 'name'} onclick={() => sortBy('name')}>
 				{tg.byName}
 			</button>
-			<button type="button" class="ct-status-tab" aria-pressed={screen.sort === 'count'} onclick={() => sortBy('count')}>
+			<button
+				type="button"
+				class="ct-status-tab"
+				aria-pressed={screen.sort === 'count'}
+				onclick={() => sortBy('count')}
+			>
 				{tg.byCount}
 			</button>
 		</div>

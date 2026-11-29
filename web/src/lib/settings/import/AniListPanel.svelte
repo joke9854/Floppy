@@ -28,7 +28,9 @@
 	async function importPublic(event: SubmitEvent) {
 		event.preventDefault();
 		if (busy) return;
-		const answer = await run(() => postForm(data.urls.anilist_public, { ...sharedFields({ frequency, time, mode }), user: user.trim() }));
+		const answer = await run(() =>
+			postForm(data.urls.anilist_public, { ...sharedFields({ frequency, time, mode }), user: user.trim() })
+		);
 		if (answer?.saved) user = '';
 	}
 </script>
@@ -38,15 +40,31 @@
 	<span>Import private profile (requires authentication)</span>
 </label>
 {#if priv}
-	<OAuthForm action={data.urls.anilist_oauth} button="Connect with AniList & Import" disabled={standardOff} {frequency} {time} {mode} />
+	<OAuthForm
+		action={data.urls.anilist_oauth}
+		button="Connect with AniList & Import"
+		disabled={standardOff}
+		{frequency}
+		{time}
+		{mode}
+	/>
 {:else}
 	<form onsubmit={importPublic}>
 		<label class="ct-settings-field">
 			Public AniList username
-			<input type="text" name="user" autocomplete="off" spellcheck="false" placeholder="Public AniList username" bind:value={user} />
+			<input
+				type="text"
+				name="user"
+				autocomplete="off"
+				spellcheck="false"
+				placeholder="Public AniList username"
+				bind:value={user}
+			/>
 		</label>
 		<div class="ct-settings-actions">
-			<button type="submit" class="ct-settings-button is-primary" disabled={busy || standardOff || !user.trim()}>Import</button>
+			<button type="submit" class="ct-settings-button is-primary" disabled={busy || standardOff || !user.trim()}>
+				Import
+			</button>
 		</div>
 	</form>
 {/if}

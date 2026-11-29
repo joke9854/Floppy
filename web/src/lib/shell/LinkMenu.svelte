@@ -30,12 +30,7 @@
 		{@render trigger()}
 	</DropdownMenu.Trigger>
 	<DropdownMenu.Portal>
-		<DropdownMenu.Content
-			{side}
-			{align}
-			sideOffset={8}
-			class="ct-menu z-50 min-w-[220px] p-1.5 outline-none"
-		>
+		<DropdownMenu.Content {side} {align} sideOffset={8} class="ct-menu z-50 min-w-[220px] p-1.5 outline-none">
 			{#if heading}
 				<p class="px-3 pb-1 pt-2 text-xs font-bold tracking-wide text-muted uppercase">{heading}</p>
 			{/if}

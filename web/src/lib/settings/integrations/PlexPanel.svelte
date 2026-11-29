@@ -15,7 +15,8 @@
 		title: 'Plex Integration',
 		note: 'Connect Plex to automatically track your watching progress.',
 		usernames: 'Plex Usernames',
-		usernamesNote: 'This username (or several, comma-separated) will be used to filter which events are sent to your webhook.',
+		usernamesNote:
+			'This username (or several, comma-separated) will be used to filter which events are sent to your webhook.',
 		usernamesPh: 'username1, username2, username3',
 		save: 'Save Changes',
 		libraries: 'Plex Webhook Libraries',
@@ -58,7 +59,11 @@
 		notice = null;
 		try {
 			const answer = await postForm(url, fields);
-			notice = { key, text: answer.saved ? answer.message || st.saved : (answer.message ?? st.failed), failed: !answer.saved };
+			notice = {
+				key,
+				text: answer.saved ? answer.message || st.saved : (answer.message ?? st.failed),
+				failed: !answer.saved
+			};
 			if (answer.saved) {
 				after?.();
 				await invalidate('floppy:settings');
@@ -90,7 +95,11 @@
 		return post(
 			'share',
 			plex.urls.share,
-			{ plex_webhook_share_recipient: recipient, plex_webhook_share_username: shareUsername.trim(), ...libraryFields(shareLibs) },
+			{
+				plex_webhook_share_recipient: recipient,
+				plex_webhook_share_username: shareUsername.trim(),
+				...libraryFields(shareLibs)
+			},
 			() => {
 				recipient = '';
 				shareUsername = '';
@@ -99,7 +108,10 @@
 		);
 	}
 
-	function saveShare(event: SubmitEvent, share: { id: number; plex_username: string; all_libraries: boolean; libraries: string[] }) {
+	function saveShare(
+		event: SubmitEvent,
+		share: { id: number; plex_username: string; all_libraries: boolean; libraries: string[] }
+	) {
 		event.preventDefault();
 		const edit = edits[share.id];
 		const libs = edit?.libs ?? (share.all_libraries ? allValues : share.libraries);
@@ -119,7 +131,9 @@
 </script>
 
 {#snippet status(key: string)}
-	{#if notice?.key === key}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">{notice.text}</span>{/if}
+	{#if notice?.key === key}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">
+			{notice.text}
+		</span>{/if}
 {/snippet}
 
 <section class="ct-settings-section">
@@ -145,7 +159,12 @@
 	<p class="ct-settings-note">{local.librariesNote}</p>
 	{#if plex.libraries.length}
 		<form onsubmit={saveLibraries}>
-			<LibraryPicker libraries={plex.libraries} selected={webhookLibs} onchange={(next) => (webhookLibs = next)} disabled={busy !== ''} />
+			<LibraryPicker
+				libraries={plex.libraries}
+				selected={webhookLibs}
+				onchange={(next) => (webhookLibs = next)}
+				disabled={busy !== ''}
+			/>
 			<p class="ct-settings-note">{local.noneNote}</p>
 			<div class="ct-settings-actions">
 				{@render status('libraries')}
@@ -169,13 +188,27 @@
 			</label>
 			<label class="ct-settings-field">
 				{local.plexUsername}
-				<input type="text" required maxlength="255" autocomplete="off" placeholder={local.usernamesPh} bind:value={shareUsername} />
+				<input
+					type="text"
+					required
+					maxlength="255"
+					autocomplete="off"
+					placeholder={local.usernamesPh}
+					bind:value={shareUsername}
+				/>
 				<small>{local.usernamesNote}</small>
 			</label>
-			<LibraryPicker libraries={plex.libraries} selected={shareLibs} onchange={(next) => (shareLibs = next)} disabled={busy !== ''} />
+			<LibraryPicker
+				libraries={plex.libraries}
+				selected={shareLibs}
+				onchange={(next) => (shareLibs = next)}
+				disabled={busy !== ''}
+			/>
 			<div class="ct-settings-actions">
 				{@render status('share')}
-				<button type="submit" class="ct-settings-button is-primary" disabled={busy !== '' || integrations.is_demo}>{local.shareButton}</button>
+				<button type="submit" class="ct-settings-button is-primary" disabled={busy !== '' || integrations.is_demo}>
+					{local.shareButton}
+				</button>
 			</div>
 		</form>
 	{:else}
@@ -209,11 +242,27 @@
 					{@render status(`share-${share.id}`)}
 					{#if confirming === share.id}
 						<button type="button" class="ct-settings-button" onclick={() => (confirming = null)}>{local.cancel}</button>
-						<button type="button" class="ct-settings-button is-danger" disabled={busy !== ''} onclick={() => deleteShare(share.id)}>{local.revoke}</button>
+						<button
+							type="button"
+							class="ct-settings-button is-danger"
+							disabled={busy !== ''}
+							onclick={() => deleteShare(share.id)}
+						>
+							{local.revoke}
+						</button>
 					{:else}
-						<button type="button" class="ct-settings-button is-danger" disabled={busy !== ''} onclick={() => (confirming = share.id)}>{local.revoke}</button>
+						<button
+							type="button"
+							class="ct-settings-button is-danger"
+							disabled={busy !== ''}
+							onclick={() => (confirming = share.id)}
+						>
+							{local.revoke}
+						</button>
 					{/if}
-					<button type="submit" class="ct-settings-button is-primary" disabled={busy !== '' || integrations.is_demo}>{local.save}</button>
+					<button type="submit" class="ct-settings-button is-primary" disabled={busy !== '' || integrations.is_demo}>
+						{local.save}
+					</button>
 				</div>
 			</form>
 		{/each}
@@ -233,9 +282,14 @@
 						type="button"
 						class="ct-settings-button"
 						disabled={busy !== ''}
-						onclick={() => post(`received-${share.id}`, plex.urls.toggle_share, { plex_webhook_share_id: String(share.id), enabled: share.enabled ? '0' : '1' })}
-						>{share.enabled ? 'Turn Off' : 'Turn On'}</button
+						onclick={() =>
+							post(`received-${share.id}`, plex.urls.toggle_share, {
+								plex_webhook_share_id: String(share.id),
+								enabled: share.enabled ? '0' : '1'
+							})}
 					>
+						{share.enabled ? 'Turn Off' : 'Turn On'}
+					</button>
 				</li>
 			{/each}
 		</ul>
@@ -246,8 +300,8 @@
 		{#if plex.webhook.status === 'needs_update'}
 			<strong>Webhook URL needs updating</strong>
 			<p>
-				You regenerated your API token on {when(plex.webhook.rotated_at)}. Plex webhooks using the old token will be rejected with a 401. Update the Plex webhook URL
-				to the one shown below.
+				You regenerated your API token on {when(plex.webhook.rotated_at)}. Plex webhooks using the old token will be
+				rejected with a 401. Update the Plex webhook URL to the one shown below.
 			</p>
 		{:else if plex.webhook.status === 'error'}
 			<strong>Last webhook error</strong>
@@ -256,7 +310,10 @@
 			<p>Last webhook received {when(plex.webhook.last_received_at)}.</p>
 		{:else}
 			<strong>No Plex webhooks received yet</strong>
-			<p>If you expect automatic logging, confirm webhooks are enabled in Plex and that the URL includes your current API token.</p>
+			<p>
+				If you expect automatic logging, confirm webhooks are enabled in Plex and that the URL includes your current API
+				token.
+			</p>
 		{/if}
 	</div>
 
@@ -266,9 +323,9 @@
 		<li>In Plex, go to <strong>Settings &gt; Server &gt; Network</strong> and enable Webhooks.</li>
 		<li>
 			Go to
-			<a href="https://app.plex.tv/desktop/#!/settings/webhooks" target="_blank" rel="noopener noreferrer"
-				>Settings &gt; Webhooks<span class="sr-only"> {st.newTab}</span></a
-			>
+			<a href="https://app.plex.tv/desktop/#!/settings/webhooks" target="_blank" rel="noopener noreferrer">
+				Settings &gt; Webhooks<span class="sr-only"> {st.newTab}</span>
+			</a>
 			and click <strong>Add Webhook</strong>, then enter the following URL:
 			<CopyField value={plex.webhook_url} label="Plex webhook URL" />
 		</li>

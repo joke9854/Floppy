@@ -30,14 +30,17 @@
 		noSwitch: "This library doesn't have a switchable default yet — configure a provider below to make it available.",
 		save: 'Save',
 		saved: 'Saved.',
-		managed: 'Managed by an administrator. Only a superuser can change instance-wide credentials, so these fields are read-only.',
+		managed:
+			'Managed by an administrator. Only a superuser can change instance-wide credentials, so these fields are read-only.',
 		envSet: 'Set in the environment. This provider is configured by',
 		envRemove: 'Remove it there to manage it here.',
 		optional: '(optional)',
 		notSet: 'Not set',
-		blankKeeps: 'A field left blank removes its stored value, so the provider falls back to the environment or the shared default.',
+		blankKeeps:
+			'A field left blank removes its stored value, so the provider falls back to the environment or the shared default.',
 		removeStored: 'Remove stored credentials',
-		personal: 'Your personal key is used for your own requests instead of the instance key. Background jobs keep using the instance key.',
+		personal:
+			'Your personal key is used for your own requests instead of the instance key. Background jobs keep using the instance key.',
 		your: 'Your',
 		savedReplace: 'Saved — enter a new value to replace',
 		savePersonal: 'Save personal key',
@@ -48,7 +51,8 @@
 		convertTitle: 'Convert your existing anime?',
 		convertBody:
 			'New shows will use your new Anime Provider straight away. Converting rebuilds the shows already tracked in the other format. Moving to MyAnimeList drops per-episode history, and titles that cannot be converted safely are left exactly as they are.',
-		convertCount: (count: number) => `You have ${count} ${count === 1 ? 'show' : 'shows'} already tracked in the other format.`,
+		convertCount: (count: number) =>
+			`You have ${count} ${count === 1 ? 'show' : 'shows'} already tracked in the other format.`,
 		keep: 'Keep my library as it is',
 		convert: 'Convert my existing anime'
 	};
@@ -88,7 +92,11 @@
 		notice = null;
 		try {
 			const answer = await readAnswer(await djangoForm(url, fields, { json: true }));
-			notice = { key, text: answer.saved ? answer.message || local.saved : (answer.message ?? st.failed), failed: !answer.saved };
+			notice = {
+				key,
+				text: answer.saved ? answer.message || local.saved : (answer.message ?? st.failed),
+				failed: !answer.saved
+			};
 			if (answer.saved) {
 				after?.();
 				if (answer.anime_shape_prompt_count) animePrompt = answer.anime_shape_prompt_count;
@@ -119,7 +127,9 @@
 </script>
 
 {#snippet status(key: string)}
-	{#if notice?.key === key}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">{notice.text}</span>{/if}
+	{#if notice?.key === key}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">
+			{notice.text}
+		</span>{/if}
 {/snippet}
 
 {#if metadata.promote}
@@ -148,8 +158,10 @@
 				type="button"
 				class="ct-settings-button is-primary"
 				disabled={busy !== ''}
-				onclick={() => post('convert', metadata.convert_anime_url, {}, () => (animePrompt = 0))}>{local.convert}</button
+				onclick={() => post('convert', metadata.convert_anime_url, {}, () => (animePrompt = 0))}
 			>
+				{local.convert}
+			</button>
 		</div>
 	</section>
 {/if}
@@ -173,9 +185,9 @@
 								{local.provider}
 								<select bind:value={picked[library.media_type]}>
 									{#each library.choices as choice (choice.value)}
-										<option value={choice.value} disabled={!choice.configured}
-											>{choice.label}{choice.configured ? '' : ` (${local.notConfigured})`}</option
-										>
+										<option value={choice.value} disabled={!choice.configured}>
+											{choice.label}{choice.configured ? '' : ` (${local.notConfigured})`}
+										</option>
 									{/each}
 								</select>
 							</label>
@@ -183,7 +195,9 @@
 								<label class="ct-settings-field">
 									{local.animeLibrary}
 									<select bind:value={animeMode}>
-										{#each metadata.anime_library_modes as mode (mode.value)}<option value={mode.value}>{mode.label}</option>{/each}
+										{#each metadata.anime_library_modes as mode (mode.value)}<option value={mode.value}>
+												{mode.label}
+											</option>{/each}
 									</select>
 								</label>
 							{/if}
@@ -197,15 +211,19 @@
 										post(`library:${library.media_type}`, library.url, {
 											source: picked[library.media_type],
 											...(library.media_type === 'anime' ? { anime_library_mode: animeMode } : {})
-										})}>{local.save}</button
+										})}
 								>
+									{local.save}
+								</button>
 							</div>
 						{:else}
 							<ul class="ct-settings-rows">
 								{#each library.choices as choice (choice.value)}
 									<li class="ct-settings-row">
 										<span>{choice.label}</span>
-										<span class={['ct-settings-badge', choice.configured && 'is-on']}>{choice.configured ? 'Configured' : local.notConfigured}</span>
+										<span class={['ct-settings-badge', choice.configured && 'is-on']}>
+											{choice.configured ? 'Configured' : local.notConfigured}
+										</span>
 									</li>
 								{/each}
 							</ul>
@@ -231,14 +249,18 @@
 				<details class="ct-settings-more">
 					<summary>
 						<span>{provider.label}<small>{provider.description}</small></span>
-						<span class={['ct-settings-badge', provider.status && 'is-on']}>{statusLabel[provider.status] ?? local.notConfigured}</span>
+						<span class={['ct-settings-badge', provider.status && 'is-on']}>
+							{statusLabel[provider.status] ?? local.notConfigured}
+						</span>
 					</summary>
 					<div>
 						{#if !metadata.can_edit_instance}<p class="ct-settings-note">{local.managed}</p>{/if}
 						{#if provider.locked}
 							<p class="ct-settings-note">
 								{local.envSet}
-								{#each provider.fields as field, index (field.name)}<code class="ct-settings-code">{field.setting}</code>{index < provider.fields.length - 1 ? ' and ' : ''}{/each}.
+								{#each provider.fields as field, index (field.name)}<code class="ct-settings-code">
+										{field.setting}
+									</code>{index < provider.fields.length - 1 ? ' and ' : ''}{/each}.
 								{local.envRemove}
 							</p>
 						{/if}
@@ -267,15 +289,19 @@
 										type="button"
 										class="ct-settings-button"
 										disabled={busy !== ''}
-										onclick={() => post(`${provider.slug}:instance`, provider.urls.clear, {})}>{local.removeStored}</button
+										onclick={() => post(`${provider.slug}:instance`, provider.urls.clear, {})}
 									>
+										{local.removeStored}
+									</button>
 								{/if}
 								<button
 									type="button"
 									class="ct-settings-button is-primary"
 									disabled={busy !== '' || !hasTyped(provider, 'instance')}
-									onclick={() => saveKeys(provider, 'instance')}>{local.save}</button
+									onclick={() => saveKeys(provider, 'instance')}
 								>
+									{local.save}
+								</button>
 							</div>
 						{/if}
 
@@ -297,16 +323,23 @@
 							<div class="ct-settings-actions">
 								{@render status(`${provider.slug}:personal`)}
 								{#if provider.fields.some((field) => field.personal && field.has_personal_value)}
-									<button type="button" class="ct-settings-button" disabled={busy !== ''} onclick={() => removePersonal(provider)}
-										>{local.removePersonal}</button
+									<button
+										type="button"
+										class="ct-settings-button"
+										disabled={busy !== ''}
+										onclick={() => removePersonal(provider)}
 									>
+										{local.removePersonal}
+									</button>
 								{/if}
 								<button
 									type="button"
 									class="ct-settings-button is-primary"
 									disabled={busy !== '' || !hasTyped(provider, 'personal')}
-									onclick={() => saveKeys(provider, 'personal')}>{local.savePersonal}</button
+									onclick={() => saveKeys(provider, 'personal')}
 								>
+									{local.savePersonal}
+								</button>
 							</div>
 						{/if}
 
@@ -320,16 +353,25 @@
 										class="ct-settings-button"
 										disabled={busy !== '' || !provider.configured}
 										onclick={() =>
-											post(`${provider.slug}:default`, type.url, { source: provider.slug }, () => (picked[type.value] = provider.slug))}
-										>{local.setDefault} {type.label}</button
+											post(
+												`${provider.slug}:default`,
+												type.url,
+												{ source: provider.slug },
+												() => (picked[type.value] = provider.slug)
+											)}
 									>
+										{local.setDefault}
+										{type.label}
+									</button>
 								{/each}
 							</div>
 						{/if}
 						{#if provider.docs_url}
 							<p class="ct-settings-note">
 								{local.getKey}
-								<a class="ct-settings-link" href={provider.docs_url} target="_blank" rel="noopener noreferrer">{provider.label}<span class="sr-only">{st.newTab}</span></a>
+								<a class="ct-settings-link" href={provider.docs_url} target="_blank" rel="noopener noreferrer">
+									{provider.label}<span class="sr-only">{st.newTab}</span>
+								</a>
 							</p>
 						{/if}
 					</div>

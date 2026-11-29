@@ -53,7 +53,10 @@ describe('plays dialog', () => {
 		vi.stubGlobal('confirm', () => false);
 		mount();
 
-		await page.getByRole('button', { name: /^Delete the play of/ }).first().click();
+		await page
+			.getByRole('button', { name: /^Delete the play of/ })
+			.first()
+			.click();
 
 		expect(fetch).not.toHaveBeenCalled();
 	});

@@ -90,20 +90,16 @@
 		{:else if saved}
 			<span class="ct-ep-sub is-watched">{dt.watched}</span>
 		{:else if episode.is_next}
-			<span class="ct-ep-sub"
-				><span class="ct-ep-next">{dt.upNext}</span>{episode.runtime
-					? ` · ${episode.runtime}`
-					: ''}</span
-			>
+			<span class="ct-ep-sub">
+				<span class="ct-ep-next">{dt.upNext}</span>{episode.runtime ? ` · ${episode.runtime}` : ''}
+			</span>
 		{:else}
-			<span class="ct-ep-sub"
-				>{episode.air_date}{episode.runtime ? ` · ${episode.runtime}` : ''}</span
-			>
+			<span class="ct-ep-sub">{episode.air_date}{episode.runtime ? ` · ${episode.runtime}` : ''}</span>
 		{/if}
 		{#if problem}
-			<span class="ct-ep-sub text-error" role="alert"
-				>{problem === 'unavailable' ? t.checkUnavailable : t.checkFailed}</span
-			>
+			<span class="ct-ep-sub text-error" role="alert">
+				{problem === 'unavailable' ? t.checkUnavailable : t.checkFailed}
+			</span>
 		{/if}
 	</div>
 	{#if episode.overview}

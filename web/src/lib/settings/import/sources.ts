@@ -37,7 +37,8 @@ export type ImportUrlKey =
 	| 'steam';
 
 /** The K2 accounts on the screen (`accounts.<key>`) and their `urls.<key>_connect|_disconnect|_sync|_history`. */
-export type ImportAccountKey = 'lastfm' | 'koito' | 'xbox' | 'psn' | 'pocketcasts' | 'gpodder' | 'stremio' | 'audiobookshelf';
+export type ImportAccountKey =
+	'lastfm' | 'koito' | 'xbox' | 'psn' | 'pocketcasts' | 'gpodder' | 'stremio' | 'audiobookshelf';
 
 export type ImportConnectField = {
 	name: string;
@@ -91,7 +92,20 @@ export type ImportSource = {
 	key: string;
 	/** Where the file and username kinds post. */
 	url?: ImportUrlKey;
-	kind: 'file' | 'files' | 'username' | 'mdblist' | 'hardcover' | 'simkl' | 'trakt' | 'anilist' | 'account' | 'plex' | 'arr' | 'storyteller' | 'koreader';
+	kind:
+		| 'file'
+		| 'files'
+		| 'username'
+		| 'mdblist'
+		| 'hardcover'
+		| 'simkl'
+		| 'trakt'
+		| 'anilist'
+		| 'account'
+		| 'plex'
+		| 'arr'
+		| 'storyteller'
+		| 'koreader';
 	/** The text above the form when the frequency is "once" (uploads) or always. */
 	description: string;
 	files?: ImportFileField[];
@@ -189,8 +203,18 @@ export const IMPORT_SOURCES: Record<string, ImportSource> = {
 		description:
 			'Import from a TV Time GDPR data export (Settings -> Export My Data). Select the shows file, the movies file, or both.',
 		files: [
-			{ name: 'tvtime_shows_csv', label: 'Select CSV File', accept: '.csv', title: 'Shows CSV (tracking-prod-records.csv)' },
-			{ name: 'tvtime_movies_csv', label: 'Select CSV File', accept: '.csv', title: 'Movies CSV (tracking-prod-records-v2.csv)' }
+			{
+				name: 'tvtime_shows_csv',
+				label: 'Select CSV File',
+				accept: '.csv',
+				title: 'Shows CSV (tracking-prod-records.csv)'
+			},
+			{
+				name: 'tvtime_movies_csv',
+				label: 'Select CSV File',
+				accept: '.csv',
+				title: 'Movies CSV (tracking-prod-records-v2.csv)'
+			}
 		],
 		button: 'Import'
 	},
@@ -243,13 +267,22 @@ export const IMPORT_SOURCES: Record<string, ImportSource> = {
 		description: '',
 		account: {
 			key: 'lastfm',
-			connectFields: [{ name: 'lastfm_username', label: 'Last.fm Username', type: 'text', placeholder: 'your_username', required: true }],
+			connectFields: [
+				{
+					name: 'lastfm_username',
+					label: 'Last.fm Username',
+					type: 'text',
+					placeholder: 'your_username',
+					required: true
+				}
+			],
 			connectButton: 'Connect Last.fm',
 			connectPostsShared: false,
 			syncPostsShared: false,
 			disconnected: ({ pollInterval }) =>
 				`Connect Last.fm to enable recurring syncs every ${pollInterval} minutes and import your full listening history. Your scrobbles must be public.`,
-			connected: ({ pollInterval }) => `Import your Last.fm listening history automatically every ${pollInterval} minutes.`,
+			connected: ({ pollInterval }) =>
+				`Import your Last.fm listening history automatically every ${pollInterval} minutes.`,
 			syncLabel: () => 'Sync now',
 			history: true
 		}
@@ -261,7 +294,13 @@ export const IMPORT_SOURCES: Record<string, ImportSource> = {
 		account: {
 			key: 'koito',
 			connectFields: [
-				{ name: 'base_url', label: 'Koito Server URL', type: 'url', placeholder: 'https://koito.example.com', required: true },
+				{
+					name: 'base_url',
+					label: 'Koito Server URL',
+					type: 'url',
+					placeholder: 'https://koito.example.com',
+					required: true
+				},
 				{ name: 'api_key', label: 'API Key', type: 'password', placeholder: 'Koito API key', required: true }
 			],
 			connectButton: 'Connect Koito',
@@ -282,7 +321,9 @@ export const IMPORT_SOURCES: Record<string, ImportSource> = {
 		description: '',
 		account: {
 			key: 'xbox',
-			connectFields: [{ name: 'api_key', label: 'OpenXBL API key', type: 'password', placeholder: 'OpenXBL API key', required: true }],
+			connectFields: [
+				{ name: 'api_key', label: 'OpenXBL API key', type: 'password', placeholder: 'OpenXBL API key', required: true }
+			],
 			connectButton: 'Connect Xbox',
 			connectPostsShared: true,
 			syncPostsShared: true,
@@ -292,7 +333,8 @@ export const IMPORT_SOURCES: Record<string, ImportSource> = {
 			syncLabel: consoleSync,
 			nameLabel: 'Gamertag',
 			links: [{ label: 'xbl.io', href: 'https://xbl.io' }],
-			footnote: 'Xbox only reports games you have played, not everything you own, and not every title reports hours played.',
+			footnote:
+				'Xbox only reports games you have played, not everything you own, and not every title reports hours played.',
 			footnoteAlways: true
 		}
 	},
@@ -302,7 +344,9 @@ export const IMPORT_SOURCES: Record<string, ImportSource> = {
 		description: '',
 		account: {
 			key: 'psn',
-			connectFields: [{ name: 'npsso', label: 'PSN NPSSO token', type: 'password', placeholder: 'PSN NPSSO token', required: true }],
+			connectFields: [
+				{ name: 'npsso', label: 'PSN NPSSO token', type: 'password', placeholder: 'PSN NPSSO token', required: true }
+			],
 			connectButton: 'Connect PlayStation',
 			connectPostsShared: true,
 			syncPostsShared: true,
@@ -328,7 +372,13 @@ export const IMPORT_SOURCES: Record<string, ImportSource> = {
 			key: 'pocketcasts',
 			connectFields: [
 				{ name: 'email', label: 'Email', type: 'email', placeholder: 'your.email@example.com', required: true },
-				{ name: 'password', label: 'Password', type: 'password', placeholder: 'Your Pocket Casts password', required: true }
+				{
+					name: 'password',
+					label: 'Password',
+					type: 'password',
+					placeholder: 'Your Pocket Casts password',
+					required: true
+				}
 			],
 			connectButton: 'Connect Pocket Casts',
 			connectPostsShared: false,
@@ -336,7 +386,8 @@ export const IMPORT_SOURCES: Record<string, ImportSource> = {
 			disconnected: () => 'Import podcasts every 2 hours (to estimate completion time)',
 			connected: () => 'Import podcasts every 2 hours (to estimate completion time)',
 			syncLabel: () => 'Sync now',
-			footnote: 'For Apple or Google sign-ins, set a password via Forgot Password first, then enter your credentials here.'
+			footnote:
+				'For Apple or Google sign-ins, set a password via Forgot Password first, then enter your credentials here.'
 		}
 	},
 	gpodder: {
@@ -346,16 +397,37 @@ export const IMPORT_SOURCES: Record<string, ImportSource> = {
 		account: {
 			key: 'gpodder',
 			connectFields: [
-				{ name: 'server_url', label: 'Server URL', type: 'url', placeholder: 'https://gpodder.net', required: true, value: 'https://gpodder.net' },
+				{
+					name: 'server_url',
+					label: 'Server URL',
+					type: 'url',
+					placeholder: 'https://gpodder.net',
+					required: true,
+					value: 'https://gpodder.net'
+				},
 				{ name: 'username', label: 'Username', type: 'text', placeholder: 'Your GPodder username', required: true },
-				{ name: 'password', label: 'Password / App Password', type: 'password', placeholder: 'Your password or app password', required: true },
-				{ name: 'device_filter', label: 'Optional Device Filter', type: 'text', placeholder: 'antenna-pod-device', required: false }
+				{
+					name: 'password',
+					label: 'Password / App Password',
+					type: 'password',
+					placeholder: 'Your password or app password',
+					required: true
+				},
+				{
+					name: 'device_filter',
+					label: 'Optional Device Filter',
+					type: 'text',
+					placeholder: 'antenna-pod-device',
+					required: false
+				}
 			],
 			connectButton: 'Connect GPodder',
 			connectPostsShared: false,
 			syncPostsShared: false,
-			disconnected: () => 'Recurring podcast history sync for GPodder, AntennaPod, and self-hosted compatible servers every 2 hours.',
-			connected: () => 'Recurring podcast history sync for GPodder, AntennaPod, and self-hosted compatible servers every 2 hours.',
+			disconnected: () =>
+				'Recurring podcast history sync for GPodder, AntennaPod, and self-hosted compatible servers every 2 hours.',
+			connected: () =>
+				'Recurring podcast history sync for GPodder, AntennaPod, and self-hosted compatible servers every 2 hours.',
 			syncLabel: () => 'Sync now'
 		}
 	},
@@ -396,7 +468,8 @@ export const IMPORT_SOURCES: Record<string, ImportSource> = {
 			connectPostsShared: false,
 			syncPostsShared: false,
 			connectReady: (values) => !!values.auth_key?.trim() || (!!values.email?.trim() && !!values.password),
-			disconnected: () => 'Connect with your Stremio email and password. Only an API key is stored; your password is never saved.',
+			disconnected: () =>
+				'Connect with your Stremio email and password. Only an API key is stored; your password is never saved.',
 			connected: () => 'Sync watched movies and episodes from your Stremio library every 2 hours.',
 			syncLabel: () => 'Sync Now'
 		}
@@ -409,13 +482,20 @@ export const IMPORT_SOURCES: Record<string, ImportSource> = {
 			key: 'audiobookshelf',
 			connectFields: [
 				{ name: 'base_url', label: 'Base URL', type: 'url', placeholder: 'https://abs.example.com', required: true },
-				{ name: 'api_token', label: 'API Token', type: 'password', placeholder: 'Audiobookshelf API token', required: true }
+				{
+					name: 'api_token',
+					label: 'API Token',
+					type: 'password',
+					placeholder: 'Audiobookshelf API token',
+					required: true
+				}
 			],
 			connectButton: 'Connect Audiobookshelf',
 			connectPostsShared: false,
 			syncPostsShared: false,
 			disconnected: () => 'Pull audiobook progress from Audiobookshelf.',
-			connected: ({ absPollInterval }) => `Sync Audiobook progress from Audiobookshelf every ${absPollInterval} minutes.`,
+			connected: ({ absPollInterval }) =>
+				`Sync Audiobook progress from Audiobookshelf every ${absPollInterval} minutes.`,
 			syncLabel: () => 'Sync now',
 			nameLabel: 'Server'
 		}

@@ -19,7 +19,8 @@
 		regenUrls: 'Every webhook, RSS and Stremio URL that uses it changes.',
 		cancel: 'Cancel',
 		tokens: 'App tokens',
-		tokensNote: 'Give each app its own token with only the permissions it needs. Revoking one leaves your other apps connected.',
+		tokensNote:
+			'Give each app its own token with only the permissions it needs. Revoking one leaves your other apps connected.',
 		created: 'Token created:',
 		copyNow: 'Copy it now. Floppy stores only a hash, so this is the only time it can be shown.',
 		expired: 'Expired',
@@ -53,14 +54,20 @@
 	let name = $state('');
 	let expiresIn = $state('');
 	// svelte-ignore state_referenced_locally
-	let scopes = $state<string[]>(integrations.api.scope_choices.filter((scope) => scope.default).map((scope) => scope.value));
+	let scopes = $state<string[]>(
+		integrations.api.scope_choices.filter((scope) => scope.default).map((scope) => scope.value)
+	);
 
 	async function post(key: string, url: string, fields: Record<string, string | string[]> = {}, after?: () => void) {
 		busy = true;
 		notice = null;
 		try {
 			const answer = await postForm(url, fields);
-			notice = { key, text: answer.saved ? answer.message || st.saved : (answer.message ?? st.failed), failed: !answer.saved };
+			notice = {
+				key,
+				text: answer.saved ? answer.message || st.saved : (answer.message ?? st.failed),
+				failed: !answer.saved
+			};
 			if (answer.saved) {
 				if (answer.new_token) newToken = answer.new_token;
 				after?.();
@@ -94,7 +101,9 @@
 </script>
 
 {#snippet status(key: string)}
-	{#if notice?.key === key}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">{notice.text}</span>{/if}
+	{#if notice?.key === key}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">
+			{notice.text}
+		</span>{/if}
 {/snippet}
 
 <section class="ct-settings-section">
@@ -104,9 +113,14 @@
 	<p class="ct-settings-note">{local.regenWarn}</p>
 	<div class="ct-settings-actions">
 		{@render status('legacy')}
-		<button type="button" class="ct-settings-button is-danger" disabled={busy || integrations.is_demo} onclick={() => regenDialog?.showModal()}
-			>{local.regenerate}</button
+		<button
+			type="button"
+			class="ct-settings-button is-danger"
+			disabled={busy || integrations.is_demo}
+			onclick={() => regenDialog?.showModal()}
 		>
+			{local.regenerate}
+		</button>
 	</div>
 </section>
 
@@ -140,16 +154,24 @@
 						</span>
 					</span>
 					{#if revoking === token.id}
-						<span class="ct-settings-note">{token.name} stops working immediately. Your other apps are unaffected.</span>
-						<button type="button" class="ct-settings-button" disabled={busy} onclick={() => (revoking = null)}>{local.cancel}</button>
+						<span class="ct-settings-note">
+							{token.name} stops working immediately. Your other apps are unaffected.
+						</span>
+						<button type="button" class="ct-settings-button" disabled={busy} onclick={() => (revoking = null)}>
+							{local.cancel}
+						</button>
 						<button
 							type="button"
 							class="ct-settings-button is-danger"
 							disabled={busy}
-							onclick={() => post('tokens', token.revoke_url, {}, () => (revoking = null))}>{local.revoke}</button
+							onclick={() => post('tokens', token.revoke_url, {}, () => (revoking = null))}
 						>
+							{local.revoke}
+						</button>
 					{:else}
-						<button type="button" class="ct-settings-button" disabled={busy} onclick={() => (revoking = token.id)}>{local.revoke}</button>
+						<button type="button" class="ct-settings-button" disabled={busy} onclick={() => (revoking = token.id)}>
+							{local.revoke}
+						</button>
 					{/if}
 				</li>
 			{/each}
@@ -179,14 +201,24 @@
 					<p class="ct-settings-note">{local.permissionsNote}</p>
 					{#each api.scope_choices as scope (scope.value)}
 						<label class="ct-settings-check">
-							<input type="checkbox" checked={scopes.includes(scope.value)} onchange={(event) => toggle(scope.value, event.currentTarget.checked)} />
+							<input
+								type="checkbox"
+								checked={scopes.includes(scope.value)}
+								onchange={(event) => toggle(scope.value, event.currentTarget.checked)}
+							/>
 							<span><span class="ct-settings-code">{scope.value}</span><small>{scope.description}</small></span>
 						</label>
 					{/each}
 				</fieldset>
 				<div class="ct-settings-actions">
 					{@render status('create')}
-					<button type="submit" class="ct-settings-button is-primary" disabled={busy || integrations.is_demo || !name.trim()}>{local.createButton}</button>
+					<button
+						type="submit"
+						class="ct-settings-button is-primary"
+						disabled={busy || integrations.is_demo || !name.trim()}
+					>
+						{local.createButton}
+					</button>
 				</div>
 			</form>
 		</div>
@@ -209,7 +241,9 @@
 							{#each app.scopes as scope (scope)}<span class="ct-settings-code">{scope}</span>{/each}
 						</span>
 					</span>
-					<button type="button" class="ct-settings-button" disabled={busy} onclick={() => post('apps', app.revoke_url)}>{local.revoke}</button>
+					<button type="button" class="ct-settings-button" disabled={busy} onclick={() => post('apps', app.revoke_url)}>
+						{local.revoke}
+					</button>
 				</li>
 			{/each}
 		</ul>

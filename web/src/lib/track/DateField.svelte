@@ -48,7 +48,13 @@
 			onchange={(event) => oninput(event.currentTarget.value)}
 		/>
 		{#if value}
-			<button type="button" class="ct-track-icon" aria-label={tt.clearDate} title={tt.clearDate} onclick={() => onaction('clear')}>
+			<button
+				type="button"
+				class="ct-track-icon"
+				aria-label={tt.clearDate}
+				title={tt.clearDate}
+				onclick={() => onaction('clear')}
+			>
 				<X class="size-4" aria-hidden="true" />
 			</button>
 		{/if}
@@ -60,8 +66,10 @@
 			type="button"
 			disabled={!releaseLabel}
 			title={releaseLabel ? undefined : tt.releaseDateUnavailable}
-			onclick={() => onaction('release-date')}>{t.releaseDate}</button
+			onclick={() => onaction('release-date')}
 		>
+			{t.releaseDate}
+		</button>
 		<button type="button" onclick={() => onaction('now')}>{tt.now}</button>
 		{#if copyLabel}<button type="button" onclick={() => onaction('copy')}>{tt.copyFrom(copyLabel)}</button>{/if}
 	</div>

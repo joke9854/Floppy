@@ -156,7 +156,9 @@ describe('track dialog', () => {
 		await page.getByRole('tab', { name: 'Episode Plays' }).click();
 		await page.getByRole('combobox', { name: 'Episode' }).first().selectOptions('2');
 		await expect
-			.element(page.getByText('This will add plays for 2 ordered items using the target dates within the selected date range.'))
+			.element(
+				page.getByText('This will add plays for 2 ordered items using the target dates within the selected date range.')
+			)
 			.toBeVisible();
 		await page.getByRole('button', { name: 'Save plays' }).click();
 
@@ -182,7 +184,10 @@ describe('track dialog', () => {
 		const fetch = vi.fn(async (url: string) =>
 			url.startsWith('/api/v1/track/')
 				? new Response(
-						JSON.stringify({ ...screen, discover: { item_id: 42, hidden: false, save_url: '/discover/toggle-hidden/' } })
+						JSON.stringify({
+							...screen,
+							discover: { item_id: 42, hidden: false, save_url: '/discover/toggle-hidden/' }
+						})
 					)
 				: new Response(JSON.stringify({ hidden: true, message: 'Hidden "The Matrix" from Discover.' }))
 		);
@@ -365,7 +370,9 @@ describe('track dialog', () => {
 		const fetch = vi.fn(async (url: string) => {
 			if (url.startsWith('/api/v1/track/')) return new Response(JSON.stringify(withPickers));
 			if (url.startsWith('/details/remap-search/'))
-				return new Response(JSON.stringify({ results: [{ media_id: '77', title: 'Matrix', image: null, year: '1999' }] }));
+				return new Response(
+					JSON.stringify({ results: [{ media_id: '77', title: 'Matrix', image: null, year: '1999' }] })
+				);
 			if (url.startsWith('/details/hardcover-editions/'))
 				return new Response(
 					JSON.stringify({
@@ -386,7 +393,10 @@ describe('track dialog', () => {
 		await expect.poll(() => onsaved.mock.calls.length).toBe(1);
 		const urls = fetch.mock.calls.map(([url]) => url as string);
 		expect(urls).toContain('/details/remap-search/tmdb/movie/603?provider=manual&q=matrix');
-		const remap = fetch.mock.calls.find(([url]) => url === '/details/remap/tmdb/movie/603') as unknown as [string, RequestInit];
+		const remap = fetch.mock.calls.find(([url]) => url === '/details/remap/tmdb/movie/603') as unknown as [
+			string,
+			RequestInit
+		];
 		expect(Object.fromEntries(new URLSearchParams(String(remap[1].body)))).toEqual({
 			provider: 'manual',
 			provider_media_id: '77'
@@ -395,7 +405,10 @@ describe('track dialog', () => {
 		await page.getByRole('searchbox', { name: 'Search editions...' }).click();
 		await page.getByRole('button', { name: 'Use edition Die Nadel' }).click();
 		await expect.poll(() => onsaved.mock.calls.length).toBe(2);
-		const pick = fetch.mock.calls.find(([url]) => url === '/details/hardcover-edition/5') as unknown as [string, RequestInit];
+		const pick = fetch.mock.calls.find(([url]) => url === '/details/hardcover-edition/5') as unknown as [
+			string,
+			RequestInit
+		];
 		expect(String(pick[1].body)).toBe('edition_id=1');
 	});
 

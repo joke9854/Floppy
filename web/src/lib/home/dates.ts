@@ -18,5 +18,4 @@ export const weekday = (day: string) => format(day, { weekday: 'short' });
 export const dayOfMonth = (day: string) => String(calendarDate(day).getUTCDate());
 
 /** "Tue 18 Nov", as the Coming Soon pill's `D j M`. */
-export const comingDay = (day: string) =>
-	`${weekday(day)} ${dayOfMonth(day)} ${format(day, { month: 'short' })}`;
+export const comingDay = (day: string) => `${weekday(day)} ${dayOfMonth(day)} ${format(day, { month: 'short' })}`;

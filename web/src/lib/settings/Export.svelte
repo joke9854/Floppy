@@ -19,7 +19,8 @@
 			'Export your media, ratings, and lists as CSV, or create a recurring export schedule and download the initial CSV immediately. This is a data export, not a database backup — it does not restore your account, integrations, or preferences.',
 		savesTo: 'Scheduled exports save to:',
 		files: (count: number) => `${count} ${count === 1 ? 'file' : 'files'} there now.`,
-		notMounted: 'Not mounted to the host — add ./backups:/floppy/backups to your compose file or they are lost with the container.',
+		notMounted:
+			'Not mounted to the host — add ./backups:/floppy/backups to your compose file or they are lost with the container.',
 		snapshotTo: 'For disaster recovery, Floppy separately writes a verified database snapshot to:',
 		snapshots: (count: number) =>
 			`${count} ${count === 1 ? 'snapshot' : 'snapshots'} there now. This is the file to restore from if the database itself is damaged.`,
@@ -37,7 +38,8 @@
 		downloaded: 'Export downloaded.',
 		scheduled: 'Export downloaded and the schedule saved.',
 		others: 'Export for Other Websites',
-		othersNote: 'Unlike the export above, these exports are trimmed and reshaped to match what a specific external site expects.',
+		othersNote:
+			'Unlike the export above, these exports are trimmed and reshaped to match what a specific external site expects.',
 		letterboxd: "Watched movies with ratings and diary dates, ready for Letterboxd's CSV import.",
 		schedules: 'Active Scheduled Exports',
 		noSchedules: 'No scheduled exports configured',
@@ -61,7 +63,12 @@
 		{ value: '2days', label: 'Every 2 Days' },
 		{ value: 'weekly', label: 'Weekly' }
 	];
-	const statusLabel: Record<string, string> = { SUCCESS: 'Success', STARTED: 'Started', FAILURE: 'Failed', PENDING: 'Pending' };
+	const statusLabel: Record<string, string> = {
+		SUCCESS: 'Success',
+		STARTED: 'Started',
+		FAILURE: 'Failed',
+		PENDING: 'Pending'
+	};
 
 	let frequency = $state('once');
 	let time = $state('03:00');
@@ -94,7 +101,10 @@
 				return;
 			}
 			const url = URL.createObjectURL(await response.blob());
-			const link = Object.assign(document.createElement('a'), { href: url, download: downloadName(response, 'floppy.csv') });
+			const link = Object.assign(document.createElement('a'), {
+				href: url,
+				download: downloadName(response, 'floppy.csv')
+			});
 			link.click();
 			setTimeout(() => URL.revokeObjectURL(url), 1000);
 			notice = { key: 'export', text: frequency === 'once' ? local.downloaded : local.scheduled, failed: false };
@@ -110,8 +120,14 @@
 		busy = taskName;
 		notice = null;
 		try {
-			const answer = await readAnswer(await djangoForm(exportPage.urls.delete_schedule, { task_name: taskName }, { json: true }));
-			notice = { key: 'schedules', text: answer.saved ? answer.message || st.saved : (answer.message ?? st.failed), failed: !answer.saved };
+			const answer = await readAnswer(
+				await djangoForm(exportPage.urls.delete_schedule, { task_name: taskName }, { json: true })
+			);
+			notice = {
+				key: 'schedules',
+				text: answer.saved ? answer.message || st.saved : (answer.message ?? st.failed),
+				failed: !answer.saved
+			};
 			if (answer.saved) await invalidate('floppy:settings');
 		} catch {
 			notice = { key: 'schedules', text: st.failed, failed: true };
@@ -122,7 +138,9 @@
 </script>
 
 {#snippet status(key: string)}
-	{#if notice?.key === key}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">{notice.text}</span>{/if}
+	{#if notice?.key === key}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">
+			{notice.text}
+		</span>{/if}
 {/snippet}
 
 <form class="ct-settings-section" onsubmit={runExport}>
@@ -157,16 +175,22 @@
 	<p class="ct-settings-note">{local.contentNote}</p>
 	<div class="ct-settings-options">
 		{#each exportPage.media_types as type (type.value)}
-			<label class="ct-settings-check"><input type="checkbox" value={type.value} bind:group={types} /><span>{type.label}</span></label>
+			<label class="ct-settings-check">
+				<input type="checkbox" value={type.value} bind:group={types} /><span>{type.label}</span>
+			</label>
 		{/each}
-		<label class="ct-settings-check"><input type="checkbox" bind:checked={includeLists} /><span>{local.lists}</span></label>
-		<label class="ct-settings-check"><input type="checkbox" bind:checked={includeCollection} /><span>{local.collection}</span></label>
+		<label class="ct-settings-check">
+			<input type="checkbox" bind:checked={includeLists} /><span>{local.lists}</span>
+		</label>
+		<label class="ct-settings-check">
+			<input type="checkbox" bind:checked={includeCollection} /><span>{local.collection}</span>
+		</label>
 	</div>
 	<div class="ct-settings-actions">
 		{@render status('export')}
-		<button type="submit" class="ct-settings-button is-primary" disabled={busy !== '' || exportPage.is_demo || empty}
-			>{frequency === 'once' ? local.exportOnce : local.exportSchedule}</button
-		>
+		<button type="submit" class="ct-settings-button is-primary" disabled={busy !== '' || exportPage.is_demo || empty}>
+			{frequency === 'once' ? local.exportOnce : local.exportSchedule}
+		</button>
 	</div>
 </form>
 
@@ -197,20 +221,26 @@
 									? `Media Types: ${schedule.media_types.map(labelOf).join(', ')}`
 									: local.noneTypes}
 						</small>
-						<small
-							>{local.lists}: {schedule.include_lists ? local.included : local.excluded} · {local.collection}: {schedule.include_collection
+						<small>
+							{local.lists}: {schedule.include_lists ? local.included : local.excluded} · {local.collection}: {schedule.include_collection
 								? local.included
-								: local.excluded}</small
-						>
-						<small>{local.lastBackup} {when(schedule.last_run) || local.never} · {local.nextBackup} {when(schedule.next_run)}</small>
+								: local.excluded}
+						</small>
+						<small>
+							{local.lastBackup}
+							{when(schedule.last_run) || local.never} · {local.nextBackup}
+							{when(schedule.next_run)}
+						</small>
 					</span>
 					<button
 						type="button"
 						class="is-icon"
 						aria-label={local.deleteSchedule}
 						disabled={busy !== ''}
-						onclick={() => deleteSchedule(schedule.task_name)}><Trash class="size-4" aria-hidden="true" /></button
+						onclick={() => deleteSchedule(schedule.task_name)}
 					>
+						<Trash class="size-4" aria-hidden="true" />
+					</button>
 				</li>
 			{/each}
 		</ul>
@@ -230,7 +260,9 @@
 				<details class="ct-settings-more">
 					<summary>
 						<span>{local.csvExport}<small>{when(result.date)}</small></span>
-						<span class={['ct-settings-badge', result.status === 'SUCCESS' && 'is-on']}>{statusLabel[result.status] ?? result.status}</span>
+						<span class={['ct-settings-badge', result.status === 'SUCCESS' && 'is-on']}>
+							{statusLabel[result.status] ?? result.status}
+						</span>
 					</summary>
 					<div>
 						{#if result.summary}<p class="ct-settings-note">{result.summary}</p>{/if}

@@ -26,7 +26,9 @@
 		<div class="ct-heat">
 			<div class="ct-heat-months">
 				{#each heatmap.months as month, index (index)}
-					<span style:flex="{month.weeks} {month.weeks} 0" style:min-width="calc({month.weeks} * 1rem)">{month.label}</span>
+					<span style:flex="{month.weeks} {month.weeks} 0" style:min-width="calc({month.weeks} * 1rem)">
+						{month.label}
+					</span>
 				{/each}
 			</div>
 			<div class="ct-heat-body">

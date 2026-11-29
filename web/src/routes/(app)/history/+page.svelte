@@ -45,10 +45,15 @@
 		if (loading) return;
 		loading = day.key;
 		try {
-			const response = await fetch(day.more_url, { credentials: 'same-origin', headers: { accept: 'application/json' } });
+			const response = await fetch(day.more_url, {
+				credentials: 'same-origin',
+				headers: { accept: 'application/json' }
+			});
 			if (!response.ok) throw new Error(String(response.status));
 			const next = (await response.json()) as HistoryDay;
-			days = days.map((other) => (other.key === day.key ? { ...next, entries: [...day.entries, ...next.entries] } : other));
+			days = days.map((other) =>
+				other.key === day.key ? { ...next, entries: [...day.entries, ...next.entries] } : other
+			);
 		} catch {
 			say(ht.loadFailed);
 		} finally {
@@ -70,9 +75,9 @@
 	{#if screen.pages > 1}
 		<nav class="ct-history-pager" aria-label={ht.pages}>
 			{#if screen.page > 1}
-				<a class="ct-history-btn" href={href(historyQuery(page.url.searchParams, { page: String(screen.page - 1) }))}
-					><ChevronLeft class="size-4" aria-hidden="true" />{ht.previous}</a
-				>
+				<a class="ct-history-btn" href={href(historyQuery(page.url.searchParams, { page: String(screen.page - 1) }))}>
+					<ChevronLeft class="size-4" aria-hidden="true" />{ht.previous}
+				</a>
 			{/if}
 			{#each Array.from({ length: screen.pages }, (_, i) => i + 1) as number (number)}
 				{#if number === 1 || number === screen.pages || Math.abs(number - screen.page) <= 2}
@@ -80,14 +85,16 @@
 						class="ct-history-btn"
 						href={href(historyQuery(page.url.searchParams, { page: String(number) }))}
 						aria-label={ht.page(number)}
-						aria-current={number === screen.page ? 'page' : undefined}>{number}</a
+						aria-current={number === screen.page ? 'page' : undefined}
 					>
+						{number}
+					</a>
 				{/if}
 			{/each}
 			{#if screen.page < screen.pages}
-				<a class="ct-history-btn" href={href(historyQuery(page.url.searchParams, { page: String(screen.page + 1) }))}
-					>{ht.next}<ChevronRight class="size-4" aria-hidden="true" /></a
-				>
+				<a class="ct-history-btn" href={href(historyQuery(page.url.searchParams, { page: String(screen.page + 1) }))}>
+					{ht.next}<ChevronRight class="size-4" aria-hidden="true" />
+				</a>
 			{/if}
 		</nav>
 	{/if}
@@ -109,14 +116,18 @@
 			<a
 				class="ct-type-pill"
 				href={href(historyQuery(page.url.searchParams, { media_type: null }))}
-				aria-current={screen.media_type === '' ? 'page' : undefined}>{ht.all}</a
+				aria-current={screen.media_type === '' ? 'page' : undefined}
 			>
+				{ht.all}
+			</a>
 			{#each screen.types as type (type.value)}
 				<a
 					class="ct-type-pill"
 					href={href(historyQuery(page.url.searchParams, { media_type: type.value }))}
-					aria-current={screen.media_type === type.value ? 'page' : undefined}>{type.label}</a
+					aria-current={screen.media_type === type.value ? 'page' : undefined}
 				>
+					{type.label}
+				</a>
 			{/each}
 		</nav>
 	</div>
@@ -126,16 +137,24 @@
 		<nav class="ct-history-months" aria-label={ht.months}>
 			<div class="ct-history-months__side">
 				{#if m.current}
-					<a class="ct-history-btn" href={href(m.current.query)}><ChevronsLeft class="size-4" aria-hidden="true" />{m.current.label}</a>
+					<a class="ct-history-btn" href={href(m.current.query)}>
+						<ChevronsLeft class="size-4" aria-hidden="true" />{m.current.label}
+					</a>
 				{/if}
 				{#if m.newer}
-					<a class="ct-history-btn" href={href(m.newer.query)}><ChevronLeft class="size-4" aria-hidden="true" />{m.newer.label}</a>
+					<a class="ct-history-btn" href={href(m.newer.query)}>
+						<ChevronLeft class="size-4" aria-hidden="true" />{m.newer.label}
+					</a>
 				{/if}
 			</div>
 			<h2 class="ct-history-months__name">{m.name}</h2>
 			<div class="ct-history-months__side is-end">
-				<a class="ct-history-btn" href={href(m.older.query)}>{m.older.label}<ChevronRight class="size-4" aria-hidden="true" /></a>
-				<a class="ct-history-btn" href={href(m.year_back.query)}>{m.year_back.label}<ChevronsRight class="size-4" aria-hidden="true" /></a>
+				<a class="ct-history-btn" href={href(m.older.query)}>
+					{m.older.label}<ChevronRight class="size-4" aria-hidden="true" />
+				</a>
+				<a class="ct-history-btn" href={href(m.year_back.query)}>
+					{m.year_back.label}<ChevronsRight class="size-4" aria-hidden="true" />
+				</a>
 			</div>
 		</nav>
 	{/if}
@@ -158,9 +177,9 @@
 			</ol>
 			{#if day.more_url}
 				<div class="ct-history-more">
-					<button type="button" class="ct-history-btn" disabled={loading === day.key} onclick={() => more(day)}
-						>{ht.loadMore(day.remaining)}</button
-					>
+					<button type="button" class="ct-history-btn" disabled={loading === day.key} onclick={() => more(day)}>
+						{ht.loadMore(day.remaining)}
+					</button>
 				</div>
 			{/if}
 		</section>
@@ -182,7 +201,12 @@
 </button>
 {#if filtering}
 	{#await import('#lib/history/FilterSheet.svelte') then { default: FilterSheet }}
-		<FilterSheet params={page.url.searchParams} types={screen.types} onapply={apply} onclose={() => (filtering = false)} />
+		<FilterSheet
+			params={page.url.searchParams}
+			types={screen.types}
+			onapply={apply}
+			onclose={() => (filtering = false)}
+		/>
 	{/await}
 {/if}
 {#if notice}<p class="ct-history-notice" role="status">{notice}</p>{/if}

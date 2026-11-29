@@ -3,7 +3,4 @@
 	let { class: extra = '' }: { class?: string } = $props();
 </script>
 
-<div
-	class="rounded-ct-sm bg-surface motion-safe:animate-pulse {extra}"
-	aria-hidden="true"
-></div>
+<div class="rounded-ct-sm bg-surface motion-safe:animate-pulse {extra}" aria-hidden="true"></div>

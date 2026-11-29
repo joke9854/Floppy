@@ -54,7 +54,9 @@
 	const hasLibraries = $derived(libraries.length > 0);
 	const disabled = $derived(busy || plexSubmitDisabled(liveState, mode, selection, hasLibraries));
 	const allSelected = $derived(selection.libraries.includes(ALL_LIBRARIES));
-	const musicSelected = $derived(libraries.filter((library) => library.is_music && selection.libraries.includes(library.value)));
+	const musicSelected = $derived(
+		libraries.filter((library) => library.is_music && selection.libraries.includes(library.value))
+	);
 
 	onMount(() => {
 		if (!data.plex) return;
@@ -122,26 +124,46 @@
 
 {#if !plex}
 	<p class="ct-settings-note">Import watch and listening history from your Plex server.</p>
-	<OAuthForm action={urls.plex_connect} button="Connect Plex" note="You will sign in on Plex and come back here." extra={{ auto_import: '0' }} {frequency} {time} {mode} />
+	<OAuthForm
+		action={urls.plex_connect}
+		button="Connect Plex"
+		note="You will sign in on Plex and come back here."
+		extra={{ auto_import: '0' }}
+		{frequency}
+		{time}
+		{mode}
+	/>
 {:else}
 	<p>
 		<span class={['ct-settings-badge', liveState === 'connected' && 'is-on']}>{plexStatusLabel(liveState)}</span>
 	</p>
 	{#if watchlist}
 		<p class="ct-settings-note">
-			Sync the connected Plex account's watchlist into Planning every {plex.watchlist_interval} minutes. Plex usernames still control webhook filtering.
+			Sync the connected Plex account's watchlist into Planning every {plex.watchlist_interval} minutes. Plex usernames still
+			control webhook filtering.
 		</p>
 		<p class="ct-settings-note">Recurring sync: {plex.watchlist_sync_enabled ? 'Enabled' : 'Disabled'}</p>
-		{#if plex.watchlist_last_synced_at}<p class="ct-settings-note">Last sync: {when(plex.watchlist_last_synced_at)}</p>{/if}
+		{#if plex.watchlist_last_synced_at}<p class="ct-settings-note">
+				Last sync: {when(plex.watchlist_last_synced_at)}
+			</p>{/if}
 	{:else}
-		<p class="ct-settings-note">Import Plex watch/listen history. Comma-separate username(s) to filter events sent to your webhook.</p>
+		<p class="ct-settings-note">
+			Import Plex watch/listen history. Comma-separate username(s) to filter events sent to your webhook.
+		</p>
 	{/if}
 	{#if liveError}<p class="ct-settings-status is-error" role="status">{liveError}</p>{/if}
 	{#if watchlist && plex.watchlist_last_error}
 		<p class="ct-settings-status is-error"><strong>Last watchlist sync error:</strong> {plex.watchlist_last_error}</p>
 	{/if}
 	{#if liveState === 'error'}
-		<OAuthForm action={urls.plex_connect} button="Reconnect Plex" extra={{ auto_import: '0' }} {frequency} {time} {mode} />
+		<OAuthForm
+			action={urls.plex_connect}
+			button="Reconnect Plex"
+			extra={{ auto_import: '0' }}
+			{frequency}
+			{time}
+			{mode}
+		/>
 	{/if}
 
 	<form onsubmit={submit}>
@@ -149,7 +171,12 @@
 			<fieldset class="ct-settings-field ct-import-libraries">
 				<legend>Libraries</legend>
 				<label class="ct-import-check-row">
-					<input type="checkbox" checked={allSelected} disabled={busy} onchange={() => (selection = selectAllLibraries())} />
+					<input
+						type="checkbox"
+						checked={allSelected}
+						disabled={busy}
+						onchange={() => (selection = selectAllLibraries())}
+					/>
 					All libraries
 				</label>
 				{#each libraries as library (library.value)}
@@ -177,7 +204,8 @@
 					<select
 						value={selection.kinds[library.value] ?? 'auto'}
 						disabled={busy}
-						onchange={(event) => (selection = { ...selection, kinds: { ...selection.kinds, [library.value]: event.currentTarget.value } })}
+						onchange={(event) =>
+							(selection = { ...selection, kinds: { ...selection.kinds, [library.value]: event.currentTarget.value } })}
 					>
 						{#each PLEX_KINDS as [kind, label] (kind)}
 							<option value={kind}>{label}</option>
@@ -186,7 +214,8 @@
 				</label>
 			{/each}
 			<p class="ct-settings-note">
-				Audiobooks kept in a Plex Music library are tracked as books instead of music. Select a music library above and choose Auto-detect, Music, or Audiobooks for it.
+				Audiobooks kept in a Plex Music library are tracked as books instead of music. Select a music library above and
+				choose Auto-detect, Music, or Audiobooks for it.
 			</p>
 		{/if}
 		<label class="ct-settings-field">
@@ -202,11 +231,27 @@
 			/>
 		</label>
 		<div class="ct-settings-actions">
-			<button type="submit" class="ct-settings-button is-primary" {disabled}>{plexPrimaryLabel(mode, plex.watchlist_sync_enabled)}</button>
+			<button type="submit" class="ct-settings-button is-primary" {disabled}>
+				{plexPrimaryLabel(mode, plex.watchlist_sync_enabled)}
+			</button>
 			{#if watchlist && plex.watchlist_sync_enabled}
-				<button type="button" class="ct-settings-button is-danger" disabled={busy} onclick={() => post(urls.plex_disable_watchlist)}>Disable Watchlist Sync</button>
+				<button
+					type="button"
+					class="ct-settings-button is-danger"
+					disabled={busy}
+					onclick={() => post(urls.plex_disable_watchlist)}
+				>
+					Disable Watchlist Sync
+				</button>
 			{/if}
-			<button type="button" class="ct-settings-button is-danger" disabled={busy} onclick={() => post(urls.plex_disconnect)}>Disconnect</button>
+			<button
+				type="button"
+				class="ct-settings-button is-danger"
+				disabled={busy}
+				onclick={() => post(urls.plex_disconnect)}
+			>
+				Disconnect
+			</button>
 		</div>
 	</form>
 {/if}

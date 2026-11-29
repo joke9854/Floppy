@@ -21,18 +21,15 @@
 	color: var(--color-text);
 }
 
-
 .ct-home-section {
 	padding-bottom: 24px;
 }
-
 
 .ct-page-bell:focus-visible,
 .ct-row-link:focus-visible {
 	outline: 2px solid var(--color-accent);
 	outline-offset: 2px;
 }
-
 
 /* In Progress: a 16:9 backdrop, then the title and episode under it. */
 .ct-progress-card {

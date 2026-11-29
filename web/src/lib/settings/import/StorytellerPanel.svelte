@@ -101,8 +101,22 @@
 	{#if acct.last_sync}<p class="ct-settings-note">Last sync: {when(acct.last_sync)}</p>{/if}
 	{#if acct.error}<p class="ct-settings-status is-error"><strong>Error:</strong> {acct.error}</p>{/if}
 	<div class="ct-settings-actions">
-		<button type="button" class="ct-settings-button is-primary" disabled={busy} onclick={() => action(urls.storyteller_sync)}>Sync now</button>
-		<button type="button" class="ct-settings-button is-danger" disabled={busy} onclick={() => action(urls.storyteller_disconnect)}>Disconnect</button>
+		<button
+			type="button"
+			class="ct-settings-button is-primary"
+			disabled={busy}
+			onclick={() => action(urls.storyteller_sync)}
+		>
+			Sync now
+		</button>
+		<button
+			type="button"
+			class="ct-settings-button is-danger"
+			disabled={busy}
+			onclick={() => action(urls.storyteller_disconnect)}
+		>
+			Disconnect
+		</button>
 	</div>
 {:else if pending}
 	<p class="ct-settings-note">Approve this login on your Storyteller server to finish connecting.</p>
@@ -113,12 +127,21 @@
 			<p class="ct-import-code">{pending.user_code}</p>
 		{/if}
 		{#if pending.verification_uri}
-			<a class="ct-settings-button is-primary" href={pending.verification_uri} target="_blank" rel="noopener noreferrer">Open approval page</a>
+			<a
+				class="ct-settings-button is-primary"
+				href={pending.verification_uri}
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				Open approval page
+			</a>
 		{/if}
 		<p class="ct-settings-note" role="status">{pollStatus}</p>
 	</div>
 	<div class="ct-settings-actions">
-		<button type="button" class="ct-settings-button" disabled={busy} onclick={() => action(urls.storyteller_cancel)}>Cancel</button>
+		<button type="button" class="ct-settings-button" disabled={busy} onclick={() => action(urls.storyteller_cancel)}>
+			Cancel
+		</button>
 	</div>
 {:else}
 	<p class="ct-settings-note">Track the books you're currently reading from Storyteller.</p>
@@ -126,10 +149,19 @@
 	<form onsubmit={connect}>
 		<label class="ct-settings-field">
 			Server URL
-			<input type="url" name="server_url" required spellcheck="false" placeholder="https://storyteller.example.com" bind:value={serverUrl} />
+			<input
+				type="url"
+				name="server_url"
+				required
+				spellcheck="false"
+				placeholder="https://storyteller.example.com"
+				bind:value={serverUrl}
+			/>
 		</label>
 		<div class="ct-settings-actions">
-			<button type="submit" class="ct-settings-button is-primary" disabled={busy || !serverUrl.trim()}>Connect Storyteller</button>
+			<button type="submit" class="ct-settings-button is-primary" disabled={busy || !serverUrl.trim()}>
+				Connect Storyteller
+			</button>
 		</div>
 		{#if busy}<p class="ct-settings-note" role="status">Checking with the server…</p>{/if}
 	</form>

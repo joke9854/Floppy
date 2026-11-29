@@ -46,13 +46,11 @@ export const t = {
 	checkFailed: 'Not saved. Try again.',
 	checkUnavailable: 'The provider is not answering. Try again later.',
 	catchUp: (count: number, shows: number) =>
-		`${count} ${count === 1 ? 'episode' : 'episodes'} to catch up on` +
-		(shows > 1 ? ` across ${shows} shows` : ''),
+		`${count} ${count === 1 ? 'episode' : 'episodes'} to catch up on` + (shows > 1 ? ` across ${shows} shows` : ''),
 	airingCount: (count: number) => `${count} airing this week`,
 	episodesLeft: (count: number) => `${count} left`,
 	timeLeft: (time: string) => `${time} left`,
-	markWatched: (title: string, season: number, episode: number) =>
-		`Mark ${title} S${season} E${episode} watched`,
+	markWatched: (title: string, season: number, episode: number) => `Mark ${title} S${season} E${episode} watched`,
 
 	// Library (P4-B), worded as the Django Library.
 	status: 'Status',
@@ -80,7 +78,6 @@ export const t = {
 	cardActions: (title: string) => `Actions for ${title}`,
 	nextEp: 'Next ep',
 	jumpToNextEpisode: 'Jump to next episode',
-
 
 	// Detail page (P4-C1), worded as the Django movie and show page.
 	back: 'Back',
@@ -119,5 +116,5 @@ export const t = {
 	unit: 'Unit',
 
 	// Detail page, P4-C2.
-	close: 'Close',
+	close: 'Close'
 } as const;

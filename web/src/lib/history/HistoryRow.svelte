@@ -14,11 +14,8 @@
 	 * the episode or play line, runtime and score; Edit tracking (the web track
 	 * dialog for that play), Add to custom lists, and this title's history.
 	 */
-	let {
-		entry,
-		lists,
-		onnotice
-	}: { entry: HistoryEntry; lists: HistoryChoice[]; onnotice: (message: string) => void } = $props();
+	let { entry, lists, onnotice }: { entry: HistoryEntry; lists: HistoryChoice[]; onnotice: (message: string) => void } =
+		$props();
 
 	const href = $derived(entry.href ? detailHref(entry.href) : '');
 
@@ -26,7 +23,10 @@
 	async function addTo(listId: string) {
 		if (entry.item_id == null || !listId) return;
 		try {
-			const response = await djangoForm('/list/bulk-add', { item_ids: [String(entry.item_id)], custom_list_id: listId });
+			const response = await djangoForm('/list/bulk-add', {
+				item_ids: [String(entry.item_id)],
+				custom_list_id: listId
+			});
 			const body = response.ok ? await response.json() : { success: false };
 			onnotice(body.success === false ? ht.loadFailed : body.message || ht.added);
 		} catch {
@@ -102,7 +102,12 @@
 					{/each}
 				</select>
 			{/if}
-			<a class="ct-history-action" href="{BASE}/history?{entry.history_query}" title={ht.viewHistory} aria-label={ht.viewHistory}>
+			<a
+				class="ct-history-action"
+				href="{BASE}/history?{entry.history_query}"
+				title={ht.viewHistory}
+				aria-label={ht.viewHistory}
+			>
 				<History class="size-4" aria-hidden="true" />
 			</a>
 		</div>

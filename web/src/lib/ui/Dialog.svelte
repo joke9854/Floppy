@@ -23,9 +23,7 @@
 
 <Dialog.Root bind:open>
 	<Dialog.Portal>
-		<Dialog.Overlay
-			class="fixed inset-0 z-50 bg-black/55"
-		/>
+		<Dialog.Overlay class="fixed inset-0 z-50 bg-black/55" />
 		<Dialog.Content
 			class="ct-glass fixed z-50 flex max-h-[85dvh] flex-col gap-4 overflow-y-auto p-6 outline-none {sheet
 				? 'inset-x-3 bottom-[calc(10px+env(safe-area-inset-bottom))] rounded-ct-lg md:inset-x-auto md:bottom-auto md:left-1/2 md:top-1/2 md:w-[420px] md:-translate-x-1/2 md:-translate-y-1/2'

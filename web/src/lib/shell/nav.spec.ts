@@ -1,14 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-	LIBRARY_MORE,
-	PRIMARY,
-	YOU,
-	detailHref,
-	isCurrentHref,
-	libraryHref,
-	libraryItems,
-	reloadFor
-} from './nav.ts';
+import { LIBRARY_MORE, PRIMARY, YOU, detailHref, isCurrentHref, libraryHref, libraryItems, reloadFor } from './nav.ts';
 
 describe('libraryItems', () => {
 	it('keeps the order and names from the API and links each type to its Library', () => {
@@ -73,9 +64,7 @@ describe('detail links', () => {
 		expect(detailHref('/details/tmdb/movie/238/the-godfather', '/next')).toBe(
 			'/next/details/tmdb/movie/238/the-godfather'
 		);
-		expect(detailHref('/details/openlibrary/book/OL1W/dune', '/next')).toBe(
-			'/next/details/openlibrary/book/OL1W/dune'
-		);
+		expect(detailHref('/details/openlibrary/book/OL1W/dune', '/next')).toBe('/next/details/openlibrary/book/OL1W/dune');
 		expect(detailHref('/details/igdb/game/7/zelda', '/next')).toBe('/next/details/igdb/game/7/zelda');
 		expect(detailHref('/details/comicvine/comic/4050-1/saga', '/next')).toBe(
 			'/next/details/comicvine/comic/4050-1/saga'
@@ -91,15 +80,11 @@ describe('detail links', () => {
 		expect(detailHref('/details/comicvine/comicissue/4000-1/one', '/next')).toBe(
 			'/details/comicvine/comicissue/4000-1/one'
 		);
-		expect(detailHref('/details/tmdb/tv/1399/got?season=2', '/next')).toBe(
-			'/next/details/tmdb/tv/1399/got?season=2'
-		);
+		expect(detailHref('/details/tmdb/tv/1399/got?season=2', '/next')).toBe('/next/details/tmdb/tv/1399/got?season=2');
 		expect(detailHref('/details/tmdb/tv/1399/got/season/1/episode/2', '/next')).toBe(
 			'/next/details/tmdb/tv/1399/got/season/1/episode/2'
 		);
-		expect(detailHref('/details/music/artist/7/slowdive-7/', '/next')).toBe(
-			'/next/details/music/artist/7/slowdive-7/'
-		);
+		expect(detailHref('/details/music/artist/7/slowdive-7/', '/next')).toBe('/next/details/music/artist/7/slowdive-7/');
 		expect(detailHref('/details/music/artist/7/slowdive-7/album/9/souvlaki-9/', '/next')).toBe(
 			'/next/details/music/artist/7/slowdive-7/album/9/souvlaki-9/'
 		);
@@ -107,15 +92,11 @@ describe('detail links', () => {
 		expect(detailHref('/details/pocketcasts/podcast/abc-123/test-cast', '/next')).toBe(
 			'/next/details/pocketcasts/podcast/abc-123/test-cast'
 		);
-		expect(detailHref('/details/gpodder/podcast/abc-123/', '/next')).toBe(
-			'/next/details/gpodder/podcast/abc-123/'
-		);
+		expect(detailHref('/details/gpodder/podcast/abc-123/', '/next')).toBe('/next/details/gpodder/podcast/abc-123/');
 		expect(detailHref('/details/tmdb/podcast/abc-123/test-cast', '/next')).toBe(
 			'/details/tmdb/podcast/abc-123/test-cast'
 		);
-		expect(detailHref('/person/tmdb/9273/amy-adams', '/next')).toBe(
-			'/next/person/tmdb/9273/amy-adams'
-		);
+		expect(detailHref('/person/tmdb/9273/amy-adams', '/next')).toBe('/next/person/tmdb/9273/amy-adams');
 		expect(detailHref('/studio/igdb/1234/nintendo', '/next')).toBe('/next/studio/igdb/1234/nintendo');
 		expect(detailHref('/studio/igdb/1234', '/next')).toBe('/studio/igdb/1234');
 		expect(detailHref('/history?media_type=movie&media_id=238&source=tmdb', '/next')).toBe(
@@ -145,15 +126,9 @@ describe('detail links', () => {
 		expect(detailHref('/settings/integrations', '/next')).toBe('/next/settings/integrations');
 		expect(detailHref('/settings/rss', '/next')).toBe('/next/settings/rss');
 		expect(detailHref('/settings/import', '/next')).toBe('/next/settings/import');
-		expect(detailHref('/details/tmdb/tv/1399/got/season/1', '/next')).toBe(
-			'/details/tmdb/tv/1399/got/season/1'
-		);
-		expect(detailHref('/details/mal/anime/1/cowboy-bebop', '/next')).toBe(
-			'/next/details/mal/anime/1/cowboy-bebop'
-		);
-		expect(detailHref('/details/tmdb/anime/1429/aot/season/1', '/next')).toBe(
-			'/details/tmdb/anime/1429/aot/season/1'
-		);
+		expect(detailHref('/details/tmdb/tv/1399/got/season/1', '/next')).toBe('/details/tmdb/tv/1399/got/season/1');
+		expect(detailHref('/details/mal/anime/1/cowboy-bebop', '/next')).toBe('/next/details/mal/anime/1/cowboy-bebop');
+		expect(detailHref('/details/tmdb/anime/1429/aot/season/1', '/next')).toBe('/details/tmdb/anime/1429/aot/season/1');
 		expect(detailHref('/details/tmdb/movie/238/x?fragment=secondary', '/next')).toBe(
 			'/details/tmdb/movie/238/x?fragment=secondary'
 		);
@@ -161,7 +136,7 @@ describe('detail links', () => {
 });
 
 describe('list search pages', () => {
-	it('open a list\'s Add New Item and Add Recommendation on the web', () => {
+	it("open a list's Add New Item and Add Recommendation on the web", () => {
 		expect(detailHref('/list/12/add', '/next')).toBe('/next/list/12/add');
 		expect(detailHref('/list/12/recommend?q=dune&media_type=movie', '/next')).toBe(
 			'/next/list/12/recommend?q=dune&media_type=movie'

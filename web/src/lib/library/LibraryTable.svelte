@@ -35,9 +35,7 @@
 			<tr>
 				{#if selecting}<th class="is-select"><span class="sr-only">{lt.selected}</span></th>{/if}
 				{#each columns as column (column.key)}
-					<th scope="col" class={[`is-${column.key}`, column.align === 'center' && 'is-center']}
-						>{column.label}</th
-					>
+					<th scope="col" class={[`is-${column.key}`, column.align === 'center' && 'is-center']}>{column.label}</th>
 				{/each}
 			</tr>
 		</thead>

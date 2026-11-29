@@ -114,9 +114,7 @@
 			{@const episode = side === 'first' ? range.firstEpisode : range.lastEpisode}
 			<fieldset class="ct-plays__side">
 				<legend class="ct-plays__legend">
-					{side === 'first'
-						? plays.labels.first_selection || 'First Play'
-						: plays.labels.last_selection || 'Last Play'}
+					{side === 'first' ? plays.labels.first_selection || 'First Play' : plays.labels.last_selection || 'Last Play'}
 				</legend>
 				{#if !plays.hide_season_selectors}
 					<label class="ct-track-label" for="plays-{side}-season">{seasonLabel}</label>

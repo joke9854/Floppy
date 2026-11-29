@@ -120,5 +120,5 @@ export const tt = {
 	deleteEntry: (date: string) => `Delete the entry of ${date}`,
 	conversionTarget: 'Conversion target',
 	noMatches: 'No matches found. Try a different search.',
-	imageWithGeneral: 'Save this image from the General tab when you add or update the entry.',
+	imageWithGeneral: 'Save this image from the General tab when you add or update the entry.'
 } as const;

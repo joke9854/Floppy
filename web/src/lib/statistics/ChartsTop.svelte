@@ -18,7 +18,11 @@
 	const byGenre = $derived(mediaType !== 'all' && genres.length > 0);
 	const slices = $derived(
 		byGenre
-			? genres.map((genre, index) => ({ label: genre.name, value: genre.hours, color: GENRE_PALETTE[index % GENRE_PALETTE.length] }))
+			? genres.map((genre, index) => ({
+					label: genre.name,
+					value: genre.hours,
+					color: GENRE_PALETTE[index % GENRE_PALETTE.length]
+				}))
 			: charts.hours_by_type.labels.map((label, index) => ({
 					label,
 					value: charts.hours_by_type.values[index] ?? 0,

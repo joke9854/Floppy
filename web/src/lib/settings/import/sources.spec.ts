@@ -15,7 +15,11 @@ import { IMPORT_SOURCES, sharedFields, standardImportsDisabled } from './sources
 
 describe('import sources', () => {
 	it('posts the page settings with every form', () => {
-		expect(sharedFields({ frequency: 'once', time: '03:00', mode: 'new' })).toEqual({ frequency: 'once', time: '03:00', mode: 'new' });
+		expect(sharedFields({ frequency: 'once', time: '03:00', mode: 'new' })).toEqual({
+			frequency: 'once',
+			time: '03:00',
+			mode: 'new'
+		});
 	});
 	it('turns standard imports off for watchlist and collection modes', () => {
 		expect(standardImportsDisabled('watchlist')).toBe(true);
@@ -28,12 +32,23 @@ describe('import sources', () => {
 		expect(IMPORT_SOURCES.myanimelist.url).toBe('mal');
 	});
 	it('has every K2 source with the right kind', () => {
-		const kinds = { trakt: 'trakt', anilist: 'anilist', lastfm: 'account', koito: 'account', steam: 'username', xbox: 'account', psn: 'account', pocketcasts: 'account', gpodder: 'account' };
+		const kinds = {
+			trakt: 'trakt',
+			anilist: 'anilist',
+			lastfm: 'account',
+			koito: 'account',
+			steam: 'username',
+			xbox: 'account',
+			psn: 'account',
+			pocketcasts: 'account',
+			gpodder: 'account'
+		};
 		for (const [key, kind] of Object.entries(kinds)) expect(IMPORT_SOURCES[key]?.kind, key).toBe(kind);
 		expect(IMPORT_SOURCES.steam.url).toBe('steam');
 	});
 	it('keys every account entry by its own key', () => {
-		for (const [key, source] of Object.entries(IMPORT_SOURCES)) if (source.kind === 'account') expect(source.account?.key, key).toBe(key);
+		for (const [key, source] of Object.entries(IMPORT_SOURCES))
+			if (source.kind === 'account') expect(source.account?.key, key).toBe(key);
 	});
 	it('labels the console sync by frequency', () => {
 		for (const key of ['xbox', 'psn']) {
@@ -44,14 +59,26 @@ describe('import sources', () => {
 	});
 	it('puts the Last.fm poll interval in its texts', () => {
 		const account = IMPORT_SOURCES.lastfm.account!;
-		expect(account.disconnected({ frequency: 'once', pollInterval: 7, absPollInterval: 7 })).toContain('every 7 minutes');
+		expect(account.disconnected({ frequency: 'once', pollInterval: 7, absPollInterval: 7 })).toContain(
+			'every 7 minutes'
+		);
 		expect(account.connected({ frequency: 'once', pollInterval: 7, absPollInterval: 7 })).toContain('every 7 minutes');
 	});
 	it('defaults the GPodder server', () => {
-		expect(IMPORT_SOURCES.gpodder.account?.connectFields.find((field) => field.name === 'server_url')?.value).toBe('https://gpodder.net');
+		expect(IMPORT_SOURCES.gpodder.account?.connectFields.find((field) => field.name === 'server_url')?.value).toBe(
+			'https://gpodder.net'
+		);
 	});
 	it('has every K3 source with the right kind', () => {
-		const kinds = { plex: 'plex', radarr: 'arr', sonarr: 'arr', stremio: 'account', audiobookshelf: 'account', storyteller: 'storyteller', koreader: 'koreader' };
+		const kinds = {
+			plex: 'plex',
+			radarr: 'arr',
+			sonarr: 'arr',
+			stremio: 'account',
+			audiobookshelf: 'account',
+			storyteller: 'storyteller',
+			koreader: 'koreader'
+		};
 		for (const [key, kind] of Object.entries(kinds)) expect(IMPORT_SOURCES[key]?.kind, key).toBe(kind);
 	});
 	it('lets Stremio connect with an auth key, or email and password', () => {
@@ -62,7 +89,11 @@ describe('import sources', () => {
 		expect(ready({})).toBe(false);
 	});
 	it('puts the Audiobookshelf poll interval in its connected text', () => {
-		const text = IMPORT_SOURCES.audiobookshelf.account!.connected({ frequency: 'once', pollInterval: 5, absPollInterval: 30 });
+		const text = IMPORT_SOURCES.audiobookshelf.account!.connected({
+			frequency: 'once',
+			pollInterval: 5,
+			absPollInterval: 30
+		});
 		expect(text).toBe('Sync Audiobook progress from Audiobookshelf every 30 minutes.');
 	});
 });
@@ -71,7 +102,9 @@ describe('plex dialog logic', () => {
 	const music = { value: 'm::1', label: 'Music', is_music: true, audiobook_hint: true, content_kind: 'auto' };
 	const movies = { value: 'm::2', label: 'Movies', is_music: false, audiobook_hint: false, content_kind: 'auto' };
 	it('labels a section as Django does', () => {
-		expect(plexLibraryLabel({ id: 1, title: 'Films', server_name: 'Home', type: 'movie', machine_identifier: 'm' })).toBe('Films - Home (Movie)');
+		expect(
+			plexLibraryLabel({ id: 1, title: 'Films', server_name: 'Home', type: 'movie', machine_identifier: 'm' })
+		).toBe('Films - Home (Movie)');
 		expect(plexLibraryLabel({ id: 1, machine_identifier: 'm' })).toBe('Unknown library');
 		expect(sectionToLibrary({ id: 3, title: 'T', machine_identifier: 'abc', is_music: true }).value).toBe('abc::3');
 	});

@@ -28,7 +28,10 @@
 	} = $props();
 </script>
 
-<article class={['ct-poster-card ct-discover-card', square && 'is-square', busy && 'is-busy']} data-media-type={card.media_type}>
+<article
+	class={['ct-poster-card ct-discover-card', square && 'is-square', busy && 'is-busy']}
+	data-media-type={card.media_type}
+>
 	<a {...detailLink(card.href)} class="ct-poster-link">
 		<span class="ct-poster-frame">
 			<img

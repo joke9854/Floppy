@@ -43,7 +43,10 @@
 							value: values[name] ?? '',
 							choices:
 								field.field_type === 'select'
-									? [{ value: '', label: tt.select }, ...field.options.map((option) => ({ value: option, label: option }))]
+									? [
+											{ value: '', label: tt.select },
+											...field.options.map((option) => ({ value: option, label: option }))
+										]
 									: [],
 							required: false,
 							min: null,
@@ -145,10 +148,20 @@
 					placeholder={field.placeholder}
 					bind:value={values[field.name]}
 				/>
-				<button type="button" class="ct-track-icon" aria-label={tt.decrease(field.label)} onclick={() => step(field, -1)}>
+				<button
+					type="button"
+					class="ct-track-icon"
+					aria-label={tt.decrease(field.label)}
+					onclick={() => step(field, -1)}
+				>
 					<Minus class="size-4" aria-hidden="true" />
 				</button>
-				<button type="button" class="ct-track-icon" aria-label={tt.increase(field.label)} onclick={() => step(field, 1)}>
+				<button
+					type="button"
+					class="ct-track-icon"
+					aria-label={tt.increase(field.label)}
+					onclick={() => step(field, 1)}
+				>
 					<Plus class="size-4" aria-hidden="true" />
 				</button>
 			</div>
@@ -237,18 +250,18 @@
 					oncancel={() => (managing = false)}
 				/>
 			{:else}
-			{#each customGroups as group, g (g)}
-				<h4 class="ct-collection__group">{group.name}</h4>
-				<div class="ct-track__grid ct-collection__grid">
-					{#each group.fields as field (field.name)}
-						<div class="ct-track__field">
-							{@render input(field, field.name)}
-						</div>
-					{/each}
-				</div>
-			{:else}
-				<p class="ct-track__help">{tt.noCustomFields}</p>
-			{/each}
+				{#each customGroups as group, g (g)}
+					<h4 class="ct-collection__group">{group.name}</h4>
+					<div class="ct-track__grid ct-collection__grid">
+						{#each group.fields as field (field.name)}
+							<div class="ct-track__field">
+								{@render input(field, field.name)}
+							</div>
+						{/each}
+					</div>
+				{:else}
+					<p class="ct-track__help">{tt.noCustomFields}</p>
+				{/each}
 			{/if}
 		</section>
 

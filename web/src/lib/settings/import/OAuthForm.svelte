@@ -17,7 +17,16 @@
 		frequency,
 		time,
 		mode
-	}: { action: string; button: string; disabled?: boolean; note?: string; extra?: Record<string, string>; frequency: string; time: string; mode: string } = $props();
+	}: {
+		action: string;
+		button: string;
+		disabled?: boolean;
+		note?: string;
+		extra?: Record<string, string>;
+		frequency: string;
+		time: string;
+		mode: string;
+	} = $props();
 
 	let form = $state<HTMLFormElement>();
 	let token = $state('');

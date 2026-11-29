@@ -12,9 +12,7 @@
 	let bioOpen = $state(false);
 	const longBio = $derived(screen.artist.bio.length > 280);
 	const kind = $derived(screen.details.find((row) => row.label === 'Type')?.value ?? 'Artist');
-	const rating = $derived(
-		screen.rating.rating === null ? '' : `MusicBrainz ${screen.rating.rating.toFixed(1)}`
-	);
+	const rating = $derived(screen.rating.rating === null ? '' : `MusicBrainz ${screen.rating.rating.toFixed(1)}`);
 </script>
 
 <svelte:head>
@@ -52,7 +50,10 @@
 					<div class="ct-row-head"><h2 class="ct-row-title" id="ct-details-title">{dt.details}</h2></div>
 					<dl class="ct-info-grid">
 						{#each screen.details as row (row.label)}
-							<div><dt>{row.label}</dt><dd>{row.value}</dd></div>
+							<div>
+								<dt>{row.label}</dt>
+								<dd>{row.value}</dd>
+							</div>
 						{/each}
 					</dl>
 				</section>

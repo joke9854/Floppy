@@ -29,20 +29,32 @@
 	} = $props();
 
 	const acct = $derived(data.accounts[account.key]);
-	const ctx = $derived({ frequency, pollInterval: data.lastfm_poll_interval, absPollInterval: data.audiobookshelf_poll_interval });
+	const ctx = $derived({
+		frequency,
+		pollInterval: data.lastfm_poll_interval,
+		absPollInterval: data.audiobookshelf_poll_interval
+	});
 	const urls = $derived(data.urls as unknown as Record<string, string>);
 	const shared = $derived(sharedFields({ frequency, time, mode }));
 	const history = $derived(acct?.history ?? null);
 	const historyError = $derived(account.key === 'lastfm' ? 'History import error: ' : 'Import error: ');
 	const historyTone = $derived(
-		history?.status === 'completed' ? 'is-done' : history?.status === 'failed' ? 'is-error' : history?.status === 'running' || history?.status === 'queued' ? 'is-active' : ''
+		history?.status === 'completed'
+			? 'is-done'
+			: history?.status === 'failed'
+				? 'is-error'
+				: history?.status === 'running' || history?.status === 'queued'
+					? 'is-active'
+					: ''
 	);
 
 	let values = $state<Record<string, string>>({});
 	const value = (name: string, fallback?: string) => values[name] ?? fallback ?? '';
 	const blank = $derived(
 		account.connectReady
-			? !account.connectReady(Object.fromEntries(account.connectFields.map((field) => [field.name, value(field.name, field.value)])))
+			? !account.connectReady(
+					Object.fromEntries(account.connectFields.map((field) => [field.name, value(field.name, field.value)]))
+				)
 			: account.connectFields.some((field) => field.required && !value(field.name, field.value).trim())
 	);
 
@@ -67,14 +79,17 @@
 
 {#snippet links()}
 	{#each account.links ?? [] as link (link.href)}
-		<a class="ct-settings-link" href={link.href} target="_blank" rel="noopener noreferrer"
-			>{link.label} <ExternalLink class="inline size-4" aria-hidden="true" /><span class="sr-only">{st.newTab}</span></a
-		>{' '}
+		<a class="ct-settings-link" href={link.href} target="_blank" rel="noopener noreferrer">
+			{link.label}
+			<ExternalLink class="inline size-4" aria-hidden="true" /><span class="sr-only">{st.newTab}</span>
+		</a>{' '}
 	{/each}
 {/snippet}
 
 <p>
-	<span class={['ct-settings-badge', acct?.connected && 'is-on']}>{acct?.connected ? 'Connected' : 'Disconnected'}</span>
+	<span class={['ct-settings-badge', acct?.connected && 'is-on']}>
+		{acct?.connected ? 'Connected' : 'Disconnected'}
+	</span>
 </p>
 
 {#if !acct}
@@ -97,7 +112,9 @@
 			</label>
 		{/each}
 		<div class="ct-settings-actions">
-			<button type="submit" class="ct-settings-button is-primary" disabled={busy || blank}>{account.connectButton}</button>
+			<button type="submit" class="ct-settings-button is-primary" disabled={busy || blank}>
+				{account.connectButton}
+			</button>
 		</div>
 		{#if busy}<p class="ct-settings-note" role="status">Checking with the provider…</p>{/if}
 	</form>
@@ -119,13 +136,22 @@
 		{#if history.error}<p class="ct-settings-status is-error">{historyError}{history.error}</p>{/if}
 	{/if}
 	<div class="ct-settings-actions">
-		<button type="button" class="ct-settings-button is-primary" disabled={busy} onclick={() => action('sync', account.syncPostsShared ? shared : {})}
-			>{account.syncLabel(ctx)}</button
+		<button
+			type="button"
+			class="ct-settings-button is-primary"
+			disabled={busy}
+			onclick={() => action('sync', account.syncPostsShared ? shared : {})}
 		>
+			{account.syncLabel(ctx)}
+		</button>
 		{#if history?.can_start}
-			<button type="button" class="ct-settings-button" disabled={busy} onclick={() => action('history')}>{history.button}</button>
+			<button type="button" class="ct-settings-button" disabled={busy} onclick={() => action('history')}>
+				{history.button}
+			</button>
 		{/if}
-		<button type="button" class="ct-settings-button is-danger" disabled={busy} onclick={() => action('disconnect')}>Disconnect</button>
+		<button type="button" class="ct-settings-button is-danger" disabled={busy} onclick={() => action('disconnect')}>
+			Disconnect
+		</button>
 	</div>
 	{#if account.footnote && account.footnoteAlways}<p class="ct-settings-note">{account.footnote}</p>{/if}
 {/if}

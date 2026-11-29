@@ -68,11 +68,7 @@ export function onlineHref(query: string, mediaType: string, base: string = BASE
  * matches, then the pages by group, then the online search once something is
  * typed.
  */
-export function paletteOptions(
-	results: PaletteResults,
-	onlineLabel: string,
-	base: string = BASE
-): PaletteOption[] {
+export function paletteOptions(results: PaletteResults, onlineLabel: string, base: string = BASE): PaletteOption[] {
 	const options: PaletteOption[] = results.library.map((match, i) => ({
 		id: `ct-palette-library-${i}`,
 		kind: 'library',

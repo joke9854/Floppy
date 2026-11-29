@@ -69,9 +69,7 @@
 		'genres',
 		'studios'
 	];
-	const sectionOrder = $derived(
-		ORDER.filter((key) => key === 'trailers' || sections.sections.includes(key))
-	);
+	const sectionOrder = $derived(ORDER.filter((key) => key === 'trailers' || sections.sections.includes(key)));
 
 	// A comic volume's issues: the sections' own page, then the pages "Show ..." loads.
 	let loadedIssues = $state.raw<{
@@ -119,10 +117,9 @@
 		const forSections = sections;
 		loadedFlat = { ...flatState, loading: true, failed: false };
 		try {
-			const response = await fetch(
-				detailApiPath(mediaType, source, mediaId, 'sections', null, more.page),
-				{ credentials: 'same-origin' }
-			);
+			const response = await fetch(detailApiPath(mediaType, source, mediaId, 'sections', null, more.page), {
+				credentials: 'same-origin'
+			});
 			if (!response.ok) throw new Error(String(response.status));
 			const next = (await response.json()) as DetailSections;
 			if (forSections !== sections) return;
@@ -144,10 +141,9 @@
 		const forSections = sections;
 		loadedIssues = { ...issueState, loading: true, failed: false };
 		try {
-			const response = await fetch(
-				detailApiPath(mediaType, source, mediaId, 'sections', null, more.page),
-				{ credentials: 'same-origin' }
-			);
+			const response = await fetch(detailApiPath(mediaType, source, mediaId, 'sections', null, more.page), {
+				credentials: 'same-origin'
+			});
 			if (!response.ok) throw new Error(String(response.status));
 			const next = (await response.json()) as DetailSections;
 			if (forSections !== sections) return;
@@ -164,18 +160,18 @@
 	}
 </script>
 
-	<div class="ct-detail-sections">
-		{#each sectionOrder as key (key)}
-			{#if key === 'episodes' && sections.seasons.length}
-				<section aria-labelledby="ct-episodes-title">
-					<div class="ct-row-head">
-						<h2 class="ct-row-title" id="ct-episodes-title">{dt.episodes}</h2>
-					</div>
-					{#if sections.seasons.length > 1}
-						<div class="ct-season-picker" role="tablist" aria-label={dt.seasons}>
-							{#each sections.seasons as cover (cover.number)}
-								<div class="ct-season-item">
-									<button
+<div class="ct-detail-sections">
+	{#each sectionOrder as key (key)}
+		{#if key === 'episodes' && sections.seasons.length}
+			<section aria-labelledby="ct-episodes-title">
+				<div class="ct-row-head">
+					<h2 class="ct-row-title" id="ct-episodes-title">{dt.episodes}</h2>
+				</div>
+				{#if sections.seasons.length > 1}
+					<div class="ct-season-picker" role="tablist" aria-label={dt.seasons}>
+						{#each sections.seasons as cover (cover.number)}
+							<div class="ct-season-item">
+								<button
 									type="button"
 									class="ct-season-cover"
 									role="tab"
@@ -199,287 +195,279 @@
 									<span class="ct-season-cover__label">{cover.label}</span>
 									<span class="ct-season-cover__short">{cover.short}</span>
 								</button>
-									<button
-										type="button"
-										class="ct-season-info-btn"
-										title={dt.aboutSeason(cover.label)}
-										aria-label={dt.aboutSeason(cover.label)}
-										onclick={() => oninfo(cover.number)}
-									>
-										<Info class="size-4" aria-hidden="true" />
-									</button>
-								</div>
-							{/each}
+								<button
+									type="button"
+									class="ct-season-info-btn"
+									title={dt.aboutSeason(cover.label)}
+									aria-label={dt.aboutSeason(cover.label)}
+									onclick={() => oninfo(cover.number)}
+								>
+									<Info class="size-4" aria-hidden="true" />
+								</button>
+							</div>
+						{/each}
+					</div>
+				{/if}
+				<div class={['ct-episode-list', current.loading && 'is-loading']} aria-busy={current.loading}>
+					{#if current.season}
+						{#if current.season.progress}
+							{@const progress = current.season.progress}
+							<div class="ct-season-progress">
+								<p class="ct-season-progress__count">
+									{dt.episodesWatched(progress.watched, progress.total)}
+									<span>{progress.percent}%</span>
+								</p>
+								{#if progress.dashes.length}
+									<ol class="ct-season-dashes" aria-hidden="true">
+										{#each progress.dashes as dash, index (index)}
+											<li
+												class={['ct-season-dash', dash.percent >= 100 && 'is-done']}
+												title="{dash.label} · {dash.percent}%"
+											>
+												<span style:width="{dash.percent}%"></span>
+											</li>
+										{/each}
+									</ol>
+								{/if}
+							</div>
+						{/if}
+						{#each current.season.episodes as episode (episode.episode_number)}
+							<EpisodeRow {episode} {trackTime} {onsaved} />
+						{/each}
+						{#if current.season.load_more}
+							<div class="ct-ep-more">
+								<button type="button" class="ct-row-link" onclick={onmore} disabled={current.loading}>
+									{current.season.load_more.label}
+								</button>
+							</div>
+						{/if}
+					{:else if !current.failed}
+						<div class="ct-ep-skeleton"></div>
+						<div class="ct-ep-skeleton"></div>
+						<div class="ct-ep-skeleton"></div>
+					{/if}
+					{#if current.failed}
+						<p class="px-4 py-6 text-center text-muted" role="alert">{dt.seasonFailed}</p>
+					{/if}
+				</div>
+			</section>
+		{:else if key === 'episodes' && sections.issues.length}
+			<section aria-labelledby="ct-issues-title">
+				<div class="ct-row-head">
+					<h2 class="ct-row-title" id="ct-issues-title">{dt.issues}</h2>
+				</div>
+				<div class={['ct-episode-list', issueState.loading && 'is-loading']} aria-busy={issueState.loading}>
+					{#each [...sections.issues, ...issueState.extra] as issue (issue.media_id)}
+						<IssueRow {issue} />
+					{/each}
+					{#if issueState.more}
+						<div class="ct-ep-more">
+							<button type="button" class="ct-row-link" onclick={moreIssues} disabled={issueState.loading}>
+								{dt.showMore(issueState.more.label)}
+							</button>
 						</div>
 					{/if}
-					<div class={['ct-episode-list', current.loading && 'is-loading']} aria-busy={current.loading}>
-						{#if current.season}
-							{#if current.season.progress}
-								{@const progress = current.season.progress}
-								<div class="ct-season-progress">
-									<p class="ct-season-progress__count">
-										{dt.episodesWatched(progress.watched, progress.total)}
-										<span>{progress.percent}%</span>
-									</p>
-									{#if progress.dashes.length}
-										<ol class="ct-season-dashes" aria-hidden="true">
-											{#each progress.dashes as dash, index (index)}
-												<li
-													class={['ct-season-dash', dash.percent >= 100 && 'is-done']}
-													title="{dash.label} · {dash.percent}%"
-												>
-													<span style:width="{dash.percent}%"></span>
-												</li>
-											{/each}
-										</ol>
-									{/if}
-								</div>
-							{/if}
-							{#each current.season.episodes as episode (episode.episode_number)}
-								<EpisodeRow {episode} {trackTime} {onsaved} />
-							{/each}
-							{#if current.season.load_more}
-								<div class="ct-ep-more">
-									<button type="button" class="ct-row-link" onclick={onmore} disabled={current.loading}>
-										{current.season.load_more.label}
-									</button>
-								</div>
-							{/if}
-						{:else if !current.failed}
-							<div class="ct-ep-skeleton"></div>
-							<div class="ct-ep-skeleton"></div>
-							<div class="ct-ep-skeleton"></div>
-						{/if}
-						{#if current.failed}
-							<p class="px-4 py-6 text-center text-muted" role="alert">{dt.seasonFailed}</p>
-						{/if}
-					</div>
-				</section>
-			{:else if key === 'episodes' && sections.issues.length}
-				<section aria-labelledby="ct-issues-title">
-					<div class="ct-row-head">
-						<h2 class="ct-row-title" id="ct-issues-title">{dt.issues}</h2>
-					</div>
-					<div class={['ct-episode-list', issueState.loading && 'is-loading']} aria-busy={issueState.loading}>
-						{#each [...sections.issues, ...issueState.extra] as issue (issue.media_id)}
-							<IssueRow {issue} />
-						{/each}
-						{#if issueState.more}
-							<div class="ct-ep-more">
-								<button type="button" class="ct-row-link" onclick={moreIssues} disabled={issueState.loading}>
-									{dt.showMore(issueState.more.label)}
-								</button>
-							</div>
-						{/if}
-						{#if issueState.failed}
-							<p class="px-4 py-6 text-center text-muted" role="alert">{dt.issuesFailed}</p>
-						{/if}
-					</div>
-				</section>
-			{:else if key === 'episodes' && sections.flat_episodes.length}
-				<section aria-labelledby="ct-flat-title">
-					<div class="ct-row-head">
-						<h2 class="ct-row-title" id="ct-flat-title">{dt.episodes}</h2>
-					</div>
-					{#if sections.flat_note}<p class="px-4 pb-2 text-muted">{sections.flat_note}</p>{/if}
-					<div class={['ct-episode-list', flatState.loading && 'is-loading']} aria-busy={flatState.loading}>
-						{#each [...sections.flat_episodes, ...flatState.extra] as episode, index (index)}
-							<EpisodeRow {episode} {trackTime} />
-						{/each}
-						{#if flatState.more}
-							<div class="ct-ep-more">
-								<button type="button" class="ct-row-link" onclick={moreFlat} disabled={flatState.loading}>
-									{dt.showMore(flatState.more.label)}
-								</button>
-							</div>
-						{/if}
-						{#if flatState.failed}
-							<p class="px-4 py-6 text-center text-muted" role="alert">{dt.episodesFailed}</p>
-						{/if}
-					</div>
-				</section>
-			{:else if key === 'game_lengths' && sections.game_lengths}
-				{@const lengths = sections.game_lengths}
-				<section aria-labelledby="ct-lengths-title">
-					<div class="ct-row-head">
-						<h2 class="ct-row-title" id="ct-lengths-title">{dt.timeToBeat}</h2>
-						{#if lengths.source_label}
-							{#if lengths.source_url}
-								<a
-									class="ct-source-pill"
-									href={lengths.source_url}
-									target="_blank"
-									rel="noreferrer noopener">{lengths.source_label}</a
-								>
-							{:else}
-								<span class="ct-source-pill">{lengths.source_label}</span>
-							{/if}
-						{/if}
-					</div>
-					{#if lengths.available}
-						<ul class="ct-lengths">
-							{#each lengths.cards as card (card.label)}
-								<li class="ct-length">
-									<span class="ct-length__label">{card.label}</span>
-									<span class="ct-length__value">{card.value}</span>
-									<span class="ct-length__count">{dt.submissions(card.count)}</span>
-								</li>
-							{/each}
-						</ul>
-					{:else}
-						<p class="ct-detail-note">
-							{lengths.pending ? dt.timeToBeatPending : dt.timeToBeatNone}
-						</p>
+					{#if issueState.failed}
+						<p class="px-4 py-6 text-center text-muted" role="alert">{dt.issuesFailed}</p>
 					{/if}
-				</section>
-			{:else if key === 'history' && sections.plays.length}
-				<section aria-labelledby="ct-plays-title">
-					<div class="ct-row-head">
-						<h2 class="ct-row-title" id="ct-plays-title">{dt.yourPlays}</h2>
-						<a class="ct-row-link" {...detailLink(sections.history_url)}
-							>{t.history} <ChevronRight class="size-4" aria-hidden="true" /></a
-						>
-					</div>
-					<ul class="ct-plays">
-						{#each sections.plays as play, index (index)}
-							<li class="ct-play">
-								<span class={['ct-play__icon', play.status === 'Completed' && 'is-done']} aria-hidden="true">
-									{#if play.status === 'Completed'}
-										<Check class="size-4" />
-									{:else}
-										<ChevronRight class="size-4" />
-									{/if}
-								</span>
-								<span class="ct-play__text">
-									<span class="ct-play__title">{play.label}</span>
-									<span class="ct-play__sub"
-										>{play.when}{play.score !== null ? ` · ${dt.rated(play.score)}` : ''}</span
-									>
-								</span>
+				</div>
+			</section>
+		{:else if key === 'episodes' && sections.flat_episodes.length}
+			<section aria-labelledby="ct-flat-title">
+				<div class="ct-row-head">
+					<h2 class="ct-row-title" id="ct-flat-title">{dt.episodes}</h2>
+				</div>
+				{#if sections.flat_note}<p class="px-4 pb-2 text-muted">{sections.flat_note}</p>{/if}
+				<div class={['ct-episode-list', flatState.loading && 'is-loading']} aria-busy={flatState.loading}>
+					{#each [...sections.flat_episodes, ...flatState.extra] as episode, index (index)}
+						<EpisodeRow {episode} {trackTime} />
+					{/each}
+					{#if flatState.more}
+						<div class="ct-ep-more">
+							<button type="button" class="ct-row-link" onclick={moreFlat} disabled={flatState.loading}>
+								{dt.showMore(flatState.more.label)}
+							</button>
+						</div>
+					{/if}
+					{#if flatState.failed}
+						<p class="px-4 py-6 text-center text-muted" role="alert">{dt.episodesFailed}</p>
+					{/if}
+				</div>
+			</section>
+		{:else if key === 'game_lengths' && sections.game_lengths}
+			{@const lengths = sections.game_lengths}
+			<section aria-labelledby="ct-lengths-title">
+				<div class="ct-row-head">
+					<h2 class="ct-row-title" id="ct-lengths-title">{dt.timeToBeat}</h2>
+					{#if lengths.source_label}
+						{#if lengths.source_url}
+							<a class="ct-source-pill" href={lengths.source_url} target="_blank" rel="noreferrer noopener">
+								{lengths.source_label}
+							</a>
+						{:else}
+							<span class="ct-source-pill">{lengths.source_label}</span>
+						{/if}
+					{/if}
+				</div>
+				{#if lengths.available}
+					<ul class="ct-lengths">
+						{#each lengths.cards as card (card.label)}
+							<li class="ct-length">
+								<span class="ct-length__label">{card.label}</span>
+								<span class="ct-length__value">{card.value}</span>
+								<span class="ct-length__count">{dt.submissions(card.count)}</span>
 							</li>
 						{/each}
 					</ul>
-				</section>
-			{:else if key === 'related'}
-				{#each sections.related as list (list.name)}
-					<section aria-label={list.name}>
-						<div class="ct-row-head"><h2 class="ct-row-title">{list.name}</h2></div>
-						<div class="ct-detail-rail">
-							{#each list.cards as card (card.url)}
-								{@render poster(card)}
-							{/each}
-						</div>
-					</section>
-				{/each}
-			{:else if key === 'cast' && (sections.cast.length || sections.crew.length)}
-				<PeopleRail
-					cast={sections.cast}
-					crew={sections.crew}
-					viewAllUrl={sections.cast_view_all_url}
-				/>
-			{:else if key === 'trailers' && trailers.length}
-				<section aria-labelledby="ct-trailers-title">
-					<div class="ct-row-head">
-						<h2 class="ct-row-title" id="ct-trailers-title">{dt.trailers}</h2>
-					</div>
+				{:else}
+					<p class="ct-detail-note">
+						{lengths.pending ? dt.timeToBeatPending : dt.timeToBeatNone}
+					</p>
+				{/if}
+			</section>
+		{:else if key === 'history' && sections.plays.length}
+			<section aria-labelledby="ct-plays-title">
+				<div class="ct-row-head">
+					<h2 class="ct-row-title" id="ct-plays-title">{dt.yourPlays}</h2>
+					<a class="ct-row-link" {...detailLink(sections.history_url)}>
+						{t.history}
+						<ChevronRight class="size-4" aria-hidden="true" />
+					</a>
+				</div>
+				<ul class="ct-plays">
+					{#each sections.plays as play, index (index)}
+						<li class="ct-play">
+							<span class={['ct-play__icon', play.status === 'Completed' && 'is-done']} aria-hidden="true">
+								{#if play.status === 'Completed'}
+									<Check class="size-4" />
+								{:else}
+									<ChevronRight class="size-4" />
+								{/if}
+							</span>
+							<span class="ct-play__text">
+								<span class="ct-play__title">{play.label}</span>
+								<span class="ct-play__sub">{play.when}{play.score !== null ? ` · ${dt.rated(play.score)}` : ''}</span>
+							</span>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{:else if key === 'related'}
+			{#each sections.related as list (list.name)}
+				<section aria-label={list.name}>
+					<div class="ct-row-head"><h2 class="ct-row-title">{list.name}</h2></div>
 					<div class="ct-detail-rail">
-						{#each trailers as trailer (trailer.key)}
-							<button type="button" class="ct-trailer-card" onclick={() => onplay(trailer.key)}>
-								<span class="ct-trailer-card__still">
-									<img
-										alt=""
-										class="ct-fade-img"
-										src={`https://img.youtube.com/vi/${encodeURIComponent(trailer.key)}/mqdefault.jpg`}
-										width="320"
-										height="180"
-										loading="lazy"
-										decoding="async"
-										use:fadeIn
-									/>
-									<span class="ct-trailer-card__play" aria-hidden="true"><Play class="size-5" /></span>
-								</span>
-								<span class="ct-trailer-card__title">{trailer.name}</span>
-								<span class="ct-trailer-card__sub"
-									>{trailer.season ? `${dt.seasonNumber(trailer.season)} · ` : ''}{trailer.type}</span
-								>
-							</button>
-						{/each}
-					</div>
-				</section>
-			{:else if key === 'recommendations' && sections.recommendations.length}
-				<section aria-labelledby="ct-more-title">
-					<div class="ct-row-head">
-						<h2 class="ct-row-title" id="ct-more-title">{dt.moreLikeThis}</h2>
-					</div>
-					<div class="ct-detail-rail">
-						{#each sections.recommendations as card (card.url)}
+						{#each list.cards as card (card.url)}
 							{@render poster(card)}
 						{/each}
 					</div>
 				</section>
-			{:else if key === 'details' && (sections.info.length || sections.authors.length)}
-				<section aria-labelledby="ct-info-title">
-					<div class="ct-row-head">
-						<h2 class="ct-row-title" id="ct-info-title">{dt.information}</h2>
-					</div>
-					<dl class="ct-info-grid">
-						{#each sections.info as row (row.label)}
-							<div>
-								<dt>{row.label}</dt>
-								<dd>{row.value}</dd>
-							</div>
-						{/each}
-						{#if sections.authors.length}
-							<div>
-								<dt>{sections.authors.length === 1 ? dt.author : dt.authors}</dt>
-								<dd class="ct-info-links">
-									{#each sections.authors as author, index (index)}
-										{#if author.url}
-											<a {...detailLink(author.url)}>{author.name}</a>
-										{:else}
-											<span>{author.name}</span>
-										{/if}
-									{/each}
-								</dd>
-							</div>
+			{/each}
+		{:else if key === 'cast' && (sections.cast.length || sections.crew.length)}
+			<PeopleRail cast={sections.cast} crew={sections.crew} viewAllUrl={sections.cast_view_all_url} />
+		{:else if key === 'trailers' && trailers.length}
+			<section aria-labelledby="ct-trailers-title">
+				<div class="ct-row-head">
+					<h2 class="ct-row-title" id="ct-trailers-title">{dt.trailers}</h2>
+				</div>
+				<div class="ct-detail-rail">
+					{#each trailers as trailer (trailer.key)}
+						<button type="button" class="ct-trailer-card" onclick={() => onplay(trailer.key)}>
+							<span class="ct-trailer-card__still">
+								<img
+									alt=""
+									class="ct-fade-img"
+									src={`https://img.youtube.com/vi/${encodeURIComponent(trailer.key)}/mqdefault.jpg`}
+									width="320"
+									height="180"
+									loading="lazy"
+									decoding="async"
+									use:fadeIn
+								/>
+								<span class="ct-trailer-card__play" aria-hidden="true"><Play class="size-5" /></span>
+							</span>
+							<span class="ct-trailer-card__title">{trailer.name}</span>
+							<span class="ct-trailer-card__sub">
+								{trailer.season ? `${dt.seasonNumber(trailer.season)} · ` : ''}{trailer.type}
+							</span>
+						</button>
+					{/each}
+				</div>
+			</section>
+		{:else if key === 'recommendations' && sections.recommendations.length}
+			<section aria-labelledby="ct-more-title">
+				<div class="ct-row-head">
+					<h2 class="ct-row-title" id="ct-more-title">{dt.moreLikeThis}</h2>
+				</div>
+				<div class="ct-detail-rail">
+					{#each sections.recommendations as card (card.url)}
+						{@render poster(card)}
+					{/each}
+				</div>
+			</section>
+		{:else if key === 'details' && (sections.info.length || sections.authors.length)}
+			<section aria-labelledby="ct-info-title">
+				<div class="ct-row-head">
+					<h2 class="ct-row-title" id="ct-info-title">{dt.information}</h2>
+				</div>
+				<dl class="ct-info-grid">
+					{#each sections.info as row (row.label)}
+						<div>
+							<dt>{row.label}</dt>
+							<dd>{row.value}</dd>
+						</div>
+					{/each}
+					{#if sections.authors.length}
+						<div>
+							<dt>{sections.authors.length === 1 ? dt.author : dt.authors}</dt>
+							<dd class="ct-info-links">
+								{#each sections.authors as author, index (index)}
+									{#if author.url}
+										<a {...detailLink(author.url)}>{author.name}</a>
+									{:else}
+										<span>{author.name}</span>
+									{/if}
+								{/each}
+							</dd>
+						</div>
+					{/if}
+				</dl>
+			</section>
+		{:else if key === 'genres' && sections.genres.length}
+			<section aria-labelledby="ct-genres-title">
+				<div class="ct-row-head">
+					<h2 class="ct-row-title" id="ct-genres-title">{dt.genres}</h2>
+				</div>
+				<div class="ct-chip-list">
+					{#each sections.genres as genre (genre.name)}
+						{#if genre.url}
+							<a class="ct-genre-chip" {...genreLink(genre.url)}>{genre.name}</a>
+						{:else}
+							<span class="ct-genre-chip">{genre.name}</span>
 						{/if}
-					</dl>
-				</section>
-			{:else if key === 'genres' && sections.genres.length}
-				<section aria-labelledby="ct-genres-title">
-					<div class="ct-row-head">
-						<h2 class="ct-row-title" id="ct-genres-title">{dt.genres}</h2>
-					</div>
-					<div class="ct-chip-list">
-						{#each sections.genres as genre (genre.name)}
-							{#if genre.url}
-								<a class="ct-genre-chip" {...genreLink(genre.url)}>{genre.name}</a>
+					{/each}
+				</div>
+			</section>
+		{:else if key === 'studios' && sections.studios.length}
+			<section aria-labelledby="ct-studios-title">
+				<div class="ct-row-head">
+					<h2 class="ct-row-title" id="ct-studios-title">{dt.studios}</h2>
+				</div>
+				<ul class="ct-link-list">
+					{#each sections.studios as studio, index (index)}
+						<li>
+							{#if studio.url}
+								<a {...detailLink(studio.url)}>{studio.name}</a>
 							{:else}
-								<span class="ct-genre-chip">{genre.name}</span>
+								{studio.name}
 							{/if}
-						{/each}
-					</div>
-				</section>
-			{:else if key === 'studios' && sections.studios.length}
-				<section aria-labelledby="ct-studios-title">
-					<div class="ct-row-head">
-						<h2 class="ct-row-title" id="ct-studios-title">{dt.studios}</h2>
-					</div>
-					<ul class="ct-link-list">
-						{#each sections.studios as studio, index (index)}
-							<li>
-								{#if studio.url}
-									<a {...detailLink(studio.url)}>{studio.name}</a>
-								{:else}
-									{studio.name}
-								{/if}
-							</li>
-						{/each}
-					</ul>
-				</section>
-			{/if}
-		{/each}
-	</div>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
+	{/each}
+</div>
 
 {#snippet poster(card: DetailCard)}
 	<article class="ct-poster-card" data-media-type={card.media_type}>

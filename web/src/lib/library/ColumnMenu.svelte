@@ -86,33 +86,32 @@
 				{#each config as column, index (column.key)}
 					<li>
 						<label>
-							<input
-								type="checkbox"
-								checked={column.visible}
-								disabled={saving}
-								onchange={() => toggle(index)}
-							/>
+							<input type="checkbox" checked={column.visible} disabled={saving} onchange={() => toggle(index)} />
 							<span>{column.label}</span>
 						</label>
 						<button
 							type="button"
 							aria-label={lt.moveUp(column.label)}
 							disabled={saving || index === 0}
-							onclick={() => move(index, -1)}><ArrowUp class="size-3.5" aria-hidden="true" /></button
+							onclick={() => move(index, -1)}
 						>
+							<ArrowUp class="size-3.5" aria-hidden="true" />
+						</button>
 						<button
 							type="button"
 							aria-label={lt.moveDown(column.label)}
 							disabled={saving || index === config.length - 1}
-							onclick={() => move(index, 1)}><ArrowDown class="size-3.5" aria-hidden="true" /></button
+							onclick={() => move(index, 1)}
 						>
+							<ArrowDown class="size-3.5" aria-hidden="true" />
+						</button>
 					</li>
 				{/each}
 			</ul>
 			{#if failed}<p class="ct-columns-problem" role="alert">{lt.columnsFailed}</p>{/if}
-			<button type="button" class="ct-columns-reset" disabled={saving} onclick={() => save(defaults)}
-				>{lt.resetDefaults}</button
-			>
+			<button type="button" class="ct-columns-reset" disabled={saving} onclick={() => save(defaults)}>
+				{lt.resetDefaults}
+			</button>
 		</Popover.Content>
 	</Popover.Portal>
 </Popover.Root>

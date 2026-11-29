@@ -62,7 +62,12 @@
 		<Settings2 class="size-4" aria-hidden="true" />
 	</DropdownMenu.Trigger>
 	<DropdownMenu.Portal>
-		<DropdownMenu.Content side="bottom" align="end" sideOffset={8} class="ct-menu z-50 min-w-[260px] p-1.5 outline-none">
+		<DropdownMenu.Content
+			side="bottom"
+			align="end"
+			sideOffset={8}
+			class="ct-menu z-50 min-w-[260px] p-1.5 outline-none"
+		>
 			{#if grouping}
 				<DropdownMenu.Item class={item} onSelect={ongrouping}>
 					{lt.showEntriesSeparately}

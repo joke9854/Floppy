@@ -109,7 +109,9 @@
 			<li>
 				<span class="ct-stats-ranked__rank">{index + 1}</span>
 				<span class="ct-stats-barlist__name">{item.name}</span>
-				<span class="ct-stats-barlist__track"><i style:width="{item.pct}%" style:background={item.color || fallbackColor}></i></span>
+				<span class="ct-stats-barlist__track">
+					<i style:width="{item.pct}%" style:background={item.color || fallbackColor}></i>
+				</span>
 				<span class="ct-stats-barlist__metric">{item.metric}</span>
 				<span class="ct-stats-barlist__pct">{item.pct}%</span>
 			</li>
@@ -129,10 +131,14 @@
 					<div>
 						<p class="ct-stats-person__name">{person.name}</p>
 						<p class="ct-stats-person__counts">
-							{person.unique_titles} {cs.titles}
-							{#if person.unique_movies} · {person.unique_movies} {cs.movies}{/if}
-							{#if person.unique_shows} · {person.unique_shows} {cs.shows}{/if}
-							{#if person.unique_games} · {person.unique_games} {cs.games}{/if}
+							{person.unique_titles}
+							{cs.titles}
+							{#if person.unique_movies}
+								· {person.unique_movies} {cs.movies}{/if}
+							{#if person.unique_shows}
+								· {person.unique_shows} {cs.shows}{/if}
+							{#if person.unique_games}
+								· {person.unique_games} {cs.games}{/if}
 						</p>
 						<p class="ct-stats-person__pct">{cs.ofLibrary(person.pct_of_library)}</p>
 						<p class="ct-stats-person__known">
@@ -163,7 +169,10 @@
 								<li>
 									<button
 										type="button"
-										aria-current={talent.featured?.source === person.source && talent.featured?.person_id === person.person_id ? 'true' : undefined}
+										aria-current={talent.featured?.source === person.source &&
+										talent.featured?.person_id === person.person_id
+											? 'true'
+											: undefined}
 										onclick={() => (picked = { type: mediaType, source: person.source, id: person.person_id })}
 									>
 										<span class="ct-stats-ranked__rank">{index + 1}</span>
@@ -187,10 +196,10 @@
 				{#each talent.strip.items as entry, index (index)}
 					<a {...detailLink(entry.href)} class="ct-stats-poster">
 						{#if entry.image}
-						<img src={entry.image} alt={entry.title} loading="lazy" decoding="async" />
-					{:else}
-						<span class="ct-stats-poster__blank" aria-hidden="true"></span>
-					{/if}
+							<img src={entry.image} alt={entry.title} loading="lazy" decoding="async" />
+						{:else}
+							<span class="ct-stats-poster__blank" aria-hidden="true"></span>
+						{/if}
 						<span class="ct-stats-poster__title">{entry.title}</span>
 						<span class="ct-stats-poster__sub">{entry.caption}</span>
 					</a>
@@ -209,7 +218,9 @@
 				{@render sorts(BAR_SORTS, talent.studio_sort, talent.urls.studio_sort)}
 			</div>
 			<h3 class="ct-stats-subhead">{cs.topStudios}</h3>
-			{#if talent.studios.length}{@render bars(talent.studios, '#6366f1')}{:else}<p class="ct-stats-none">{cs.noStudios}</p>{/if}
+			{#if talent.studios.length}{@render bars(talent.studios, '#6366f1')}{:else}<p class="ct-stats-none">
+					{cs.noStudios}
+				</p>{/if}
 		</section>
 		<section class="ct-stats-card">
 			<div class="ct-stats-card__head">
@@ -220,7 +231,9 @@
 				{@render sorts(GENRE_SORTS, talent.genre_sort, talent.urls.genre_sort)}
 			</div>
 			<h3 class="ct-stats-subhead">{cs.topGenres}</h3>
-			{#if talent.genres.length}{@render bars(talent.genres, '#6366f1')}{:else}<p class="ct-stats-none">{cs.noGenres}</p>{/if}
+			{#if talent.genres.length}{@render bars(talent.genres, '#6366f1')}{:else}<p class="ct-stats-none">
+					{cs.noGenres}
+				</p>{/if}
 			<h3 class="ct-stats-subhead">{cs.eraSpotlight}</h3>
 			{#if talent.eras.length}{@render bars(talent.eras, '#8b5cf6')}{:else}<p class="ct-stats-none">{cs.noEras}</p>{/if}
 		</section>

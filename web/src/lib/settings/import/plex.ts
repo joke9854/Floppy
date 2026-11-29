@@ -1,6 +1,12 @@
 /** The Plex dialog's pure logic, as import_data.html's Alpine helpers. */
 
-export type PlexLibrary = { value: string; label: string; is_music: boolean; audiobook_hint: boolean; content_kind: string };
+export type PlexLibrary = {
+	value: string;
+	label: string;
+	is_music: boolean;
+	audiobook_hint: boolean;
+	content_kind: string;
+};
 
 /** A section from the live `plex_sections` answer (it carries no token). */
 export type PlexSection = {
@@ -87,18 +93,28 @@ export function plexPrimaryLabel(mode: string, watchlistEnabled: boolean): strin
 	return 'Import';
 }
 
-export function plexSubmitDisabled(state: string, mode: string, selection: PlexSelection, hasLibraries: boolean): boolean {
+export function plexSubmitDisabled(
+	state: string,
+	mode: string,
+	selection: PlexSelection,
+	hasLibraries: boolean
+): boolean {
 	if (state === 'error') return true;
 	if (mode === 'watchlist') return false;
 	return !selection.libraries.length || !hasLibraries;
 }
 
 /** The `library_content_kind` values: `<library>::<kind>` for every music library with a kind. */
-export const contentKindFields = (kinds: Record<string, string>): string[] => Object.entries(kinds).map(([key, kind]) => `${key}::${kind}`);
+export const contentKindFields = (kinds: Record<string, string>): string[] =>
+	Object.entries(kinds).map(([key, kind]) => `${key}::${kind}`);
 
 /** GET one of the dialog's JSON helpers (same headers as import_data.html's fetches). */
 export async function getJson<T>(url: string, signal?: AbortSignal): Promise<{ ok: boolean; body: T }> {
-	const response = await fetch(url, { credentials: 'same-origin', signal, headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' } });
+	const response = await fetch(url, {
+		credentials: 'same-origin',
+		signal,
+		headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' }
+	});
 	const body = (await response.json()) as T;
 	return { ok: response.ok, body };
 }

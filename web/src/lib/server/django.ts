@@ -41,11 +41,7 @@ export interface DjangoCall {
  * Describe the Django call for a request made with `event.fetch`, or null when
  * the request is not for Django (another origin, or a SvelteKit route).
  */
-export function djangoCall(
-	request: Request,
-	visitor: Visitor,
-	origin: string = DJANGO_ORIGIN
-): DjangoCall | null {
+export function djangoCall(request: Request, visitor: Visitor, origin: string = DJANGO_ORIGIN): DjangoCall | null {
 	const url = new URL(request.url);
 	if (url.origin !== visitor.url.origin || !isDjangoPath(url.pathname)) return null;
 
@@ -69,23 +65,17 @@ const NO_BODY_STATUSES = new Set([101, 204, 205, 304]);
 /** Make the call with node:http and answer it as a fetch Response. Redirects are not followed. */
 export function callDjango(call: DjangoCall, body: ReadableStream<Uint8Array> | null): Promise<Response> {
 	return new Promise((resolve, reject) => {
-		const outgoing = http.request(
-			call.target,
-			{ method: call.method, headers: call.headers },
-			(incoming) => {
-				const headers = new Headers();
-				for (const [name, value] of Object.entries(incoming.headers)) {
-					if (value === undefined) continue;
-					for (const item of Array.isArray(value) ? value : [value]) headers.append(name, item);
-				}
-				const status = incoming.statusCode ?? 502;
-				const stream = NO_BODY_STATUSES.has(status)
-					? null
-					: (Readable.toWeb(incoming) as ReadableStream<Uint8Array>);
-				if (stream === null) incoming.resume();
-				resolve(new Response(stream, { status, headers }));
+		const outgoing = http.request(call.target, { method: call.method, headers: call.headers }, (incoming) => {
+			const headers = new Headers();
+			for (const [name, value] of Object.entries(incoming.headers)) {
+				if (value === undefined) continue;
+				for (const item of Array.isArray(value) ? value : [value]) headers.append(name, item);
 			}
-		);
+			const status = incoming.statusCode ?? 502;
+			const stream = NO_BODY_STATUSES.has(status) ? null : (Readable.toWeb(incoming) as ReadableStream<Uint8Array>);
+			if (stream === null) incoming.resume();
+			resolve(new Response(stream, { status, headers }));
+		});
 		outgoing.on('error', reject);
 		if (body) {
 			Readable.fromWeb(body as import('node:stream/web').ReadableStream).pipe(outgoing);

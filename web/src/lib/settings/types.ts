@@ -49,7 +49,11 @@ export function notificationsForm(values: {
 	premiere_notifications_enabled: boolean;
 }): Record<string, string> {
 	const form: Record<string, string> = { notification_urls: values.notification_urls };
-	for (const key of ['daily_digest_enabled', 'release_notifications_enabled', 'premiere_notifications_enabled'] as const) {
+	for (const key of [
+		'daily_digest_enabled',
+		'release_notifications_enabled',
+		'premiere_notifications_enabled'
+	] as const) {
 		if (values[key]) form[key] = 'on';
 	}
 	return form;
@@ -62,9 +66,14 @@ export function notificationsForm(values: {
 export async function readAnswer(response: Response): Promise<SavedAnswer> {
 	const body = (await response.json().catch(() => ({}))) as Partial<SavedAnswer> & { error?: string };
 	const saved = response.ok && body.saved !== false;
-	const answer: SavedAnswer = { saved, errors: body.errors, message: saved ? body.message : body.error || body.message };
+	const answer: SavedAnswer = {
+		saved,
+		errors: body.errors,
+		message: saved ? body.message : body.error || body.message
+	};
 	if (typeof body.changed === 'boolean') answer.changed = body.changed;
-	if (typeof body.anime_shape_prompt_count === 'number') answer.anime_shape_prompt_count = body.anime_shape_prompt_count;
+	if (typeof body.anime_shape_prompt_count === 'number')
+		answer.anime_shape_prompt_count = body.anime_shape_prompt_count;
 	return answer;
 }
 
@@ -73,11 +82,16 @@ export async function readAnswer(response: Response): Promise<SavedAnswer> {
  * region and language when they are missing). Auto-pause is on while there
  * is a rule, as on the Django page.
  */
-export function preferencesForm(values: Record<string, string>, rules: SettingsAutoPauseRule[]): Record<string, string> {
+export function preferencesForm(
+	values: Record<string, string>,
+	rules: SettingsAutoPauseRule[]
+): Record<string, string> {
 	return {
 		...values,
 		auto_pause_enabled: rules.length ? '1' : '0',
-		auto_pause_rules: JSON.stringify(rules.map((rule) => ({ library: rule.library, weeks: Math.max(1, Math.round(rule.weeks) || 1) })))
+		auto_pause_rules: JSON.stringify(
+			rules.map((rule) => ({ library: rule.library, weeks: Math.max(1, Math.round(rule.weeks) || 1) }))
+		)
 	};
 }
 
@@ -85,7 +99,9 @@ export function preferencesForm(values: Record<string, string>, rules: SettingsA
 export function when(iso: string | null | undefined): string {
 	if (!iso) return '';
 	const date = new Date(iso);
-	return Number.isNaN(date.getTime()) ? '' : date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+	return Number.isNaN(date.getTime())
+		? ''
+		: date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 }
 
 /** The file name a download answer names (Content-Disposition), or `fallback`. */

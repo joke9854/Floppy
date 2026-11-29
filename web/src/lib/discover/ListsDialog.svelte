@@ -82,9 +82,12 @@
 </script>
 
 <Dialog
-	bind:open={() => open, (value) => {
-		if (!value) url = null;
-	}}
+	bind:open={
+		() => open,
+		(value) => {
+			if (!value) url = null;
+		}
+	}
 	title={dc.lists}
 	sheet
 >

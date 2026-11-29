@@ -219,7 +219,11 @@
 					{#each values.tags as tag (tag)}
 						<span class="ct-chip">
 							{tag}
-							<button type="button" aria-label={lf.remove(tag)} onclick={() => (values.tags = values.tags.filter((t) => t !== tag))}>
+							<button
+								type="button"
+								aria-label={lf.remove(tag)}
+								onclick={() => (values.tags = values.tags.filter((t) => t !== tag))}
+							>
 								<X class="size-3" aria-hidden="true" />
 							</button>
 						</span>

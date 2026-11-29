@@ -89,7 +89,10 @@
 		notice = null;
 		try {
 			const answer = await postForm(url);
-			notice = { text: answer.saved ? answer.message || st.saved : (answer.message ?? st.failed), failed: !answer.saved };
+			notice = {
+				text: answer.saved ? answer.message || st.saved : (answer.message ?? st.failed),
+				failed: !answer.saved
+			};
 			if (answer.saved) await invalidate('floppy:settings');
 		} catch {
 			notice = { text: st.failed, failed: true };
@@ -114,9 +117,18 @@
 						<small>{card.method}{stateText(card) ? ` · ${stateText(card)}` : ''}</small>
 					</span>
 					{#if card.href}
-						<a class="ct-settings-button" href={card.href} data-sveltekit-reload aria-label="{action} {card.name}">{action}</a>
+						<a class="ct-settings-button" href={card.href} data-sveltekit-reload aria-label="{action} {card.name}">
+							{action}
+						</a>
 					{:else}
-						<button type="button" class="ct-settings-button" aria-label="{action} {card.name}" onclick={() => openPanel(card.key)}>{action}</button>
+						<button
+							type="button"
+							class="ct-settings-button"
+							aria-label="{action} {card.name}"
+							onclick={() => openPanel(card.key)}
+						>
+							{action}
+						</button>
 					{/if}
 				</li>
 			{/each}
@@ -128,7 +140,9 @@
 	<section class="ct-settings-section" role="status">
 		<p class="ct-settings-note">{local.onboarding}</p>
 		<div class="ct-settings-actions">
-			<a class="ct-settings-button is-primary" href={integrations.onboarding_url} data-sveltekit-reload>{local.continue}</a>
+			<a class="ct-settings-button is-primary" href={integrations.onboarding_url} data-sveltekit-reload>
+				{local.continue}
+			</a>
 		</div>
 	</section>
 {/if}
@@ -156,12 +170,18 @@
 			{#each integrations.matches.review as reference (reference.id)}
 				<li class="ct-settings-row">
 					<span>{reference.title} ({reference.integration})</span>
-					{#if reference.fix_url}<a class="ct-settings-button" href={reference.fix_url} data-sveltekit-reload>{local.fix}</a>{/if}
-					<button type="button" class="ct-settings-button" disabled={busy} onclick={() => decide(reference.ignore_url)}>{local.ignore}</button>
+					{#if reference.fix_url}<a class="ct-settings-button" href={reference.fix_url} data-sveltekit-reload>
+							{local.fix}
+						</a>{/if}
+					<button type="button" class="ct-settings-button" disabled={busy} onclick={() => decide(reference.ignore_url)}>
+						{local.ignore}
+					</button>
 				</li>
 			{/each}
 		</ul>
-		{#if notice}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">{notice.text}</span>{/if}
+		{#if notice}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">
+				{notice.text}
+			</span>{/if}
 	</section>
 {/if}
 
@@ -175,12 +195,21 @@
 			{#each integrations.matches.saved as reference (reference.id)}
 				<li class="ct-settings-row">
 					<span>{reference.title} ({reference.integration})<small>{reference.status}</small></span>
-					{#if reference.edit_url}<a class="ct-settings-button" href={reference.edit_url} data-sveltekit-reload>{local.edit}</a>{/if}
-					<button type="button" class="ct-settings-button" disabled={busy} onclick={() => decide(reference.remove_url)}>{local.remove}</button>
+					{#if reference.edit_url}<a class="ct-settings-button" href={reference.edit_url} data-sveltekit-reload>
+							{local.edit}
+						</a>{/if}
+					<button type="button" class="ct-settings-button" disabled={busy} onclick={() => decide(reference.remove_url)}>
+						{local.remove}
+					</button>
 				</li>
 			{/each}
 		</ul>
-		{#if notice && !integrations.matches.review.length}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">{notice.text}</span>{/if}
+		{#if notice && !integrations.matches.review.length}<span
+				class={['ct-settings-status', notice.failed && 'is-error']}
+				role="status"
+			>
+				{notice.text}
+			</span>{/if}
 	</section>
 {/if}
 

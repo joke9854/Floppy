@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { applyRuleChanges, rulesFilters, saveQueue, selectedTypes, toggleAllTypes, typesForSubmit, type SmartRules } from './smart.ts';
+import {
+	applyRuleChanges,
+	rulesFilters,
+	saveQueue,
+	selectedTypes,
+	toggleAllTypes,
+	typesForSubmit,
+	type SmartRules
+} from './smart.ts';
 
 const rules = {
 	media_types: [],

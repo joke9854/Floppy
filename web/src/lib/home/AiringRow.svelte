@@ -17,15 +17,7 @@
 			<span>{weekday(release.day)}</span>
 			<strong>{dayOfMonth(release.day)}</strong>
 		</span>
-		<img
-			alt=""
-			class="ct-airing-poster"
-			src={release.poster}
-			width="40"
-			height="60"
-			loading="lazy"
-			decoding="async"
-		/>
+		<img alt="" class="ct-airing-poster" src={release.poster} width="40" height="60" loading="lazy" decoding="async" />
 		<span class="ct-airing-text">
 			<span class="ct-airing-title">{release.title}</span>
 			<span class="ct-airing-sub">

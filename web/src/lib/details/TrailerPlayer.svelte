@@ -13,7 +13,7 @@
 	const open = $derived(key !== null);
 </script>
 
-<Dialog.Root open={open} onOpenChange={(next) => !next && (key = null)}>
+<Dialog.Root {open} onOpenChange={(next) => !next && (key = null)}>
 	<Dialog.Portal>
 		<Dialog.Overlay class="fixed inset-0 z-50 bg-black/80" />
 		<Dialog.Content class="ct-trailer-player outline-none">

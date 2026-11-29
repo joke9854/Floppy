@@ -17,8 +17,7 @@ export const ls = {
 	ratingsGraph: 'Ratings graph',
 	graphLoadFailed: 'The ratings graph could not load.',
 	graphEmpty: 'No ratings stored yet.',
-	graphKind: (kind: string) =>
-		kind === 'trakt' ? 'Trakt ratings' : kind === 'imdb' ? 'IMDb ratings' : 'Ratings',
+	graphKind: (kind: string) => (kind === 'trakt' ? 'Trakt ratings' : kind === 'imdb' ? 'IMDb ratings' : 'Ratings'),
 	loading: 'Loading…',
 	graphCell: (score: number, votes: number | null) =>
 		votes === null ? `${score}` : `${score} · ${votes.toLocaleString('en-US')} ${votes === 1 ? 'vote' : 'votes'}`

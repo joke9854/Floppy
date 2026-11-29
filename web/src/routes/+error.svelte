@@ -22,8 +22,9 @@
 			<a
 				href="{BASE}/"
 				class="ct-focus inline-flex h-11 items-center rounded-full px-5 font-semibold text-muted hover:text-text"
-				>Start page</a
 			>
+				Start page
+			</a>
 		</div>
 	</div>
 </main>

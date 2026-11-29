@@ -39,7 +39,13 @@
 
 	function normalize(hit: Hit): Pick {
 		if ('media_id' in hit)
-			return { key: hit.media_id, title: hit.title, image: hit.image, lines: hit.year ? [hit.year] : [], selected: false };
+			return {
+				key: hit.media_id,
+				title: hit.title,
+				image: hit.image,
+				lines: hit.year ? [hit.year] : [],
+				selected: false
+			};
 		return { key: hit.value, title: hit.title, image: hit.image, lines: hit.lines, selected: hit.selected };
 	}
 

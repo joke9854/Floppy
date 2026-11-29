@@ -98,6 +98,10 @@ jobs:
           npm run api:types
           git diff --exit-code -- src/lib/api/schema.d.ts
 
+      # .prettierrc: tabs, single quotes, width 120. Fix with `npm run format`.
+      - name: Formatting (prettier)
+        run: npm run format:check
+
       - name: Type check (svelte-check)
         run: npm run check
 

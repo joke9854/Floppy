@@ -41,7 +41,10 @@
 		notice = null;
 		try {
 			const answer = await readAnswer(await djangoForm(url, {}, { json: true }));
-			notice = { text: answer.saved ? answer.message || st.saved : (answer.message ?? st.failed), failed: !answer.saved };
+			notice = {
+				text: answer.saved ? answer.message || st.saved : (answer.message ?? st.failed),
+				failed: !answer.saved
+			};
 			if (answer.saved) await invalidate('floppy:settings');
 		} catch {
 			notice = { text: st.failed, failed: true };
@@ -64,11 +67,19 @@
 					<span>
 						{session.name}
 						<small>{local.lastActive} {when(session.last_active)}</small>
-						<small class="ct-settings-scopes">{#each session.scopes as scope (scope)}<code class="ct-settings-code">{scope}</code> {/each}</small>
+						<small class="ct-settings-scopes">
+							{#each session.scopes as scope (scope)}<code class="ct-settings-code">{scope}</code>
+							{/each}
+						</small>
 					</span>
-					<button type="button" class="ct-settings-button" disabled={busy !== ''} onclick={() => signOut(session.revoke_url, session.id)}
-						>{local.signOut}</button
+					<button
+						type="button"
+						class="ct-settings-button"
+						disabled={busy !== ''}
+						onclick={() => signOut(session.revoke_url, session.id)}
 					>
+						{local.signOut}
+					</button>
 				</li>
 			{/each}
 		</ul>
@@ -77,7 +88,9 @@
 	{/if}
 	<p class="ct-settings-note">
 		{local.tokensIn}
-		<a class="ct-settings-link" href="{apps.urls.integrations}#connected-apps" data-sveltekit-reload>{local.integrations}</a>.
+		<a class="ct-settings-link" href="{apps.urls.integrations}#connected-apps" data-sveltekit-reload>
+			{local.integrations}
+		</a>.
 	</p>
 </section>
 
@@ -90,7 +103,11 @@
 		<ul class="ct-settings-rows">
 			{#each apps.sync_connections as connection, index (index)}
 				<li class="ct-settings-row">
-					<span>{connection.label}<small>{connection.last_sync ? `${local.lastSync} ${when(connection.last_sync)}` : local.notSynced}</small></span>
+					<span>
+						{connection.label}<small>
+							{connection.last_sync ? `${local.lastSync} ${when(connection.last_sync)}` : local.notSynced}
+						</small>
+					</span>
 					<span class="ct-settings-badge">{connection.status}</span>
 				</li>
 			{/each}
@@ -103,7 +120,9 @@
 <section class="ct-settings-section">
 	<div class="ct-settings-actions is-split">
 		<h2>{local.crashes}</h2>
-		{#if apps.crash_report_count}<a class="ct-settings-button" href={apps.urls.export_crash_reports} download>{local.exportJson}</a>{/if}
+		{#if apps.crash_report_count}<a class="ct-settings-button" href={apps.urls.export_crash_reports} download>
+				{local.exportJson}
+			</a>{/if}
 	</div>
 	<p class="ct-settings-note">{local.crashesNote}</p>
 	{#if apps.crash_reports.length}
@@ -113,7 +132,9 @@
 					<summary>
 						<span>
 							{report.kind} · <code class="ct-settings-code">{report.exception_class || '—'}</code>
-							<small>{when(report.occurred_at)} · {report.app_version} · {report.device_model} · Android SDK {report.android_sdk}</small>
+							<small>
+								{when(report.occurred_at)} · {report.app_version} · {report.device_model} · Android SDK {report.android_sdk}
+							</small>
 						</span>
 					</summary>
 					<div><pre>{report.stack_trace}</pre></div>

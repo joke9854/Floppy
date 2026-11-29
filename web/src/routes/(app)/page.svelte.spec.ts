@@ -95,9 +95,7 @@ describe('/next Home', () => {
 
 		await expect.element(page.getByText('4 episodes to catch up on across 2 shows')).toBeVisible();
 		await expect.element(page.getByText('3 airing this week')).toBeVisible();
-		await expect
-			.element(page.getByRole('button', { name: 'Mark Friends S2 E5 watched' }))
-			.toBeVisible();
+		await expect.element(page.getByRole('button', { name: 'Mark Friends S2 E5 watched' })).toBeVisible();
 		await expect.element(page.getByText('S2 E5')).toBeVisible();
 		await expect.element(page.getByText('1h 30m left')).toBeVisible();
 		await expect.element(page.getByRole('heading', { name: 'Airing This Week' })).toBeVisible();

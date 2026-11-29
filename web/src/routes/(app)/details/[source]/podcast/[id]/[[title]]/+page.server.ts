@@ -4,7 +4,8 @@ import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ fetch, url, params }) => {
 	// A redirect, a merge or a canonical move answers 400: the Django page follows it.
-	const django = `/details/${encodeURIComponent(params.source)}/podcast/${encodeURIComponent(params.id)}/` +
+	const django =
+		`/details/${encodeURIComponent(params.source)}/podcast/${encodeURIComponent(params.id)}/` +
 		`${encodeURIComponent(params.title ?? 'podcast')}${url.search}`;
 	const response = await fetch(`${url.origin}${podcastApiPath(params.source, params.id)}`);
 	if (response.status === 400) redirect(307, django);

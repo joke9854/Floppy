@@ -45,7 +45,8 @@
 	}
 
 	const trigger = 'ct-toolbar-button';
-	const item = 'flex h-10 cursor-pointer items-center gap-3 rounded-ct-xs px-3 text-[14px] font-semibold text-text-secondary outline-none data-highlighted:bg-white/8 data-highlighted:text-text';
+	const item =
+		'flex h-10 cursor-pointer items-center gap-3 rounded-ct-xs px-3 text-[14px] font-semibold text-text-secondary outline-none data-highlighted:bg-white/8 data-highlighted:text-text';
 	const content = 'ct-menu z-50 max-h-[min(60dvh,420px)] min-w-[220px] overflow-y-auto p-1.5 outline-none';
 </script>
 
@@ -58,9 +59,9 @@
 		<DropdownMenu.Portal>
 			<DropdownMenu.Content side="top" align="start" sideOffset={8} class={content}>
 				{#each bulk.statuses as status (status.value)}
-					<DropdownMenu.Item class={item} onSelect={() => run(() => bulkStatus(selected, status.value))}
-						>{status.label}</DropdownMenu.Item
-					>
+					<DropdownMenu.Item class={item} onSelect={() => run(() => bulkStatus(selected, status.value))}>
+						{status.label}
+					</DropdownMenu.Item>
 				{/each}
 			</DropdownMenu.Content>
 		</DropdownMenu.Portal>
@@ -72,18 +73,23 @@
 		<DropdownMenu.Portal>
 			<DropdownMenu.Content side="top" align="start" sideOffset={8} class={content}>
 				{#each bulk.lists as list (list.value)}
-					<DropdownMenu.Item class={item} onSelect={() => run(() => addToList(selected, list.value))}
-						>{list.label}</DropdownMenu.Item
-					>
+					<DropdownMenu.Item class={item} onSelect={() => run(() => addToList(selected, list.value))}>
+						{list.label}
+					</DropdownMenu.Item>
 				{:else}
 					<p class="px-3 py-2 text-[14px] text-muted">{lt.noEditableLists}</p>
 				{/each}
 			</DropdownMenu.Content>
 		</DropdownMenu.Portal>
 	</DropdownMenu.Root>
-	<button type="button" class={trigger} disabled={busy || !selected.length} onclick={() => run(() => addToCollection(selected))}
-		>{lt.addToCollection}</button
+	<button
+		type="button"
+		class={trigger}
+		disabled={busy || !selected.length}
+		onclick={() => run(() => addToCollection(selected))}
 	>
+		{lt.addToCollection}
+	</button>
 	<DropdownMenu.Root>
 		<DropdownMenu.Trigger class={trigger} disabled={busy || !selected.length}>
 			{lt.applyTag}<ChevronDown class="size-4" aria-hidden="true" />
@@ -96,10 +102,12 @@
 							{tag}<ChevronRight class="ml-auto size-4 text-muted" aria-hidden="true" />
 						</DropdownMenu.SubTrigger>
 						<DropdownMenu.SubContent class={content}>
-							<DropdownMenu.Item class={item} onSelect={() => run(() => bulkTag(selected, tag, 'add'))}>{t.add}</DropdownMenu.Item>
-							<DropdownMenu.Item class={item} onSelect={() => run(() => bulkTag(selected, tag, 'remove'))}
-								>{lt.remove}</DropdownMenu.Item
-							>
+							<DropdownMenu.Item class={item} onSelect={() => run(() => bulkTag(selected, tag, 'add'))}>
+								{t.add}
+							</DropdownMenu.Item>
+							<DropdownMenu.Item class={item} onSelect={() => run(() => bulkTag(selected, tag, 'remove'))}>
+								{lt.remove}
+							</DropdownMenu.Item>
 						</DropdownMenu.SubContent>
 					</DropdownMenu.Sub>
 				{:else}

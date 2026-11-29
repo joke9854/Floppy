@@ -73,7 +73,6 @@
 	let activityLoaded = $state(false);
 	const listForm = () => import('#lib/lists/ListForm.svelte');
 
-
 	function go(changes: Parameters<typeof listPageQuery>[1]) {
 		goto(`${here}${listPageQuery(appPage.url.searchParams, changes)}`, { reset: false });
 	}
@@ -124,9 +123,12 @@
 
 	$effect(() => {
 		if (!sentinel || !nextPage) return;
-		const observer = new IntersectionObserver((entries) => {
-			if (entries.some((entry) => entry.isIntersecting)) loadMore();
-		}, { rootMargin: '400px 0px' });
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (entries.some((entry) => entry.isIntersecting)) loadMore();
+			},
+			{ rootMargin: '400px 0px' }
+		);
 		observer.observe(sentinel);
 		return () => observer.disconnect();
 	});
@@ -184,7 +186,9 @@
 		if (location) window.location.assign(location);
 		else {
 			// A deleted list is gone: back to the index.
-			const response = await fetch(`/api/v1/lists/page/${encodeURIComponent(reference)}/`, { credentials: 'same-origin' });
+			const response = await fetch(`/api/v1/lists/page/${encodeURIComponent(reference)}/`, {
+				credentials: 'same-origin'
+			});
 			const next = response.ok ? await response.json() : null;
 			if (!next?.handled) goto(`${BASE}/lists`);
 			else await invalidate('floppy:list');
@@ -206,21 +210,30 @@
 			<p class="ct-page-sub">
 				{ld.items(list.items_count)}
 				{#if list.completion_percent !== null && list.completion_percent !== undefined}
-					· <span title={ld.completedOf(list.completed_count, list.items_count)}>{ld.complete(list.completion_percent)}</span>
+					· <span title={ld.completedOf(list.completed_count, list.items_count)}>
+						{ld.complete(list.completion_percent)}
+					</span>
 				{/if}
-				{#if list.owner}· <a class="ct-list-page__owner" href={list.owner_url} data-sveltekit-reload>{list.owner}</a>{/if}
+				{#if list.owner}· <a class="ct-list-page__owner" href={list.owner_url} data-sveltekit-reload>
+						{list.owner}
+					</a>{/if}
 			</p>
 			<div class="ct-list-page__chips">
 				{#if screen.smart}<span class="ct-chip is-static">{ld.smartList}</span>{/if}
 				{#if list.is_public}
 					<details class="ct-lists-menu">
-						<summary class="ct-chip is-static">{ld.public} · {ld.links} <ChevronDown class="size-3" aria-hidden="true" /></summary>
+						<summary class="ct-chip is-static">
+							{ld.public} · {ld.links}
+							<ChevronDown class="size-3" aria-hidden="true" />
+						</summary>
 						<div class="ct-lists-menu__panel is-left">
 							{#each list.links as link (link.label)}<a href={link.href} data-sveltekit-reload>{link.label}</a>{/each}
 						</div>
 					</details>
 				{/if}
-				{#if list.collaborators_count > 1}<span class="ct-chip is-static">{ld.collaborators(list.collaborators_count)}</span>{/if}
+				{#if list.collaborators_count > 1}<span class="ct-chip is-static">
+						{ld.collaborators(list.collaborators_count)}
+					</span>{/if}
 				{#if (screen.breakdown ?? []).length > 1}
 					<details class="ct-lists-menu">
 						<summary class="ct-chip is-static">{ld.breakdown}</summary>
@@ -238,42 +251,71 @@
 			{#if !list.can_edit}
 				<!-- Another user's list (P4-O4b): what Django offers a viewer. -->
 				{#if list.can_recommend}
-					<a class="ct-lists-button is-primary" href={detailHref(screen.urls!.recommend)} data-sveltekit-reload={reloadFor(detailHref(screen.urls!.recommend))}>{ld.recommendItem}</a>
+					<a
+						class="ct-lists-button is-primary"
+						href={detailHref(screen.urls!.recommend)}
+						data-sveltekit-reload={reloadFor(detailHref(screen.urls!.recommend))}
+					>
+						{ld.recommendItem}
+					</a>
 				{:else}
 					<a class="ct-lists-button is-primary" href={screen.urls!.export} data-sveltekit-reload>{ld.exportCsv}</a>
 				{/if}
 			{:else if screen.smart}
-				<button type="button" class="ct-lists-button is-primary" aria-pressed={editingRules} onclick={() => (editingRules = !editingRules)}>
+				<button
+					type="button"
+					class="ct-lists-button is-primary"
+					aria-pressed={editingRules}
+					onclick={() => (editingRules = !editingRules)}
+				>
 					{editingRules ? ld.doneEditing : ld.editRules}
 				</button>
 			{:else}
-				<a class="ct-lists-button is-primary" href={detailHref(screen.urls!.add_item)} data-sveltekit-reload={reloadFor(detailHref(screen.urls!.add_item))}>{ld.addItem}</a>
+				<a
+					class="ct-lists-button is-primary"
+					href={detailHref(screen.urls!.add_item)}
+					data-sveltekit-reload={reloadFor(detailHref(screen.urls!.add_item))}
+				>
+					{ld.addItem}
+				</a>
 			{/if}
 			{#if list.can_edit || list.can_recommend}
-			<details class="ct-lists-menu" bind:this={actionsMenu}>
-				<summary class="ct-lists-button is-primary is-icon" aria-label={ld.moreActions} title={ld.moreActions}>
-					<ChevronDown class="size-4" aria-hidden="true" />
-				</summary>
-				<div class="ct-lists-menu__panel">
-					{#if list.can_edit && !screen.smart}<a href={detailHref(screen.urls!.add_item)} data-sveltekit-reload={reloadFor(detailHref(screen.urls!.add_item))}>{ld.addItem}</a>{/if}
-					{#if list.can_recommend}<a href={detailHref(screen.urls!.recommend)} data-sveltekit-reload={reloadFor(detailHref(screen.urls!.recommend))}>{ld.addRecommendation}</a>{/if}
-					{#if list.can_edit}
-						<button
-							type="button"
-							onclick={() => {
-								if (actionsMenu) actionsMenu.open = false;
-								formLoaded = true;
-								formOpen = true;
-							}}>{ld.editList}</button
-						>
-						<button type="button" onclick={() => openDialog('activity')}>{ld.activity}</button>
-						{#if list.can_recommend && list.recommendation_count > 0}
-							<button type="button" onclick={() => openDialog('recommendations')}>{ld.recommendations}</button>
+				<details class="ct-lists-menu" bind:this={actionsMenu}>
+					<summary class="ct-lists-button is-primary is-icon" aria-label={ld.moreActions} title={ld.moreActions}>
+						<ChevronDown class="size-4" aria-hidden="true" />
+					</summary>
+					<div class="ct-lists-menu__panel">
+						{#if list.can_edit && !screen.smart}<a
+								href={detailHref(screen.urls!.add_item)}
+								data-sveltekit-reload={reloadFor(detailHref(screen.urls!.add_item))}
+							>
+								{ld.addItem}
+							</a>{/if}
+						{#if list.can_recommend}<a
+								href={detailHref(screen.urls!.recommend)}
+								data-sveltekit-reload={reloadFor(detailHref(screen.urls!.recommend))}
+							>
+								{ld.addRecommendation}
+							</a>{/if}
+						{#if list.can_edit}
+							<button
+								type="button"
+								onclick={() => {
+									if (actionsMenu) actionsMenu.open = false;
+									formLoaded = true;
+									formOpen = true;
+								}}
+							>
+								{ld.editList}
+							</button>
+							<button type="button" onclick={() => openDialog('activity')}>{ld.activity}</button>
+							{#if list.can_recommend && list.recommendation_count > 0}
+								<button type="button" onclick={() => openDialog('recommendations')}>{ld.recommendations}</button>
+							{/if}
 						{/if}
-					{/if}
-					<a href={screen.urls!.export} data-sveltekit-reload>{ld.exportCsv}</a>
-				</div>
-			</details>
+						<a href={screen.urls!.export} data-sveltekit-reload>{ld.exportCsv}</a>
+					</div>
+				</details>
 			{/if}
 		</div>
 	</header>
@@ -291,37 +333,59 @@
 
 	<div class="ct-lists-toolbar">
 		{#if !screen.smart}
-		<label class="ct-lists-search">
-			<input type="search" placeholder={ld.search} aria-label={ld.search} bind:value={search} oninput={(event) => onSearch(event.currentTarget.value)} />
-		</label>
-		<details class="ct-lists-menu">
-			<summary class="ct-lists-button">{ld.type}{#if types.length} ({types.length}){/if}</summary>
-			<div class="ct-lists-menu__panel is-left">
-				<button type="button" aria-current={types.length === 0 ? 'true' : undefined} onclick={() => go({ type: [] })}>{ld.allTypes}</button>
-				{#each screen.media_types ?? [] as option (option.value)}
-					<button type="button" aria-current={types.includes(option.value) ? 'true' : undefined} onclick={() => go({ type: toggleValue(types, option.value) })}>
-						{option.label}
+			<label class="ct-lists-search">
+				<input
+					type="search"
+					placeholder={ld.search}
+					aria-label={ld.search}
+					bind:value={search}
+					oninput={(event) => onSearch(event.currentTarget.value)}
+				/>
+			</label>
+			<details class="ct-lists-menu">
+				<summary class="ct-lists-button">
+					{ld.type}{#if types.length}
+						({types.length}){/if}
+				</summary>
+				<div class="ct-lists-menu__panel is-left">
+					<button type="button" aria-current={types.length === 0 ? 'true' : undefined} onclick={() => go({ type: [] })}>
+						{ld.allTypes}
 					</button>
-				{/each}
-			</div>
-		</details>
-		<details class="ct-lists-menu">
-			<summary class="ct-lists-button">{ld.status}{#if statuses.length} ({statuses.length}){/if}</summary>
-			<div class="ct-lists-menu__panel is-left">
-				{#each screen.statuses ?? [] as option (option.value)}
-					<button
-						type="button"
-						aria-current={(option.value === 'All' ? statuses.length === 0 : statuses.includes(option.value)) ? 'true' : undefined}
-						onclick={() => go({ status: toggleValue(statuses, option.value, 'All') })}
-					>
-						{option.label}
-					</button>
-				{/each}
-			</div>
-		</details>
+					{#each screen.media_types ?? [] as option (option.value)}
+						<button
+							type="button"
+							aria-current={types.includes(option.value) ? 'true' : undefined}
+							onclick={() => go({ type: toggleValue(types, option.value) })}
+						>
+							{option.label}
+						</button>
+					{/each}
+				</div>
+			</details>
+			<details class="ct-lists-menu">
+				<summary class="ct-lists-button">
+					{ld.status}{#if statuses.length}
+						({statuses.length}){/if}
+				</summary>
+				<div class="ct-lists-menu__panel is-left">
+					{#each screen.statuses ?? [] as option (option.value)}
+						<button
+							type="button"
+							aria-current={(option.value === 'All' ? statuses.length === 0 : statuses.includes(option.value))
+								? 'true'
+								: undefined}
+							onclick={() => go({ status: toggleValue(statuses, option.value, 'All') })}
+						>
+							{option.label}
+						</button>
+					{/each}
+				</div>
+			</details>
 		{/if}
 		<details class="ct-lists-menu" bind:this={sortMenu}>
-			<summary class="ct-lists-button">{sortLabel} <span aria-hidden="true">{screen.direction === 'asc' ? '↑' : '↓'}</span></summary>
+			<summary class="ct-lists-button">
+				{sortLabel} <span aria-hidden="true">{screen.direction === 'asc' ? '↑' : '↓'}</span>
+			</summary>
 			<div class="ct-lists-menu__panel">
 				{#each screen.sorts ?? [] as option (option.value)}
 					<button
@@ -329,7 +393,10 @@
 						aria-current={screen.sort === option.value ? 'true' : undefined}
 						onclick={() => {
 							if (sortMenu) sortMenu.open = false;
-							go({ sort: option.value, direction: sortDirection(option.value, screen.sort ?? '', screen.direction ?? 'desc') });
+							go({
+								sort: option.value,
+								direction: sortDirection(option.value, screen.sort ?? '', screen.direction ?? 'desc')
+							});
 						}}
 					>
 						{option.label}
@@ -338,7 +405,12 @@
 			</div>
 		</details>
 		{#if screen.ordering}
-			<button type="button" class="ct-lists-button" aria-pressed={editingOrder} onclick={() => (editingOrder = !editingOrder)}>
+			<button
+				type="button"
+				class="ct-lists-button"
+				aria-pressed={editingOrder}
+				onclick={() => (editingOrder = !editingOrder)}
+			>
 				{editingOrder ? ld.doneOrder : ld.editOrder}
 			</button>
 		{/if}
@@ -349,7 +421,10 @@
 			aria-label={screen.layout === 'table' ? ld.grid : ld.table}
 			onclick={() => go({ layout: screen.layout === 'table' ? 'grid' : 'table' })}
 		>
-			{#if screen.layout === 'table'}<LayoutGrid class="size-4" aria-hidden="true" />{:else}<TableIcon class="size-4" aria-hidden="true" />{/if}
+			{#if screen.layout === 'table'}<LayoutGrid class="size-4" aria-hidden="true" />{:else}<TableIcon
+					class="size-4"
+					aria-hidden="true"
+				/>{/if}
 		</button>
 		{#if screen.layout === 'table'}
 			<ColumnMenu
@@ -367,8 +442,10 @@
 				onclick={() => {
 					selecting = !selecting;
 					selected = [];
-				}}>{selecting ? ld.cancelSelect : ld.select}</button
+				}}
 			>
+				{selecting ? ld.cancelSelect : ld.select}
+			</button>
 		{/if}
 	</div>
 
@@ -402,10 +479,38 @@
 							/>
 							{#if editingOrder}
 								<div class="ct-list-page__move" role="group">
-									<button type="button" title={ld.moveFirst} aria-label={ld.moveFirst} onclick={() => move(card.key, 'first')}>⇤</button>
-									<button type="button" title={ld.moveBack} aria-label={ld.moveBack} onclick={() => move(card.key, 'back')}>←</button>
-									<button type="button" title={ld.moveNext} aria-label={ld.moveNext} onclick={() => move(card.key, 'next')}>→</button>
-									<button type="button" title={ld.moveLast} aria-label={ld.moveLast} onclick={() => move(card.key, 'last')}>⇥</button>
+									<button
+										type="button"
+										title={ld.moveFirst}
+										aria-label={ld.moveFirst}
+										onclick={() => move(card.key, 'first')}
+									>
+										⇤
+									</button>
+									<button
+										type="button"
+										title={ld.moveBack}
+										aria-label={ld.moveBack}
+										onclick={() => move(card.key, 'back')}
+									>
+										←
+									</button>
+									<button
+										type="button"
+										title={ld.moveNext}
+										aria-label={ld.moveNext}
+										onclick={() => move(card.key, 'next')}
+									>
+										→
+									</button>
+									<button
+										type="button"
+										title={ld.moveLast}
+										aria-label={ld.moveLast}
+										onclick={() => move(card.key, 'last')}
+									>
+										⇥
+									</button>
 								</div>
 							{/if}
 						</div>
@@ -414,7 +519,9 @@
 			{/await}
 		{/if}
 		{#if nextPage}
-			<div bind:this={sentinel} class="ct-lists-more" aria-live="polite">{#if loadingMore}{ld.loadingMore}{/if}</div>
+			<div bind:this={sentinel} class="ct-lists-more" aria-live="polite">
+				{#if loadingMore}{ld.loadingMore}{/if}
+			</div>
 		{/if}
 		{#if selecting && screen.bulk}
 			{#await import('#lib/library/BulkBar.svelte') then { default: BulkBar }}
@@ -429,7 +536,13 @@
 	{:else}
 		<section class="ct-lists-empty">
 			<h2>{ld.empty}</h2>
-			{#if list.can_edit && !screen.smart}<a class="ct-lists-button is-primary" href={detailHref(screen.urls!.add_item)} data-sveltekit-reload={reloadFor(detailHref(screen.urls!.add_item))}>{ld.addItem}</a>{/if}
+			{#if list.can_edit && !screen.smart}<a
+					class="ct-lists-button is-primary"
+					href={detailHref(screen.urls!.add_item)}
+					data-sveltekit-reload={reloadFor(detailHref(screen.urls!.add_item))}
+				>
+					{ld.addItem}
+				</a>{/if}
 		</section>
 	{/if}
 </main>
@@ -460,4 +573,3 @@
 		<ListForm bind:open={formOpen} listId={list.id} screen={formScreen} onsaved={saved} />
 	{/await}
 {/if}
-

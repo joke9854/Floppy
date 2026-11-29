@@ -66,9 +66,11 @@
 			const response = await djangoForm(submitPath(listId, mode), submitFields(mode, preview, note.trim()), {
 				json: true
 			});
-			const body = (await response.json().catch(() => null)) as
-				| { saved: boolean; message?: string; error?: string }
-				| null;
+			const body = (await response.json().catch(() => null)) as {
+				saved: boolean;
+				message?: string;
+				error?: string;
+			} | null;
 			if (!response.ok || !body?.saved) {
 				failure = body?.error || ls.failed;
 				return;
@@ -132,7 +134,10 @@
 				<h4 class="ct-listsearch-preview__label">{ls.detailsHeading}</h4>
 				<dl>
 					{#each preview.details as detail (detail.label)}
-						<div><dt>{detail.label}</dt><dd>{detail.value}</dd></div>
+						<div>
+							<dt>{detail.label}</dt>
+							<dd>{detail.value}</dd>
+						</div>
 					{/each}
 				</dl>
 				{#if preview.studios.length}

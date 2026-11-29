@@ -7,7 +7,10 @@ import type { Component } from 'svelte';
 const loading = new Map<string, Promise<Component<never>>>();
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function lazyComponent<P extends Record<string, any>>(key: string, load: () => Promise<{ default: unknown }>): Promise<Component<P>> {
+export function lazyComponent<P extends Record<string, any>>(
+	key: string,
+	load: () => Promise<{ default: unknown }>
+): Promise<Component<P>> {
 	let promise = loading.get(key);
 	if (!promise) {
 		promise = load().then((module) => module.default as Component<never>);

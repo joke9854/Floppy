@@ -54,8 +54,7 @@
 		class="ct-ep-info"
 		title={dt.trackIssue(heading)}
 		aria-label={dt.trackIssue(heading)}
-		onclick={() =>
-			openTrack({ mediaType: issue.media_type, source: issue.source, mediaId: issue.media_id })}
+		onclick={() => openTrack({ mediaType: issue.media_type, source: issue.source, mediaId: issue.media_id })}
 	>
 		<Plus class="size-5" aria-hidden="true" />
 	</button>

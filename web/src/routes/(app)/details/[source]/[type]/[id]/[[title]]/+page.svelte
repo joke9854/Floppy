@@ -43,9 +43,7 @@
 	const shell = $derived(fresh?.for === data.shell ? fresh.shell : data.shell);
 
 	// The sections stream in after first paint (undefined while they load).
-	let resolved = $state.raw<{ for: Promise<DetailSections | null>; value: DetailSections | null } | null>(
-		null
-	);
+	let resolved = $state.raw<{ for: Promise<DetailSections | null>; value: DetailSections | null } | null>(null);
 	$effect(() => {
 		const pending = data.sections;
 		pending.then((value) => {
@@ -76,9 +74,12 @@
 	);
 
 	async function readSeason(query: string): Promise<DetailSeason | null> {
-		const response = await fetch(seasonApiPath(shell.media_type === 'anime' ? 'anime' : 'tv', shell.source, shell.media_id, query), {
-			credentials: 'same-origin'
-		});
+		const response = await fetch(
+			seasonApiPath(shell.media_type === 'anime' ? 'anime' : 'tv', shell.source, shell.media_id, query),
+			{
+				credentials: 'same-origin'
+			}
+		);
 		if (!response.ok) throw new Error(String(response.status));
 		return (await response.json()) as DetailSeason;
 	}
@@ -177,13 +178,9 @@
 		if (movieBusy) return;
 		movieBusy = true;
 		const form = event.currentTarget as HTMLFormElement;
-		(form.elements.namedItem('end_date') as HTMLInputElement).value = formWatchNow(
-			new Date(),
-			shell.track_time
-		);
+		(form.elements.namedItem('end_date') as HTMLInputElement).value = formWatchNow(new Date(), shell.track_time);
 		try {
-			(form.elements.namedItem('csrfmiddlewaretoken') as HTMLInputElement).value =
-				await csrfToken();
+			(form.elements.namedItem('csrfmiddlewaretoken') as HTMLInputElement).value = await csrfToken();
 		} catch {
 			movieBusy = false;
 			heroProblem = 'failed';
@@ -370,8 +367,10 @@
 								<button
 									type="button"
 									class="ct-meta-link"
-									onclick={() => (lazy = { query: shell.meta.sessions_query! })}>{text}</button
+									onclick={() => (lazy = { query: shell.meta.sessions_query! })}
 								>
+									{text}
+								</button>
 							</span>
 						{:else}
 							<span>{text}</span>
@@ -385,10 +384,7 @@
 					<div class="ct-detail-chips">
 						{#each shell.scores as score (score.key)}
 							{@const kind = shell.graphs.find((graph) => graph === score.key) as
-								| 'provider'
-								| 'trakt'
-								| 'imdb'
-								| undefined}
+								'provider' | 'trakt' | 'imdb' | undefined}
 							{#snippet chip()}
 								<span class="ct-score__badge" aria-hidden="true">{score.short}</span>
 								<span class="sr-only">{score.label}</span>
@@ -406,8 +402,10 @@
 												kind,
 												url: `/api/v1/details/${shell.media_type}/${shell.source}/${encodeURIComponent(shell.media_id)}/graphs/`
 											}
-										})}>{@render chip()}</button
+										})}
 								>
+									{@render chip()}
+								</button>
 							{:else}
 								<span class="ct-score" title={score.label}>{@render chip()}</span>
 							{/if}
@@ -443,12 +441,7 @@
 							<span>{dt.watched}</span>
 						</span>
 					{:else if heroEpisode}
-						<button
-							type="button"
-							class="ct-btn-primary"
-							disabled={heroBusy}
-							onclick={markHero}
-						>
+						<button type="button" class="ct-btn-primary" disabled={heroBusy} onclick={markHero}>
 							<Check class="size-5" aria-hidden="true" />
 							<span>{dt.markEpisode(heroEpisode.season_number, heroEpisode.episode_number)}</span>
 						</button>
@@ -503,9 +496,9 @@
 							</span>
 						{/each}
 						{#if watchOn.link}
-							<a class="ct-watch-on__via" href={watchOn.link} target="_blank" rel="noopener noreferrer"
-								>{dt.viaJustWatch}</a
-							>
+							<a class="ct-watch-on__via" href={watchOn.link} target="_blank" rel="noopener noreferrer">
+								{dt.viaJustWatch}
+							</a>
 						{/if}
 					</div>
 				{/if}

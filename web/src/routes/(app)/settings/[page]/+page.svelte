@@ -52,7 +52,8 @@
 		};
 	});
 
-	const hrefFor = (item: { slug: string; href: string; web: boolean }) => (item.web ? `${BASE}/settings/${item.slug}` : item.href);
+	const hrefFor = (item: { slug: string; href: string; web: boolean }) =>
+		item.web ? `${BASE}/settings/${item.slug}` : item.href;
 
 	function pick(event: Event) {
 		const slug = (event.currentTarget as HTMLSelectElement).value;
@@ -76,8 +77,10 @@
 						<a
 							href={hrefFor(item)}
 							aria-current={item.slug === screen.page ? 'page' : undefined}
-							data-sveltekit-reload={item.web ? undefined : ''}>{item.label}</a
+							data-sveltekit-reload={item.web ? undefined : ''}
 						>
+							{item.label}
+						</a>
 					{/each}
 				</div>
 			{/each}

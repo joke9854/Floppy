@@ -100,9 +100,7 @@ export function summary(
 			return {
 				text,
 				warning:
-					plays.missing_target_fallback === 'even'
-						? `${warning} Saving will fall back to even distribution.`
-						: warning
+					plays.missing_target_fallback === 'even' ? `${warning} Saving will fall back to even distribution.` : warning
 			};
 		}
 	}
@@ -133,11 +131,7 @@ export function summary(
 }
 
 /** The fields the page's form posts (fill_track_episode_bulk.html). */
-export function playsData(
-	plays: Plays,
-	range: Range,
-	values: Record<string, string>
-): Record<string, string> {
+export function playsData(plays: Plays, range: Range, values: Record<string, string>): Record<string, string> {
 	const data: Record<string, string> = {};
 	for (const field of plays.hidden) data[field.name] = values[field.name] ?? field.value;
 	return {

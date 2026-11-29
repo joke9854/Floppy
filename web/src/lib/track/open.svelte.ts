@@ -23,9 +23,7 @@ export const trackRequest = $state<{ target: TrackTarget | null; activity: Track
 let host: Promise<unknown> | null = null;
 
 function mountHost(): void {
-	host ??= import('./TrackHost.svelte').then(({ default: TrackHost }) =>
-		mount(TrackHost, { target: document.body })
-	);
+	host ??= import('./TrackHost.svelte').then(({ default: TrackHost }) => mount(TrackHost, { target: document.body }));
 }
 
 export function openTrack(target: TrackTarget): void {

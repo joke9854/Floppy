@@ -16,7 +16,8 @@ const episode = (order: number, season: number, number: number, extra: object = 
 const field = (name: string, value: string, choices: string[] = []) => ({
 	name,
 	label: name,
-	kind: (name.endsWith('_date') ? 'datetime' : choices.length ? 'select' : 'hidden') as 'datetime' | 'select' | 'hidden',
+	kind: (name.endsWith('_date') ? 'datetime' : choices.length ? 'select' : 'hidden') as
+		'datetime' | 'select' | 'hidden',
 	value,
 	choices: choices.map((choice) => ({ value: choice, label: choice })),
 	required: false,

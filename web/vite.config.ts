@@ -109,10 +109,7 @@ export default defineConfig({
 				'/cancel_import_run/',
 				'/rollback_import_run/',
 				'/bulk_delete_by_import_source/'
-			].map((path) => [
-				path,
-				{ target: process.env.FLOPPY_DJANGO_ORIGIN ?? 'http://127.0.0.1:8001', xfwd: true }
-			])
+			].map((path) => [path, { target: process.env.FLOPPY_DJANGO_ORIGIN ?? 'http://127.0.0.1:8001', xfwd: true }])
 		)
 	},
 	plugins: [
@@ -120,8 +117,7 @@ export default defineConfig({
 		sveltekit({
 			compilerOptions: {
 				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
-				runes: ({ filename }) =>
-					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
+				runes: ({ filename }) => (filename.split(/[/\\]/).includes('node_modules') ? undefined : true)
 			},
 			adapter: adapter(),
 			paths: { base },
@@ -170,9 +166,7 @@ export default defineConfig({
 						provider: playwright(),
 						instances: [{ browser: 'chromium', headless: true }],
 						// Windows reserves the default port (63315) on some machines.
-						...(process.env.VITEST_BROWSER_PORT
-							? { api: Number(process.env.VITEST_BROWSER_PORT) }
-							: {})
+						...(process.env.VITEST_BROWSER_PORT ? { api: Number(process.env.VITEST_BROWSER_PORT) } : {})
 					},
 					include: ['src/**/*.svelte.{test,spec}.{js,ts}'],
 					exclude: ['src/lib/server/**']

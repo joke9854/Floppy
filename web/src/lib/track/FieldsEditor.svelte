@@ -8,7 +8,14 @@
 
 	type Schema = components['schemas']['TrackCollectionSchema'];
 	type SavedGroup = components['schemas']['TrackSchemaGroup'];
-	type Field = { key: number; id: number | null; label: string; field_type: string; options: string; media_types: string[] };
+	type Field = {
+		key: number;
+		id: number | null;
+		label: string;
+		field_type: string;
+		options: string;
+		media_types: string[];
+	};
 	type Group = { key: number; id: number | null; name: string; fields: Field[] };
 
 	/**
@@ -126,21 +133,47 @@
 		<section class="ct-fields__group" aria-label={group.name || tt.groupName}>
 			<div class="ct-metadata__row">
 				<input class="ct-track-input" aria-label={tt.groupName} placeholder={tt.groupName} bind:value={group.name} />
-				<button type="button" class="ct-track-icon" aria-label={tt.moveUp(group.name || tt.groupName)} disabled={g === 0} onclick={() => (groups = move(groups, g, -1))}>
+				<button
+					type="button"
+					class="ct-track-icon"
+					aria-label={tt.moveUp(group.name || tt.groupName)}
+					disabled={g === 0}
+					onclick={() => (groups = move(groups, g, -1))}
+				>
 					<ArrowUp class="size-4" aria-hidden="true" />
 				</button>
-				<button type="button" class="ct-track-icon" aria-label={tt.moveDown(group.name || tt.groupName)} disabled={g === groups.length - 1} onclick={() => (groups = move(groups, g, 1))}>
+				<button
+					type="button"
+					class="ct-track-icon"
+					aria-label={tt.moveDown(group.name || tt.groupName)}
+					disabled={g === groups.length - 1}
+					onclick={() => (groups = move(groups, g, 1))}
+				>
 					<ArrowDown class="size-4" aria-hidden="true" />
 				</button>
-				<button type="button" class="ct-track-icon is-danger" aria-label={tt.removeGroup(group.name || tt.groupName)} onclick={() => (groups = groups.filter((other) => other !== group))}>
+				<button
+					type="button"
+					class="ct-track-icon is-danger"
+					aria-label={tt.removeGroup(group.name || tt.groupName)}
+					onclick={() => (groups = groups.filter((other) => other !== group))}
+				>
 					<Trash class="size-4" aria-hidden="true" />
 				</button>
 			</div>
 			{#each group.fields as field, f (field.key)}
 				<div class="ct-fields__field">
 					<div class="ct-metadata__row">
-						<input class="ct-track-input" aria-label={tt.fieldName} placeholder={tt.fieldName} bind:value={field.label} />
-						<select class="ct-track-input ct-fields__type" aria-label={tt.fieldType(field.label || tt.fieldName)} bind:value={field.field_type}>
+						<input
+							class="ct-track-input"
+							aria-label={tt.fieldName}
+							placeholder={tt.fieldName}
+							bind:value={field.label}
+						/>
+						<select
+							class="ct-track-input ct-fields__type"
+							aria-label={tt.fieldType(field.label || tt.fieldName)}
+							bind:value={field.field_type}
+						>
 							{#each schema.field_types as choice (choice.value)}
 								<option value={choice.value}>{choice.label}</option>
 							{/each}
@@ -151,7 +184,8 @@
 							{field.media_types.length === 0
 								? tt.mediaTypes
 								: field.media_types.length === 1
-									? (schema.media_types.find((choice) => choice.value === field.media_types[0])?.label ?? field.media_types[0])
+									? (schema.media_types.find((choice) => choice.value === field.media_types[0])?.label ??
+										field.media_types[0])
 									: tt.selectedCount(field.media_types.length)}
 						</summary>
 						<div class="ct-fields__checks">
@@ -171,16 +205,38 @@
 						</div>
 					</details>
 					{#if field.field_type === 'select'}
-						<textarea class="ct-track-input" rows="2" aria-label={tt.optionsFor(field.label || tt.fieldName)} placeholder={tt.onePerLine} bind:value={field.options}></textarea>
+						<textarea
+							class="ct-track-input"
+							rows="2"
+							aria-label={tt.optionsFor(field.label || tt.fieldName)}
+							placeholder={tt.onePerLine}
+							bind:value={field.options}></textarea>
 					{/if}
 					<div class="ct-fields__field-actions">
-						<button type="button" class="ct-track-icon" aria-label={tt.moveUp(field.label || tt.fieldName)} disabled={f === 0} onclick={() => (group.fields = move(group.fields, f, -1))}>
+						<button
+							type="button"
+							class="ct-track-icon"
+							aria-label={tt.moveUp(field.label || tt.fieldName)}
+							disabled={f === 0}
+							onclick={() => (group.fields = move(group.fields, f, -1))}
+						>
 							<ArrowUp class="size-4" aria-hidden="true" />
 						</button>
-						<button type="button" class="ct-track-icon" aria-label={tt.moveDown(field.label || tt.fieldName)} disabled={f === group.fields.length - 1} onclick={() => (group.fields = move(group.fields, f, 1))}>
+						<button
+							type="button"
+							class="ct-track-icon"
+							aria-label={tt.moveDown(field.label || tt.fieldName)}
+							disabled={f === group.fields.length - 1}
+							onclick={() => (group.fields = move(group.fields, f, 1))}
+						>
 							<ArrowDown class="size-4" aria-hidden="true" />
 						</button>
-						<button type="button" class="ct-track-icon is-danger" aria-label={tt.removeField(field.label || tt.fieldName)} onclick={() => (group.fields = group.fields.filter((other) => other !== field))}>
+						<button
+							type="button"
+							class="ct-track-icon is-danger"
+							aria-label={tt.removeField(field.label || tt.fieldName)}
+							onclick={() => (group.fields = group.fields.filter((other) => other !== field))}
+						>
 							<Trash class="size-4" aria-hidden="true" />
 						</button>
 					</div>
@@ -192,14 +248,27 @@
 				onclick={() =>
 					(group.fields = [
 						...group.fields,
-						{ key: next++, id: null, label: '', field_type: 'text', options: '', media_types: itemMediaType ? [itemMediaType] : [] }
-					])}>{tt.addField}</button
+						{
+							key: next++,
+							id: null,
+							label: '',
+							field_type: 'text',
+							options: '',
+							media_types: itemMediaType ? [itemMediaType] : []
+						}
+					])}
 			>
+				{tt.addField}
+			</button>
 		</section>
 	{/each}
-	<button type="button" class="ct-track-btn" onclick={() => (groups = [...groups, { key: next++, id: null, name: '', fields: [] }])}
-		>{tt.addGroup}</button
+	<button
+		type="button"
+		class="ct-track-btn"
+		onclick={() => (groups = [...groups, { key: next++, id: null, name: '', fields: [] }])}
 	>
+		{tt.addGroup}
+	</button>
 	{#if error}<p class="ct-track__problem" role="alert">{error}</p>{/if}
 	<div class="ct-track__actions">
 		<div class="ct-track__actions-start">
@@ -207,7 +276,9 @@
 		</div>
 		<div class="ct-track__actions-end">
 			<button type="button" class="ct-track-btn" onclick={oncancel}>{tt.discard}</button>
-			<button type="button" class="ct-track-btn is-primary" disabled={saving} onclick={save}>{saving ? tt.saving : tt.saveFields}</button>
+			<button type="button" class="ct-track-btn is-primary" disabled={saving} onclick={save}>
+				{saving ? tt.saving : tt.saveFields}
+			</button>
 		</div>
 	</div>
 </div>

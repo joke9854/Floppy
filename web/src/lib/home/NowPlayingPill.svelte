@@ -83,9 +83,7 @@
 			<span class="ct-now-playing__time">
 				{#if left}<span class="ct-now-playing__left">{t.timeLeft(left)}</span>{/if}
 				<span class="ct-now-playing__clock">
-					{duration > 0
-						? `${playbackClock(position)} / ${playbackClock(duration)}`
-						: playbackClock(position)}
+					{duration > 0 ? `${playbackClock(position)} / ${playbackClock(duration)}` : playbackClock(position)}
 				</span>
 			</span>
 			<span class="ct-now-playing__line" aria-hidden="true"><span style:width="{percent}%"></span></span>

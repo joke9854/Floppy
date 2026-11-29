@@ -94,7 +94,9 @@
 				</DropdownMenu.Sub>
 			{/if}
 			{#if historyUrl}
-				<DropdownMenu.Item class={item} onSelect={() => (location.href = detailHref(historyUrl))}>{lt.viewHistory}</DropdownMenu.Item>
+				<DropdownMenu.Item class={item} onSelect={() => (location.href = detailHref(historyUrl))}>
+					{lt.viewHistory}
+				</DropdownMenu.Item>
 			{/if}
 		</DropdownMenu.Content>
 	</DropdownMenu.Portal>

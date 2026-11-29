@@ -74,7 +74,11 @@
 	const menus = $derived(
 		[
 			{ key: 'type', label: co.type, options: typeOptions },
-			choices.formats.length && { key: 'format', label: co.format, options: valueOptions(co.anyFormat, choices.formats) },
+			choices.formats.length && {
+				key: 'format',
+				label: co.format,
+				options: valueOptions(co.anyFormat, choices.formats)
+			},
 			choices.resolutions.length && {
 				key: 'resolution',
 				label: co.resolution,
@@ -111,10 +115,10 @@
 		loadingMore = true;
 		const query = collectionQuery(appPage.url.searchParams);
 		try {
-			const response = await fetch(
-				`/api/v1/collection/screen/${query}${query ? '&' : '?'}page=${nextPage}`,
-				{ credentials: 'same-origin', headers: { accept: 'application/json' } }
-			);
+			const response = await fetch(`/api/v1/collection/screen/${query}${query ? '&' : '?'}page=${nextPage}`, {
+				credentials: 'same-origin',
+				headers: { accept: 'application/json' }
+			});
 			if (!response.ok) return;
 			const next = (await response.json()) as CollectionScreen;
 			// A filter changed while this page loaded: drop it.
@@ -161,51 +165,50 @@
 		</label>
 
 		<div class="ct-collection-page__menus">
-		{#each menus as menu (menu.key)}
+			{#each menus as menu (menu.key)}
+				<ChoiceMenu
+					label={menu.label}
+					options={menu.options}
+					value={filters[menu.key]}
+					triggerClass={['ct-collection-button', filters[menu.key] !== 'all' && 'is-active'].filter(Boolean).join(' ')}
+					onselect={(value) => go({ [menu.key]: value })}
+				>
+					{#snippet trigger()}
+						<small>{menu.label}</small>
+						{optionLabel(menu)}
+						<ChevronDown class="size-4" aria-hidden="true" />
+					{/snippet}
+				</ChoiceMenu>
+			{/each}
+			{#if activeFilters}
+				<button type="button" class="ct-collection-page__clear" onclick={() => go(clearFilters())}>{co.clear}</button>
+			{/if}
+
 			<ChoiceMenu
-				label={menu.label}
-				options={menu.options}
-				value={filters[menu.key]}
-				triggerClass={['ct-collection-button', filters[menu.key] !== 'all' && 'is-active'].filter(Boolean).join(' ')}
-				onselect={(value) => go({ [menu.key]: value })}
+				label={co.sort}
+				options={choices.sorts}
+				value={screen.sort}
+				triggerClass="ct-collection-button"
+				onselect={sortBy}
 			>
 				{#snippet trigger()}
-					<small>{menu.label}</small>
-					{optionLabel(menu)}
+					<small>{co.sort}</small>
+					{sortLabel}
 					<ChevronDown class="size-4" aria-hidden="true" />
 				{/snippet}
 			</ChoiceMenu>
-		{/each}
-		{#if activeFilters}
-			<button type="button" class="ct-collection-page__clear" onclick={() => go(clearFilters())}>{co.clear}</button>
-		{/if}
-
-		<ChoiceMenu
-			label={co.sort}
-			options={choices.sorts}
-			value={screen.sort}
-			triggerClass="ct-collection-button"
-			onselect={sortBy}
-		>
-			{#snippet trigger()}
-				<small>{co.sort}</small>
-				{sortLabel}
-				<ChevronDown class="size-4" aria-hidden="true" />
-			{/snippet}
-		</ChoiceMenu>
-		<button
-			type="button"
-			class="ct-collection-button"
-			title={screen.direction === 'asc' ? co.ascending : co.descending}
-			aria-label={screen.direction === 'asc' ? co.ascending : co.descending}
-			onclick={() => sortBy(screen.sort)}
-		>
-			{#if screen.direction === 'asc'}<ArrowUp class="size-4" aria-hidden="true" />{:else}<ArrowDown
-					class="size-4"
-					aria-hidden="true"
-				/>{/if}
-		</button>
-
+			<button
+				type="button"
+				class="ct-collection-button"
+				title={screen.direction === 'asc' ? co.ascending : co.descending}
+				aria-label={screen.direction === 'asc' ? co.ascending : co.descending}
+				onclick={() => sortBy(screen.sort)}
+			>
+				{#if screen.direction === 'asc'}<ArrowUp class="size-4" aria-hidden="true" />{:else}<ArrowDown
+						class="size-4"
+						aria-hidden="true"
+					/>{/if}
+			</button>
 		</div>
 
 		<div class="ct-collection-page__layout" role="group" aria-label={co.layout}>

@@ -31,11 +31,7 @@ const PAGES = [
 	},
 	{
 		name: 'Start page with the shell',
-		routes: [
-			'src/routes/+layout.svelte',
-			'src/routes/(app)/+layout.svelte',
-			'src/routes/(app)/+page.svelte'
-		],
+		routes: ['src/routes/+layout.svelte', 'src/routes/(app)/+layout.svelte', 'src/routes/(app)/+page.svelte'],
 		budgetKb: 115
 	},
 	{
@@ -94,11 +90,7 @@ const PAGES = [
 	},
 	{
 		name: 'Lists with the shell',
-		routes: [
-			'src/routes/+layout.svelte',
-			'src/routes/(app)/+layout.svelte',
-			'src/routes/(app)/lists/+page.svelte'
-		],
+		routes: ['src/routes/+layout.svelte', 'src/routes/(app)/+layout.svelte', 'src/routes/(app)/lists/+page.svelte'],
 		budgetKb: 115
 	},
 	{
@@ -112,11 +104,7 @@ const PAGES = [
 	},
 	{
 		name: 'Discover with the shell',
-		routes: [
-			'src/routes/+layout.svelte',
-			'src/routes/(app)/+layout.svelte',
-			'src/routes/(app)/discover/+page.svelte'
-		],
+		routes: ['src/routes/+layout.svelte', 'src/routes/(app)/+layout.svelte', 'src/routes/(app)/discover/+page.svelte'],
 		budgetKb: 115
 	},
 	{
@@ -130,20 +118,12 @@ const PAGES = [
 	},
 	{
 		name: 'Create with the shell',
-		routes: [
-			'src/routes/+layout.svelte',
-			'src/routes/(app)/+layout.svelte',
-			'src/routes/(app)/create/+page.svelte'
-		],
+		routes: ['src/routes/+layout.svelte', 'src/routes/(app)/+layout.svelte', 'src/routes/(app)/create/+page.svelte'],
 		budgetKb: 115
 	},
 	{
 		name: 'Tags with the shell',
-		routes: [
-			'src/routes/+layout.svelte',
-			'src/routes/(app)/+layout.svelte',
-			'src/routes/(app)/tags/+page.svelte'
-		],
+		routes: ['src/routes/+layout.svelte', 'src/routes/(app)/+layout.svelte', 'src/routes/(app)/tags/+page.svelte'],
 		budgetKb: 115
 	},
 	{
@@ -166,29 +146,17 @@ const PAGES = [
 	},
 	{
 		name: 'Search with the shell',
-		routes: [
-			'src/routes/+layout.svelte',
-			'src/routes/(app)/+layout.svelte',
-			'src/routes/(app)/search/+page.svelte'
-		],
+		routes: ['src/routes/+layout.svelte', 'src/routes/(app)/+layout.svelte', 'src/routes/(app)/search/+page.svelte'],
 		budgetKb: 115
 	},
 	{
 		name: 'Calendar with the shell',
-		routes: [
-			'src/routes/+layout.svelte',
-			'src/routes/(app)/+layout.svelte',
-			'src/routes/(app)/calendar/+page.svelte'
-		],
+		routes: ['src/routes/+layout.svelte', 'src/routes/(app)/+layout.svelte', 'src/routes/(app)/calendar/+page.svelte'],
 		budgetKb: 115
 	},
 	{
 		name: 'History with the shell',
-		routes: [
-			'src/routes/+layout.svelte',
-			'src/routes/(app)/+layout.svelte',
-			'src/routes/(app)/history/+page.svelte'
-		],
+		routes: ['src/routes/+layout.svelte', 'src/routes/(app)/+layout.svelte', 'src/routes/(app)/history/+page.svelte'],
 		budgetKb: 115
 	},
 	{
@@ -267,20 +235,14 @@ function closure(keys) {
 	return files;
 }
 
-const entries = Object.keys(manifest).filter(
-	(key) => manifest[key].isEntry && !key.startsWith(NODES)
-);
+const entries = Object.keys(manifest).filter((key) => manifest[key].isEntry && !key.startsWith(NODES));
 const gzipKb = (file) => gzipSync(readFileSync(join(CLIENT, file))).length / 1024;
 
 let failed = false;
 for (const page of PAGES) {
 	const files = closure([...entries, ...page.routes.map(nodeFor)]);
-	const js = [...files]
-		.filter((file) => file.endsWith('.js'))
-		.reduce((sum, file) => sum + gzipKb(file), 0);
-	const css = [...files]
-		.filter((file) => file.endsWith('.css'))
-		.reduce((sum, file) => sum + gzipKb(file), 0);
+	const js = [...files].filter((file) => file.endsWith('.js')).reduce((sum, file) => sum + gzipKb(file), 0);
+	const css = [...files].filter((file) => file.endsWith('.css')).reduce((sum, file) => sum + gzipKb(file), 0);
 	const total = js + css;
 	const ok = total <= page.budgetKb;
 	failed ||= !ok;

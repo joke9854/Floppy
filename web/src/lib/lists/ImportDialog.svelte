@@ -10,14 +10,16 @@
 	 * imports API (the same endpoints the CineTrack app uses). Trakt connects
 	 * with the device code flow. Secrets are posted, never read back.
 	 */
-	let {
-		kind = $bindable(null),
-		screen
-	}: { kind?: 'csv' | 'mdblist' | 'trakt' | null; screen: ListsScreen } = $props();
+	let { kind = $bindable(null), screen }: { kind?: 'csv' | 'mdblist' | 'trakt' | null; screen: ListsScreen } = $props();
 
 	interface Status {
 		trakt: { has_credentials: boolean; authorization_pending: boolean };
-		mdblist: { connected: boolean; sync_frequency: string | null; connection_broken: boolean; last_error_message: string };
+		mdblist: {
+			connected: boolean;
+			sync_frequency: string | null;
+			connection_broken: boolean;
+			last_error_message: string;
+		};
 	}
 
 	let open = $derived(kind !== null);
@@ -135,9 +137,12 @@
 </script>
 
 <Dialog
-	bind:open={() => open, (value) => {
-		if (!value) kind = null;
-	}}
+	bind:open={
+		() => open,
+		(value) => {
+			if (!value) kind = null;
+		}
+	}
 	{title}
 	sheet
 >
@@ -151,7 +156,12 @@
 			>
 				<label>
 					<span>{im.csvFile}</span>
-					<input type="file" accept=".csv,text/csv" required onchange={(event) => (file = event.currentTarget.files?.[0] ?? null)} />
+					<input
+						type="file"
+						accept=".csv,text/csv"
+						required
+						onchange={(event) => (file = event.currentTarget.files?.[0] ?? null)}
+					/>
 				</label>
 				<div class="ct-list-form__actions">
 					<button type="submit" class="ct-lists-button is-primary" disabled={busy || !file}>{im.import}</button>
@@ -162,10 +172,16 @@
 				<form
 					onsubmit={(event) => {
 						event.preventDefault();
-						run(() => djangoWrite('/api/v1/lists/imports/mdblist/', 'PUT', { api_key: apiKey, sync_frequency: frequency }), im.queued);
+						run(
+							() =>
+								djangoWrite('/api/v1/lists/imports/mdblist/', 'PUT', { api_key: apiKey, sync_frequency: frequency }),
+							im.queued
+						);
 					}}
 				>
-					<label><span>{im.apiKey}</span><input type="password" bind:value={apiKey} required autocomplete="off" /></label>
+					<label>
+						<span>{im.apiKey}</span><input type="password" bind:value={apiKey} required autocomplete="off" />
+					</label>
 					<label>
 						<span>{im.syncFrequency}</span>
 						<select bind:value={frequency}>
@@ -183,19 +199,34 @@
 				<form
 					onsubmit={(event) => {
 						event.preventDefault();
-						run(() => djangoWrite('/api/v1/lists/imports/mdblist/import/', 'POST', { list_reference: reference }), im.queued);
+						run(
+							() => djangoWrite('/api/v1/lists/imports/mdblist/import/', 'POST', { list_reference: reference }),
+							im.queued
+						);
 					}}
 				>
-					<label><span>{im.importByRef}</span><input bind:value={reference} required placeholder={im.listReference} /></label>
+					<label>
+						<span>{im.importByRef}</span><input bind:value={reference} required placeholder={im.listReference} />
+					</label>
 					<div class="ct-list-form__actions">
 						<button type="submit" class="ct-lists-button is-primary" disabled={busy}>{im.import}</button>
 					</div>
 				</form>
 				<div class="ct-list-form__actions">
-					<button type="button" class="ct-lists-button" disabled={busy} onclick={() => run(() => djangoWrite('/api/v1/lists/imports/mdblist/sync/', 'POST'), im.queued)}>
+					<button
+						type="button"
+						class="ct-lists-button"
+						disabled={busy}
+						onclick={() => run(() => djangoWrite('/api/v1/lists/imports/mdblist/sync/', 'POST'), im.queued)}
+					>
 						{im.syncNow}
 					</button>
-					<button type="button" class="ct-lists-button is-danger" disabled={busy} onclick={() => run(() => djangoWrite('/api/v1/lists/imports/mdblist/', 'DELETE'), '')}>
+					<button
+						type="button"
+						class="ct-lists-button is-danger"
+						disabled={busy}
+						onclick={() => run(() => djangoWrite('/api/v1/lists/imports/mdblist/', 'DELETE'), '')}
+					>
 						{im.disconnect}
 					</button>
 				</div>
@@ -210,19 +241,42 @@
 					<button type="button" class="ct-lists-button" onclick={copyUri}>{copied ? im.copied : im.copy}</button>
 				</div>
 				<div class="ct-list-form__actions">
-					<a class="ct-lists-link" href="https://trakt.tv/oauth/applications/new" target="_blank" rel="noopener noreferrer">{im.createApp}</a>
-					<button type="button" class="ct-lists-button is-primary" onclick={() => (traktStep = 'credentials')}>{im.next}</button>
+					<a
+						class="ct-lists-link"
+						href="https://trakt.tv/oauth/applications/new"
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						{im.createApp}
+					</a>
+					<button type="button" class="ct-lists-button is-primary" onclick={() => (traktStep = 'credentials')}>
+						{im.next}
+					</button>
 				</div>
 			{:else if traktStep === 'credentials'}
 				<form
 					onsubmit={async (event) => {
 						event.preventDefault();
-						await run(() => djangoWrite('/api/v1/lists/imports/trakt/credentials/', 'PUT', { client_id: clientId, client_secret: clientSecret }), '');
+						await run(
+							() =>
+								djangoWrite('/api/v1/lists/imports/trakt/credentials/', 'PUT', {
+									client_id: clientId,
+									client_secret: clientSecret
+								}),
+							''
+						);
 						if (!failed) traktStep = 'login';
 					}}
 				>
 					<label><span>{im.clientId}</span><input bind:value={clientId} required autocomplete="off" /></label>
-					<label><span>{im.clientSecret}</span><input type="password" bind:value={clientSecret} required autocomplete="off" /></label>
+					<label>
+						<span>{im.clientSecret}</span><input
+							type="password"
+							bind:value={clientSecret}
+							required
+							autocomplete="off"
+						/>
+					</label>
 					<div class="ct-list-form__actions">
 						<button type="button" class="ct-lists-button" onclick={() => (traktStep = 'setup')}>{im.back}</button>
 						<button type="submit" class="ct-lists-button is-primary" disabled={busy}>{im.saveCredentials}</button>
@@ -230,13 +284,19 @@
 				</form>
 			{:else if traktStep === 'login'}
 				<div class="ct-list-form__actions is-start">
-					<button type="button" class="ct-lists-button is-primary" disabled={busy} onclick={startDevice}>{im.login}</button>
-					<button type="button" class="ct-lists-button" onclick={() => (traktStep = 'credentials')}>{im.updateCredentials}</button>
+					<button type="button" class="ct-lists-button is-primary" disabled={busy} onclick={startDevice}>
+						{im.login}
+					</button>
+					<button type="button" class="ct-lists-button" onclick={() => (traktStep = 'credentials')}>
+						{im.updateCredentials}
+					</button>
 				</div>
 			{:else if device}
 				<p>{im.deviceStep(device.verification_url)}</p>
 				<p class="ct-import__code">{device.user_code}</p>
-				<a class="ct-lists-link" href={device.verification_url} target="_blank" rel="noopener noreferrer">{device.verification_url}</a>
+				<a class="ct-lists-link" href={device.verification_url} target="_blank" rel="noopener noreferrer">
+					{device.verification_url}
+				</a>
 				{#if !message && !failed}<p class="ct-list-form__note">{im.waiting}</p>{/if}
 			{/if}
 		{:else if kind}

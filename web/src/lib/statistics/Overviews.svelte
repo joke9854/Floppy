@@ -33,7 +33,12 @@
 						<h3 class="ct-stats-card__title is-spaced">{chart.title}</h3>
 						{#if chart.values.some((value) => value > 0)}
 							<StackedBars
-								bars={{ labels: chart.labels, series: [{ label: chart.title, media_type: overview.media_type, color: chart.color, values: chart.values }] }}
+								bars={{
+									labels: chart.labels,
+									series: [
+										{ label: chart.title, media_type: overview.media_type, color: chart.color, values: chart.values }
+									]
+								}}
 								unit=""
 								label={chart.title}
 								width={360}

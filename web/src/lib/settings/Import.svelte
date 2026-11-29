@@ -48,7 +48,11 @@
 		saving = true;
 		notice = null;
 		try {
-			const answer = await postForm(data.settings.save_url, { import_frequency: frequency, import_time: time, import_mode: mode });
+			const answer = await postForm(data.settings.save_url, {
+				import_frequency: frequency,
+				import_time: time,
+				import_mode: mode
+			});
 			notice = { text: answer.saved ? st.saved : (answer.message ?? st.failed), failed: !answer.saved };
 		} catch {
 			notice = { text: st.failed, failed: true };
@@ -64,7 +68,9 @@
 
 {#if onboarding}
 	<section class="ct-settings-section">
-		<p class="ct-settings-note">You're connecting this service as part of guided setup. Finish here, then continue the wizard.</p>
+		<p class="ct-settings-note">
+			You're connecting this service as part of guided setup. Finish here, then continue the wizard.
+		</p>
 		<div class="ct-settings-actions" style="justify-content: flex-start">
 			<a class="ct-settings-button is-primary" href={urls.onboarding} data-sveltekit-reload>Continue Guided Setup</a>
 		</div>
@@ -79,7 +85,9 @@
 	<label class="ct-settings-field">
 		Import Frequency
 		<select bind:value={frequency} disabled={data.is_demo || saving} onchange={save}>
-			{#each data.settings.frequency_choices as choice (choice.value)}<option value={choice.value} title={choice.hint}>{choice.label}</option>{/each}
+			{#each data.settings.frequency_choices as choice (choice.value)}<option value={choice.value} title={choice.hint}>
+					{choice.label}
+				</option>{/each}
 		</select>
 	</label>
 	{#if frequency !== 'once'}
@@ -91,7 +99,9 @@
 	<label class="ct-settings-field">
 		Import Mode
 		<select bind:value={mode} disabled={data.is_demo || saving} onchange={save}>
-			{#each data.settings.mode_choices as choice (choice.value)}<option value={choice.value} title={choice.hint}>{choice.label}</option>{/each}
+			{#each data.settings.mode_choices as choice (choice.value)}<option value={choice.value} title={choice.hint}>
+					{choice.label}
+				</option>{/each}
 		</select>
 		{#if modeHint}<small class="ct-settings-note">{modeHint}</small>{/if}
 	</label>
@@ -105,20 +115,29 @@
 	</div>
 	<p class="ct-settings-note">
 		Some of these require additional configuration, check the
-		<a class="ct-settings-link" href={urls.guide} target="_blank" rel="noopener noreferrer"
-			>import configuration guide <ExternalLink class="inline size-4" aria-hidden="true" /><span class="sr-only">{st.newTab}</span></a
-		>.
+		<a class="ct-settings-link" href={urls.guide} target="_blank" rel="noopener noreferrer">
+			import configuration guide <ExternalLink class="inline size-4" aria-hidden="true" /><span class="sr-only">
+				{st.newTab}
+			</span>
+		</a>.
 	</p>
 	<div class="ct-import-filter">
 		<span class="ct-settings-note" id="ct-import-filter-label">Browse by media type:</span>
-		<div class="ct-settings-actions" role="group" aria-labelledby="ct-import-filter-label" style="justify-content: flex-start">
+		<div
+			class="ct-settings-actions"
+			role="group"
+			aria-labelledby="ct-import-filter-label"
+			style="justify-content: flex-start"
+		>
 			{#each data.media_tags as item (item.value)}
 				<button
 					type="button"
 					class={['ct-settings-button', tag === item.value && 'is-primary']}
 					aria-pressed={tag === item.value}
-					onclick={() => (tag = item.value)}>{item.label}</button
+					onclick={() => (tag = item.value)}
 				>
+					{item.label}
+				</button>
 			{/each}
 		</div>
 		<p class="ct-settings-note">Showing {tagLabel}.</p>
@@ -132,7 +151,9 @@
 					</span>
 					<span class="ct-import-tile-name">
 						{tile.name}
-						{#if tile.connected}<span class="ct-import-check" title={tile.badge}><Check class="size-3" aria-hidden="true" /><span class="sr-only">{tile.badge}</span></span>{/if}
+						{#if tile.connected}<span class="ct-import-check" title={tile.badge}>
+								<Check class="size-3" aria-hidden="true" /><span class="sr-only">{tile.badge}</span>
+							</span>{/if}
 					</span>
 					<small>{tile.description}</small>
 				{/snippet}

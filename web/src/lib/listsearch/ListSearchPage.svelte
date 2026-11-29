@@ -71,7 +71,11 @@
 	</div>
 
 	<div class="ct-listsearch__card">
-		<form class="ct-listsearch__bar" role="search" onsubmit={(event) => (event.preventDefault(), search(text, screen.media_type))}>
+		<form
+			class="ct-listsearch__bar"
+			role="search"
+			onsubmit={(event) => (event.preventDefault(), search(text, screen.media_type))}
+		>
 			<div class="ct-listsearch__field">
 				<SearchIcon class="ct-listsearch__icon" aria-hidden="true" />
 				<input
@@ -141,7 +145,12 @@
 	</div>
 </main>
 
-<Dialog bind:open={previewOpen} title={ls.details(picked ? (screen.media_types.find((t) => t.value === picked?.media_type)?.label ?? typeLabel) : typeLabel)}>
+<Dialog
+	bind:open={previewOpen}
+	title={ls.details(
+		picked ? (screen.media_types.find((t) => t.value === picked?.media_type)?.label ?? typeLabel) : typeLabel
+	)}
+>
 	{#if picked}
 		<Preview
 			listId={screen.list.id}

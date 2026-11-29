@@ -96,9 +96,7 @@
 		value && value !== 'all' ? (labels[value] ?? value) : t.any;
 	const providerOptions = $derived([
 		...options.providers,
-		...options.all_providers.filter(
-			(option) => !options.providers.some((pinned) => pinned.value === option.value)
-		)
+		...options.all_providers.filter((option) => !options.providers.some((pinned) => pinned.value === option.value))
 	]);
 
 	type Row = { pane: Pane; title: string; value: string; when: boolean; divider?: boolean };
@@ -128,8 +126,18 @@
 			when: options.years.length > 0
 		},
 		{ pane: 'release', title: t.released, value: label3(RELEASE_LABELS, filters.release), when: true },
-		{ pane: 'source', title: t.source, value: filters.source ? filters.source.toUpperCase() : t.any, when: options.sources.length > 0 },
-		{ pane: 'media_status', title: t.availability, value: filters.media_status || t.any, when: options.media_statuses.length > 0 },
+		{
+			pane: 'source',
+			title: t.source,
+			value: filters.source ? filters.source.toUpperCase() : t.any,
+			when: options.sources.length > 0
+		},
+		{
+			pane: 'media_status',
+			title: t.availability,
+			value: filters.media_status || t.any,
+			when: options.media_statuses.length > 0
+		},
 		{ pane: 'language', title: t.language, value: filters.language || t.any, when: options.show_languages },
 		{ pane: 'country', title: t.country, value: filters.country || t.any, when: options.show_countries },
 		{
@@ -157,7 +165,11 @@
 	]);
 
 	// The single-value list panes: their parameter, options and current value.
-	const lists = $derived<Partial<Record<Pane, { param: string; options: { value: string; label: string }[]; value: string; searchable: boolean }>>>({
+	const lists = $derived<
+		Partial<
+			Record<Pane, { param: string; options: { value: string; label: string }[]; value: string; searchable: boolean }>
+		>
+	>({
 		genre: { param: 'genre', options: options.genres, value: filters.genre, searchable: true },
 		implied_genre: {
 			param: 'implied_genre',
@@ -238,8 +250,10 @@
 							type="button"
 							class="ct-filter-mode"
 							title={t.filterMode}
-							onclick={() => apply({ [param]: nextMode(mode) }, false)}>{mode.toUpperCase()}</button
+							onclick={() => apply({ [param]: nextMode(mode) }, false)}
 						>
+							{mode.toUpperCase()}
+						</button>
 					{/if}
 				</div>
 
@@ -316,7 +330,10 @@
 						>
 							<span class="truncate">{option.label}</span>
 							{#if 'count' in option}<span class="ct-filter-count">{option.count}</span>{/if}
-							{#if selected.includes(option.value)}<Check class="size-4 flex-none text-accent" aria-hidden="true" />{/if}
+							{#if selected.includes(option.value)}<Check
+									class="size-4 flex-none text-accent"
+									aria-hidden="true"
+								/>{/if}
 						</button>
 					{/each}
 				{:else if pane === 'date'}

@@ -13,11 +13,7 @@
 	 * when no backdrop is cached), the progress line along its bottom edge and
 	 * the glass check, then the title and "S2 E5 · 3 left".
 	 */
-	let {
-		card,
-		trackTime = true,
-		onsaved
-	}: { card: Card; trackTime?: boolean; onsaved?: () => void } = $props();
+	let { card, trackTime = true, onsaved }: { card: Card; trackTime?: boolean; onsaved?: () => void } = $props();
 
 	let busy = $state(false);
 	let done = $state(false);
@@ -42,17 +38,10 @@
 		}
 	}
 
-	const episodeLabel = $derived(
-		card.episode ? `S${card.episode.season_number} E${card.episode.episode_number}` : ''
-	);
+	const episodeLabel = $derived(card.episode ? `S${card.episode.season_number} E${card.episode.episode_number}` : '');
 </script>
 
-<article
-	class="ct-progress-card"
-	data-kind={card.kind}
-	style:--ct-progress="{card.progress_percent}%"
-	aria-busy={busy}
->
+<article class="ct-progress-card" data-kind={card.kind} style:--ct-progress="{card.progress_percent}%" aria-busy={busy}>
 	<div class="ct-progress-frame">
 		<a {...detailLink(card.url)} class="ct-progress-media" tabindex="-1" aria-hidden="true">
 			{#if card.backdrop}

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { listSearchQuery, previewUrl, submitFields, submitPath, type ListPreview, type ListSearchResult } from './types.ts';
+import {
+	listSearchQuery,
+	previewUrl,
+	submitFields,
+	submitPath,
+	type ListPreview,
+	type ListSearchResult
+} from './types.ts';
 
 const result: ListSearchResult = {
 	title: 'The Matrix',

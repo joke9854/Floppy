@@ -74,7 +74,10 @@ export const im = {
 	mdbTitle: 'Import from MDBList',
 	apiKey: 'API Key',
 	syncFrequency: 'Sync Frequency',
-	frequencies: { '6h': 'Every 6 hours', '12h': 'Every 12 hours', '24h': 'Every 24 hours', weekly: 'Weekly' } as Record<string, string>,
+	frequencies: { '6h': 'Every 6 hours', '12h': 'Every 12 hours', '24h': 'Every 24 hours', weekly: 'Weekly' } as Record<
+		string,
+		string
+	>,
 	connect: 'Connect & Import',
 	importByRef: 'Import a public list by URL or ID',
 	listReference: 'List URL or ID',
@@ -84,8 +87,7 @@ export const im = {
 	queued: 'Queued. Your lists update in the background.',
 	traktTitle: 'Import from Trakt',
 	traktSetup: 'Setup Trakt Integration',
-	traktSetupBody:
-		'Create an application on Trakt with this redirect URI, then enter its Client ID and Client Secret.',
+	traktSetupBody: 'Create an application on Trakt with this redirect URI, then enter its Client ID and Client Secret.',
 	redirectUri: 'Redirect URI to add in Trakt:',
 	copy: 'Copy',
 	copied: 'Copied',

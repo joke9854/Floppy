@@ -100,7 +100,9 @@
 							<li class="ct-collection__entry">
 								<div class="min-w-0">
 									<p class="ct-activity__head">
-										{#if entry.instance !== null}<span class="ct-metadata__badge">{tt.instance(entry.instance)}</span>{/if}
+										{#if entry.instance !== null}<span class="ct-metadata__badge">
+												{tt.instance(entry.instance)}
+											</span>{/if}
 										<span class="ct-track__help">{entry.date}</span>
 									</p>
 									{#each entry.changes as change, c (c)}

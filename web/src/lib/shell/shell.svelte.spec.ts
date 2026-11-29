@@ -51,9 +51,7 @@ describe('Shell', () => {
 
 		const sheet = page.getByRole('dialog');
 		await expect.element(sheet).toBeVisible();
-		await expect
-			.element(sheet.getByRole('link', { name: 'Movies' }))
-			.toHaveAttribute('href', '/library/movie');
+		await expect.element(sheet.getByRole('link', { name: 'Movies' })).toHaveAttribute('href', '/library/movie');
 	});
 
 	it('says so when no media type is on', async () => {

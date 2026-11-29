@@ -1,0 +1,10 @@
+# Generated or vendored: never hand-formatted.
+build/
+.svelte-kit/
+node_modules/
+static/
+package-lock.json
+# openapi-typescript writes it; CI compares it with a fresh copy.
+src/lib/api/schema.d.ts
+test-results/
+playwright-report/

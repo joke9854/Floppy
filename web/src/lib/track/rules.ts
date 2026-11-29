@@ -218,7 +218,14 @@ export function releaseDate(
 	const time = parseValue(next.values[field] ?? '') ?? now;
 	const at = new Date(y, m - 1, d, time.getHours(), time.getMinutes(), time.getSeconds());
 	next = setDate(next, field, formatValue(at, state.trackTime));
-	if (field === 'end_date' && runtime && runtime > 0 && state.trackTime && !next.manualStart && 'start_date' in next.values) {
+	if (
+		field === 'end_date' &&
+		runtime &&
+		runtime > 0 &&
+		state.trackTime &&
+		!next.manualStart &&
+		'start_date' in next.values
+	) {
 		next = backfillStart(next, formatValue(new Date(at.getTime() - runtime * 60000), state.trackTime));
 	}
 	return next;
@@ -289,7 +296,6 @@ export function syncStartFromProgress(state: TrackState): TrackState {
  * input to time played or the end date (its input events), so do the same.
  */
 export function settle(before: TrackState, after: TrackState): TrackState {
-	const changed =
-		before.values.progress !== after.values.progress || before.values.end_date !== after.values.end_date;
+	const changed = before.values.progress !== after.values.progress || before.values.end_date !== after.values.end_date;
 	return changed ? syncStartFromProgress(after) : after;
 }

@@ -18,12 +18,7 @@
 	import FilterMenu from '#lib/library/LazyFilterMenu.svelte';
 	import type { ParamChanges } from '#lib/library/filters.ts';
 	import LibraryCard from '#lib/library/LibraryCard.svelte';
-	import {
-		libraryApiPath,
-		withParams,
-		type LibraryCard as Card,
-		type LibraryScreen
-	} from '#lib/library/query.ts';
+	import { libraryApiPath, withParams, type LibraryCard as Card, type LibraryScreen } from '#lib/library/query.ts';
 	import { BASE } from '#lib/paths.ts';
 	import { libraryHref } from '#lib/shell/nav.ts';
 	import { t } from '#lib/strings.ts';
@@ -54,10 +49,9 @@
 		loadFailed = false;
 		const forScreen = screen;
 		try {
-			const response = await fetch(
-				libraryApiPath(screen.media_type, page.url.searchParams, current.page + 1),
-				{ credentials: 'same-origin' }
-			);
+			const response = await fetch(libraryApiPath(screen.media_type, page.url.searchParams, current.page + 1), {
+				credentials: 'same-origin'
+			});
 			if (!response.ok) throw new Error(String(response.status));
 			const next = (await response.json()) as LibraryScreen;
 			if (forScreen !== screen) return; // the list changed meanwhile
@@ -93,9 +87,7 @@
 
 	const statusValue = $derived(screen.statuses.length === 1 ? screen.statuses[0] : 'all');
 	const statusOptions = $derived([{ value: 'all', label: t.all }, ...screen.status_choices]);
-	const statusLabel = $derived(
-		statusOptions.find((option) => option.value === statusValue)?.label ?? t.all
-	);
+	const statusLabel = $derived(statusOptions.find((option) => option.value === statusValue)?.label ?? t.all);
 	const sortLabel = $derived(screen.sorts.find((sort) => sort.value === screen.sort)?.label ?? '');
 
 	// Select mode (B4) and the selection, for this type and view only.
@@ -129,11 +121,9 @@
 	let viewMenuOpen = $state(false);
 	function loadViewMenu(open = false) {
 		if (open) viewMenuOpen = true;
-		lazyComponent<ViewMenuProps>('view-menu', () => import('#lib/library/ViewMenu.svelte')).then(
-			(menu) => {
-				ViewMenu = menu;
-			}
-		);
+		lazyComponent<ViewMenuProps>('view-menu', () => import('#lib/library/ViewMenu.svelte')).then((menu) => {
+			ViewMenu = menu;
+		});
 	}
 
 	let search = $state('');
@@ -171,8 +161,9 @@
 					<a
 						href="{BASE}/library/{view.media_type}"
 						aria-current={view.media_type === screen.media_type ? 'page' : undefined}
-						>{view.label}</a
 					>
+						{view.label}
+					</a>
 				{/each}
 			</nav>
 		{/if}
@@ -182,8 +173,10 @@
 					<button
 						type="button"
 						aria-pressed={view.value === screen.subview}
-						onclick={() => change({ subview: view.value })}>{view.label}</button
+						onclick={() => change({ subview: view.value })}
 					>
+						{view.label}
+					</button>
 				{/each}
 			</div>
 		{/if}
@@ -199,8 +192,10 @@
 				aria-current={type.media_type === screen.media_type ||
 				(screen.media_type === 'season' && type.media_type === 'tv')
 					? 'page'
-					: undefined}>{type.label}</a
+					: undefined}
 			>
+				{type.label}
+			</a>
 		{/each}
 	</nav>
 
@@ -211,8 +206,10 @@
 					type="button"
 					class="ct-status-tab"
 					aria-pressed={option.value === statusValue}
-					onclick={() => change({ status: option.value })}>{option.label}</button
+					onclick={() => change({ status: option.value })}
 				>
+					{option.label}
+				</button>
 			{/each}
 		</div>
 		<div class="ct-toolbar">
@@ -241,11 +238,7 @@
 					oninput={typed}
 				/>
 			</label>
-			<FilterMenu
-				filters={screen.filters}
-				options={screen.filter_options}
-				onapply={(changes) => change(changes)}
-			/>
+			<FilterMenu filters={screen.filters} options={screen.filter_options} onapply={(changes) => change(changes)} />
 			<ChoiceMenu
 				label={t.sort}
 				options={screen.sorts}
@@ -263,8 +256,7 @@
 				{#snippet footer()}
 					<DropdownMenu.Item
 						class="flex h-10 cursor-pointer items-center gap-3 rounded-ct-xs px-3 text-[14px] font-semibold text-text-secondary outline-none data-highlighted:bg-white/8 data-highlighted:text-text"
-						onSelect={() =>
-							change({ sort: screen.sort, direction: screen.direction === 'asc' ? 'desc' : 'asc' })}
+						onSelect={() => change({ sort: screen.sort, direction: screen.direction === 'asc' ? 'desc' : 'asc' })}
 					>
 						{#if screen.direction === 'asc'}
 							<ArrowDownWideNarrow class="size-4 text-muted" aria-hidden="true" />
@@ -373,7 +365,12 @@
 		{/if}
 		{#if selecting && screen.bulk}
 			{#await import('#lib/library/BulkBar.svelte') then { default: BulkBar }}
-				<BulkBar bulk={screen.bulk} {selected} onclear={() => (selection = { for: listKey, ids: [] })} ondone={bulkDone} />
+				<BulkBar
+					bulk={screen.bulk}
+					{selected}
+					onclear={() => (selection = { for: listKey, ids: [] })}
+					ondone={bulkDone}
+				/>
 			{/await}
 		{/if}
 	{:else}

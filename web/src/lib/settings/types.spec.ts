@@ -46,7 +46,9 @@ describe('readAnswer', () => {
 			errors: undefined,
 			message: undefined
 		});
-		const bad = await readAnswer(new Response(JSON.stringify({ saved: false, errors: { username: ['Taken'] } }), { status: 400 }));
+		const bad = await readAnswer(
+			new Response(JSON.stringify({ saved: false, errors: { username: ['Taken'] } }), { status: 400 })
+		);
 		expect(bad.saved).toBe(false);
 		expect(bad.errors).toEqual({ username: ['Taken'] });
 		expect((await readAnswer(new Response('<html>', { status: 500 }))).saved).toBe(false);

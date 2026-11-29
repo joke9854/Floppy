@@ -13,11 +13,7 @@
 	 * the character where there is one; Cast leads with the actor; Crew with
 	 * the person and their job.
 	 */
-	let {
-		cast,
-		crew,
-		viewAllUrl = null
-	}: { cast: Person[]; crew: Person[]; viewAllUrl?: string | null } = $props();
+	let { cast, crew, viewAllUrl = null }: { cast: Person[]; crew: Person[]; viewAllUrl?: string | null } = $props();
 
 	type Tab = 'characters' | 'cast' | 'crew';
 	let chosen = $state<Tab | null>(null);
@@ -41,13 +37,16 @@
 				role="tab"
 				class={['ct-row-title', item.key !== tab && 'is-off']}
 				aria-selected={item.key === tab}
-				onclick={() => (chosen = item.key)}>{item.label}</button
+				onclick={() => (chosen = item.key)}
 			>
+				{item.label}
+			</button>
 		{/each}
 		{#if viewAllUrl}
-			<a class="ct-row-link" href={viewAllUrl} target="_blank" rel="noopener noreferrer"
-				>{dt.seeAll} <ChevronRight class="size-4" aria-hidden="true" /></a
-			>
+			<a class="ct-row-link" href={viewAllUrl} target="_blank" rel="noopener noreferrer">
+				{dt.seeAll}
+				<ChevronRight class="size-4" aria-hidden="true" />
+			</a>
 		{/if}
 	</div>
 	<div class="ct-detail-rail" role="tabpanel">

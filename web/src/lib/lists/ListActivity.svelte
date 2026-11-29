@@ -43,7 +43,9 @@
 			{#each rows as row (row.id)}
 				<li>
 					{#if row.item}
-						<a {...detailLink(row.item.href)} class="ct-list-dialog__poster is-small"><img src={row.item.image} alt="" loading="lazy" /></a>
+						<a {...detailLink(row.item.href)} class="ct-list-dialog__poster is-small">
+							<img src={row.item.image} alt="" loading="lazy" />
+						</a>
 					{/if}
 					<div class="ct-list-dialog__body">
 						<span class="ct-list-dialog__text">{row.description}</span>

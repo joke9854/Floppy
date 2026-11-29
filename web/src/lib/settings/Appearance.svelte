@@ -30,7 +30,11 @@
 			const answer = await readAnswer(
 				await djangoForm(
 					appearance.save_url,
-					{ sidebar_style: style, floating_sidebar: floating, detail_layouts: JSON.stringify(appearance.detail_layouts) },
+					{
+						sidebar_style: style,
+						floating_sidebar: floating,
+						detail_layouts: JSON.stringify(appearance.detail_layouts)
+					},
 					{ json: true }
 				)
 			);
@@ -65,7 +69,9 @@
 				<legend class="ct-settings-field">{st.floating}</legend>
 				<div class="ct-settings-segments">
 					{#each appearance.floating_choices as option (option.value)}
-						<label><input type="radio" name="floating_sidebar" value={option.value} bind:group={floating} />{option.label}</label>
+						<label>
+							<input type="radio" name="floating_sidebar" value={option.value} bind:group={floating} />{option.label}
+						</label>
 					{/each}
 				</div>
 				<p class="ct-settings-note">{floatingHint}</p>
@@ -80,7 +86,9 @@
 			</div>
 			<div class="ct-settings-actions">
 				{#if status}<span class={['ct-settings-status', failed && 'is-error']} role="status">{status}</span>{/if}
-				<button type="submit" class="ct-settings-button is-primary" disabled={busy || appearance.is_demo}>{st.saveAppearance}</button>
+				<button type="submit" class="ct-settings-button is-primary" disabled={busy || appearance.is_demo}>
+					{st.saveAppearance}
+				</button>
 			</div>
 		</div>
 	</div>

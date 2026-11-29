@@ -29,18 +29,8 @@
 	position: absolute;
 	inset: 0;
 	background:
-		linear-gradient(
-			90deg,
-			rgb(28 27 34 / 74%) 0%,
-			rgb(28 27 34 / 50%) 55%,
-			rgb(28 27 34 / 32%) 100%
-		),
-		linear-gradient(
-			180deg,
-			rgb(28 27 34 / 18%) 0%,
-			rgb(28 27 34 / 55%) 60%,
-			var(--color-page-bg) 100%
-		),
+		linear-gradient(90deg, rgb(28 27 34 / 74%) 0%, rgb(28 27 34 / 50%) 55%, rgb(28 27 34 / 32%) 100%),
+		linear-gradient(180deg, rgb(28 27 34 / 18%) 0%, rgb(28 27 34 / 55%) 60%, var(--color-page-bg) 100%),
 		radial-gradient(
 			120% 90% at 50% 0%,
 			color-mix(in srgb, var(--poster-accent, var(--color-accent)) 18%, transparent),
@@ -383,8 +373,7 @@ button.ct-score {
 
 .ct-season-cover[aria-selected='true'] .ct-season-cover__art {
 	border-color: var(--poster-accent, var(--color-accent));
-	box-shadow: 0 0 0 3px
-		color-mix(in srgb, var(--poster-accent, var(--color-accent)) 25%, transparent);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--poster-accent, var(--color-accent)) 25%, transparent);
 }
 
 .ct-season-cover__short {
@@ -723,8 +712,7 @@ a.ct-ep-title:hover {
 	aspect-ratio: 2 / 3;
 	background:
 		radial-gradient(circle at 50% 34%, rgb(255 255 255 / 10%) 0 17%, transparent 18%),
-		radial-gradient(circle at 50% 86%, rgb(255 255 255 / 10%) 0 33%, transparent 34%),
-		var(--color-surface);
+		radial-gradient(circle at 50% 86%, rgb(255 255 255 / 10%) 0 33%, transparent 34%), var(--color-surface);
 }
 
 .ct-person-frame img {

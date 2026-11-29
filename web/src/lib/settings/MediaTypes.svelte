@@ -27,9 +27,15 @@
 		busy = true;
 		status = '';
 		try {
-			const answer = await readAnswer(await djangoForm(sidebar.save_url, mediaTypesForm(types, clickable), { json: true }));
+			const answer = await readAnswer(
+				await djangoForm(sidebar.save_url, mediaTypesForm(types, clickable), { json: true })
+			);
 			failed = !answer.saved;
-			status = answer.saved ? (answer.changed === false ? st.noChanges : st.mediaTypesSaved) : (answer.message ?? st.failed);
+			status = answer.saved
+				? answer.changed === false
+					? st.noChanges
+					: st.mediaTypesSaved
+				: (answer.message ?? st.failed);
 			if (answer.saved) await invalidateAll();
 		} catch {
 			failed = true;
@@ -60,7 +66,13 @@
 						<input type="checkbox" bind:checked={type.enabled} />
 						<span>{type.label}</span>
 					</label>
-					<button type="button" class="is-icon" aria-label="{st.moveUp}: {type.label}" disabled={index === 0} onclick={() => (types = moveEntry(types, index, -1))}>
+					<button
+						type="button"
+						class="is-icon"
+						aria-label="{st.moveUp}: {type.label}"
+						disabled={index === 0}
+						onclick={() => (types = moveEntry(types, index, -1))}
+					>
 						<ArrowUp class="size-4" aria-hidden="true" />
 					</button>
 					<button

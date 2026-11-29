@@ -30,12 +30,17 @@ const person = {
 	source_label: 'The Movie Database',
 	biography: 'A biography.',
 	watched: [
-		{ title: 'Credit 1', url: '/details/tmdb/movie/1/credit-1', poster: POSTER, year: '2001', media_type: 'movie', watched: true }
+		{
+			title: 'Credit 1',
+			url: '/details/tmdb/movie/1/credit-1',
+			poster: POSTER,
+			year: '2001',
+			media_type: 'movie',
+			watched: true
+		}
 	],
 	known_for: [],
-	filmography: Array.from({ length: 25 }, (_, index) =>
-		credit(index + 1, index % 2 ? 'tv' : 'movie', index === 0)
-	)
+	filmography: Array.from({ length: 25 }, (_, index) => credit(index + 1, index % 2 ? 'tv' : 'movie', index === 0))
 };
 
 describe('/next person page', () => {

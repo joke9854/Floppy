@@ -6,7 +6,7 @@ export type DetailSeason = components['schemas']['DetailSeason'];
 export type DetailEpisode = components['schemas']['DetailEpisode'];
 export type DetailCard = components['schemas']['DetailCard'];
 export type DetailIssue = components['schemas']['DetailIssue'];
-export type DetailTrailer =components['schemas']['DetailTrailer'];
+export type DetailTrailer = components['schemas']['DetailTrailer'];
 
 /** A movie or show page's three reads (GET details/...). */
 export function detailApiPath(
@@ -18,8 +18,7 @@ export function detailApiPath(
 	page?: number | null
 ): string {
 	const base =
-		`/api/v1/details/${encodeURIComponent(type)}/${encodeURIComponent(source)}/` +
-		`${encodeURIComponent(id)}/`;
+		`/api/v1/details/${encodeURIComponent(type)}/${encodeURIComponent(source)}/` + `${encodeURIComponent(id)}/`;
 	if (part === 'shell') return base;
 	if (part === 'trailers') return `${base}trailers/`;
 	const query = new URLSearchParams();
@@ -60,16 +59,8 @@ export function episodeApiPath(
 }
 
 /** One season of a show's episode list, or its next batch (`load_more`). */
-export function seasonApiPath(
-	type: 'tv' | 'anime',
-	source: string,
-	id: string,
-	query: string
-): string {
-	return (
-		`/api/v1/details/${type}/${encodeURIComponent(source)}/${encodeURIComponent(id)}/season/?` +
-		query
-	);
+export function seasonApiPath(type: 'tv' | 'anime', source: string, id: string, query: string): string {
+	return `/api/v1/details/${type}/${encodeURIComponent(source)}/${encodeURIComponent(id)}/season/?` + query;
 }
 
 /**

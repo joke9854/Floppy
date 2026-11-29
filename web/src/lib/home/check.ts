@@ -26,11 +26,7 @@ export function watchTime(at: Date, trackTime: boolean): string {
  * retry with the same id answers `already_satisfied`, so it never records a
  * second play; a new click is a new id, so a rewatch stays its own play.
  */
-export async function markWatched(
-	target: CheckTarget,
-	click: Click,
-	trackTime = true
-): Promise<CheckOutcome> {
+export async function markWatched(target: CheckTarget, click: Click, trackTime = true): Promise<CheckOutcome> {
 	const path =
 		`/api/v1/media/tv/${encodeURIComponent(target.source)}/` +
 		`${encodeURIComponent(target.media_id)}/episodes/ensure/`;

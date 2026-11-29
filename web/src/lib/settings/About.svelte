@@ -50,17 +50,40 @@
 	]);
 
 	const providers = [
-		{ name: 'The Movie Database (TMDB)', media: 'Movies, TV Shows, Seasons, Episodes & Cast/Crew Credits', href: 'https://www.themoviedb.org/' },
+		{
+			name: 'The Movie Database (TMDB)',
+			media: 'Movies, TV Shows, Seasons, Episodes & Cast/Crew Credits',
+			href: 'https://www.themoviedb.org/'
+		},
 		{ name: 'IGDB', media: 'Video Games, Platforms, Developers & Publishers', href: 'https://www.igdb.com/' },
-		{ name: 'MusicBrainz', media: 'Music Releases, Artists, Discographies & Tracklists', href: 'https://musicbrainz.org/' },
-		{ name: 'Hardcover & Open Library', media: 'Books, Authors, Editions & Page Counts', href: 'https://hardcover.app/' },
-		{ name: 'JustWatch', media: 'Streaming, Rent & Buy Availability Across Regions', href: 'https://www.justwatch.com/' },
+		{
+			name: 'MusicBrainz',
+			media: 'Music Releases, Artists, Discographies & Tracklists',
+			href: 'https://musicbrainz.org/'
+		},
+		{
+			name: 'Hardcover & Open Library',
+			media: 'Books, Authors, Editions & Page Counts',
+			href: 'https://hardcover.app/'
+		},
+		{
+			name: 'JustWatch',
+			media: 'Streaming, Rent & Buy Availability Across Regions',
+			href: 'https://www.justwatch.com/'
+		},
 		{ name: 'OpenSubtitles', media: 'Multilingual Subtitles Synchronization', href: 'https://www.opensubtitles.com/' },
-		{ name: 'Pocket Casts', media: 'Podcast RSS Directories, Episode Feeds & Artwork', href: 'https://pocketcasts.com/' }
+		{
+			name: 'Pocket Casts',
+			media: 'Podcast RSS Directories, Episode Feeds & Artwork',
+			href: 'https://pocketcasts.com/'
+		}
 	];
 
 	// The browser's install prompt, when the shell kept one (window.floppyPwa).
-	type Pwa = { deferredPrompt?: { prompt(): Promise<void>; userChoice: Promise<{ outcome: string }> } | null; isStandalone?: () => boolean };
+	type Pwa = {
+		deferredPrompt?: { prompt(): Promise<void>; userChoice: Promise<{ outcome: string }> } | null;
+		isStandalone?: () => boolean;
+	};
 	let canInstall = $state(false);
 	let installStatus = $state('');
 	$effect(() => {
@@ -98,7 +121,9 @@
 <section class="ct-settings-section">
 	<h2>{st.install}</h2>
 	<p class="ct-settings-note">{st.installNote}</p>
-	{#if canInstall}<div><button type="button" class="ct-settings-button is-primary" onclick={install}>{st.install}</button></div>{/if}
+	{#if canInstall}<div>
+			<button type="button" class="ct-settings-button is-primary" onclick={install}>{st.install}</button>
+		</div>{/if}
 	{#if installStatus}<p class="ct-settings-status" role="status">{installStatus}</p>{/if}
 	<p class="ct-settings-note">{st.installSteps}</p>
 </section>
@@ -110,7 +135,8 @@
 			<li class="ct-settings-row">
 				<span>{resource.name}<small>{resource.purpose}</small></span>
 				<a class="ct-settings-link" href={resource.href} target="_blank" rel="noopener noreferrer">
-					{resource.action} <ExternalLink class="inline size-3" aria-hidden="true" /><span class="sr-only">{st.newTab}</span>
+					{resource.action}
+					<ExternalLink class="inline size-3" aria-hidden="true" /><span class="sr-only">{st.newTab}</span>
 				</a>
 			</li>
 		{/each}
@@ -123,7 +149,9 @@
 		{#each specs as spec (spec.name)}
 			<li class="ct-settings-row">
 				<span>{spec.name}<small>{spec.purpose} · {spec.format}</small></span>
-				<a class="ct-settings-link" href={spec.href} target="_blank" rel="noopener noreferrer">{st.open}<span class="sr-only">{st.newTab}</span></a>
+				<a class="ct-settings-link" href={spec.href} target="_blank" rel="noopener noreferrer">
+					{st.open}<span class="sr-only">{st.newTab}</span>
+				</a>
 				{#if spec.download}<a class="ct-settings-link" href={spec.href} download={spec.download}>{st.download}</a>{/if}
 			</li>
 		{/each}
@@ -136,9 +164,9 @@
 		{#each providers as provider (provider.name)}
 			<li class="ct-settings-row">
 				<span>{provider.name}<small>{provider.media}</small></span>
-				<a class="ct-settings-link" href={provider.href} target="_blank" rel="noopener noreferrer"
-					><ExternalLink class="size-4" aria-hidden="true" /><span class="sr-only">{provider.name} {st.newTab}</span></a
-				>
+				<a class="ct-settings-link" href={provider.href} target="_blank" rel="noopener noreferrer">
+					<ExternalLink class="size-4" aria-hidden="true" /><span class="sr-only">{provider.name} {st.newTab}</span>
+				</a>
 			</li>
 		{/each}
 	</ul>
@@ -149,16 +177,29 @@
 	<ul class="ct-settings-rows">
 		<li class="ct-settings-row">
 			<span>Floppy Application<small>GNU Affero General Public License v3.0 (AGPL-3.0)</small></span>
-			<a class="ct-settings-link" href="https://github.com/dannyvfilms/Floppy/blob/release/LICENSE" target="_blank" rel="noopener noreferrer"
-				>{st.viewLicense}<span class="sr-only">{st.newTab}</span></a
+			<a
+				class="ct-settings-link"
+				href="https://github.com/dannyvfilms/Floppy/blob/release/LICENSE"
+				target="_blank"
+				rel="noopener noreferrer"
 			>
+				{st.viewLicense}<span class="sr-only">{st.newTab}</span>
+			</a>
 		</li>
 		<li class="ct-settings-row">
 			<span>Upstream Heritage<small>Yamtrack (Original codebase fork; CSV exports supported)</small></span>
-			<a class="ct-settings-link" href="https://github.com/FuzzyGrim/Yamtrack" target="_blank" rel="noopener noreferrer"
-				>Upstream Repo<span class="sr-only">{st.newTab}</span></a
+			<a
+				class="ct-settings-link"
+				href="https://github.com/FuzzyGrim/Yamtrack"
+				target="_blank"
+				rel="noopener noreferrer"
 			>
+				Upstream Repo<span class="sr-only">{st.newTab}</span>
+			</a>
 		</li>
 	</ul>
-	<p class="ct-settings-status">{st.version} <b>{about.version}</b>{#if about.commit} ({about.commit}){/if}</p>
+	<p class="ct-settings-status">
+		{st.version} <b>{about.version}</b>{#if about.commit}
+			({about.commit}){/if}
+	</p>
 </section>

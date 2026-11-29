@@ -21,7 +21,13 @@
 	let notice = $state<{ section: string; text: string; failed: boolean } | null>(null);
 	let open = $state<Record<string, boolean>>({});
 	let copied = $state('');
-	let pending = $state<{ title: string; lines: string[]; action: string; section: string; run: () => Promise<{ saved: boolean; message?: string }> } | null>(null);
+	let pending = $state<{
+		title: string;
+		lines: string[];
+		action: string;
+		section: string;
+		run: () => Promise<{ saved: boolean; message?: string }>;
+	} | null>(null);
 	let dialog = $state<HTMLDialogElement>();
 	let loading = false;
 	let copyTimer: ReturnType<typeof setTimeout> | undefined;
@@ -59,7 +65,11 @@
 		notice = null;
 		try {
 			const answer = await send();
-			notice = { section, text: answer.saved ? answer.message || st.saved : (answer.message ?? st.failed), failed: !answer.saved };
+			notice = {
+				section,
+				text: answer.saved ? answer.message || st.saved : (answer.message ?? st.failed),
+				failed: !answer.saved
+			};
 			if (answer.saved) await refresh();
 		} catch {
 			notice = { section, text: st.failed, failed: true };
@@ -120,17 +130,24 @@
 </script>
 
 {#snippet status(section: string)}
-	{#if notice?.section === section}<p class={['ct-settings-status', notice.failed && 'is-error']} role="status">{notice.text}</p>{/if}
+	{#if notice?.section === section}<p class={['ct-settings-status', notice.failed && 'is-error']} role="status">
+			{notice.text}
+		</p>{/if}
 {/snippet}
 
 {#snippet logo(source: { name: string; logo: string })}
-	{#if source.logo}<img src={source.logo} alt="" class="ct-import-row-logo" />{:else}<FileUp class="size-5" aria-hidden="true" />{/if}
+	{#if source.logo}<img src={source.logo} alt="" class="ct-import-row-logo" />{:else}<FileUp
+			class="size-5"
+			aria-hidden="true"
+		/>{/if}
 {/snippet}
 
 <section class="ct-settings-section">
 	<div>
 		<h2>Active Periodic Imports</h2>
-		<p class="ct-settings-note">Automated imports that run on a schedule. These will continue to sync your media until disabled.</p>
+		<p class="ct-settings-note">
+			Automated imports that run on a schedule. These will continue to sync your media until disabled.
+		</p>
 	</div>
 	{#if activity.schedules.length}
 		<ul class="ct-settings-rows">
@@ -150,14 +167,19 @@
 						class="is-icon"
 						aria-label="Delete schedule"
 						disabled={busy}
-						onclick={() => act('schedules', () => postForm(activity.delete_schedule_url, { task_name: schedule.task_name }))}
-						><Trash2 class="size-4" aria-hidden="true" /></button
+						onclick={() =>
+							act('schedules', () => postForm(activity.delete_schedule_url, { task_name: schedule.task_name }))}
 					>
+						<Trash2 class="size-4" aria-hidden="true" />
+					</button>
 				</li>
 			{/each}
 		</ul>
 	{:else}
-		<p class="ct-settings-note"><strong>No periodic imports configured</strong><br />Enable a recurring import or Plex watchlist sync to see it here</p>
+		<p class="ct-settings-note">
+			<strong>No periodic imports configured</strong><br />Enable a recurring import or Plex watchlist sync to see it
+			here
+		</p>
 	{/if}
 	{@render status('schedules')}
 </section>
@@ -182,7 +204,10 @@
 						{#if result.summary}<small>{result.summary}</small>{/if}
 						{#if result.status === 'STARTED' && result.progress_current}
 							{#if result.progress_total}
-								<small>{result.progress_label || 'Importing'} {result.progress_current} / {result.progress_total}</small>
+								<small>
+									{result.progress_label || 'Importing'}
+									{result.progress_current} / {result.progress_total}
+								</small>
 								<span
 									class="ct-import-bar"
 									role="progressbar"
@@ -190,8 +215,9 @@
 									aria-valuemin="0"
 									aria-valuemax="100"
 									aria-valuenow={Math.round(result.progress_percent)}
-									><span style:width="{Math.max(0, Math.min(100, result.progress_percent))}%"></span></span
 								>
+									<span style:width="{Math.max(0, Math.min(100, result.progress_percent))}%"></span>
+								</span>
 							{:else}
 								<small>{result.progress_label || 'Gathering items…'} ({result.progress_current} found)</small>
 							{/if}
@@ -199,16 +225,24 @@
 						{#if result.errors && (result.status === 'SUCCESS' || result.status === 'FAILURE')}
 							<span class="ct-import-line">
 								<button type="button" class="ct-settings-link" aria-expanded={!!open[key]} onclick={() => toggle(key)}>
-									{#if result.status === 'SUCCESS'}{open[key] ? 'Hide failed items' : 'Show failed items'}{:else}{open[key] ? 'Hide traceback' : 'Show traceback'}{/if}
+									{#if result.status === 'SUCCESS'}{open[key] ? 'Hide failed items' : 'Show failed items'}{:else}{open[
+											key
+										]
+											? 'Hide traceback'
+											: 'Show traceback'}{/if}
 								</button>
 								{#if result.status === 'FAILURE' && open[key]}
-									<button type="button" class="ct-settings-button" onclick={() => copy(key, result.errors)}>{copied === key ? 'Copied!' : 'Copy'}</button>
+									<button type="button" class="ct-settings-button" onclick={() => copy(key, result.errors)}>
+										{copied === key ? 'Copied!' : 'Copy'}
+									</button>
 								{/if}
 							</span>
 							{#if open[key]}
 								{#if result.status === 'SUCCESS'}
 									<ul class="ct-import-errors">
-										{#each result.errors.split('\n').filter((line) => line.trim()) as line, index (index)}<li>{line}</li>{/each}
+										{#each result.errors.split('\n').filter((line) => line.trim()) as line, index (index)}<li>
+												{line}
+											</li>{/each}
 									</ul>
 								{:else}
 									<pre class="ct-import-trace">{result.errors}</pre>
@@ -220,7 +254,9 @@
 			{/each}
 		</ul>
 	{:else}
-		<p class="ct-settings-note"><strong>No imports in the last 7 days</strong><br />Import your media from any source to see the history here</p>
+		<p class="ct-settings-note">
+			<strong>No imports in the last 7 days</strong><br />Import your media from any source to see the history here
+		</p>
 	{/if}
 </section>
 
@@ -232,22 +268,33 @@
 				<li class="ct-settings-row ct-import-activity-row">
 					{@render logo(run.source)}
 					<span>
-						<span class="ct-import-line"><span class="ct-settings-badge">{runBadge(run.status)}</span>{run.source.name}</span>
+						<span class="ct-import-line">
+							<span class="ct-settings-badge">{runBadge(run.status)}</span>{run.source.name}
+						</span>
 						<small>{when(run.started_at)}</small>
-						<small
-							>Created: {run.created} · Updated: {run.updated} · Skipped: {run.skipped} · Failed: {run.failed}{run.remaining !== null
+						<small>
+							Created: {run.created} · Updated: {run.updated} · Skipped: {run.skipped} · Failed: {run.failed}{run.remaining !==
+							null
 								? ` · Remaining: ${run.remaining}`
-								: ''}</small
-						>
+								: ''}
+						</small>
 					</span>
 					{#if run.status === 'running'}
 						<button
 							type="button"
 							class="ct-settings-button"
 							disabled={busy}
-							onclick={() => ask({ title: 'Cancel this import?', lines: [], action: 'Cancel import', section: 'runs', run: () => postForm(run.cancel_url) })}
-							>Cancel import</button
+							onclick={() =>
+								ask({
+									title: 'Cancel this import?',
+									lines: [],
+									action: 'Cancel import',
+									section: 'runs',
+									run: () => postForm(run.cancel_url)
+								})}
 						>
+							Cancel import
+						</button>
 					{:else}
 						<button
 							type="button"
@@ -260,8 +307,10 @@
 									action: 'Undo this import',
 									section: 'runs',
 									run: () => postForm(run.rollback_url)
-								})}>Undo this import</button
+								})}
 						>
+							Undo this import
+						</button>
 					{/if}
 				</li>
 			{/each}
@@ -274,7 +323,10 @@
 	<section class="ct-settings-section">
 		<div>
 			<h2>Imported Media by Source</h2>
-			<p class="ct-settings-note">Permanently delete everything of a media type imported from one source, e.g. before re-importing from a different source.</p>
+			<p class="ct-settings-note">
+				Permanently delete everything of a media type imported from one source, e.g. before re-importing from a
+				different source.
+			</p>
 		</div>
 		<ul class="ct-settings-rows">
 			{#each activity.source_media as entry (`${entry.source.key}:${entry.media_type}`)}
@@ -297,8 +349,10 @@
 								action: 'Delete all',
 								section: 'media',
 								run: () => postForm(entry.delete_url)
-							})}>Delete all</button
+							})}
 					>
+						Delete all
+					</button>
 				</li>
 			{/each}
 		</ul>
@@ -306,7 +360,12 @@
 	</section>
 {/if}
 
-<dialog class="ct-settings-dialog" bind:this={dialog} aria-labelledby="ct-import-confirm-title" onclose={() => (pending = null)}>
+<dialog
+	class="ct-settings-dialog"
+	bind:this={dialog}
+	aria-labelledby="ct-import-confirm-title"
+	onclose={() => (pending = null)}
+>
 	{#if pending}
 		<form onsubmit={confirmed}>
 			<h2 id="ct-import-confirm-title">{pending.title}</h2>

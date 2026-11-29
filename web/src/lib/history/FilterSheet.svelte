@@ -65,7 +65,9 @@
 		<Dialog.Content class="ct-history-sheet outline-none" aria-describedby={undefined}>
 			<header class="ct-history-sheet__head">
 				<Dialog.Title class="ct-history-sheet__title">{ht.filterHistory}</Dialog.Title>
-				<Dialog.Close class="ct-history-action" aria-label={t.close}><X class="size-5" aria-hidden="true" /></Dialog.Close>
+				<Dialog.Close class="ct-history-action" aria-label={t.close}>
+					<X class="size-5" aria-hidden="true" />
+				</Dialog.Close>
 			</header>
 			<div class="ct-history-sheet__grid">
 				<label class="ct-history-field">
@@ -86,7 +88,9 @@
 								type="checkbox"
 								checked={picked.includes(type.value)}
 								onchange={(e) =>
-									(picked = e.currentTarget.checked ? [...picked, type.value] : picked.filter((value) => value !== type.value))}
+									(picked = e.currentTarget.checked
+										? [...picked, type.value]
+										: picked.filter((value) => value !== type.value))}
 							/>
 							{type.label}
 						</label>
@@ -133,8 +137,10 @@
 							history_mode: null,
 							genre: null,
 							implied_genre: null
-						})}>{ht.clearFilters}</button
+						})}
 				>
+					{ht.clearFilters}
+				</button>
 				<button type="button" class="ct-history-btn is-primary" onclick={apply}>{ht.apply}</button>
 			</footer>
 		</Dialog.Content>

@@ -173,8 +173,10 @@
 									role="tab"
 									class={['ct-row-title', type !== key && 'is-off']}
 									aria-selected={type === key}
-									onclick={() => (type = key)}>{label}</button
+									onclick={() => (type = key)}
 								>
+									{label}
+								</button>
 							{/each}
 						{/if}
 						<button type="button" class="ct-row-link ct-filmography__sort" onclick={() => (oldest = !oldest)}>
@@ -198,12 +200,11 @@
 									<span class="ct-credit__year">{credit.year || '—'}</span>
 									<span class="ct-credit__text">
 										<span class="ct-credit__title">{credit.title}</span>
-										<span class="ct-credit__role"
-											>{credit.role ? `${credit.role} · ` : ''}{credit.type_label}{credit.departments
-												.length
+										<span class="ct-credit__role">
+											{credit.role ? `${credit.role} · ` : ''}{credit.type_label}{credit.departments.length
 												? ` · ${credit.departments.join(', ')}`
-												: ''}</span
-										>
+												: ''}
+										</span>
 									</span>
 									<span
 										class={['ct-credit__check', credit.watched && 'is-watched']}

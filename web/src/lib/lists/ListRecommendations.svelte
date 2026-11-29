@@ -11,7 +11,11 @@
 	 * list page: each with who sent it and their note, Approve and add, Deny.
 	 * `ondone` reloads the list after a change.
 	 */
-	let { open = $bindable(false), url, ondone }: { open?: boolean; url: string; ondone: (message: string) => void } = $props();
+	let {
+		open = $bindable(false),
+		url,
+		ondone
+	}: { open?: boolean; url: string; ondone: (message: string) => void } = $props();
 
 	type Recommendation = {
 		id: number;
@@ -77,8 +81,22 @@
 						<span class="ct-list-dialog__meta">{row.media_type} · {ld.recommendedBy} {row.recommender}</span>
 						{#if row.note}<p class="ct-list-dialog__quote">{row.note}</p>{/if}
 						<div class="ct-list-form__actions is-start">
-							<button type="button" class="ct-lists-button is-primary" disabled={busy !== null} onclick={() => act(row, row.approve_url)}>{ld.approve}</button>
-							<button type="button" class="ct-lists-button" disabled={busy !== null} onclick={() => act(row, row.deny_url)}>{ld.deny}</button>
+							<button
+								type="button"
+								class="ct-lists-button is-primary"
+								disabled={busy !== null}
+								onclick={() => act(row, row.approve_url)}
+							>
+								{ld.approve}
+							</button>
+							<button
+								type="button"
+								class="ct-lists-button"
+								disabled={busy !== null}
+								onclick={() => act(row, row.deny_url)}
+							>
+								{ld.deny}
+							</button>
 						</div>
 					</div>
 				</li>

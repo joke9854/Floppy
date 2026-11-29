@@ -71,8 +71,10 @@
 										class="ct-graph__cell"
 										title={ls.graphCell(cell.score, cell.votes)}
 										style:background-color={cell.color}
-										style:color={ink(cell.score)}>{cell.score}</td
+										style:color={ink(cell.score)}
 									>
+										{cell.score}
+									</td>
 								{:else}
 									<td class="ct-graph__cell is-empty">—</td>
 								{/if}

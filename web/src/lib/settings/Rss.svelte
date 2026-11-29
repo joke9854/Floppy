@@ -11,19 +11,28 @@
 	const rss = $derived(screen.rss!);
 
 	const local = {
-		intro: "Turn a Discover row backed by external metadata (Trakt and other providers) into a feed you can subscribe to, or paste into Radarr's or Sonarr's RSS List import.",
+		intro:
+			"Turn a Discover row backed by external metadata (Trakt and other providers) into a feed you can subscribe to, or paste into Radarr's or Sonarr's RSS List import.",
 		mediaType: 'Media Type',
 		row: 'Row',
 		skipPlanning: 'Skip Planning',
 		skipCollected: 'Skip Collected',
 		feedUrl: 'Feed URL',
 		empty: 'No items matched this row right now.',
-		footA: "Compatible with Radarr's and Sonarr's RSS List import (movies use the Trending Right Now, All-Time Greats and Coming Soon rows for the Movie/TV/Anime media types). This feed uses your account's API token — regenerating it from ",
+		footA:
+			"Compatible with Radarr's and Sonarr's RSS List import (movies use the Trending Right Now, All-Time Greats and Coming Soon rows for the Movie/TV/Anime media types). This feed uses your account's API token — regenerating it from ",
 		footLink: 'Integrations',
 		footB: ' invalidates old feed links.'
 	};
 
-	type PreviewItem = { title: string; media_type: string; source: string; media_id: string; image: string; release_date: string | null };
+	type PreviewItem = {
+		title: string;
+		media_type: string;
+		source: string;
+		media_id: string;
+		image: string;
+		release_date: string | null;
+	};
 
 	// svelte-ignore state_referenced_locally
 	let mediaType = $state(screen.rss!.media_types[0]?.value ?? '');
@@ -39,10 +48,12 @@
 	const rows = $derived(rss.media_types.find((type) => type.value === mediaType)?.rows ?? []);
 	const feedUrl = $derived(
 		mediaType && rowKey
-			? `${rss.feed_url_template.replace('MEDIA_TYPE_PLACEHOLDER', mediaType).replace('ROW_KEY_PLACEHOLDER', rowKey)}?${new URLSearchParams({
-					skip_planning: skipPlanning ? '1' : '0',
-					skip_collected: skipCollected ? '1' : '0'
-				})}`
+			? `${rss.feed_url_template.replace('MEDIA_TYPE_PLACEHOLDER', mediaType).replace('ROW_KEY_PLACEHOLDER', rowKey)}?${new URLSearchParams(
+					{
+						skip_planning: skipPlanning ? '1' : '0',
+						skip_collected: skipCollected ? '1' : '0'
+					}
+				)}`
 			: ''
 	);
 
@@ -54,7 +65,10 @@
 		const mine = ++request;
 		loading = true;
 		try {
-			const response = await fetch(`${rss.preview_url}?${query}`, { headers: { accept: 'application/json' }, credentials: 'same-origin' });
+			const response = await fetch(`${rss.preview_url}?${query}`, {
+				headers: { accept: 'application/json' },
+				credentials: 'same-origin'
+			});
 			if (mine !== request) return;
 			const body = response.ok ? ((await response.json().catch(() => null)) as { items?: PreviewItem[] } | null) : null;
 			if (mine !== request) return;
@@ -94,8 +108,12 @@
 			{#each rows as row (row.key)}<option value={row.key}>{row.title}</option>{/each}
 		</select>
 	</label>
-	<label class="ct-settings-check"><input type="checkbox" bind:checked={skipPlanning} /><span>{local.skipPlanning}</span></label>
-	<label class="ct-settings-check"><input type="checkbox" bind:checked={skipCollected} /><span>{local.skipCollected}</span></label>
+	<label class="ct-settings-check">
+		<input type="checkbox" bind:checked={skipPlanning} /><span>{local.skipPlanning}</span>
+	</label>
+	<label class="ct-settings-check">
+		<input type="checkbox" bind:checked={skipCollected} /><span>{local.skipCollected}</span>
+	</label>
 	<CopyField value={feedUrl} label={local.feedUrl} />
 	<div aria-busy={loading}>
 		{#if items === null}
@@ -104,7 +122,12 @@
 			<ul class="flex gap-3 overflow-x-auto pb-2">
 				{#each items as item (`${item.source}:${item.media_type}:${item.media_id}`)}
 					<li class="w-24 shrink-0">
-						{#if item.image}<img src={item.image} alt="" loading="lazy" class="aspect-[2/3] w-24 rounded-md object-cover" />{/if}
+						{#if item.image}<img
+								src={item.image}
+								alt=""
+								loading="lazy"
+								class="aspect-[2/3] w-24 rounded-md object-cover"
+							/>{/if}
 						<p class="mt-1 line-clamp-2 text-xs">{item.title}</p>
 						{#if item.release_date}<p class="ct-settings-note text-[11px]">{item.release_date}</p>{/if}
 					</li>
@@ -114,5 +137,9 @@
 			<p class="ct-settings-note">{local.empty}</p>
 		{/if}
 	</div>
-	<p class="ct-settings-note">{local.footA}<a class="ct-settings-link" href={rss.integrations_url || `${BASE}/settings/integrations`}>{local.footLink}</a>{local.footB}</p>
+	<p class="ct-settings-note">
+		{local.footA}<a class="ct-settings-link" href={rss.integrations_url || `${BASE}/settings/integrations`}>
+			{local.footLink}
+		</a>{local.footB}
+	</p>
 </section>

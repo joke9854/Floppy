@@ -65,7 +65,9 @@
 		const on = filter.selectedMediaTypes.includes(value);
 		setFilter({
 			...filter,
-			selectedMediaTypes: on ? filter.selectedMediaTypes.filter((type) => type !== value) : [...filter.selectedMediaTypes, value]
+			selectedMediaTypes: on
+				? filter.selectedMediaTypes.filter((type) => type !== value)
+				: [...filter.selectedMediaTypes, value]
 		});
 	}
 
@@ -146,7 +148,12 @@
 {/snippet}
 
 {#snippet today()}
-	<a class="ct-cal-today" href={monthHref(screen.today.year, screen.today.month)} title={ct.goToToday} aria-label={ct.goToToday}>
+	<a
+		class="ct-cal-today"
+		href={monthHref(screen.today.year, screen.today.month)}
+		title={ct.goToToday}
+		aria-label={ct.goToToday}
+	>
 		<span class="ct-cal-today__day">{screen.today.day}</span>
 		<span class="ct-cal-today__month">{shortMonth}</span>
 	</a>
@@ -186,10 +193,14 @@
 										...filter,
 										selectedStatusesByType: {
 											...filter.selectedStatusesByType,
-											[submenu.value]: partialStatus(submenu, filter) ? submenu.statuses.map((status) => status.value) : []
+											[submenu.value]: partialStatus(submenu, filter)
+												? submenu.statuses.map((status) => status.value)
+												: []
 										}
-									})}>{partialStatus(submenu, filter) ? ct.showAll : ct.hideAll}</button
+									})}
 							>
+								{partialStatus(submenu, filter) ? ct.showAll : ct.hideAll}
+							</button>
 						</div>
 						{#each submenu.statuses as status (status.value)}
 							<label class={['ct-cal-check', !submenu.month_statuses.includes(status.value) && 'is-dim']}>
@@ -212,17 +223,27 @@
 											? { ...filter, selectedMediaTypes: [] }
 											: { ...filter, selectedMediaTypes: allOn(screen.filter_types).selectedMediaTypes }
 									)}
-								>{filter.selectedMediaTypes.length === screen.filter_types.length ? ct.hideAll : ct.showAll}</button
 							>
+								{filter.selectedMediaTypes.length === screen.filter_types.length ? ct.hideAll : ct.showAll}
+							</button>
 						</div>
 						{#each screen.filter_types as type (type.value)}
 							<div class={['ct-cal-check', !type.in_month && 'is-dim']}>
 								<label>
-									<input type="checkbox" checked={filter.selectedMediaTypes.includes(type.value)} onchange={() => toggleType(type.value)} />
+									<input
+										type="checkbox"
+										checked={filter.selectedMediaTypes.includes(type.value)}
+										onchange={() => toggleType(type.value)}
+									/>
 									{type.label}{partialStatus(type, filter) ? ' ·' : ''}
 								</label>
 								{#if type.statuses.length}
-									<button type="button" class="ct-cal-icon is-small" aria-label={ct.statusOf(type.label)} onclick={() => (statusMenu = type.value)}>
+									<button
+										type="button"
+										class="ct-cal-icon is-small"
+										aria-label={ct.statusOf(type.label)}
+										onclick={() => (statusMenu = type.value)}
+									>
 										<ChevronRight class="size-4" aria-hidden="true" />
 									</button>
 								{/if}
@@ -241,10 +262,20 @@
 				</div>
 			</details>
 			<nav class="ct-cal-views" aria-label={ct.title}>
-				<a href={monthHref(screen.year, screen.month, 'grid')} aria-current={screen.view === 'grid' ? 'page' : undefined} aria-label={ct.gridView} title={ct.gridView}>
+				<a
+					href={monthHref(screen.year, screen.month, 'grid')}
+					aria-current={screen.view === 'grid' ? 'page' : undefined}
+					aria-label={ct.gridView}
+					title={ct.gridView}
+				>
 					<Grid class="size-5" aria-hidden="true" />
 				</a>
-				<a href={monthHref(screen.year, screen.month, 'list')} aria-current={screen.view === 'list' ? 'page' : undefined} aria-label={ct.listView} title={ct.listView}>
+				<a
+					href={monthHref(screen.year, screen.month, 'list')}
+					aria-current={screen.view === 'list' ? 'page' : undefined}
+					aria-label={ct.listView}
+					title={ct.listView}
+				>
 					<ListIcon class="size-5" aria-hidden="true" />
 				</a>
 			</nav>
@@ -304,7 +335,9 @@
 						<span class="ct-agenda-date">{ct.releases(picks.length)}</span>
 					</h3>
 					<div class="ct-agenda-rows">
-						{#each picks as release (release.id)}{@render row(release)}{:else}<p class="ct-agenda-empty">{ct.noReleasesDay}</p>{/each}
+						{#each picks as release (release.id)}{@render row(release)}{:else}<p class="ct-agenda-empty">
+								{ct.noReleasesDay}
+							</p>{/each}
 					</div>
 				</section>
 			{/if}
@@ -313,12 +346,20 @@
 		<div class="ct-cal-grid" role="grid" aria-label="{screen.month_name} {screen.year}">
 			{#each screen.weekdays as name (name)}<div class="ct-cal-grid__head" role="columnheader">{name}</div>{/each}
 			{#each screen.weeks.flat() as day, i (i)}
-				<div class={['ct-cal-cell', !day && 'is-pad', day && isPast(day) && 'is-past', day && isToday(day) && 'is-today']} role="gridcell">
+				<div
+					class={['ct-cal-cell', !day && 'is-pad', day && isPast(day) && 'is-past', day && isToday(day) && 'is-today']}
+					role="gridcell"
+				>
 					{#if day}
 						<span class="ct-cal-cell__day">{day}</span>
 						{#each byDay.get(day) ?? [] as release (release.id)}
 							{@const href = detailHref(release.href)}
-							<a class="ct-cal-cell__release" {href} data-sveltekit-reload={reloadFor(href) || undefined} title="{release.label} {release.time}">
+							<a
+								class="ct-cal-cell__release"
+								{href}
+								data-sveltekit-reload={reloadFor(href) || undefined}
+								title="{release.label} {release.time}"
+							>
 								<span class="ct-cal-cell__dot" aria-hidden="true"></span>
 								<span class="ct-cal-cell__text">{release.label} {release.time}</span>
 							</a>
@@ -359,7 +400,9 @@
 						role="switch"
 						checked={exportTypes.includes(type.value)}
 						onchange={(e) =>
-							(exportTypes = e.currentTarget.checked ? [...exportTypes, type.value] : exportTypes.filter((value) => value !== type.value))}
+							(exportTypes = e.currentTarget.checked
+								? [...exportTypes, type.value]
+								: exportTypes.filter((value) => value !== type.value))}
 					/>
 				</label>
 			{/each}

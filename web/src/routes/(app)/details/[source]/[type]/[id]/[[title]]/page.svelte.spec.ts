@@ -109,9 +109,7 @@ const sections = {
 			url: '/person/tmdb/1/sean-bean'
 		}
 	],
-	crew: [
-		{ name: 'David Benioff', role: 'Creator', image: null, character_image: null, url: null }
-	],
+	crew: [{ name: 'David Benioff', role: 'Creator', image: null, character_image: null, url: null }],
 	fanart_poster: null,
 	logo: null,
 	cast_view_all_url: null,
@@ -150,9 +148,7 @@ describe('/next detail page', () => {
 
 		await expect.element(page.getByRole('heading', { name: 'Test Show', level: 1 })).toBeVisible();
 		await expect.element(page.getByText('2 Seasons')).toBeVisible();
-		await expect
-			.element(page.getByRole('button', { name: 'Mark S1 E2 as watched' }))
-			.toBeVisible();
+		await expect.element(page.getByRole('button', { name: 'Mark S1 E2 as watched' })).toBeVisible();
 		// Track opens the web track dialog (P4-D1), no longer the Django page.
 		await expect.element(page.getByRole('button', { name: 'Track' })).toBeVisible();
 	});
@@ -170,12 +166,15 @@ describe('/next detail page', () => {
 	});
 
 	it('posts the Django form to mark an untracked movie', async () => {
-		renderDetail({ media_type: 'movie', action: { kind: 'mark', episode: null } }, {
-			...sections,
-			sections: ['details'],
-			seasons: [],
-			season: null
-		});
+		renderDetail(
+			{ media_type: 'movie', action: { kind: 'mark', episode: null } },
+			{
+				...sections,
+				sections: ['details'],
+				seasons: [],
+				season: null
+			}
+		);
 
 		const button = page.getByRole('button', { name: 'Mark as watched' });
 		await expect.element(button).toBeVisible();
@@ -226,7 +225,7 @@ describe('/next detail page', () => {
 		await expect.element(page.getByRole('link', { name: 'Fantasy', exact: true })).toBeVisible();
 	});
 
-	it('lists a comic volume\'s issues with a Read mark and a way to load more', async () => {
+	it("lists a comic volume's issues with a Read mark and a way to load more", async () => {
 		const issue = (number: number, read: boolean) => ({
 			number: String(number),
 			title: `Issue title ${number}`,
@@ -272,8 +271,7 @@ describe('/next detail page', () => {
 			return shell({ media_type: 'anime', action: null });
 		};
 		const fetch = vi.fn(
-			async (url: string, _init?: RequestInit) =>
-				new Response(JSON.stringify(answer(String(url))), { status: 200 })
+			async (url: string, _init?: RequestInit) => new Response(JSON.stringify(answer(String(url))), { status: 200 })
 		);
 		vi.stubGlobal('fetch', fetch);
 		const animeEpisode = (number: number) => ({

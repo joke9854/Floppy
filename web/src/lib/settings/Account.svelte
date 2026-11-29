@@ -74,7 +74,9 @@
 		</label>
 		<div class="ct-settings-actions">
 			{#if usernameStatus}<span class="ct-settings-status" role="status">{usernameStatus}</span>{/if}
-			<button type="submit" class="ct-settings-button is-primary" disabled={busy !== '' || account.is_demo}>{st.saveChanges}</button>
+			<button type="submit" class="ct-settings-button is-primary" disabled={busy !== '' || account.is_demo}>
+				{st.saveChanges}
+			</button>
 		</div>
 	</form>
 </section>
@@ -85,8 +87,16 @@
 		{#each fields as field (field.name)}
 			<label class="ct-settings-field">
 				{field.label}
-				<input type="password" name={field.name} autocomplete={field.autocomplete} required bind:value={passwords[field.name]} />
-				{#each passwordErrors[field.name] ?? [] as message (message)}<small class="ct-settings-error">{message}</small>{/each}
+				<input
+					type="password"
+					name={field.name}
+					autocomplete={field.autocomplete}
+					required
+					bind:value={passwords[field.name]}
+				/>
+				{#each passwordErrors[field.name] ?? [] as message (message)}<small class="ct-settings-error">
+						{message}
+					</small>{/each}
 			</label>
 		{/each}
 		{#each passwordErrors.__all__ ?? [] as message (message)}<small class="ct-settings-error">{message}</small>{/each}
@@ -113,6 +123,10 @@
 	<section class="ct-settings-section">
 		<h2>{st.thirdParty}</h2>
 		<p class="ct-settings-note">{st.thirdPartyNote}</p>
-		<div><a class="ct-settings-button" href={account.social_connections_url} data-sveltekit-reload>{st.manageConnections}</a></div>
+		<div>
+			<a class="ct-settings-button" href={account.social_connections_url} data-sveltekit-reload>
+				{st.manageConnections}
+			</a>
+		</div>
 	</section>
 {/if}

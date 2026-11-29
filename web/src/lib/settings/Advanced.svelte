@@ -54,9 +54,12 @@
 		sure: 'Are you sure?',
 		sureBody: (label: string) =>
 			`You are about to permanently delete every tracked ${label} entry in your account. This removes its progress, ratings, notes, and history.`,
-		music: 'For music this covers your whole library page: the followed artists and albums as well as the individual tracks and their play counts.',
-		alsoMetadata: 'Also delete cached metadata (posters, cast/crew, and for music, artists & albums) with no remaining tracked entries.',
-		metadataNote: 'Metadata deletion also removes any custom list entries, collections, or calendar events still pointing at that now-untracked media.',
+		music:
+			'For music this covers your whole library page: the followed artists and albums as well as the individual tracks and their play counts.',
+		alsoMetadata:
+			'Also delete cached metadata (posters, cast/crew, and for music, artists & albums) with no remaining tracked entries.',
+		metadataNote:
+			'Metadata deletion also removes any custom list entries, collections, or calendar events still pointing at that now-untracked media.',
 		cannotUndo: 'This action cannot be undone.',
 		typeDelete: 'Type DELETE to confirm.',
 		deleteForever: 'Permanently Delete',
@@ -135,7 +138,11 @@
 		notice = null;
 		try {
 			const answer = await readAnswer(await djangoForm(url, fields, { json: true }));
-			notice = { key, text: answer.saved ? answer.message || st.saved : (answer.message ?? st.failed), failed: !answer.saved };
+			notice = {
+				key,
+				text: answer.saved ? answer.message || st.saved : (answer.message ?? st.failed),
+				failed: !answer.saved
+			};
 			if (answer.saved) {
 				after?.();
 				await invalidate('floppy:settings');
@@ -169,14 +176,21 @@
 		event.preventDefault();
 		if (deleteTyped !== 'DELETE') return;
 		deleteDialog?.close();
-		await post('delete', advanced.urls.delete_media_type, { media_type: deleteType, delete_metadata: deleteMetadata ? 'true' : 'false' }, () => {
-			deleteType = '';
-		});
+		await post(
+			'delete',
+			advanced.urls.delete_media_type,
+			{ media_type: deleteType, delete_metadata: deleteMetadata ? 'true' : 'false' },
+			() => {
+				deleteType = '';
+			}
+		);
 	}
 </script>
 
 {#snippet status(key: string)}
-	{#if notice?.key === key}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">{notice.text}</span>{/if}
+	{#if notice?.key === key}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">
+			{notice.text}
+		</span>{/if}
 {/snippet}
 
 <section class="ct-settings-section">
@@ -184,10 +198,13 @@
 	<p class="ct-settings-note">{local.logsNote}</p>
 	{#if !advanced.is_superuser}<p class="ct-settings-note">{local.logsAdminOnly}</p>{/if}
 	<div class="ct-settings-actions" style="justify-content: flex-start">
-		{#if advanced.is_superuser}<a class="ct-settings-button is-primary" href={advanced.urls.logs} download>{local.downloadLogs}</a>{/if}
-		<a class="ct-settings-button" href={advanced.bug_report_url} target="_blank" rel="noopener noreferrer"
-			>{local.bugReport} <ExternalLink class="size-4" aria-hidden="true" /><span class="sr-only">{st.newTab}</span></a
-		>
+		{#if advanced.is_superuser}<a class="ct-settings-button is-primary" href={advanced.urls.logs} download>
+				{local.downloadLogs}
+			</a>{/if}
+		<a class="ct-settings-button" href={advanced.bug_report_url} target="_blank" rel="noopener noreferrer">
+			{local.bugReport}
+			<ExternalLink class="size-4" aria-hidden="true" /><span class="sr-only">{st.newTab}</span>
+		</a>
 	</div>
 </section>
 
@@ -197,18 +214,22 @@
 	<div class="ct-settings-actions" style="justify-content: flex-start">
 		<span class="ct-settings-badge">{local.cachedImages}: {advanced.image_cache.count}</span>
 		<span class="ct-settings-badge">{local.diskUsage}: {advanced.image_cache.size}</span>
-		<span class={['ct-settings-badge', advanced.image_cache.enabled && 'is-on']}
-			>{local.status}: {advanced.image_cache.enabled ? local.enabled : local.disabled}</span
-		>
+		<span class={['ct-settings-badge', advanced.image_cache.enabled && 'is-on']}>
+			{local.status}: {advanced.image_cache.enabled ? local.enabled : local.disabled}
+		</span>
 	</div>
 	<p class="ct-settings-note">{local.imagesHosts}</p>
 	{#if advanced.is_superuser}
 		<div class="ct-settings-pref">
-			<label class="ct-settings-check"><input type="checkbox" bind:checked={imagesOn} /><span>{local.enableImages}</span></label>
-			<label class="ct-settings-weeks"
-				>{local.keepFor}
+			<label class="ct-settings-check">
+				<input type="checkbox" bind:checked={imagesOn} /><span>{local.enableImages}</span>
+			</label>
+			<label class="ct-settings-weeks">
+				{local.keepFor}
 				<select class="ct-settings-select" bind:value={imageDays}>
-					{#each advanced.image_cache.day_choices as days (days)}<option value={String(days)}>{local.days(days)}</option>{/each}
+					{#each advanced.image_cache.day_choices as days (days)}<option value={String(days)}>
+							{local.days(days)}
+						</option>{/each}
 				</select>
 			</label>
 		</div>
@@ -219,16 +240,28 @@
 				class="ct-settings-button"
 				disabled={busy !== ''}
 				onclick={() =>
-					ask({ key: 'images', title: `${local.clearImages}?`, lines: [local.clearImagesBody], action: local.clearImages, url: advanced.urls.clear_image_cache })}
-				>{local.clearImages}</button
+					ask({
+						key: 'images',
+						title: `${local.clearImages}?`,
+						lines: [local.clearImagesBody],
+						action: local.clearImages,
+						url: advanced.urls.clear_image_cache
+					})}
 			>
+				{local.clearImages}
+			</button>
 			<button
 				type="button"
 				class="ct-settings-button is-primary"
 				disabled={busy !== ''}
-				onclick={() => post('images', advanced.urls.image_cache, { image_caching_enabled: imagesOn ? '1' : '0', image_cache_days: imageDays })}
-				>{local.save}</button
+				onclick={() =>
+					post('images', advanced.urls.image_cache, {
+						image_caching_enabled: imagesOn ? '1' : '0',
+						image_cache_days: imageDays
+					})}
 			>
+				{local.save}
+			</button>
 		</div>
 	{:else}
 		<p class="ct-settings-note">{local.imagesAdminOnly}</p>
@@ -248,9 +281,11 @@
 					type="button"
 					class="ct-settings-button"
 					disabled={busy !== ''}
-					onclick={() => ask({ key: 'caches', ...cacheText[cache.key], action: `${local.clear} ${cache.label}`, url: cache.url })}
-					>{local.clear}</button
+					onclick={() =>
+						ask({ key: 'caches', ...cacheText[cache.key], action: `${local.clear} ${cache.label}`, url: cache.url })}
 				>
+					{local.clear}
+				</button>
 			</li>
 		{/each}
 	</ul>
@@ -260,9 +295,11 @@
 			type="button"
 			class="ct-settings-button is-danger"
 			disabled={busy !== ''}
-			onclick={() => ask({ key: 'caches', ...clearAllText, action: local.clearAll, url: advanced.urls.clear_all, danger: true })}
-			>{local.clearAll}</button
+			onclick={() =>
+				ask({ key: 'caches', ...clearAllText, action: local.clearAll, url: advanced.urls.clear_all, danger: true })}
 		>
+			{local.clearAll}
+		</button>
 	</div>
 </section>
 
@@ -280,48 +317,73 @@
 	</label>
 	<div class="ct-settings-actions">
 		{@render status('delete')}
-		<button type="button" class="ct-settings-button is-danger" disabled={busy !== '' || !deleteType || advanced.is_demo} onclick={askDelete}
-			>{local.deleteType}</button
+		<button
+			type="button"
+			class="ct-settings-button is-danger"
+			disabled={busy !== '' || !deleteType || advanced.is_demo}
+			onclick={askDelete}
 		>
+			{local.deleteType}
+		</button>
 	</div>
 </section>
 
 <section class="ct-settings-section">
 	<div class="ct-settings-actions is-split">
 		<h2>{local.proxy}</h2>
-		<span class={['ct-settings-badge', advanced.tmdb_proxy_configured && 'is-on']}
-			>{advanced.tmdb_proxy_configured ? local.configured : local.notConfigured}</span
-		>
+		<span class={['ct-settings-badge', advanced.tmdb_proxy_configured && 'is-on']}>
+			{advanced.tmdb_proxy_configured ? local.configured : local.notConfigured}
+		</span>
 	</div>
 	<p class="ct-settings-note">{local.proxyNote}</p>
 	<label class="ct-settings-field">
 		{local.proxyUrl}
-		<input type="text" autocomplete="off" spellcheck="false" placeholder="socks5://user:pass@host:port" bind:value={proxy} />
+		<input
+			type="text"
+			autocomplete="off"
+			spellcheck="false"
+			placeholder="socks5://user:pass@host:port"
+			bind:value={proxy}
+		/>
 	</label>
 	<div class="ct-settings-actions">
 		{@render status('proxy')}
 		{#if advanced.tmdb_proxy_configured}
-			<button type="button" class="ct-settings-button" disabled={busy !== ''} onclick={() => post('proxy', advanced.urls.tmdb_proxy, { tmdb_proxy_url: '' })}
-				>{local.removeProxy}</button
+			<button
+				type="button"
+				class="ct-settings-button"
+				disabled={busy !== ''}
+				onclick={() => post('proxy', advanced.urls.tmdb_proxy, { tmdb_proxy_url: '' })}
 			>
+				{local.removeProxy}
+			</button>
 		{/if}
 		<button
 			type="button"
 			class="ct-settings-button is-primary"
 			disabled={busy !== '' || !proxy.trim()}
-			onclick={() => post('proxy', advanced.urls.tmdb_proxy, { tmdb_proxy_url: proxy.trim() }, () => (proxy = ''))}>{local.save}</button
+			onclick={() => post('proxy', advanced.urls.tmdb_proxy, { tmdb_proxy_url: proxy.trim() }, () => (proxy = ''))}
 		>
+			{local.save}
+		</button>
 	</div>
 </section>
 
-<dialog class="ct-settings-dialog" bind:this={dialog} aria-labelledby="ct-confirm-title" onclose={() => (confirm = null)}>
+<dialog
+	class="ct-settings-dialog"
+	bind:this={dialog}
+	aria-labelledby="ct-confirm-title"
+	onclose={() => (confirm = null)}
+>
 	{#if confirm}
 		<form onsubmit={confirmed}>
 			<h2 id="ct-confirm-title">{confirm.title}</h2>
 			{#each confirm.lines as line (line)}<p class="ct-settings-note">{line}</p>{/each}
 			<div class="ct-settings-actions">
 				<button type="button" class="ct-settings-button" onclick={() => dialog?.close()}>{local.cancel}</button>
-				<button type="submit" class={['ct-settings-button', confirm.danger ? 'is-danger' : 'is-primary']}>{confirm.action}</button>
+				<button type="submit" class={['ct-settings-button', confirm.danger ? 'is-danger' : 'is-primary']}>
+					{confirm.action}
+				</button>
 			</div>
 		</form>
 	{/if}
@@ -343,7 +405,9 @@
 		</label>
 		<div class="ct-settings-actions">
 			<button type="button" class="ct-settings-button" onclick={() => deleteDialog?.close()}>{local.cancel}</button>
-			<button type="submit" class="ct-settings-button is-danger" disabled={deleteTyped !== 'DELETE'}>{local.deleteForever}</button>
+			<button type="submit" class="ct-settings-button is-danger" disabled={deleteTyped !== 'DELETE'}>
+				{local.deleteForever}
+			</button>
 		</div>
 	</form>
 </dialog>

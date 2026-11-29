@@ -147,12 +147,22 @@
 					</button>
 					<span class="ct-ep-nav">
 						{#if episode.previous_url}
-							<a {...detailLink(episode.previous_url)} class="ct-btn-quiet ct-btn-icon" aria-label={dt.previousEpisode} title={dt.previousEpisode}>
+							<a
+								{...detailLink(episode.previous_url)}
+								class="ct-btn-quiet ct-btn-icon"
+								aria-label={dt.previousEpisode}
+								title={dt.previousEpisode}
+							>
 								<ChevronLeft class="size-4" aria-hidden="true" />
 							</a>
 						{/if}
 						{#if episode.next_url}
-							<a {...detailLink(episode.next_url)} class="ct-btn-quiet ct-btn-icon" aria-label={dt.nextEpisode} title={dt.nextEpisode}>
+							<a
+								{...detailLink(episode.next_url)}
+								class="ct-btn-quiet ct-btn-icon"
+								aria-label={dt.nextEpisode}
+								title={dt.nextEpisode}
+							>
 								<ChevronRight class="size-4" aria-hidden="true" />
 							</a>
 						{/if}
@@ -183,7 +193,9 @@
 				<section aria-labelledby="ct-season-strip-title">
 					<div class="ct-row-head">
 						<h2 class="ct-row-title" id="ct-season-strip-title">
-							{#if episode.season_url}<a {...detailLink(episode.season_url)}>{episode.season_title}</a>{:else}{episode.season_title}{/if}
+							{#if episode.season_url}<a {...detailLink(episode.season_url)}>
+									{episode.season_title}
+								</a>{:else}{episode.season_title}{/if}
 						</h2>
 						{#if episode.season_watched !== null}
 							<span class="ct-row-detail">{dt.seasonWatched(episode.season_watched, episode.episodes.length)}</span>
@@ -191,11 +203,7 @@
 					</div>
 					<div class="ct-detail-rail">
 						{#each episode.episodes as row (row.episode_number)}
-							<a
-								class="ct-ep-card"
-								{...detailLink(row.url ?? '')}
-								aria-current={row.current ? 'page' : undefined}
-							>
+							<a class="ct-ep-card" {...detailLink(row.url ?? '')} aria-current={row.current ? 'page' : undefined}>
 								<span class="ct-ep-card__still">
 									<img
 										alt=""
@@ -212,9 +220,9 @@
 									{/if}
 								</span>
 								<span class="ct-ep-card__title">{row.display_number}&ensp;{row.title}</span>
-								<span class="ct-ep-card__sub"
-									>{row.current ? dt.thisEpisode : row.watched ? dt.watched : row.air_date || t.unknown}</span
-								>
+								<span class="ct-ep-card__sub">
+									{row.current ? dt.thisEpisode : row.watched ? dt.watched : row.air_date || t.unknown}
+								</span>
 							</a>
 						{/each}
 					</div>

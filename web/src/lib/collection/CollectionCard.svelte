@@ -62,7 +62,13 @@
 	</a>
 	<div class="ct-collection-card__actions">
 		{#if entry.track}
-			<button type="button" class="ct-collection-card__action" title={trackLabel} aria-label="{trackLabel}: {entry.title}" onclick={track}>
+			<button
+				type="button"
+				class="ct-collection-card__action"
+				title={trackLabel}
+				aria-label="{trackLabel}: {entry.title}"
+				onclick={track}
+			>
 				<Pencil class="size-4" aria-hidden="true" />
 			</button>
 		{/if}
@@ -78,7 +84,12 @@
 			</button>
 		{/if}
 		{#if entry.history_url}
-			<a {...detailLink(entry.history_url)} class="ct-collection-card__action" title={co.history} aria-label="{co.history}: {entry.title}">
+			<a
+				{...detailLink(entry.history_url)}
+				class="ct-collection-card__action"
+				title={co.history}
+				aria-label="{co.history}: {entry.title}"
+			>
 				<HistoryIcon class="size-4" aria-hidden="true" />
 			</a>
 		{/if}

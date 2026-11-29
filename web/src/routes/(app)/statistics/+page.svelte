@@ -206,8 +206,12 @@
 			</summary>
 			<div class="ct-stats-menu__panel is-wide">
 				<div class="ct-stats-tabs" role="tablist">
-					<button type="button" role="tab" aria-selected={!customTab} onclick={() => (customTab = false)}>{st.predefined}</button>
-					<button type="button" role="tab" aria-selected={customTab} onclick={() => (customTab = true)}>{st.custom}</button>
+					<button type="button" role="tab" aria-selected={!customTab} onclick={() => (customTab = false)}>
+						{st.predefined}
+					</button>
+					<button type="button" role="tab" aria-selected={customTab} onclick={() => (customTab = true)}>
+						{st.custom}
+					</button>
 				</div>
 				{#if !customTab}
 					{#each screen.ranges as preset (preset.name)}
@@ -230,7 +234,9 @@
 						}}
 					>
 						<label><span>{st.startDate}</span><input type="date" bind:value={customStart} required /></label>
-						<label><span>{st.endDate}</span><input type="date" bind:value={customEnd} min={customStart} required /></label>
+						<label>
+							<span>{st.endDate}</span><input type="date" bind:value={customEnd} min={customStart} required />
+						</label>
 						<div class="ct-stats-custom__actions">
 							<button type="button" class="ct-stats-button" onclick={() => closeMenus()}>{st.cancel}</button>
 							<button type="submit" class="ct-stats-button is-primary">{st.applyRange}</button>
@@ -261,7 +267,11 @@
 		</details>
 
 		{#if screen.range.finite}
-			<details class="ct-stats-menu" bind:this={compareMenu} ontoggle={() => compareMenu?.open && closeMenus(compareMenu)}>
+			<details
+				class="ct-stats-menu"
+				bind:this={compareMenu}
+				ontoggle={() => compareMenu?.open && closeMenus(compareMenu)}
+			>
 				<summary class="ct-stats-button">
 					<span class="ct-stats-muted">{st.compareTo}</span>
 					<span>{compareLabel}</span>

@@ -20,7 +20,13 @@
 
 	const allSelected = $derived(libraries.length > 0 && libraries.every((library) => selected.includes(library.value)));
 	const summary = $derived(
-		libraries.length === 0 ? 'No libraries available' : allSelected ? 'All Libraries' : selected.length === 0 ? 'No Libraries' : `${selected.length} selected`
+		libraries.length === 0
+			? 'No libraries available'
+			: allSelected
+				? 'All Libraries'
+				: selected.length === 0
+					? 'No Libraries'
+					: `${selected.length} selected`
 	);
 
 	function toggle(value: string, on: boolean) {
@@ -39,12 +45,19 @@
 					type="button"
 					class="ct-settings-button"
 					disabled={disabled || libraries.length === 0}
-					onclick={() => onchange(allSelected ? [] : libraries.map((library) => library.value))}>{allSelected ? 'Hide all' : 'Show all'}</button
+					onclick={() => onchange(allSelected ? [] : libraries.map((library) => library.value))}
 				>
+					{allSelected ? 'Hide all' : 'Show all'}
+				</button>
 			</div>
 			{#each libraries as library (library.value)}
 				<label class="ct-settings-check">
-					<input type="checkbox" {disabled} checked={selected.includes(library.value)} onchange={(event) => toggle(library.value, event.currentTarget.checked)} />
+					<input
+						type="checkbox"
+						{disabled}
+						checked={selected.includes(library.value)}
+						onchange={(event) => toggle(library.value, event.currentTarget.checked)}
+					/>
 					<span>{library.server_name ? `${library.label} (${library.server_name})` : library.label}</span>
 				</label>
 			{/each}

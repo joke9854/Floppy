@@ -49,9 +49,7 @@ describe('filterLabel', () => {
 	it('says All with no filter, else the first one and how many more', () => {
 		expect(filterLabel(none, options)).toBe('All');
 		expect(filterLabel({ ...none, rating: 'rated' }, options)).toBe('Rated');
-		expect(filterLabel({ ...none, rating: 'rated', genre: 'Drama', year: '2016' }, options)).toBe(
-			'Rated +2'
-		);
+		expect(filterLabel({ ...none, rating: 'rated', genre: 'Drama', year: '2016' }, options)).toBe('Rated +2');
 		expect(filterLabel({ ...none, tags: ['a', 'b'], tag_mode: 'and' }, options)).toBe('+a & b');
 		expect(filterLabel({ ...none, tags: ['a'], tag_mode: 'not' }, options)).toBe('-a');
 		expect(filterLabel({ ...none, language: 'en' }, options)).toBe('EN');
@@ -60,9 +58,7 @@ describe('filterLabel', () => {
 	it('names the completed date as a year, a range or a window', () => {
 		const year = { ...none, completed_date_from: '2024-01-01', completed_date_to: '2024-12-31' };
 		expect(completedLabel(year, options)).toBe('2024');
-		expect(completedLabel({ ...none, completed_date_from: '2024-03-01' }, options)).toBe(
-			'2024-03-01 – …'
-		);
+		expect(completedLabel({ ...none, completed_date_from: '2024-03-01' }, options)).toBe('2024-03-01 – …');
 		const window = { ...none, completed_date_within: '2', completed_date_within_unit: 'weeks' };
 		expect(completedLabel(window, options)).toBe('Last 2 weeks');
 		expect(filterLabel(window, options)).toBe('Completed: Last 2 weeks');

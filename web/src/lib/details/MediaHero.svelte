@@ -102,12 +102,7 @@
 	{/each}
 </Dialog>
 
-<a
-	class="ct-detail-back ct-glass-control"
-	href={libraryHref(backType)}
-	onclick={back}
-	aria-label={t.back}
->
+<a class="ct-detail-back ct-glass-control" href={libraryHref(backType)} onclick={back} aria-label={t.back}>
 	<ChevronLeft class="size-5" aria-hidden="true" />
 </a>
 
@@ -142,12 +137,7 @@
 		{/if}
 
 		<div class="ct-detail-actions">
-			<button
-				type="button"
-				class="ct-btn-primary"
-				title={dt.trackTitle}
-				onclick={() => openTrack(track)}
-			>
+			<button type="button" class="ct-btn-primary" title={dt.trackTitle} onclick={() => openTrack(track)}>
 				<SlidersHorizontal class="size-5" aria-hidden="true" />
 				<span>{t.track}</span>
 			</button>

@@ -237,11 +237,7 @@ details[open] > .ct-discover-actions {
 	background:
 		linear-gradient(0deg, rgb(20 16 14 / 92%) 0%, rgb(20 16 14 / 45%) 45%, transparent 75%),
 		linear-gradient(90deg, rgb(20 16 14 / 70%) 0%, rgb(20 16 14 / 25%) 50%, transparent 75%),
-		radial-gradient(
-			90% 120% at 0% 100%,
-			color-mix(in srgb, var(--color-accent) 30%, transparent),
-			transparent 70%
-		);
+		radial-gradient(90% 120% at 0% 100%, color-mix(in srgb, var(--color-accent) 30%, transparent), transparent 70%);
 }
 
 .ct-discover-hero__body {

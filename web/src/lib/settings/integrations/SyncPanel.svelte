@@ -11,7 +11,8 @@
 	const local = {
 		title: 'Watched-state sync',
 		note: 'Keep completion state in step with your media servers. History imports are configured separately, per connection.',
-		conflictNote: 'Both sides changed while they were out of contact. Sync is paused for these items only — everything else keeps flowing.',
+		conflictNote:
+			'Both sides changed while they were out of contact. Sync is paused for these items only — everything else keeps flowing.',
 		watched: 'Watched',
 		unwatched: 'Unwatched',
 		empty: 'No connections yet. Connect a media server above and it will appear here.',
@@ -20,7 +21,8 @@
 		direction: 'Direction',
 		save: 'Save'
 	};
-	const stateLabel = (value: string) => (value === 'on' ? 'On' : value === 'off' ? 'Off' : value === 'unavailable' ? 'Unavailable' : 'Not supported');
+	const stateLabel = (value: string) =>
+		value === 'on' ? 'On' : value === 'off' ? 'Off' : value === 'unavailable' ? 'Unavailable' : 'Not supported';
 
 	let busy = $state(false);
 	let notice = $state<{ key: string; text: string; failed: boolean } | null>(null);
@@ -33,7 +35,11 @@
 		notice = null;
 		try {
 			const answer = await postForm(url, fields);
-			notice = { key, text: answer.saved ? answer.message || st.saved : (answer.message ?? st.failed), failed: !answer.saved };
+			notice = {
+				key,
+				text: answer.saved ? answer.message || st.saved : (answer.message ?? st.failed),
+				failed: !answer.saved
+			};
 			if (answer.saved) await invalidate('floppy:settings');
 		} catch {
 			notice = { key, text: st.failed, failed: true };
@@ -44,7 +50,9 @@
 </script>
 
 {#snippet status(key: string)}
-	{#if notice?.key === key}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">{notice.text}</span>{/if}
+	{#if notice?.key === key}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">
+			{notice.text}
+		</span>{/if}
 {/snippet}
 
 <section class="ct-settings-section">
@@ -62,20 +70,30 @@
 					<li class="ct-settings-row">
 						<span>
 							{conflict.item}
-							<small>{conflict.kind} says {conflict.remote_watched ? 'watched' : 'unwatched'}; Floppy says {conflict.local_watched ? 'watched' : 'unwatched'}.</small>
+							<small>
+								{conflict.kind} says {conflict.remote_watched ? 'watched' : 'unwatched'}; Floppy says {conflict.local_watched
+									? 'watched'
+									: 'unwatched'}.
+							</small>
 						</span>
 						<button
 							type="button"
 							class="ct-settings-button"
 							disabled={busy}
-							onclick={() => post('conflicts', sync.urls.resolve, { conflict_id: String(conflict.id), watched: 'true' })}>{local.watched}</button
+							onclick={() =>
+								post('conflicts', sync.urls.resolve, { conflict_id: String(conflict.id), watched: 'true' })}
 						>
+							{local.watched}
+						</button>
 						<button
 							type="button"
 							class="ct-settings-button"
 							disabled={busy}
-							onclick={() => post('conflicts', sync.urls.resolve, { conflict_id: String(conflict.id), watched: 'false' })}>{local.unwatched}</button
+							onclick={() =>
+								post('conflicts', sync.urls.resolve, { conflict_id: String(conflict.id), watched: 'false' })}
 						>
+							{local.unwatched}
+						</button>
 					</li>
 				{/each}
 			</ul>
@@ -91,7 +109,9 @@
 					<span class={['ct-settings-badge', binding.active && !binding.kill_switch && 'is-on']}>{binding.badge}</span>
 				</div>
 				<p class="ct-settings-note">
-					{binding.last_reconciled_at ? `Last checked ${when(binding.last_reconciled_at)}` : 'Not checked yet'}{binding.pending_deliveries
+					{binding.last_reconciled_at
+						? `Last checked ${when(binding.last_reconciled_at)}`
+						: 'Not checked yet'}{binding.pending_deliveries
 						? ` · ${binding.pending_deliveries} pending`
 						: ''}{binding.failed_deliveries ? ` · ${binding.failed_deliveries} failed` : ''}{binding.open_conflicts
 						? ` · ${binding.open_conflicts} to decide`
@@ -106,30 +126,46 @@
 							value={directionOf(binding.id, binding.direction)}
 							onchange={(event) => (directions[binding.id] = event.currentTarget.value)}
 						>
-							{#each sync.direction_choices as choice (choice.value)}<option value={choice.value}>{choice.label}</option>{/each}
+							{#each sync.direction_choices as choice (choice.value)}<option value={choice.value}>
+									{choice.label}
+								</option>{/each}
 						</select>
 					</label>
 					<button
 						type="button"
 						class="ct-settings-button is-primary"
 						disabled={busy}
-						onclick={() => post(`direction-${binding.id}`, sync.urls.direction, { binding_id: String(binding.id), direction: directionOf(binding.id, binding.direction) })}
-						>{local.save}</button
+						onclick={() =>
+							post(`direction-${binding.id}`, sync.urls.direction, {
+								binding_id: String(binding.id),
+								direction: directionOf(binding.id, binding.direction)
+							})}
 					>
+						{local.save}
+					</button>
 					<button
 						type="button"
 						class="ct-settings-button"
 						disabled={busy}
-						onclick={() => post(`direction-${binding.id}`, sync.urls.pause, { binding_id: String(binding.id), kill_switch: binding.kill_switch ? 'off' : 'on' })}
-						>{binding.kill_switch ? local.resume : local.pause}</button
+						onclick={() =>
+							post(`direction-${binding.id}`, sync.urls.pause, {
+								binding_id: String(binding.id),
+								kill_switch: binding.kill_switch ? 'off' : 'on'
+							})}
 					>
+						{binding.kill_switch ? local.resume : local.pause}
+					</button>
 				</div>
 				{@render status(`direction-${binding.id}`)}
 				<ul class="ct-settings-rows">
 					{#each binding.capabilities as capability (capability.code)}
 						<li class={['ct-settings-row', capability.state !== 'on' && 'is-off']}>
-							<span class={['ct-settings-badge', capability.state === 'on' && 'is-on']}>{stateLabel(capability.state)}</span>
-							<span>{capability.label}{capability.state === 'unavailable' ? ' — not verified for this provider yet' : ''}</span>
+							<span class={['ct-settings-badge', capability.state === 'on' && 'is-on']}>
+								{stateLabel(capability.state)}
+							</span>
+							<span>
+								{capability.label}{capability.state === 'unavailable' ? ' — not verified for this provider yet' : ''}
+							</span>
 						</li>
 					{/each}
 				</ul>

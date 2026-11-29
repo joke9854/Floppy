@@ -112,7 +112,13 @@ describe('track dialog rules', () => {
 
 	it('copies the other date and flags a cleared start', () => {
 		let state = initialState(
-			fields({ instance_id: '7', status: 'Completed', start_date: '', end_date: '2026-05-01T21:30:05.250000', start_date_cleared: '' }),
+			fields({
+				instance_id: '7',
+				status: 'Completed',
+				start_date: '',
+				end_date: '2026-05-01T21:30:05.250000',
+				start_date_cleared: ''
+			}),
 			true,
 			NOW
 		);

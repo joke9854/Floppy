@@ -23,9 +23,7 @@
 		kind === 'all' ? home.in_progress : home.in_progress.filter((card) => card.kind === kind)
 	);
 	// Two columns of three on wide screens (A1); phones show the first.
-	const airingColumns = $derived(
-		[home.airing.slice(0, 3), home.airing.slice(3, 6)].filter((column) => column.length)
-	);
+	const airingColumns = $derived([home.airing.slice(0, 3), home.airing.slice(3, 6)].filter((column) => column.length));
 	const empty = $derived(
 		!home.in_progress.length && !home.airing.length && !home.recent.length && !home.coming_soon.length
 	);
@@ -42,10 +40,7 @@
 	<title>{t.home} · Floppy</title>
 </svelte:head>
 
-<main
-	class="ct-home mx-auto max-w-[1400px] px-5 pt-6 md:px-8 md:pt-8"
-	data-mobile-grid={home.mobile_grid_layout}
->
+<main class="ct-home mx-auto max-w-[1400px] px-5 pt-6 md:px-8 md:pt-8" data-mobile-grid={home.mobile_grid_layout}>
 	<header class="ct-page-head mb-6 sm:mb-8">
 		<!-- Basis 0: on phones the head wraps for the Now Playing pill, and the
 		     title must keep the avatar beside it rather than push it down. -->
@@ -66,8 +61,10 @@
 		<a href="/settings/account" class="ct-page-account" aria-label={t.accountSettings}>
 			<span
 				class="flex size-10 items-center justify-center rounded-full bg-surface-strong text-sm font-bold"
-				aria-hidden="true">{data.username.slice(0, 2).toUpperCase()}</span
+				aria-hidden="true"
 			>
+				{data.username.slice(0, 2).toUpperCase()}
+			</span>
 		</a>
 	</header>
 
@@ -79,12 +76,9 @@
 			{#if home.in_progress_kinds.length > 1}
 				<div class="ct-status-tabs" role="group" aria-label={t.filterInProgress}>
 					{#each [['all', t.all], ['movie', t.movies], ['show', t.shows]] as const as [value, label] (value)}
-						<button
-							type="button"
-							class="ct-status-tab"
-							aria-pressed={kind === value}
-							onclick={() => (kind = value)}>{label}</button
-						>
+						<button type="button" class="ct-status-tab" aria-pressed={kind === value} onclick={() => (kind = value)}>
+							{label}
+						</button>
 					{/each}
 				</div>
 			{/if}

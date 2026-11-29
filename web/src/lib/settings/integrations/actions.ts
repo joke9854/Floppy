@@ -8,7 +8,10 @@ export type IntegrationsAnswer = SavedAnswer & { new_token?: { name: string; sec
  * Post one of the Integrations page's Django forms and read its JSON answer
  * (helpers.answers_json). A view that refuses with 404 fails the answer.
  */
-export async function postForm(url: string, fields: Record<string, string | string[]> = {}): Promise<IntegrationsAnswer> {
+export async function postForm(
+	url: string,
+	fields: Record<string, string | string[]> = {}
+): Promise<IntegrationsAnswer> {
 	const response = await djangoForm(url, fields, { json: true });
 	const copy = response.clone();
 	const answer: IntegrationsAnswer = await readAnswer(response);

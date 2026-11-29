@@ -115,11 +115,7 @@
 	async function unhide(itemId: number) {
 		unhiding = itemId;
 		try {
-			const response = await djangoForm(
-				screen.hide_url,
-				{ item_id: String(itemId), action: 'unhide' },
-				{ json: true }
-			);
+			const response = await djangoForm(screen.hide_url, { item_id: String(itemId), action: 'unhide' }, { json: true });
 			if (!response.ok) throw new Error(String(response.status));
 			const body = await response.json();
 			await invalidate('floppy:discover');
@@ -267,7 +263,11 @@
 						</button>
 					{/each}
 					{#if more.length}
-						<details class="ct-discover-menu" bind:this={moreMenu} ontoggle={() => moreMenu?.open && actionsMenu && (actionsMenu.open = false)}>
+						<details
+							class="ct-discover-menu"
+							bind:this={moreMenu}
+							ontoggle={() => moreMenu?.open && actionsMenu && (actionsMenu.open = false)}
+						>
 							<summary class="ct-type-pill" aria-pressed={Boolean(moreLabel)}>
 								{moreLabel ?? dc.more}
 								<ChevronDown class="size-4" aria-hidden="true" />
@@ -288,12 +288,22 @@
 						</details>
 					{/if}
 				</div>
-				<details class="ct-discover-menu" bind:this={actionsMenu} ontoggle={() => actionsMenu?.open && moreMenu && (moreMenu.open = false)}>
+				<details
+					class="ct-discover-menu"
+					bind:this={actionsMenu}
+					ontoggle={() => actionsMenu?.open && moreMenu && (moreMenu.open = false)}
+				>
 					<summary class="ct-discover-actions" aria-label={dc.moreActions} title={dc.moreActions}>
 						<Ellipsis class="size-5" aria-hidden="true" />
 					</summary>
 					<div class="ct-discover-menu__panel" role="menu">
-						<button type="button" class="ct-discover-menu__item" role="menuitem" disabled={refreshing} onclick={refresh}>
+						<button
+							type="button"
+							class="ct-discover-menu__item"
+							role="menuitem"
+							disabled={refreshing}
+							onclick={refresh}
+						>
 							<RefreshCw class={['size-5', refreshing && 'ct-discover-spin']} aria-hidden="true" />
 							{dc.refresh}
 						</button>

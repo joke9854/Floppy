@@ -32,9 +32,7 @@
 		onchange: () => void;
 	} = $props();
 
-	const addPath = $derived(
-		kind === 'music' ? '/api/v1/music/songs/plays/' : '/api/v1/podcasts/episodes/plays/'
-	);
+	const addPath = $derived(kind === 'music' ? '/api/v1/music/songs/plays/' : '/api/v1/podcasts/episodes/plays/');
 
 	let removed = $state<number[]>([]);
 	let local = $state(toLocalInput(new Date()));

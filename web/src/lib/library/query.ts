@@ -22,11 +22,7 @@ export function apiQuery(search: Iterable<[string, string]>, page?: number): str
 }
 
 /** The API path for one page of a type's Library. */
-export function libraryApiPath(
-	mediaType: string,
-	search: Iterable<[string, string]>,
-	page?: number
-): string {
+export function libraryApiPath(mediaType: string, search: Iterable<[string, string]>, page?: number): string {
 	return `/api/v1/library/${encodeURIComponent(mediaType)}/${apiQuery(search, page)}`;
 }
 
@@ -35,10 +31,7 @@ export function libraryApiPath(
  * (`tag=a&tag=b`, as the Django filter form sends). A new sort, status or
  * filter starts the list again, so the page number never carries over.
  */
-export function withParams(
-	href: string,
-	changes: Record<string, string | string[] | null>
-): string {
+export function withParams(href: string, changes: Record<string, string | string[] | null>): string {
 	const next = new URL(href);
 	next.searchParams.delete('page');
 	for (const [key, value] of Object.entries(changes)) {

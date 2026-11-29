@@ -32,9 +32,7 @@ self.addEventListener('activate', (event) => {
 			.keys()
 			.then((names) =>
 				Promise.all(
-					names
-						.filter((name) => name.startsWith(PREFIX) && name !== CACHE)
-						.map((name) => caches.delete(name))
+					names.filter((name) => name.startsWith(PREFIX) && name !== CACHE).map((name) => caches.delete(name))
 				)
 			)
 			.then(() => self.clients.claim())
@@ -67,9 +65,7 @@ self.addEventListener('fetch', (event) => {
 	if (url.origin !== SCOPE.origin) return;
 
 	if (PRECACHE.has(url.href)) {
-		event.respondWith(
-			caches.open(CACHE).then(async (cache) => (await cache.match(request)) ?? fetch(request))
-		);
+		event.respondWith(caches.open(CACHE).then(async (cache) => (await cache.match(request)) ?? fetch(request)));
 		return;
 	}
 

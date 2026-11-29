@@ -76,8 +76,7 @@ export const dt = {
 	showMore: (label: string) => `Show ${label}`,
 	issuesFailed: 'More issues could not load.',
 	timeToBeat: 'Time to Beat',
-	submissions: (count: number) =>
-		`${count.toLocaleString('en-US')} ${count === 1 ? 'submission' : 'submissions'}`,
+	submissions: (count: number) => `${count.toLocaleString('en-US')} ${count === 1 ? 'submission' : 'submissions'}`,
 	timeToBeatPending: 'Fetching cached time-to-beat data in the background.',
 	timeToBeatNone: 'Time-to-beat data is not available yet.',
 	genres: 'Genres',

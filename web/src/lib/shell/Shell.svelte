@@ -128,9 +128,7 @@
 			{#each PRIMARY as item (item.href)}
 				<li><NavLink {item} /></li>
 			{/each}
-			<li
-				class="hidden pt-2.5 pb-1 text-xs font-bold tracking-wide text-muted uppercase ct-rail-section"
-			>
+			<li class="hidden pt-2.5 pb-1 text-xs font-bold tracking-wide text-muted uppercase ct-rail-section">
 				{t.library}
 			</li>
 			{#each libraryLinks as item (item.href)}
@@ -145,9 +143,7 @@
 					{/snippet}
 				</LinkMenu>
 			</li>
-			<li
-				class="hidden pt-2.5 pb-1 text-xs font-bold tracking-wide text-muted uppercase ct-rail-section"
-			>
+			<li class="hidden pt-2.5 pb-1 text-xs font-bold tracking-wide text-muted uppercase ct-rail-section">
 				{t.you}
 			</li>
 			{#each YOU as item (item.href)}
@@ -167,8 +163,10 @@
 				{#snippet trigger()}
 					<span
 						class="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-strong text-xs font-bold text-text"
-						aria-hidden="true">{initials}</span
+						aria-hidden="true"
 					>
+						{initials}
+					</span>
 					<span class="ct-rail-label ct-rail-account sr-only flex-col items-start">
 						<span class="text-[14px] font-semibold text-text" data-testid="username">{username}</span>
 						<span class="text-xs text-muted">{t.settings}</span>

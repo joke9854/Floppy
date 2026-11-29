@@ -62,7 +62,10 @@ describe('sessions dialog', () => {
 	});
 
 	it('hands the row to the track dialog on Edit', async () => {
-		vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(body), { status: 200 })));
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => new Response(JSON.stringify(body), { status: 200 }))
+		);
 		const onedit = vi.fn();
 		render(SessionsDialog, { props: { query: 'media_type=game', onedit } });
 
@@ -79,7 +82,10 @@ describe('sessions dialog', () => {
 	});
 
 	it('says so when the history cannot load', async () => {
-		vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 500 })));
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => new Response('{}', { status: 500 }))
+		);
 		render(SessionsDialog, { props: { query: 'media_type=game', onedit: vi.fn() } });
 
 		await expect.element(page.getByRole('alert')).toHaveTextContent('could not load');

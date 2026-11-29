@@ -93,7 +93,8 @@ export function ratingBars(ratings: Chart, mediaType: string): { bars: Bars; tot
 /** A combined hours chart for the type (the page falls back to nothing). */
 export function combinedBars(charts: Record<string, Chart>, mediaType: string): Bars | null {
 	const chart = charts[mediaType];
-	if (!chart || !chart.labels.length || !chart.series.some((entry) => entry.values.some((value) => value > 0))) return null;
+	if (!chart || !chart.labels.length || !chart.series.some((entry) => entry.values.some((value) => value > 0)))
+		return null;
 	return chart;
 }
 

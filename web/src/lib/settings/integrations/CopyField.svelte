@@ -6,7 +6,12 @@
 	 * A read-only value with a Copy button (webhook URLs, keys, templates).
 	 * Clicking the field selects it, as on the Django page.
 	 */
-	let { value, label, multiline = false, rows = 6 }: { value: string; label: string; multiline?: boolean; rows?: number } = $props();
+	let {
+		value,
+		label,
+		multiline = false,
+		rows = 6
+	}: { value: string; label: string; multiline?: boolean; rows?: number } = $props();
 	let copied = $state(false);
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -31,6 +36,9 @@
 		<input type="text" readonly {value} aria-label={label} spellcheck="false" onclick={select} />
 	{/if}
 	<button type="button" class="is-icon" aria-label="Copy {label}" title="Copy" onclick={copy}>
-		{#if copied}<Check class="size-4 text-emerald-300" aria-hidden="true" />{:else}<Copy class="size-4" aria-hidden="true" />{/if}
+		{#if copied}<Check class="size-4 text-emerald-300" aria-hidden="true" />{:else}<Copy
+				class="size-4"
+				aria-hidden="true"
+			/>{/if}
 	</button>
 </div>

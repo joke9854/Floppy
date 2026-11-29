@@ -77,9 +77,9 @@
 		</form>
 		<p class="mt-6 text-sm text-muted">
 			Forgot your password?
-			<a class="text-link underline-offset-2 hover:text-link-hover hover:underline" href="/accounts/password/recover/"
-				>Use a recovery code</a
-			>.
+			<a class="text-link underline-offset-2 hover:text-link-hover hover:underline" href="/accounts/password/recover/">
+				Use a recovery code
+			</a>.
 		</p>
 	</div>
 </main>

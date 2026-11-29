@@ -39,9 +39,15 @@
 			.map((option) => {
 				const summary = screen.summaries[option.value];
 				const color = charts.ratings.series.find((series) => series.label === SLUG_LABEL[option.value])?.color;
-				return { label: option.label, score: summary?.has_score ? Number(summary.average_score) : null, color: color || '#9ca3af' };
+				return {
+					label: option.label,
+					score: summary?.has_score ? Number(summary.average_score) : null,
+					color: color || '#9ca3af'
+				};
 			})
-			.filter((row): row is { label: string; score: number; color: string } => row.score !== null && !Number.isNaN(row.score))
+			.filter(
+				(row): row is { label: string; score: number; color: string } => row.score !== null && !Number.isNaN(row.score)
+			)
 			.sort((a, b) => b.score - a.score)
 	);
 	const count = (value: number) => value.toLocaleString('en-US');
@@ -100,7 +106,9 @@
 <div class="ct-stats-grid3 is-wide-first">
 	<section class="ct-stats-card">
 		<h2 class="ct-stats-card__title">{cs.statusBreakdown}</h2>
-		<p class="ct-stats-card__sub is-spaced">{mediaType === 'all' ? cs.statusBreakdownSub : cs.statusCounts(typeLabel)}</p>
+		<p class="ct-stats-card__sub is-spaced">
+			{mediaType === 'all' ? cs.statusBreakdownSub : cs.statusCounts(typeLabel)}
+		</p>
 		{#if rows.length}
 			<div class="ct-stats-table-scroll">
 				<table class="ct-stats-table">
@@ -137,7 +145,10 @@
 					<li>
 						<span class="ct-stats-avg__label">{row.label}</span>
 						<span class="ct-stats-avg__bar">
-							<i style:width="{Math.max(0, Math.min(100, (row.score / screen.rating_scale_max) * 100))}%" style:background={row.color}></i>
+							<i
+								style:width="{Math.max(0, Math.min(100, (row.score / screen.rating_scale_max) * 100))}%"
+								style:background={row.color}
+							></i>
 						</span>
 						<span class="ct-stats-avg__score">{row.score.toFixed(1)}</span>
 					</li>

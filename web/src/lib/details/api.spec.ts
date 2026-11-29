@@ -13,12 +13,8 @@ describe('detail API paths', () => {
 		expect(seasonApiPath('tv', 'tmdb', '1399', 'season=2&episode_page=2')).toBe(
 			'/api/v1/details/tv/tmdb/1399/season/?season=2&episode_page=2'
 		);
-		expect(seasonApiPath('anime', 'tmdb', '1', 'season=1')).toBe(
-			'/api/v1/details/anime/tmdb/1/season/?season=1'
-		);
-		expect(episodeApiPath('tmdb', '1', 1, 2, 'anime')).toBe(
-			'/api/v1/details/episode/tmdb/1/1/2/?parent=anime'
-		);
+		expect(seasonApiPath('anime', 'tmdb', '1', 'season=1')).toBe('/api/v1/details/anime/tmdb/1/season/?season=1');
+		expect(episodeApiPath('tmdb', '1', 1, 2, 'anime')).toBe('/api/v1/details/episode/tmdb/1/1/2/?parent=anime');
 	});
 });
 

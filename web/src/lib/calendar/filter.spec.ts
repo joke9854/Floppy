@@ -15,8 +15,7 @@ const types: FilterType[] = [
 	{ value: 'tv', label: 'TV Show', in_month: false, statuses: [], month_statuses: [] }
 ];
 
-const release = (media_type: string, status: string) =>
-	({ media_type, status }) as Parameters<typeof shows>[0];
+const release = (media_type: string, status: string) => ({ media_type, status }) as Parameters<typeof shows>[0];
 
 describe('calendar filter', () => {
 	it('starts with everything on and reads the page saved filter', () => {

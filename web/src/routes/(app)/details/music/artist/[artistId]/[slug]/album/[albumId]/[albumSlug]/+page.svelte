@@ -57,7 +57,8 @@
 			{#if screen.album.artists.length}
 				<p class="ct-media-activity ct-media-artists">
 					{#each screen.album.artists as artist, index (artist.id)}
-						{#if index}, {/if}<a {...detailLink(artist.url)}>{artist.name}</a>
+						{#if index},
+						{/if}<a {...detailLink(artist.url)}>{artist.name}</a>
 					{/each}
 				</p>
 			{/if}
@@ -97,7 +98,10 @@
 					<div class="ct-row-head"><h2 class="ct-row-title" id="ct-details-title">{dt.details}</h2></div>
 					<dl class="ct-info-grid">
 						{#each screen.details as row (row.label)}
-							<div><dt>{row.label}</dt><dd>{row.value}</dd></div>
+							<div>
+								<dt>{row.label}</dt>
+								<dd>{row.value}</dd>
+							</div>
 						{/each}
 					</dl>
 				</section>

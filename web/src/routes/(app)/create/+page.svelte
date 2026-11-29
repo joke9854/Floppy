@@ -76,9 +76,11 @@
 		busy = true;
 		try {
 			const response = await djangoForm('/create', formFields(form), { json: true });
-			const body = (await response.json().catch(() => null)) as
-				| { saved: boolean; message?: string; error?: string }
-				| null;
+			const body = (await response.json().catch(() => null)) as {
+				saved: boolean;
+				message?: string;
+				error?: string;
+			} | null;
 			if (!response.ok || !body?.saved) {
 				failure = body?.error || cr.failed;
 				return;
@@ -97,7 +99,11 @@
 
 <svelte:head><title>{cr.pageTitle}</title></svelte:head>
 
-{#snippet number(key: 'seasonNumber' | 'episodeNumber' | 'score', id: string, attrs: { min: number; max: number; placeholder?: string })}
+{#snippet number(
+	key: 'seasonNumber' | 'episodeNumber' | 'score',
+	id: string,
+	attrs: { min: number; max: number; placeholder?: string }
+)}
 	<div class="ct-create-number">
 		<input
 			{id}
@@ -226,12 +232,7 @@
 				<div class="ct-create-field">
 					<label for="ct-create-progress">{progressLabel(form.mediaType)}</label>
 					{#if isGame}
-						<input
-							id="ct-create-progress"
-							type="text"
-							placeholder={cr.gamePlaceholder}
-							bind:value={form.progress}
-						/>
+						<input id="ct-create-progress" type="text" placeholder={cr.gamePlaceholder} bind:value={form.progress} />
 					{:else}
 						<div class="ct-create-number">
 							<input
@@ -292,11 +293,7 @@
 			{#if shown.has('synopsis')}
 				<div class="ct-create-field">
 					<label for="ct-create-synopsis">{cr.description}</label>
-					<textarea
-						id="ct-create-synopsis"
-						rows="4"
-						placeholder={cr.descriptionPlaceholder}
-						bind:value={form.synopsis}
+					<textarea id="ct-create-synopsis" rows="4" placeholder={cr.descriptionPlaceholder} bind:value={form.synopsis}
 					></textarea>
 				</div>
 			{/if}

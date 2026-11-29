@@ -34,10 +34,10 @@
 
 	/* Wide: attached, always expanded, or hovered. */
 	.ct-rail:is(
-			[data-ct-sidebar='attached'],
-			[data-ct-floating='expanded'],
-			[data-ct-floating='hover']:is(:hover, :focus-within, :has([data-state='open']))
-		) {
+		[data-ct-sidebar='attached'],
+		[data-ct-floating='expanded'],
+		[data-ct-floating='hover']:is(:hover, :focus-within, :has([data-state='open']))
+	) {
 		align-items: stretch;
 		gap: 8px;
 

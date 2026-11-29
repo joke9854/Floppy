@@ -47,11 +47,13 @@
 		webhookUrl: 'Jellyfin webhook URL',
 		template: 'Jellyfin JSON template',
 		events: 'Webhook Events',
-		eventsNote: 'Play and Stop events are always processed. Enable these to sync manual watched changes from the unofficial Webhooks plugin.',
+		eventsNote:
+			'Play and Stop events are always processed. Enable these to sync manual watched changes from the unofficial Webhooks plugin.',
 		played: 'Process MarkPlayed events',
 		playedHelp: 'Mark media as watched when it is manually marked played in Jellyfin.',
 		unplayed: 'Process MarkUnplayed events',
-		unplayedHelp: 'Remove watched progress when it is manually marked unplayed in Jellyfin. This event can delete media from Floppy.',
+		unplayedHelp:
+			'Remove watched progress when it is manually marked unplayed in Jellyfin. This event can delete media from Floppy.',
 		saveChanges: 'Save Changes',
 		title: 'Floppy → Jellyfin',
 		connected: 'Connected',
@@ -63,7 +65,8 @@
 		pullNote:
 			"No manual export needed. Floppy pulls your watch history straight from your Jellyfin server: full per-play history via the Playback Reporting plugin's API when it's reachable with an admin key, otherwise a one-event-per-item backfill from Jellyfin's current watched state.",
 		prOn: "Using Playback Reporting's API (full per-play history).",
-		prOff: "Playback Reporting's API isn't reachable with this key — using the current-watched-state backfill instead (one event per item).",
+		prOff:
+			"Playback Reporting's API isn't reachable with this key — using the current-watched-state backfill instead (one event per item).",
 		prNone: 'Not yet run.',
 		lastRun: 'Last run:',
 		importNow: 'Import history now',
@@ -125,7 +128,11 @@
 		notice = null;
 		try {
 			const answer = await send();
-			notice = { key, text: answer.saved ? answer.message || st.saved : (answer.message ?? st.failed), failed: !answer.saved };
+			notice = {
+				key,
+				text: answer.saved ? answer.message || st.saved : (answer.message ?? st.failed),
+				failed: !answer.saved
+			};
 			if (answer.saved) {
 				after?.();
 				await invalidate('floppy:settings');
@@ -161,17 +168,26 @@
 
 	function connect(event: SubmitEvent) {
 		event.preventDefault();
-		return post('connect', jellyfin.urls.connect, { base_url: baseUrl.trim(), api_key: apiKey, username: username.trim() }, () => {
-			apiKey = '';
-			editing = false;
-		});
+		return post(
+			'connect',
+			jellyfin.urls.connect,
+			{ base_url: baseUrl.trim(), api_key: apiKey, username: username.trim() },
+			() => {
+				apiKey = '';
+				editing = false;
+			}
+		);
 	}
 
 	function upload(event: SubmitEvent) {
 		event.preventDefault();
 		const chosen = file;
 		if (!chosen) return;
-		return run('upload', () => postFile(jellyfin.urls.upload, 'playback_reporting_file', chosen), () => (file = null));
+		return run(
+			'upload',
+			() => postFile(jellyfin.urls.upload, 'playback_reporting_file', chosen),
+			() => (file = null)
+		);
 	}
 
 	function disconnect() {
@@ -181,7 +197,9 @@
 </script>
 
 {#snippet status(key: string)}
-	{#if notice?.key === key}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">{notice.text}</span>{/if}
+	{#if notice?.key === key}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">
+			{notice.text}
+		</span>{/if}
 {/snippet}
 
 <section class="ct-settings-section">
@@ -199,7 +217,8 @@
 			<ul>
 				<li>Name: <strong>Floppy</strong></li>
 				<li>
-					Notification Type: <strong>Playback Start</strong>, <strong>Playback Stop</strong>, <strong>Playback Progress</strong>,
+					Notification Type: <strong>Playback Start</strong>, <strong>Playback Stop</strong>,
+					<strong>Playback Progress</strong>,
 					<strong>User Data Saved</strong>, <strong>Item Added</strong>, and <strong>Item Deleted</strong>
 				</li>
 				<li>User Filter: your Jellyfin user</li>
@@ -230,9 +249,9 @@
 		</li>
 		<li>
 			From the Plugin Catalog, install the
-			<a href="https://github.com/shemanaev/jellyfin-plugin-webhooks" target="_blank" rel="noopener noreferrer"
-				>Unofficial Webhooks plugin<span class="sr-only"> {st.newTab}</span></a
-			>.
+			<a href="https://github.com/shemanaev/jellyfin-plugin-webhooks" target="_blank" rel="noopener noreferrer">
+				Unofficial Webhooks plugin<span class="sr-only"> {st.newTab}</span>
+			</a>.
 		</li>
 		<li>
 			Restart your server, then open the Unofficial Webhooks plugin and configure it:
@@ -240,7 +259,8 @@
 				<li>Payload format: <strong>Default</strong></li>
 				<li>Listen to events only for: your Jellyfin user</li>
 				<li>
-					Events: <strong>Play</strong>, <strong>Stop</strong>, <strong>MarkPlayed</strong>, <strong>MarkUnplayed</strong>,
+					Events: <strong>Play</strong>, <strong>Stop</strong>, <strong>MarkPlayed</strong>,
+					<strong>MarkUnplayed</strong>,
 					<strong>ItemAdded</strong>, and <strong>ItemDeleted</strong>
 				</li>
 			</ul>
@@ -271,21 +291,31 @@
 <section class="ct-settings-section">
 	<div class="ct-settings-actions is-split">
 		<h2>{local.title}</h2>
-		<span class={['ct-settings-badge', account?.connected && 'is-on']}>{account?.connected ? local.connected : local.disconnected}</span>
+		<span class={['ct-settings-badge', account?.connected && 'is-on']}>
+			{account?.connected ? local.connected : local.disconnected}
+		</span>
 	</div>
 	<p class="ct-settings-note">{local.note}</p>
 
 	{#if account}
 		<p class="ct-settings-note">
-			{account.base_url}{#if account.username} • {account.username}{/if}{#if account.last_sync_at}
+			{account.base_url}{#if account.username}
+				• {account.username}{/if}{#if account.last_sync_at}
 				• {local.lastSync} {when(account.last_sync_at)}{/if}
 		</p>
-		{#if account.last_error_message}<p class="ct-settings-status is-error"><strong>{local.error}</strong> {account.last_error_message}</p>{/if}
+		{#if account.last_error_message}<p class="ct-settings-status is-error">
+				<strong>{local.error}</strong>
+				{account.last_error_message}
+			</p>{/if}
 
 		<h3>{local.pullTitle}</h3>
 		<p class="ct-settings-note">{local.pullNote}</p>
 		<p class="ct-settings-note">
-			{account.playback_reporting_available === true ? local.prOn : account.playback_reporting_available === false ? local.prOff : local.prNone}
+			{account.playback_reporting_available === true
+				? local.prOn
+				: account.playback_reporting_available === false
+					? local.prOff
+					: local.prNone}
 			{#if account.last_pull_at}{local.lastRun} {when(account.last_pull_at)}.{/if}
 		</p>
 		{#if account.last_pull_error_message}
@@ -293,9 +323,14 @@
 		{/if}
 		<div class="ct-settings-actions">
 			{@render status('pull')}
-			<button type="button" class="ct-settings-button" disabled={busy !== ''} onclick={() => post('pull', jellyfin.urls.pull)}
-				>{local.importNow}</button
+			<button
+				type="button"
+				class="ct-settings-button"
+				disabled={busy !== ''}
+				onclick={() => post('pull', jellyfin.urls.pull)}
 			>
+				{local.importNow}
+			</button>
 		</div>
 
 		<details class="ct-settings-more">
@@ -304,8 +339,8 @@
 				<p class="ct-settings-note">{local.manualNote}</p>
 				{#if jellyfin.last_import}
 					<p class="ct-settings-note">
-						Last import: {jellyfin.last_import.status} ({when(jellyfin.last_import.started_at)}), {jellyfin.last_import.created} created, {jellyfin
-							.last_import.skipped} skipped.
+						Last import: {jellyfin.last_import.status} ({when(jellyfin.last_import.started_at)}), {jellyfin.last_import
+							.created} created, {jellyfin.last_import.skipped} skipped.
 					</p>
 				{/if}
 				<form onsubmit={upload}>
@@ -320,20 +355,32 @@
 					</label>
 					<div class="ct-settings-actions">
 						{@render status('upload')}
-						<button type="submit" class="ct-settings-button" disabled={busy !== '' || !file}>{local.importUpload}</button>
+						<button type="submit" class="ct-settings-button" disabled={busy !== '' || !file}>
+							{local.importUpload}
+						</button>
 					</div>
 				</form>
 			</div>
 		</details>
 
 		<form onsubmit={saveSettings}>
-			<label class="ct-settings-check"
-				><input type="checkbox" bind:checked={pullOn} /><span>Automatically import new Jellyfin history (every {jellyfin.pull_interval_minutes} minutes)</span></label
-			>
-			<label class="ct-settings-check"><input type="checkbox" bind:checked={pushPlayed} /><span>{local.pushWatched}</span></label>
-			<label class="ct-settings-check"><input type="checkbox" bind:checked={pushUnplayed} /><span>{local.pushUnwatched}</span></label>
-			<label class="ct-settings-check"><input type="checkbox" bind:checked={scheduled} /><span>{local.scheduled}</span></label>
-			<label class="ct-settings-check"><input type="checkbox" bind:checked={instant} /><span>{local.instant}</span></label>
+			<label class="ct-settings-check">
+				<input type="checkbox" bind:checked={pullOn} /><span>
+					Automatically import new Jellyfin history (every {jellyfin.pull_interval_minutes} minutes)
+				</span>
+			</label>
+			<label class="ct-settings-check">
+				<input type="checkbox" bind:checked={pushPlayed} /><span>{local.pushWatched}</span>
+			</label>
+			<label class="ct-settings-check">
+				<input type="checkbox" bind:checked={pushUnplayed} /><span>{local.pushUnwatched}</span>
+			</label>
+			<label class="ct-settings-check">
+				<input type="checkbox" bind:checked={scheduled} /><span>{local.scheduled}</span>
+			</label>
+			<label class="ct-settings-check">
+				<input type="checkbox" bind:checked={instant} /><span>{local.instant}</span>
+			</label>
 			<div class="ct-settings-actions">
 				{@render status('settings')}
 				<button type="submit" class="ct-settings-button is-primary" disabled={busy !== ''}>{local.saveSettings}</button>
@@ -343,14 +390,32 @@
 		<div class="ct-settings-actions">
 			{@render status('push')}
 			{@render status('disconnect')}
-			<button type="button" class="ct-settings-button" disabled={busy !== ''} onclick={() => post('push', jellyfin.urls.push)}>{local.syncNow}</button>
-			<button type="button" class="ct-settings-button" aria-expanded={editing} onclick={() => (editing = !editing)}>{local.edit}</button>
+			<button
+				type="button"
+				class="ct-settings-button"
+				disabled={busy !== ''}
+				onclick={() => post('push', jellyfin.urls.push)}
+			>
+				{local.syncNow}
+			</button>
+			<button type="button" class="ct-settings-button" aria-expanded={editing} onclick={() => (editing = !editing)}>
+				{local.edit}
+			</button>
 			{#if confirming}
 				<span class="ct-settings-note">{local.sure}</span>
 				<button type="button" class="ct-settings-button" onclick={() => (confirming = false)}>{local.cancel}</button>
-				<button type="button" class="ct-settings-button is-danger" disabled={busy !== ''} onclick={disconnect}>{local.disconnect}</button>
+				<button type="button" class="ct-settings-button is-danger" disabled={busy !== ''} onclick={disconnect}>
+					{local.disconnect}
+				</button>
 			{:else}
-				<button type="button" class="ct-settings-button is-danger" disabled={busy !== ''} onclick={() => (confirming = true)}>{local.disconnect}</button>
+				<button
+					type="button"
+					class="ct-settings-button is-danger"
+					disabled={busy !== ''}
+					onclick={() => (confirming = true)}
+				>
+					{local.disconnect}
+				</button>
 			{/if}
 		</div>
 
@@ -372,7 +437,9 @@
 				<div class="ct-settings-actions">
 					{@render status('connect')}
 					<button type="button" class="ct-settings-button" onclick={() => (editing = false)}>{local.cancel}</button>
-					<button type="submit" class="ct-settings-button is-primary" disabled={busy !== '' || integrations.is_demo}>{local.update}</button>
+					<button type="submit" class="ct-settings-button is-primary" disabled={busy !== '' || integrations.is_demo}>
+						{local.update}
+					</button>
 				</div>
 			</form>
 		{/if}
@@ -393,7 +460,9 @@
 			</label>
 			<div class="ct-settings-actions">
 				{@render status('connect')}
-				<button type="submit" class="ct-settings-button is-primary" disabled={busy !== '' || integrations.is_demo}>{local.connect}</button>
+				<button type="submit" class="ct-settings-button is-primary" disabled={busy !== '' || integrations.is_demo}>
+					{local.connect}
+				</button>
 			</div>
 		</form>
 	{/if}

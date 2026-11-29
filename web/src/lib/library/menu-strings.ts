@@ -28,5 +28,5 @@ export const lt = {
 	noEditableLists: 'No editable lists.',
 	noTagsYet: 'No tags yet.',
 	editTracking: 'Edit tracking',
-	viewHistory: 'View your activity history',
+	viewHistory: 'View your activity history'
 } as const;

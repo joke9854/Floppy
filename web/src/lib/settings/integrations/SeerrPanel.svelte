@@ -45,7 +45,10 @@
 				jellyseerr_allowed_usernames: usernames,
 				jellyseerr_default_added_status: defaultStatus
 			});
-			notice = { text: answer.saved ? answer.message || st.saved : (answer.message ?? st.failed), failed: !answer.saved };
+			notice = {
+				text: answer.saved ? answer.message || st.saved : (answer.message ?? st.failed),
+				failed: !answer.saved
+			};
 			if (answer.saved) await invalidate('floppy:settings');
 		} catch {
 			notice = { text: st.failed, failed: true };
@@ -73,8 +76,16 @@
 		</label>
 		<label class="ct-settings-field">
 			Trigger statuses (comma-separated)
-			<input type="text" autocomplete="off" placeholder="PENDING,PROCESSING,PARTIALLY_AVAILABLE,AVAILABLE" bind:value={triggers} />
-			<small>Examples: PENDING,PROCESSING,PARTIALLY_AVAILABLE,AVAILABLE. Leave blank for default behaviour (UNKNOWN is ignored).</small>
+			<input
+				type="text"
+				autocomplete="off"
+				placeholder="PENDING,PROCESSING,PARTIALLY_AVAILABLE,AVAILABLE"
+				bind:value={triggers}
+			/>
+			<small>
+				Examples: PENDING,PROCESSING,PARTIALLY_AVAILABLE,AVAILABLE. Leave blank for default behaviour (UNKNOWN is
+				ignored).
+			</small>
 		</label>
 		<label class="ct-settings-field">
 			Allowed Seerr usernames (comma-separated)
@@ -88,8 +99,12 @@
 			</select>
 		</label>
 		<div class="ct-settings-actions">
-			{#if notice}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">{notice.text}</span>{/if}
-			<button type="submit" class="ct-settings-button is-primary" disabled={busy || integrations.is_demo}>Save Changes</button>
+			{#if notice}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">
+					{notice.text}
+				</span>{/if}
+			<button type="submit" class="ct-settings-button is-primary" disabled={busy || integrations.is_demo}>
+				Save Changes
+			</button>
 		</div>
 	</form>
 
@@ -105,9 +120,10 @@
 			Paste this <strong>JSON Payload</strong> template into Seerr:
 			<CopyField value={payload} label="JSON template" multiline rows={6} />
 			<p class="ct-settings-note">
-				Important: Seerr's default payload will not work with Floppy. You must use the template above. If you see logs like
-				<code class="ct-settings-code">unsupported media_type='{'{media_type}'}'</code>, Seerr is sending the literal template (it was pasted/escaped
-				incorrectly).
+				Important: Seerr's default payload will not work with Floppy. You must use the template above. If you see logs
+				like
+				<code class="ct-settings-code">unsupported media_type='{'{media_type}'}'</code>, Seerr is sending the literal
+				template (it was pasted/escaped incorrectly).
 			</p>
 		</li>
 		<li>Select the notification types you want (commonly request/approval events).</li>
@@ -119,8 +135,9 @@
 		<div>
 			<h2>Global Webhook (multi-user households)</h2>
 			<p class="ct-settings-note">
-				Seerr only supports one webhook per instance. If multiple Floppy users share the same Seerr/Overseerr instance, point Seerr at this single global URL
-				instead of a per-user one. Floppy matches each incoming request's requester username against every user's <strong>Allowed Seerr usernames</strong>
+				Seerr only supports one webhook per instance. If multiple Floppy users share the same Seerr/Overseerr instance,
+				point Seerr at this single global URL instead of a per-user one. Floppy matches each incoming request's
+				requester username against every user's <strong>Allowed Seerr usernames</strong>
 				above, so each user must still enable "Auto-add requested media" and list their own Seerr username there.
 			</p>
 		</div>
@@ -132,8 +149,10 @@
 				<CopyField value={seerr.global_webhook_url} label="Seerr global webhook URL" />
 			</li>
 			<li>
-				Paste this <strong>JSON Payload</strong> template into Seerr, replacing <code class="ct-settings-code">REPLACE_WITH_SHARED_SECRET</code> with the
-				value your administrator configured in <code class="ct-settings-code">SEERR_GLOBAL_WEBHOOK_SECRET</code>:
+				Paste this <strong>JSON Payload</strong> template into Seerr, replacing
+				<code class="ct-settings-code">REPLACE_WITH_SHARED_SECRET</code>
+				with the value your administrator configured in
+				<code class="ct-settings-code">SEERR_GLOBAL_WEBHOOK_SECRET</code>:
 				<CopyField value={globalPayload} label="Global JSON template" multiline rows={7} />
 			</li>
 		</ol>

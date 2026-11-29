@@ -69,7 +69,10 @@
 			{#if sessions.stats.length}
 				<dl class="ct-sessions__stats" aria-label={ls.atAGlance}>
 					{#each sessions.stats as stat (stat.label)}
-						<div><dt>{stat.label}</dt><dd>{stat.value}</dd></div>
+						<div>
+							<dt>{stat.label}</dt>
+							<dd>{stat.value}</dd>
+						</div>
 					{/each}
 				</dl>
 			{/if}

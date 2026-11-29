@@ -28,7 +28,9 @@
 	async function connect(event: SubmitEvent) {
 		event.preventDefault();
 		if (busy || blank) return;
-		const answer = await run(() => postForm(urls[`${sourceKey}_connect`], { name: label.trim(), base_url: baseUrl.trim(), api_key: apiKey.trim() }));
+		const answer = await run(() =>
+			postForm(urls[`${sourceKey}_connect`], { name: label.trim(), base_url: baseUrl.trim(), api_key: apiKey.trim() })
+		);
 		if (answer?.saved) {
 			label = '';
 			baseUrl = '';
@@ -46,21 +48,39 @@
 	<div class="ct-import-instance">
 		<p>
 			<strong>{instance.name}</strong>
-			<span class={['ct-settings-badge', instance.connected && 'is-on']}>{instance.connected ? 'Connected' : 'Disconnected'}</span>
+			<span class={['ct-settings-badge', instance.connected && 'is-on']}>
+				{instance.connected ? 'Connected' : 'Disconnected'}
+			</span>
 		</p>
 		<p class="ct-settings-note">{instance.base_url}</p>
 		{#if instance.last_sync}<p class="ct-settings-note">Last sync: {when(instance.last_sync)}</p>{/if}
 		{#if instance.error}<p class="ct-settings-status is-error">{instance.error}</p>{/if}
 		<div class="ct-settings-actions">
-			<button type="button" class="ct-settings-button" disabled={busy} aria-label={`Sync ${instance.name} now`} onclick={() => act('sync', instance.id)}>Sync Now</button>
-			<button type="button" class="ct-settings-button is-danger" disabled={busy} aria-label={`Disconnect ${instance.name}`} onclick={() => act('disconnect', instance.id)}
-				>Disconnect</button
+			<button
+				type="button"
+				class="ct-settings-button"
+				disabled={busy}
+				aria-label={`Sync ${instance.name} now`}
+				onclick={() => act('sync', instance.id)}
 			>
+				Sync Now
+			</button>
+			<button
+				type="button"
+				class="ct-settings-button is-danger"
+				disabled={busy}
+				aria-label={`Disconnect ${instance.name}`}
+				onclick={() => act('disconnect', instance.id)}
+			>
+				Disconnect
+			</button>
 		</div>
 	</div>
 {/each}
 
-<p class="ct-settings-note">{list.length ? `Connect another ${name} instance.` : `Connect ${name} using your server URL and API key.`}</p>
+<p class="ct-settings-note">
+	{list.length ? `Connect another ${name} instance.` : `Connect ${name} using your server URL and API key.`}
+</p>
 <form onsubmit={connect}>
 	<label class="ct-settings-field">
 		Label
@@ -72,10 +92,19 @@
 	</label>
 	<label class="ct-settings-field">
 		API key
-		<input type="password" name="api_key" required autocomplete="off" placeholder={`${name} API key`} bind:value={apiKey} />
+		<input
+			type="password"
+			name="api_key"
+			required
+			autocomplete="off"
+			placeholder={`${name} API key`}
+			bind:value={apiKey}
+		/>
 	</label>
 	<div class="ct-settings-actions">
-		<button type="submit" class="ct-settings-button is-primary" disabled={busy || blank}>{list.length ? 'Add Instance' : `Connect ${name}`}</button>
+		<button type="submit" class="ct-settings-button is-primary" disabled={busy || blank}>
+			{list.length ? 'Add Instance' : `Connect ${name}`}
+		</button>
 	</div>
 	{#if busy}<p class="ct-settings-note" role="status">Checking with the server…</p>{/if}
 </form>
