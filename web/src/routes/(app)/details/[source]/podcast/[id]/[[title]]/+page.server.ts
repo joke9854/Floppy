@@ -12,5 +12,5 @@ export const load: PageServerLoad = async ({ fetch, url, params }) => {
 	if (!response.ok) {
 		error(response.status >= 500 ? 503 : response.status, 'This page could not load.');
 	}
-	return { screen: (await response.json()) as PodcastScreen };
+	return { screen: (await response.json()) as PodcastScreen, byId: false };
 };

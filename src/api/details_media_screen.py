@@ -309,7 +309,6 @@ def build_podcast_screen(
     The feed refresh runs on the first read only, never on an episode page.
     None: no such show. An iTunes id the page would import answers its redirect.
     """
-    from app.media_details_views import build_podcast_show_context
     from app.models import PodcastShow
 
     show = PodcastShow.objects.filter(podcast_uuid=podcast_uuid, source=source).first()
@@ -327,11 +326,33 @@ def build_podcast_screen(
                 )
             )
         return None
+    return podcast_show_screen(request, show, episode_page)
+
+
+def build_podcast_show_screen_by_id(request, show_id, episode_page=1) -> dict | None:
+    """Return a show page by its database id (Django's podcast/show/<id>/, v2 P4-P7).
+
+    For a show the uuid route cannot open: Statistics links a show with no
+    Pocket Casts uuid by id. None: no such show.
+    """
+    from app.models import PodcastShow
+
+    show = PodcastShow.objects.filter(pk=show_id).first()
+    if show is None:
+        return None
+    return podcast_show_screen(request, show, episode_page)
+
+
+def podcast_show_screen(request, show, episode_page=1) -> dict:
+    """Return a show's page (or one page of its episodes) from its PodcastShow row."""
+    from app.media_details_views import build_podcast_show_context
+
+    source = show.source
     context = build_podcast_show_context(
         request,
         show,
         source,
-        podcast_uuid,
+        show.podcast_uuid,
         public_view=False,
         refresh_feed=episode_page == 1,
         episode_page=episode_page,

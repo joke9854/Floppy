@@ -4,6 +4,7 @@
 	import {
 		playTime,
 		podcastApiPath,
+		podcastShowApiPath,
 		toLocalInput,
 		type PodcastEpisode,
 		type PodcastEpisodesPage
@@ -36,7 +37,11 @@
 		const forScreen = screen;
 		more = { for: forScreen, rows: extra.rows, next: page, loading: true, failed: false };
 		try {
-			const response = await fetch(podcastApiPath(screen.show.source, screen.show.uuid, page), {
+			// The by-id page (P4-P7) reads its next episodes by id too.
+			const path = data.byId
+				? podcastShowApiPath(screen.show.id, page)
+				: podcastApiPath(screen.show.source, screen.show.uuid, page);
+			const response = await fetch(path, {
 				credentials: 'same-origin'
 			});
 			if (!response.ok) throw new Error(String(response.status));
@@ -97,7 +102,9 @@
 			meta={screen.show.author ? [screen.show.author] : []}
 			activity={screen.activity}
 			status={screen.tracker?.status}
-			track={{ mediaType: 'podcast', source: screen.show.source, mediaId: screen.show.uuid }}
+			track={screen.show.uuid
+				? { mediaType: 'podcast', source: screen.show.source, mediaId: screen.show.uuid }
+				: undefined}
 			links={screen.links}
 		>
 			{#if screen.show.description}

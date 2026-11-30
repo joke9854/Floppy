@@ -642,6 +642,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/details/podcast/show/{show_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The show page of GET details/podcast/<source>/<uuid>/, read by the show's id (Django's podcast/show/<id>/): Statistics links a show with no Pocket Casts uuid this way. `episode_page` above 1 answers that page of episodes only. Built by the Django page's own builder, so it shows what the page shows. Like the page, the read can store metadata it resolves, so integration tokens cannot call it. */
+        get: operations["getPodcastShowScreen"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/details/studio/{source}/{studio_id}/": {
         parameters: {
             query?: never;
@@ -9320,6 +9337,7 @@ export interface components {
             url: string;
             website_url: string | null;
         };
+        PodcastShowScreenOrEpisodesPage: components["schemas"]["PodcastScreen"] | components["schemas"]["PodcastEpisodesPage"];
         /** @description Show to track, by Floppy id or iTunes id, plus tracker fields. */
         PodcastShowTrackRequest: {
             /** Format: decimal */
@@ -14433,6 +14451,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            /** @description Credentials are missing, invalid, or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            /** @description The token does not hold the scope this operation requires. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+        };
+    };
+    getPodcastShowScreen: {
+        parameters: {
+            query?: {
+                /** @description Page of 20 episodes (`episodes.next_page`); invalid is 1. */
+                episode_page?: number;
+            };
+            header?: never;
+            path: {
+                show_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PodcastShowScreenOrEpisodesPage"];
                 };
             };
             /** @description Credentials are missing, invalid, or expired. */

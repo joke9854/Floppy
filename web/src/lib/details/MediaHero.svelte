@@ -46,7 +46,8 @@
 		meta?: string[];
 		activity: MediaActivity | null;
 		status?: string | null;
-		track: TrackTarget;
+		/** Absent: no Track button (a podcast show with no uuid, P4-P7). */
+		track?: TrackTarget;
 		historyUrl?: string;
 		syncUrl?: string;
 		links: MediaLinkSection[];
@@ -137,10 +138,12 @@
 		{/if}
 
 		<div class="ct-detail-actions">
-			<button type="button" class="ct-btn-primary" title={dt.trackTitle} onclick={() => openTrack(track)}>
-				<SlidersHorizontal class="size-5" aria-hidden="true" />
-				<span>{t.track}</span>
-			</button>
+			{#if track}
+				<button type="button" class="ct-btn-primary" title={dt.trackTitle} onclick={() => openTrack(track)}>
+					<SlidersHorizontal class="size-5" aria-hidden="true" />
+					<span>{t.track}</span>
+				</button>
+			{/if}
 			{#if historyUrl}
 				<a class="ct-btn-quiet" {...detailLink(historyUrl)}>
 					<History class="size-4" aria-hidden="true" />

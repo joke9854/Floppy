@@ -251,6 +251,15 @@ const PAGES = [
 			'src/routes/(app)/details/[source]/podcast/[id]/[[title]]/+page.svelte'
 		],
 		budgetKb: 120
+	},
+	{
+		name: 'Podcast by id with the shell',
+		routes: [
+			'src/routes/+layout.svelte',
+			'src/routes/(app)/+layout.svelte',
+			'src/routes/(app)/podcast/show/[id]/+page.svelte'
+		],
+		budgetKb: 120
 	}
 ];
 

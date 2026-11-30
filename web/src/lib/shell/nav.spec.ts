@@ -92,6 +92,9 @@ describe('detail links', () => {
 			expect(detailHref(step, '/next'), step).toBe(`/next${step}`);
 		}
 		expect(detailHref('/setup/connect/radarr/skip/', '/next')).toBe('/setup/connect/radarr/skip/');
+		// A podcast show by id (P4-P7), not its Django actions.
+		expect(detailHref('/podcast/show/12/', '/next')).toBe('/next/podcast/show/12/');
+		expect(detailHref('/podcast/show/12/episodes/', '/next')).toBe('/podcast/show/12/episodes/');
 		expect(detailHref('/settings/import?open=radarr&onboarding=1', '/next')).toBe(
 			'/next/settings/import?open=radarr&onboarding=1'
 		);

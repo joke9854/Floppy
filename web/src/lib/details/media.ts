@@ -25,6 +25,12 @@ export function podcastApiPath(source: string, uuid: string, page?: number | nul
 	return page && page > 1 ? `${base}?episode_page=${page}` : base;
 }
 
+/** A podcast show's page by its id (P4-P7): Django's podcast/show/<id>/, for a show with no uuid. */
+export function podcastShowApiPath(showId: string | number, page?: number | null): string {
+	const base = `/api/v1/details/podcast/show/${encodeURIComponent(String(showId))}/`;
+	return page && page > 1 ? `${base}?episode_page=${page}` : base;
+}
+
 const pad = (value: number) => String(value).padStart(2, '0');
 
 /** A `datetime-local` input's value for an instant, in the browser's time zone. */

@@ -45,6 +45,7 @@ from .details_media_screen import (
     build_album_screen,
     build_artist_screen,
     build_podcast_screen,
+    build_podcast_show_screen_by_id,
 )
 from .details_screen import (
     DETAIL_SCREEN_TYPES,
@@ -391,6 +392,44 @@ class PodcastScreenView(drf_views.APIView):
         serializer = PodcastScreenSerializer if page == 1 else PodcastEpisodesPageSerializer
         return _media_screen(
             request, build_podcast_screen, serializer, source, podcast_uuid, page
+        )
+
+
+# /api/v1/details/podcast/show/{show_id}/
+class PodcastShowScreenView(drf_views.APIView):
+    """A podcast show page by its id, for a show with no uuid (v2 P4-P7)."""
+
+    @extend_schema(
+        operation_id="getPodcastShowScreen",
+        description=(
+            "The show page of GET details/podcast/<source>/<uuid>/, read by the show's id "
+            "(Django's podcast/show/<id>/): Statistics links a show with no Pocket Casts "
+            "uuid this way. `episode_page` above 1 answers that page of episodes only."
+            + _NOTE
+        ),
+        parameters=[
+            OpenApiParameter(
+                "episode_page",
+                int,
+                description="Page of 20 episodes (`episodes.next_page`); invalid is 1.",
+            ),
+        ],
+        responses={
+            200: PolymorphicProxySerializer(
+                component_name="PodcastShowScreenOrEpisodesPage",
+                serializers=[PodcastScreenSerializer, PodcastEpisodesPageSerializer],
+                resource_type_field_name=None,
+            ),
+            404: DetailErrorSerializer,
+        },
+    )
+    def get(self, request, show_id):
+        """Return the show page, or one page of its episodes."""
+        raw = request.query_params.get("episode_page", "")
+        page = int(raw) if raw.isdigit() and int(raw) >= 1 else 1
+        serializer = PodcastScreenSerializer if page == 1 else PodcastEpisodesPageSerializer
+        return _media_screen(
+            request, build_podcast_show_screen_by_id, serializer, int(show_id), page
         )
 
 

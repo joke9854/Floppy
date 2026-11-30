@@ -144,6 +144,8 @@ const WEB_DETAIL = [
 	// Music artists and albums, and podcast shows (P4-L2).
 	/^\/details\/music\/artist\/\d+\/[^/?#]+\/?(?:album\/\d+\/[^/?#]+\/?)?$/,
 	/^\/details\/(?:pocketcasts|gpodder|audiobookshelf)\/podcast\/[^/?#]+(?:\/[^/?#]+)?\/?$/,
+	// A podcast show by its id (P4-P7): Statistics' link for a show with no uuid.
+	/^\/podcast\/show\/\d+\/?$/,
 	// History (P4-E), any of its filters.
 	/^\/history\/?(\?|$)/,
 	// Search (P4-M1).

@@ -402,6 +402,54 @@ class PodcastScreenTests(_Patched):
             f"media_type=podcast&podcast_show={self.show.id}",
         )
 
+    def _by_id(self, show_id, query=""):
+        return self.client.get(
+            reverse("api_podcast_show_screen", kwargs={"show_id": show_id}) + query
+        )
+
+    def test_by_id_reads_the_same_page(self):
+        """Django's podcast/show/<id>/ (P4-P7): the uuid route's page, by the show's id."""
+        by_uuid = self.client.get(self._url()).json()
+        response = self._by_id(self.show.id)
+
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(response.json(), by_uuid)
+        page = self._by_id(self.show.id, "?episode_page=3").json()
+        self.assertEqual(len(page["episodes"]), 5)
+        self.assertEqual(self._by_id(9999).status_code, 404)
+
+    def test_by_id_opens_a_show_with_no_uuid(self):
+        """Statistics links a show with no Pocket Casts uuid by id; its own page link is blank."""
+        bare = PodcastShow.objects.create(podcast_uuid="", source="pocketcasts", title="No Uuid")
+        PodcastEpisode.objects.create(
+            show=bare, episode_uuid="bare-1", title="Only", episode_number=1, duration=60
+        )
+        episode = PodcastEpisode.objects.get(show=bare)
+        fork_services_podcast.record_podcast_play(
+            self.user, bare, episode=episode, episode_uuid="bare-1", end_date=FIRST
+        )
+
+        response = self._by_id(bare.id)
+
+        self.assertEqual(response.status_code, 200, response.content)
+        data = response.json()
+        self.assertEqual((data["show"]["uuid"], data["show"]["url"]), ("", ""))
+        self.assertEqual(data["episodes"]["episodes"][0]["play_count"], 1)
+        self.assertEqual(self._by_id(bare.id, "?episode_page=2").status_code, 200)
+
+    def test_by_id_refuses_tokens(self):
+        from integrations.models import IntegrationToken
+
+        _, raw = IntegrationToken.generate(user=self.user, name="every scope", scopes=["*"])
+        self.client.logout()
+
+        response = self.client.get(
+            reverse("api_podcast_show_screen", kwargs={"show_id": self.show.id}),
+            HTTP_X_API_KEY=raw,
+        )
+
+        self.assertEqual(response.status_code, 403)
+
     def test_episode_page_does_not_refresh_and_returns_the_page(self):
         response = self.client.get(self._url() + "?episode_page=2")
         self.assertEqual(response.status_code, 200, response.content)

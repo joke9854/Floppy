@@ -2214,6 +2214,58 @@ paths:
                 $ref: '#/components/schemas/DetailError'
           description: The token does not hold the scope this operation requires.
       x-required-scope: none (session or account token only)
+  /api/v1/details/podcast/show/{show_id}/:
+    get:
+      operationId: getPodcastShowScreen
+      description: 'The show page of GET details/podcast/<source>/<uuid>/, read by
+        the show''s id (Django''s podcast/show/<id>/): Statistics links a show with
+        no Pocket Casts uuid this way. `episode_page` above 1 answers that page of
+        episodes only. Built by the Django page''s own builder, so it shows what the
+        page shows. Like the page, the read can store metadata it resolves, so integration
+        tokens cannot call it.'
+      parameters:
+      - in: query
+        name: episode_page
+        schema:
+          type: integer
+        description: Page of 20 episodes (`episodes.next_page`); invalid is 1.
+      - in: path
+        name: show_id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - api
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PodcastShowScreenOrEpisodesPage'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Credentials are missing, invalid, or expired.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: The token does not hold the scope this operation requires.
+      x-required-scope: none (session or account token only)
   /api/v1/details/studio/{source}/{studio_id}/:
     get:
       operationId: getStudioScreen
@@ -30513,6 +30565,10 @@ components:
       - url
       - uuid
       - website_url
+    PodcastShowScreenOrEpisodesPage:
+      oneOf:
+      - $ref: '#/components/schemas/PodcastScreen'
+      - $ref: '#/components/schemas/PodcastEpisodesPage'
     PodcastShowTrackRequest:
       type: object
       description: Show to track, by Floppy id or iTunes id, plus tracker fields.

@@ -911,6 +911,12 @@ urlpatterns = [
         fork_views_details.MusicAlbumScreenView.as_view(),
         name="api_music_album_screen",
     ),
+    # Before the uuid route, which would read "show" as a source (P4-P7).
+    re_path(
+        r"^details/podcast/show/(?P<show_id>\d+)/?$",
+        fork_views_details.PodcastShowScreenView.as_view(),
+        name="api_podcast_show_screen",
+    ),
     re_path(
         r"^details/podcast/(?P<source>[^/]+)/(?P<podcast_uuid>[^/]+)/?$",
         fork_views_details.PodcastScreenView.as_view(),
