@@ -56,6 +56,6 @@ describe('/next/podcast/show/<id> (P4-P7)', () => {
 		await page.getByRole('button', { name: 'Show more episodes' }).click();
 
 		await vi.waitFor(() => expect(fetch).toHaveBeenCalled());
-		expect(fetch.mock.calls[0][0]).toBe('/api/v1/details/podcast/show/12/?episode_page=2');
+		expect((fetch.mock.calls[0] as unknown as [string])[0]).toBe('/api/v1/details/podcast/show/12/?episode_page=2');
 	});
 });

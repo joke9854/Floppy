@@ -103,6 +103,8 @@ export default defineConfig({
 				'/rss/preview',
 				// A tracked show's Episode ordering page, linked from the show page.
 				'/tv/',
+				// First-run setup's step forms (P4-P6); the web's steps are under /next/setup.
+				'/setup/',
 				// Create Custom Entry's form (P4-M3a).
 				'/create',
 				// Import (P4-K): the import forms and the run/schedule actions.
