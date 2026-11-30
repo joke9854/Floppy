@@ -24,7 +24,8 @@
 		selecting = false,
 		selected = false,
 		ontoggle,
-		onnotice
+		onnotice,
+		menu = true
 	}: {
 		card: Card;
 		lists?: Choice[];
@@ -32,6 +33,8 @@
 		selected?: boolean;
 		ontoggle?: (key: number) => void;
 		onnotice?: (message: string) => void;
+		/** The card's menu; off for a signed-out visitor (P4-P4), who has nothing to track. */
+		menu?: boolean;
 	} = $props();
 
 	const look = $derived(card.status ? STATUS_LOOKS[card.status] : undefined);
@@ -99,7 +102,9 @@
 				{t.nextEp}
 			</a>
 		{/if}
-		{#if Menu}
+		{#if !menu}
+			<!-- Signed out: no Track, Add to list or History. -->
+		{:else if Menu}
 			<Menu
 				title={card.title}
 				track={card.track}

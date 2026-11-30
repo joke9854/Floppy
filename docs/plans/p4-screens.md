@@ -1065,13 +1065,13 @@ drawn by Django:
 | --- | --- | --- | --- |
 | Episode ordering | `tv/<id>/episode-ordering/` | web show page (link added 2026-11-29) | Web page since P4-P1. |
 | Match fix | `matches/<item_id>/` | web Settings > Integrations | Web page since P4-P2. |
-| User profile | `user/<username>` | web Lists index, a viewed list's owner | Also the public profile. |
+| User profile | `user/<username>` | web Lists index, a viewed list's owner | Web page since P4-P3, signed in or out. |
 | Podcast show (by id) | `podcast/show/<id>/` | Statistics, only for a show with no Pocket Casts uuid | The web podcast page is used when there is one. |
 | First-run setup | `setup/...` | new accounts | |
 | Sign-up, password recovery, social accounts, inactive account | `accounts/...` | signed-out flows | The web has `/login` only. |
 | OAuth device sign-in | `o/device/`, `o/device-confirm/...` | CineTrack and other apps | Auth flow. |
 | Stremio add-on configure | `stremio-addon/<token>/configure` | Stremio | External client page. |
-| Signed-out and public views | public lists, `?public_view=1` details, `list/share-view` | shared links | By design (O4b). |
+| Signed-out and public views | public lists, `?public_view=1` details, `list/share-view` | shared links | Public lists on the web since P4-P4. Still Django: a title's `?public_view=1` page (a signed-out list card opens it) and `list/share-view`; neither is in P4-P yet. |
 | Discover debug | `discover?discover_debug=1` | manual | On purpose. |
 
 And Django still serves `/`: the web lives under `/next/` until P5 (cutover).
@@ -1085,8 +1085,8 @@ Each page above gets a web screen, or goes on a short kept list. In order:
 | --- | --- | --- | --- |
 | P4-P1 | Episode ordering | `/next/tv/<id>/episode-ordering`: the orders, a preview with each viewing's destination, combine and archive choices, and Apply. The choices come from `GET /api/v1/tv/<id>/episode-ordering/screen/`; Preview and Apply post the Django form, which answers JSON for `Accept: application/json`. The show page's link opens it. | Built 2026-11-30 |
 | P4-P2 | Integrations match fix | `/next/matches/<item id>`: TMDB search, preview (counts, the episode mapping, a side per conflicting field, a note) and Apply, which opens the title's web page. The title and search come from `GET /api/v1/integrations/match-fix/<id>/screen/` (scope NEVER); preview and apply are the apps' match-fix API. An edited mapping is previewed again before Apply, since the token covers it. Opened from Integrations and from a tracked movie's or show's web page (Fix match, as on the Django page). | Built 2026-11-30 |
-| P4-P3 | User profile | A read-only web profile (name, public lists). Follows and comments wait for the social phase. | Planned |
-| P4-P4 | Public lists, signed out | The O4b view-only list page, open to signed-out visitors for public lists. | Planned |
+| P4-P3 | User profile | `/next/user/<username>`: the public lists in sections by tag (Untagged last), the cards of the Lists index, from `GET /api/v1/users/<username>/profile/screen/` (Django's own query, `public_profile_lists`). Signed-out visitors see it too. Follows and comments wait for the social phase. | Built 2026-11-30 |
+| P4-P4 | Public lists, signed out | The O4b view-only list page opens signed out for a public list: no card menus, no column settings, Export CSV kept; a private or missing list sends the visitor to sign in. The web's first signed-out pages: `isPublicPath` (`web/src/lib/server/public.ts`) lets `/user/<name>` and `/list/<ref>` through, the app layout draws Django's plain public frame instead of the shell, and both pages are `no-store`. The API side is `SessionOrSignedOut`: a session or no credentials, never a token (403); the schema marks both operations as open to signed-out readers. | Built 2026-11-30 |
 | P4-P5 | Sign-up, password reset, email confirmation, inactive account | Web pages on allauth's headless API, like `/login`. The social providers' callbacks stay Django endpoints. | Planned |
 | P4-P6 | First-run setup | A web page. | Planned |
 | P4-P7 | Podcast show by id | The web podcast page takes the id as a fallback. | Planned |

@@ -218,6 +218,12 @@ urlpatterns = [
         fork_views_details.ListPageView.as_view(),
         name="api_list_page",
     ),
+    # A user's profile (P4-P3).
+    re_path(
+        r"^users/(?P<username>[^/]+)/profile/screen/?$",
+        fork_views_details.ProfileScreenView.as_view(),
+        name="api_profile_screen",
+    ),
     # A tracked show's Episode ordering page (P4-P1).
     re_path(
         r"^tv/(?P<tv_id>\d+)/episode-ordering/screen/?$",

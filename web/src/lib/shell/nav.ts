@@ -164,6 +164,8 @@ const WEB_DETAIL = [
 	/^\/list\/(?!(?:bulk-add|create|delete|edit|import-csv|share-view)(?:[/?#]|$))[^/?#]+\/?(?:\?.*)?$/,
 	// A list's Add New Item and Add Recommendation pages (P4-M3b/c), any search.
 	/^\/list\/\d+\/(?:add|recommend)\/?(?:\?.*)?$/,
+	// A user's profile (P4-P3).
+	/^\/user\/[^/?#]+\/?$/,
 	// A tracked show's Episode ordering page (P4-P1), and Fix match (P4-P2), any search.
 	/^\/matches\/\d+\/?(?:\?.*)?$/,
 	/^\/tv\/\d+\/episode-ordering\/?$/,

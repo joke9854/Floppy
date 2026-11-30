@@ -169,6 +169,73 @@ class ListPageTests(TestCase):
         self.custom_list.save(update_fields=["include_notes"])
         self.assertIn("Owner's note", notes(self._page(self.custom_list.id, query)))
 
+    def _signed_out(self, *, include_notes=False):
+        """Make the list public with its owner's notes, then sign out (P4-P4)."""
+        self._as_viewer(include_notes=include_notes)
+        self.client.logout()
+
+    def test_signed_out_visitor_reads_a_public_list(self):
+        """A public list opens signed out, view only, with nothing of a user's own."""
+        self._signed_out()
+        page = self.client.get(reverse("list_detail", args=[self.custom_list.id]))
+        self.assertEqual(page.status_code, 200)
+
+        screen = self._page(self.custom_list.id, "?sort=custom&layout=grid")
+
+        self.assertTrue(screen["handled"])
+        self.assertFalse(screen["list"]["can_edit"])
+        self.assertFalse(screen["list"]["can_recommend"])
+        self.assertEqual(screen["list"]["owner"], self.user.username)
+        self.assertEqual(screen["card_lists"], [])
+        self.assertIsNone(screen["bulk"])
+        self.assertTrue(screen["urls"]["export"])
+        self.assertEqual(screen["urls"]["columns"], "")
+        self.assertEqual(screen["urls"]["recommend"], "")
+        self.assertEqual(len(screen["cards"]), 16)
+        for card in screen["cards"]:
+            self.assertIsNone(card["track"]["instance_id"])
+
+    def test_signed_out_table_hides_notes_unless_included(self):
+        """The owner's notes follow include_notes, signed out too."""
+        self._signed_out()
+        url = reverse("api_list_page", args=[self.custom_list.id])
+        hidden = self.client.get(url, {"layout": "table"})
+        self.assertEqual(hidden.status_code, 200)
+        self.assertNotIn("Owner's note", hidden.content.decode())
+
+        self.custom_list.include_notes = True
+        self.custom_list.save(update_fields=["include_notes"])
+        shown = self.client.get(url, {"layout": "table"})
+        self.assertIn("Owner's note", shown.content.decode())
+
+    def test_signed_out_private_and_missing_lists_look_the_same(self):
+        """Signed out, a private list answers exactly as a missing one."""
+        self._signed_out()
+        self.custom_list.visibility = "private"
+        self.custom_list.save(update_fields=["visibility"])
+
+        private = self.client.get(reverse("api_list_page", args=[self.custom_list.id]))
+        missing = self.client.get(reverse("api_list_page", args=[999999]))
+
+        self.assertEqual(private.status_code, 404)
+        self.assertEqual(missing.status_code, 404)
+        self.assertEqual(private.json(), missing.json())
+
+    def test_tokens_cannot_read_list_pages(self):
+        """Scope NEVER: no token reads a list page, public or not."""
+        self.custom_list.visibility = "public"
+        self.custom_list.save(update_fields=["visibility"])
+        from integrations.models import IntegrationToken
+
+        _, raw = IntegrationToken.generate(user=self.user, name="every scope", scopes=["*"])
+        self.client.logout()
+        response = self.client.get(
+            reverse("api_list_page", args=[self.custom_list.id]),
+            HTTP_X_API_KEY=raw,
+        )
+        # A valid token, refused (not an unknown key's 401).
+        self.assertEqual(response.status_code, 403)
+
     def test_private_lists_of_others_are_not_found(self):
         self._as_viewer()
         self.custom_list.visibility = "private"

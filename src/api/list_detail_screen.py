@@ -15,7 +15,9 @@ list includes them, and no editor actions or ids. A missing list answers
 
 from __future__ import annotations
 
-from django.http import HttpResponseBase
+from django.contrib.auth import get_user_model
+from django.core.exceptions import FieldDoesNotExist
+from django.http import Http404, HttpResponseBase
 from django.urls import reverse
 from django.utils.translation import gettext as _
 from rest_framework import serializers
@@ -179,6 +181,28 @@ def _unhandled(url: str) -> dict:
     return {"handled": False, "django_url": url}
 
 
+class _SignedOutVisitor:
+    """A signed-out visitor who reads display settings as a new account has them (P4-P4).
+
+    The card and table builders read the viewer's settings (progress bar,
+    title language, date format); the Django templates read them off
+    AnonymousUser as blanks. Everything else is the AnonymousUser's own, so
+    the visitor stays signed out.
+    """
+
+    def __init__(self, anonymous):
+        self._anonymous = anonymous
+
+    def __getattr__(self, name):
+        try:
+            return getattr(self._anonymous, name)
+        except AttributeError:
+            try:
+                return get_user_model()._meta.get_field(name).get_default()
+            except FieldDoesNotExist:
+                raise AttributeError(name) from None
+
+
 def build_list_detail_screen(request, reference: str) -> dict:
     """Return a manual list's page for the web, or where to open it instead."""
     from lists.views import build_list_detail_context
@@ -189,7 +213,12 @@ def build_list_detail_screen(request, reference: str) -> dict:
     )
 
     django_url = reverse("list_detail", args=[reference])
-    context = build_list_detail_context(request, reference, smart_context=True)
+    try:
+        context = build_list_detail_context(request, reference, smart_context=True)
+    except Http404:
+        # One answer for a private list and a missing one (the Django
+        # builder words them apart).
+        raise Http404(_("List not found")) from None
     if isinstance(context, HttpResponseBase):
         return _unhandled(django_url)
     custom_list = context["custom_list"]
@@ -198,6 +227,8 @@ def build_list_detail_screen(request, reference: str) -> dict:
         return _unhandled(django_url)
     # A viewer sees the owner's tracking, as the Django page (media_user).
     media_user = request.user if can_edit else custom_list.owner
+    if not request.user.is_authenticated:
+        request.user = _SignedOutVisitor(request.user)
     is_smart = bool(custom_list.is_smart)
     breakdown = (
         _build_media_type_breakdown(custom_list)
@@ -300,7 +331,7 @@ def build_list_detail_screen(request, reference: str) -> dict:
         "cards": cards,
         "bulk": bulk,
         # A card's Add to list menu: the signed-in user's own lists, a viewer's too.
-        "card_lists": bulk["lists"] if bulk else _own_lists(request.user),
+        "card_lists": bulk["lists"] if bulk else (_own_lists(request.user) if request.user.is_authenticated else []),
         "smart": smart,
         # A viewer's are blank: Activity and Recommendations are editor-only
         # pages too. Columns are the viewer's own (user_can_view).
@@ -311,7 +342,10 @@ def build_list_detail_screen(request, reference: str) -> dict:
             "activity": edit_url("list_activity", custom_list.id),
             "export": reverse("list_export_csv", args=[custom_list.public_reference]),
             "reorder": edit_url("list_reorder_item", custom_list.id),
-            "columns": reverse("list_detail_columns", args=[custom_list.id]),
+            # A signed-out visitor has no columns to save (P4-P4).
+            "columns": reverse("list_detail_columns", args=[custom_list.id])
+            if request.user.is_authenticated
+            else "",
             "edit_form": edit_url("list_edit_form", custom_list.id),
             "edit": edit_url("list_edit"),
             "delete": edit_url("list_delete"),

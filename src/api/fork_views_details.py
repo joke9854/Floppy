@@ -25,6 +25,7 @@ from rest_framework.response import Response
 from app.models import MediaTypes
 from app.providers import credentials
 
+from .authentication import SessionOrSignedOut
 from .calendar_screen import CalendarScreenSerializer, build_calendar_screen
 from .collection_screen import CollectionScreenSerializer, build_collection_screen
 from .contract_serializers import DetailErrorSerializer
@@ -72,6 +73,7 @@ from .list_add_screen import (
 from .list_detail_screen import ListPageSerializer, build_list_detail_screen
 from .lists_screen import ListsScreenSerializer, build_lists_screen
 from .person_screen import PersonScreenSerializer, build_person_screen
+from .profile_screen import ProfileScreenSerializer, build_profile_screen
 from .recap_screen import RecapScreenSerializer, build_recap_screen
 from .search_screen import (
     SearchPaletteSerializer,
@@ -543,7 +545,12 @@ class CalendarScreenView(drf_views.APIView):
 
 
 class ListPageView(drf_views.APIView):
-    """A manual list's page for the web app (v2 P4-I2)."""
+    """A manual list's page for the web app (v2 P4-I2).
+
+    A public list opens signed out too, as the Django page does (P4-P4).
+    """
+
+    permission_classes = [SessionOrSignedOut]
 
     @extend_schema(
         operation_id="getListPage",
@@ -571,6 +578,27 @@ class ListPageView(drf_views.APIView):
         """Return the list page."""
         data = build_list_detail_screen(request._request, reference)
         return Response(ListPageSerializer(data).data, status=HTTP.OK)
+
+
+class ProfileScreenView(drf_views.APIView):
+    """A user's profile for the web app (v2 P4-P3)."""
+
+    # Signed-out visitors see it too, as on the Django page; tokens never.
+    permission_classes = [SessionOrSignedOut]
+
+    @extend_schema(
+        operation_id="getProfileScreen",
+        description=(
+            "The Django profile page of `username`: their public lists, in "
+            "sections by tag (Untagged last). Signed-out visitors may read it, "
+            "as the page; no token may. An unknown username is a 404."
+        ),
+        responses={200: ProfileScreenSerializer, 404: DetailErrorSerializer},
+    )
+    def get(self, request, username):
+        """Return the profile."""
+        data = build_profile_screen(request._request, username)
+        return Response(ProfileScreenSerializer(data).data, status=HTTP.OK)
 
 
 class EpisodeOrderingScreenView(drf_views.APIView):

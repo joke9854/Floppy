@@ -17,6 +17,19 @@ class ScopedAutoSchema(AutoSchema):
     guess only surfaces as a 403 at runtime.
     """
 
+    def _signed_out_page(self):
+        """Return whether the view is a page signed-out visitors may read (P4-P)."""
+        from api.authentication import SessionOrSignedOut
+
+        return any(isinstance(permission, SessionOrSignedOut) for permission in self.view.get_permissions())
+
+    def get_auth(self):
+        """Return the security requirements; a signed-out page needs none."""
+        auths = super().get_auth()
+        if self._signed_out_page() and {} not in auths:
+            auths.append({})
+        return auths
+
     def get_operation(self, *args, **kwargs):
         """Return the operation, annotated with its required scope."""
         operation = super().get_operation(*args, **kwargs)
@@ -24,7 +37,11 @@ class ScopedAutoSchema(AutoSchema):
             return operation
 
         scope = resolve_required_scope(self.view, self.method)
-        if scope == NEVER and not self.view.authentication_classes:
+        if scope == NEVER and self._signed_out_page():
+            # The web's signed-out pages (a profile, a public list): a session
+            # or no credentials; a token is refused (403).
+            operation["x-required-scope"] = "none (session or signed out; no token)"
+        elif scope == NEVER and not self.view.authentication_classes:
             # No token may call it and it reads no session either: a
             # signed-out action (password recovery, v2 P3-B).
             operation["x-required-scope"] = "none (signed out, no credentials)"
@@ -35,6 +52,15 @@ class ScopedAutoSchema(AutoSchema):
         elif scope:
             operation["x-required-scope"] = scope
         self._add_auth_error_responses(operation)
+        if self._signed_out_page() and "403" not in operation["responses"]:
+            from drf_spectacular.utils import OpenApiResponse
+
+            from api.contract_serializers import DetailErrorSerializer
+
+            operation["responses"]["403"] = self._get_response_for_code(
+                OpenApiResponse(DetailErrorSerializer, description="No token may call this operation."),
+                "403",
+            )
         return operation
 
     def _add_auth_error_responses(self, operation):

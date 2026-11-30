@@ -122,6 +122,7 @@ describe('detail links', () => {
 		expect(detailHref('/tv/12/episode-ordering/', '/next')).toBe('/next/tv/12/episode-ordering/');
 		expect(detailHref('/tv/12/', '/next')).toBe('/tv/12/');
 		expect(detailHref('/matches/5/', '/next')).toBe('/next/matches/5/');
+		expect(detailHref('/user/someone', '/next')).toBe('/next/user/someone');
 		expect(detailHref('/matches/5/ignored/', '/next')).toBe('/matches/5/ignored/');
 		expect(detailHref('/settings/notifications', '/next')).toBe('/next/settings/notifications');
 		expect(detailHref('/settings/sidebar', '/next')).toBe('/next/settings/sidebar');

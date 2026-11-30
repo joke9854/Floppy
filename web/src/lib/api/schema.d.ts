@@ -4280,6 +4280,23 @@ export interface paths {
         patch: operations["updateWebhookSettings"];
         trace?: never;
     };
+    "/api/v1/users/{username}/profile/screen/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The Django profile page of `username`: their public lists, in sections by tag (Untagged last). Signed-out visitors may read it, as the page; no token may. An unknown username is a 404. */
+        get: operations["getProfileScreen"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/apis/listenbrainz/1/submit-listens/": {
         parameters: {
             query?: never;
@@ -9288,6 +9305,18 @@ export interface components {
             created_at: string;
             /** Format: date-time */
             updated_at: string;
+        };
+        /** @description A user's profile: their public lists by tag. */
+        ProfileScreen: {
+            username: string;
+            /** @description The signed-in user's own profile. */
+            is_own: boolean;
+            sections: components["schemas"]["ProfileSection"][];
+        };
+        /** @description The lists with one tag ("Untagged" last). */
+        ProfileSection: {
+            tag: string;
+            lists: components["schemas"]["ListsScreenCard"][];
         };
         /** @description One entry in the resume-progress change feed. */
         ProgressChange: {
@@ -18833,16 +18862,7 @@ export interface operations {
                     "application/json": components["schemas"]["ListPage"];
                 };
             };
-            /** @description Credentials are missing, invalid, or expired. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DetailError"];
-                };
-            };
-            /** @description The token does not hold the scope this operation requires. */
+            /** @description No token may call this operation. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -29812,6 +29832,44 @@ export interface operations {
             };
             /** @description The token does not hold the scope this operation requires. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+        };
+    };
+    getProfileScreen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileScreen"];
+                };
+            };
+            /** @description No token may call this operation. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

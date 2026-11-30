@@ -6496,6 +6496,7 @@ paths:
       security:
       - bearerAuth: []
       - ApiKeyAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -6503,19 +6504,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ListPage'
           description: ''
-        '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DetailError'
-          description: Credentials are missing, invalid, or expired.
         '403':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/DetailError'
-          description: The token does not hold the scope this operation requires.
-      x-required-scope: none (session or account token only)
+          description: No token may call this operation.
+      x-required-scope: none (session or signed out; no token)
   /api/v1/lists/screen/:
     get:
       operationId: getListsScreen
@@ -18597,6 +18592,45 @@ paths:
                 $ref: '#/components/schemas/DetailError'
           description: The token does not hold the scope this operation requires.
       x-required-scope: user:write
+  /api/v1/users/{username}/profile/screen/:
+    get:
+      operationId: getProfileScreen
+      description: 'The Django profile page of `username`: their public lists, in
+        sections by tag (Untagged last). Signed-out visitors may read it, as the page;
+        no token may. An unknown username is a 404.'
+      parameters:
+      - in: path
+        name: username
+        schema:
+          type: string
+          pattern: ^[^/]+$
+        required: true
+      tags:
+      - api
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileScreen'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: No token may call this operation.
+      x-required-scope: none (session or signed out; no token)
   /apis/listenbrainz/1/submit-listens/:
     post:
       operationId: submitListenBrainzListens
@@ -30502,6 +30536,36 @@ components:
       - start_date
       - status
       - updated_at
+    ProfileScreen:
+      type: object
+      description: 'A user''s profile: their public lists by tag.'
+      properties:
+        username:
+          type: string
+        is_own:
+          type: boolean
+          description: The signed-in user's own profile.
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProfileSection'
+      required:
+      - is_own
+      - sections
+      - username
+    ProfileSection:
+      type: object
+      description: The lists with one tag ("Untagged" last).
+      properties:
+        tag:
+          type: string
+        lists:
+          type: array
+          items:
+            $ref: '#/components/schemas/ListsScreenCard'
+      required:
+      - lists
+      - tag
     ProgressChange:
       type: object
       description: One entry in the resume-progress change feed.

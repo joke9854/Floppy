@@ -24,6 +24,8 @@ export const t = {
 	accountSettings: 'Account settings',
 	signOut: 'Sign out',
 	signIn: 'Sign in',
+	// The signed-out frame's footer (base_public.html).
+	publicFooter: 'Floppy is a self-hosted media tracker for books, games, movies, music, podcasts, tv shows, and more.',
 	libraryEmpty: 'No media types are turned on.',
 
 	// Home (P4-A), worded as the Django Home.

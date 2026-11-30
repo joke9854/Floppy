@@ -214,7 +214,7 @@
 						{ld.complete(list.completion_percent)}
 					</span>
 				{/if}
-				{#if list.owner}· <a class="ct-list-page__owner" href={list.owner_url} data-sveltekit-reload>
+				{#if list.owner}· <a class="ct-list-page__owner" href={detailHref(list.owner_url)}>
 						{list.owner}
 					</a>{/if}
 			</p>
@@ -426,7 +426,7 @@
 					aria-hidden="true"
 				/>{/if}
 		</button>
-		{#if screen.layout === 'table'}
+		{#if screen.layout === 'table' && screen.urls?.columns}
 			<ColumnMenu
 				mediaType={screen.column_media_type ?? 'all'}
 				sort={screen.sort ?? ''}
@@ -472,6 +472,7 @@
 							<LibraryCard
 								{card}
 								lists={screen.card_lists ?? []}
+								menu={!!data.username}
 								{selecting}
 								selected={selected.includes(card.key)}
 								ontoggle={toggleSelected}

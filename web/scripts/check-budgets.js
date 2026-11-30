@@ -140,6 +140,15 @@ const PAGES = [
 		budgetKb: 115
 	},
 	{
+		name: 'Profile with the shell',
+		routes: [
+			'src/routes/+layout.svelte',
+			'src/routes/(app)/+layout.svelte',
+			'src/routes/(app)/user/[username]/+page.svelte'
+		],
+		budgetKb: 115
+	},
+	{
 		name: 'Tags with the shell',
 		routes: ['src/routes/+layout.svelte', 'src/routes/(app)/+layout.svelte', 'src/routes/(app)/tags/+page.svelte'],
 		budgetKb: 115

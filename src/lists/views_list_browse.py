@@ -37,13 +37,11 @@ logger = logging.getLogger(__name__)
 User = get_user_model()
 
 
-@login_not_required
-@never_cache
-@require_GET
-def user_profile(request, username):
-    """Return the public profile page showing all public lists for a user."""
-    profile_user = get_object_or_404(User, username=username)
+def public_profile_lists(profile_user):
+    """Return a user's public lists and their tag sections, as the profile shows them.
 
+    Shared with the web profile (v2 P4-P3), so both list the same lists.
+    """
     # Get all public lists owned by this user
     # Use a fresh query each time to avoid any caching issues
     public_lists = list(
@@ -79,6 +77,16 @@ def user_profile(request, username):
         {"tag": tag_name, "lists": tag_map[tag_name]}
         for tag_name in sorted(tag_map, key=_tag_sort_key)
     ]
+    return public_lists, tag_sections
+
+
+@login_not_required
+@never_cache
+@require_GET
+def user_profile(request, username):
+    """Return the public profile page showing all public lists for a user."""
+    profile_user = get_object_or_404(User, username=username)
+    public_lists, tag_sections = public_profile_lists(profile_user)
 
     # Determine if this is the current user's own profile
     is_own_profile = request.user.is_authenticated and request.user == profile_user

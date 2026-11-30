@@ -245,6 +245,20 @@ class HasScope(BasePermission):
         return token.has_scope(scope)
 
 
+class SessionOrSignedOut(BasePermission):
+    """Admit the web: a signed-in session or a signed-out visitor, never a token (v2 P4-P).
+
+    For the pages Django also shows signed out (a user's profile, a public
+    list). Not ``permission_classes = []``: authentication still runs there, so
+    a token would get through to an endpoint its scope map says no token may
+    call. The view decides what a signed-out visitor may see.
+    """
+
+    def has_permission(self, request, view):
+        """Return True when no token credential authenticated the request."""
+        return request.auth is None
+
+
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 
 

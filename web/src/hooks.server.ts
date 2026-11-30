@@ -3,6 +3,7 @@ import type { Handle, HandleFetch } from '@sveltejs/kit/hooks';
 import { callDjango, djangoCall } from '#lib/server/django.ts';
 import { sessionUser } from '#lib/server/session.ts';
 import { BASE } from '#lib/paths.ts';
+import { isPublicPath } from '#lib/server/public.ts';
 
 /** The visitor's address from nginx (X-Real-IP); empty when the header is missing. */
 function clientAddress(event: { getClientAddress(): string }): string {
@@ -13,14 +14,11 @@ function clientAddress(event: { getClientAddress(): string }): string {
 	}
 }
 
-/** Pages a signed-out visitor may open. */
-const PUBLIC_PATHS = new Set(['/login']);
-
 export const handle: Handle = async ({ event, resolve }) => {
 	const path = event.url.pathname.slice(BASE.length).replace(/\/$/, '') || '/';
 	if (path === '/health') return resolve(event);
 
-	const isPublic = PUBLIC_PATHS.has(path);
+	const isPublic = isPublicPath(path);
 	try {
 		event.locals.user = await sessionUser(event.fetch, event.url.origin);
 	} catch (failure) {
@@ -35,9 +33,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 	}
 
 	const response = await resolve(event);
-	if (event.locals.user) {
+	if (event.locals.user || isPublic) {
 		// A signed-in page is the visitor's own: never kept by a shared cache
-		// or shown again from the back/forward history after signing out.
+		// or shown again from the back/forward history after signing out. A
+		// signed-out page neither: a list can turn private (Django's profile
+		// is never_cache too).
 		response.headers.set('cache-control', 'private, no-store');
 	}
 	return response;
