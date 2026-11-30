@@ -12,6 +12,8 @@
 	import { page } from '$app/state';
 	import {
 		detailApiPath,
+		publicQuery,
+		withQuery,
 		formWatchNow,
 		seasonApiPath,
 		type DetailTrailer,
@@ -75,7 +77,10 @@
 
 	async function readSeason(query: string): Promise<DetailSeason | null> {
 		const response = await fetch(
-			seasonApiPath(shell.media_type === 'anime' ? 'anime' : 'tv', shell.source, shell.media_id, query),
+			withQuery(
+				seasonApiPath(shell.media_type === 'anime' ? 'anime' : 'tv', shell.source, shell.media_id, query),
+				publicQuery(page.url.searchParams)
+			),
 			{
 				credentials: 'same-origin'
 			}
@@ -454,10 +459,12 @@
 							<span>{dt.markEpisode(heroEpisode.season_number, heroEpisode.episode_number)}</span>
 						</button>
 					{/if}
-					<button type="button" class="ct-btn-quiet" title={dt.trackTitle} onclick={trackTitle}>
-						<SlidersHorizontal class="size-4" aria-hidden="true" />
-						<span>{t.track}</span>
-					</button>
+					{#if !shell.public}
+						<button type="button" class="ct-btn-quiet" title={dt.trackTitle} onclick={trackTitle}>
+							<SlidersHorizontal class="size-4" aria-hidden="true" />
+							<span>{t.track}</span>
+						</button>
+					{/if}
 					{#if trailerList.length}
 						<button type="button" class="ct-btn-quiet" onclick={() => (playing = trailerList[0].key)}>
 							<Play class="size-4" aria-hidden="true" />

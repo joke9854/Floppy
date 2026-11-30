@@ -90,6 +90,7 @@ class EpisodeScreenApiTests(TestCase):
         self.assertEqual(body["season_title"], "Season 1")
         self.assertEqual(body["overview"], "Overview 2.")
         self.assertFalse(body["watched"])
+        self.assertFalse(body["public"])
         self.assertEqual(
             (body["check"]["season_number"], body["check"]["episode_number"]), (1, 2)
         )
@@ -102,6 +103,21 @@ class EpisodeScreenApiTests(TestCase):
         content = page.content.decode()
         for name in ("Guest Person", "Some Director"):
             self.assertIn(name, content)
+
+    def test_signed_out_visitor_reads_it_without_a_check(self, *_mocks):
+        """Django shows the episode page signed out (P4-P8): no check, nothing watched."""
+        response = Client().get(reverse("api_episode_screen", args=["tmdb", "1668", 1, 2]))
+
+        self.assertEqual(response.status_code, 200, response.content[:300])
+        body = response.json()
+        self.assertEqual(body["title"], "Episode 2")
+        self.assertTrue(body["public"])
+        self.assertIsNone(body["check"])
+        self.assertFalse(body["watched"])
+        self.assertFalse(body["blurred"])
+        # No spoiler settings signed out: the overview shows, as on Django.
+        self.assertEqual(body["overview"], "Overview 2.")
+        self.assertFalse(body["overview_hidden"])
 
     def test_season_edges(self, *_mocks):
         self.assertIsNone(self._api(1)["previous_url"])

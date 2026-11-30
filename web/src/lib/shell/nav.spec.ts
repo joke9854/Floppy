@@ -81,6 +81,13 @@ describe('detail links', () => {
 			'/details/comicvine/comicissue/4000-1/one'
 		);
 		expect(detailHref('/details/tmdb/tv/1399/got?season=2', '/next')).toBe('/next/details/tmdb/tv/1399/got?season=2');
+		// A public list card's link (P4-P8); any other query stays on Django.
+		expect(detailHref('/details/tmdb/movie/238/x?public_view=1&public_list=my-list', '/next')).toBe(
+			'/next/details/tmdb/movie/238/x?public_view=1&public_list=my-list'
+		);
+		expect(detailHref('/details/tmdb/movie/238/x?public_view=1&public_list=7&edition_id=2', '/next')).toBe(
+			'/details/tmdb/movie/238/x?public_view=1&public_list=7&edition_id=2'
+		);
 		expect(detailHref('/details/tmdb/tv/1399/got/season/1/episode/2', '/next')).toBe(
 			'/next/details/tmdb/tv/1399/got/season/1/episode/2'
 		);

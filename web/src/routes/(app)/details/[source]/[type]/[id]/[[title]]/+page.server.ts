@@ -1,5 +1,5 @@
 import { error, redirect } from '@sveltejs/kit';
-import { detailApiPath, type DetailSections, type DetailShell } from '#lib/details/api.ts';
+import { detailApiPath, publicQuery, withQuery, type DetailSections, type DetailShell } from '#lib/details/api.ts';
 import type { PageServerLoad } from './$types';
 
 const WEB_TYPES = new Set(['movie', 'tv', 'anime', 'manga', 'game', 'book', 'comic', 'boardgame']);
@@ -14,12 +14,16 @@ export const load: PageServerLoad = async ({ fetch, url, params }) => {
 	// The page's two phases at once: the hero (caches only, awaited) and the
 	// sections, which may read the provider and stream in after first paint.
 	const season = url.searchParams.get('season');
+	// A public list card's link reads the page's public view (P4-P8).
+	const shared = publicQuery(url.searchParams);
 	const sections: Promise<DetailSections | null> = fetch(
-		`${url.origin}${detailApiPath(params.type, params.source, params.id, 'sections', season)}`
+		`${url.origin}${withQuery(detailApiPath(params.type, params.source, params.id, 'sections', season), shared)}`
 	)
 		.then((response) => (response.ok ? (response.json() as Promise<DetailSections>) : null))
 		.catch(() => null);
-	const response = await fetch(`${url.origin}${detailApiPath(params.type, params.source, params.id)}`);
+	const response = await fetch(
+		`${url.origin}${withQuery(detailApiPath(params.type, params.source, params.id), shared)}`
+	);
 	if (response.status === 400) redirect(307, django);
 	if (!response.ok) {
 		error(response.status >= 500 ? 503 : response.status, 'This page could not load.');

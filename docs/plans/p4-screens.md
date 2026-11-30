@@ -1073,7 +1073,7 @@ drawn by Django:
 | Sign-up, password recovery, social accounts, inactive account | `accounts/...` | signed-out flows | The web has `/login` only. |
 | OAuth device sign-in | `o/device/`, `o/device-confirm/...` | CineTrack and other apps | Auth flow. |
 | Stremio add-on configure | `stremio-addon/<token>/configure` | Stremio | External client page. |
-| Signed-out and public views | public lists, `?public_view=1` details, `list/share-view` | shared links | Public lists on the web since P4-P4. Still Django: a title's page signed out or with `?public_view=1` (a list card opens it for a viewer); not in P4-P yet. `list/share-view` is not a page: it is the Library's Share View action, which the web already posts to. |
+| Signed-out and public views | public lists, `?public_view=1` details, `list/share-view` | shared links | Public lists on the web since P4-P4; a title's page and a show's episode pages signed out or with `?public_view=1` since P4-P8. `list/share-view` is not a page: it is the Library's Share View action, which the web already posts to. Still Django signed out: a podcast show (P4-P7); person and studio pages need sign in on Django too. |
 | Discover debug | `discover?discover_debug=1` | manual | On purpose. |
 
 And Django still serves `/`: the web lives under `/next/` until P5 (cutover).
@@ -1092,6 +1092,7 @@ Each page above gets a web screen, or goes on a short kept list. In order:
 | P4-P5 | Sign-up, password reset, email confirmation, inactive account | Web pages on allauth's headless API, like `/login`. The social providers' callbacks stay Django endpoints. | Planned |
 | P4-P6 | First-run setup | A web page. | Planned |
 | P4-P7 | Podcast show by id | The web podcast page takes the id as a fallback. | Planned |
+| P4-P8 | Public title pages | A title's page (the eight web types) and a show's episode pages open signed out and for a public list card's link (`?public_view=1&public_list=<ref>`), as Django's public view: no tracking, no Track or Mark buttons, no episode checks or issue Track buttons, the list owner's notes (`owner_notes`, a Notes section) only when that list holds the title and includes notes. The six detail reads and the episode read take `SessionOrSignedOut` (tokens 403) and say `public`; the page passes the two parameters on to every read (`publicQuery`). A signed-out visitor has no spoiler settings, so overviews show and stills are not blurred, as on Django. A signed-in user's own notes still wait for P4-D. Added 2026-11-30 at the user's request, ahead of P4-P5 to P4-P7. | Built 2026-11-30 |
 
 Kept on Django, on a plain layout with no app nav (the app nav links to
 pages P5 removes): the OAuth device sign-in pages (CineTrack signs in

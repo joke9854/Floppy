@@ -15,8 +15,6 @@ list includes them, and no editor actions or ids. A missing list answers
 
 from __future__ import annotations
 
-from django.contrib.auth import get_user_model
-from django.core.exceptions import FieldDoesNotExist
 from django.http import Http404, HttpResponseBase
 from django.urls import reverse
 from django.utils.translation import gettext as _
@@ -24,6 +22,7 @@ from rest_framework import serializers
 
 from app.templatetags import app_tags
 
+from .authentication import admit_signed_out
 from .library_screen import (
     LibraryBulkSerializer,
     LibraryCardSerializer,
@@ -181,28 +180,6 @@ def _unhandled(url: str) -> dict:
     return {"handled": False, "django_url": url}
 
 
-class _SignedOutVisitor:
-    """A signed-out visitor who reads display settings as a new account has them (P4-P4).
-
-    The card and table builders read the viewer's settings (progress bar,
-    title language, date format); the Django templates read them off
-    AnonymousUser as blanks. Everything else is the AnonymousUser's own, so
-    the visitor stays signed out.
-    """
-
-    def __init__(self, anonymous):
-        self._anonymous = anonymous
-
-    def __getattr__(self, name):
-        try:
-            return getattr(self._anonymous, name)
-        except AttributeError:
-            try:
-                return get_user_model()._meta.get_field(name).get_default()
-            except FieldDoesNotExist:
-                raise AttributeError(name) from None
-
-
 def build_list_detail_screen(request, reference: str) -> dict:
     """Return a manual list's page for the web, or where to open it instead."""
     from lists.views import build_list_detail_context
@@ -227,8 +204,7 @@ def build_list_detail_screen(request, reference: str) -> dict:
         return _unhandled(django_url)
     # A viewer sees the owner's tracking, as the Django page (media_user).
     media_user = request.user if can_edit else custom_list.owner
-    if not request.user.is_authenticated:
-        request.user = _SignedOutVisitor(request.user)
+    admit_signed_out(request)
     is_smart = bool(custom_list.is_smart)
     breakdown = (
         _build_media_type_breakdown(custom_list)

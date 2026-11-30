@@ -330,6 +330,7 @@ def build_detail_shell(request, context) -> dict:
         "synopsis": strip_tags(_text(media.get("synopsis"))).strip(),
         "watch_on": _watch_on(context.get("watch_on")),
         "track_time": settings.TRACK_TIME,
+        "public": bool(context.get("public_view")),
         # Beside the title on the Django page (detail_title_block.html): a
         # tracked show's episode ordering settings.
         "episode_ordering_url": reverse("episode_ordering_settings", args=[current.pk])
@@ -563,8 +564,11 @@ def _episode(
             url = None
     image = episode.get("image") or settings.IMG_NONE
     overview = _text(episode.get("overview"))
+    # A signed-out visitor has no spoiler settings (episode_row.html reads
+    # them off AnonymousUser as blanks).
+    spoilers = user.is_authenticated
     show_overview = bool(overview) and (
-        bool(history) or not user.hide_episode_overviews
+        bool(history) or not (spoilers and user.hide_episode_overviews)
     )
     air_date = episode.get("air_date")
     item = episode.get("item")
@@ -581,7 +585,7 @@ def _episode(
         "aired": bool(air_date) and air_date <= _now(),
         "runtime": _text(episode.get("runtime")) or None,
         "overview": overview if show_overview else "",
-        "blurred": bool(user.obfuscate_episodes) and not history,
+        "blurred": spoilers and bool(user.obfuscate_episodes) and not history,
         "watched": bool(history),
         "history": history_text,
         "is_next": next_number is not None and number == next_number and not history,
@@ -675,7 +679,15 @@ def build_detail_season(request, show_context, season_number) -> dict | None:
         "info": info,
         "progress": progress,
         "episodes": [
-            _episode(episode, show, season_number, user, next_number, media_type)
+            _episode(
+                episode,
+                show,
+                season_number,
+                user,
+                next_number,
+                media_type,
+                read_only=bool(context.get("public_view")),
+            )
             for episode in season.get("episodes") or []
             if isinstance(episode, dict)
         ],
@@ -961,7 +973,25 @@ def build_detail_sections(request, context) -> dict:
         "authors": authors,
         "studios": studios,
         "genres": _genres(media, media_type) if l1 else [],
+        "public": public,
+        "owner_notes": _owner_notes(context),
     }
+
+
+def _owner_notes(context) -> list[str]:
+    """Return a public list owner's notes on the title (detail_notes_section.html).
+
+    Only on a ``?public_view=1&public_list=`` link to a public list that holds
+    the title and includes notes; the page's builder checks all three. A
+    signed-in user's own notes wait for the Track dialog (P4-D).
+    """
+    if not context.get("public_notes_view"):
+        return []
+    return [
+        entry.notes.strip()
+        for entry in context.get("notes_entries") or []
+        if (entry.notes or "").strip()
+    ]
 
 
 def build_detail_screen(request, media_type, source, media_id, part) -> dict | object:
@@ -1131,6 +1161,9 @@ class DetailShellSerializer(serializers.Serializer):
     synopsis = serializers.CharField(allow_blank=True)
     watch_on = DetailWatchOnSerializer(allow_null=True)
     track_time = serializers.BooleanField()
+    public = serializers.BooleanField(
+        help_text="A public view (signed out, or ?public_view=1): no tracking, no actions."
+    )
     episode_ordering_url = serializers.CharField(
         allow_blank=True, help_text="A tracked show's Episode ordering page (Django); blank otherwise."
     )
@@ -1354,6 +1387,16 @@ class DetailSectionsSerializer(serializers.Serializer):
     genres = DetailNamedLinkSerializer(many=True)
     fanart_poster = serializers.CharField(allow_null=True)
     logo = serializers.CharField(allow_null=True)
+    public = serializers.BooleanField(
+        help_text="A public view (signed out, or ?public_view=1): no tracking, no actions."
+    )
+    owner_notes = serializers.ListField(
+        child=serializers.CharField(),
+        help_text=(
+            "A public list owner's notes on the title, for ?public_view=1&public_list=<ref> "
+            "when that list holds it and includes notes; empty otherwise."
+        ),
+    )
 
 
 class DetailTrailerSerializer(serializers.Serializer):

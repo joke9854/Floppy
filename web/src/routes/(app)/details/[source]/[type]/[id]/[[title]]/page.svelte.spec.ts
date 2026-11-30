@@ -45,6 +45,7 @@ const shell = (overrides: object = {}) => ({
 	watch_on: null,
 	track_time: true,
 	graphs: [],
+	public: false,
 	...overrides
 });
 
@@ -112,6 +113,8 @@ const sections = {
 	crew: [{ name: 'David Benioff', role: 'Creator', image: null, character_image: null, url: null }],
 	fanart_poster: null,
 	logo: null,
+	public: false,
+	owner_notes: [],
 	cast_view_all_url: null,
 	recommendations: [],
 	info: [{ label: 'Status', value: 'Ended' }],
@@ -163,6 +166,28 @@ describe('/next detail page', () => {
 		await page.getByRole('tab', { name: 'Crew' }).click();
 		await expect.element(page.getByText('David Benioff')).toBeVisible();
 		await expect.element(page.getByText('Ended')).toBeVisible();
+	});
+
+	it("a public list's link: no Track button or checks, the owner's notes (P4-P8)", async () => {
+		renderDetail(
+			{ action: null, public: true },
+			{
+				...sections,
+				public: true,
+				owner_notes: ['Worth the slow start.'],
+				season: {
+					...sections.season,
+					progress: null,
+					episodes: sections.season.episodes.map((episode) => ({ ...episode, watched: false, check: null }))
+				}
+			}
+		);
+
+		await expect.element(page.getByRole('heading', { name: 'Notes' })).toBeVisible();
+		await expect.element(page.getByText('Worth the slow start.')).toBeVisible();
+		await expect.element(page.getByText('Episode 2')).toBeVisible();
+		await expect.element(page.getByRole('button', { name: 'Track' })).not.toBeInTheDocument();
+		await expect.element(page.getByRole('button', { name: /as watched/ })).not.toBeInTheDocument();
 	});
 
 	it('posts the Django form to mark an untracked movie', async () => {

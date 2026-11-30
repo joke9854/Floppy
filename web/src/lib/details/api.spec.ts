@@ -1,5 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { detailApiPath, episodeApiPath, formWatchNow, seasonApiPath } from './api.ts';
+import { detailApiPath, episodeApiPath, formWatchNow, publicQuery, seasonApiPath, withQuery } from './api.ts';
+
+describe("a public list card's link (P4-P8)", () => {
+	it('passes on public_view and public_list, and nothing else', () => {
+		expect(publicQuery(new URLSearchParams('public_view=1&public_list=7&season=2'))).toBe(
+			'public_view=1&public_list=7'
+		);
+		expect(publicQuery(new URLSearchParams('public_view=1'))).toBe('public_view=1');
+		expect(publicQuery(new URLSearchParams('public_list=7'))).toBe('');
+		expect(publicQuery(new URLSearchParams('season=2'))).toBe('');
+	});
+
+	it('adds it to a read', () => {
+		expect(withQuery('/api/v1/details/movie/tmdb/238/', 'public_view=1')).toBe(
+			'/api/v1/details/movie/tmdb/238/?public_view=1'
+		);
+		expect(withQuery('/api/v1/details/tv/tmdb/1/season/?season=2', 'public_view=1')).toBe(
+			'/api/v1/details/tv/tmdb/1/season/?season=2&public_view=1'
+		);
+		expect(withQuery('/api/v1/details/movie/tmdb/238/', '')).toBe('/api/v1/details/movie/tmdb/238/');
+	});
+});
 
 describe('detail API paths', () => {
 	it('names the three reads', () => {

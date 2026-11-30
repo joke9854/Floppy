@@ -26,6 +26,8 @@ export const dt = {
 	revealThumbnail: 'Reveal thumbnail',
 	markEpisodeWatched: (episode: number, title: string) => `Mark E${episode} ${title} as watched`,
 	yourPlays: 'Your Plays',
+	/** A public list owner's notes on the title (P4-P8). */
+	notes: 'Notes',
 	rated: (score: string) => `Rated ${score}`,
 	cast: 'Cast',
 	seeAll: 'See All',

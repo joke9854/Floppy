@@ -35,7 +35,9 @@
 		studios: [],
 		genres: [],
 		fanart_poster: null,
-		logo: null
+		logo: null,
+		public: false,
+		owner_notes: []
 	};
 	const noSeason = { season: null, selected: null, loading: false, failed: false };
 	const issue = (number: number, read: boolean): DetailIssue => ({

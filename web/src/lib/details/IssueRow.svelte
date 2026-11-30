@@ -12,7 +12,8 @@
 	 * cover date, a Read mark, and a Track button (the Track dialog saves it
 	 * and the page reloads its data). The row opens the issue's Django page.
 	 */
-	let { issue }: { issue: DetailIssue } = $props();
+	// readonly: a public view (P4-P8), no Track button.
+	let { issue, readonly = false }: { issue: DetailIssue; readonly?: boolean } = $props();
 
 	const heading = $derived(issue.title || dt.unknownIssue);
 </script>
@@ -49,13 +50,15 @@
 			</span>
 		{/if}
 	</div>
-	<button
-		type="button"
-		class="ct-ep-info"
-		title={dt.trackIssue(heading)}
-		aria-label={dt.trackIssue(heading)}
-		onclick={() => openTrack({ mediaType: issue.media_type, source: issue.source, mediaId: issue.media_id })}
-	>
-		<Plus class="size-5" aria-hidden="true" />
-	</button>
+	{#if !readonly}
+		<button
+			type="button"
+			class="ct-ep-info"
+			title={dt.trackIssue(heading)}
+			aria-label={dt.trackIssue(heading)}
+			onclick={() => openTrack({ mediaType: issue.media_type, source: issue.source, mediaId: issue.media_id })}
+		>
+			<Plus class="size-5" aria-hidden="true" />
+		</button>
+	{/if}
 </article>

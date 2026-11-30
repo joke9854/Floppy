@@ -135,7 +135,8 @@ export function isCurrentHref(href: string, pathname: string, base: string = BAS
  * and a podcast show (/details/<pocketcasts|gpodder|audiobookshelf>/podcast/<uuid>[/<title>]).
  */
 const WEB_DETAIL = [
-	/^\/details\/[^/?#]+\/(?:movie|tv|anime|manga|game|book|comic|boardgame)\/[^/?#]+\/[^/?#]+\/?(?:\?season=\d+)?$/,
+	// A title, maybe a season on screen, or a public list card's link (P4-P8).
+	/^\/details\/[^/?#]+\/(?:movie|tv|anime|manga|game|book|comic|boardgame)\/[^/?#]+\/[^/?#]+\/?(?:\?(?:season=\d+|public_view=1&public_list=[^&#]+))?$/,
 	/^\/details\/[^/?#]+\/(?:tv|anime)\/[^/?#]+\/[^/?#]+\/season\/\d+\/episode\/\d+\/?$/,
 	/^\/person\/[^/?#]+\/[^/?#]+\/[^/?#]+\/?$/,
 	// A studio's page (P4-L3b).

@@ -3,12 +3,15 @@
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Info from '@lucide/svelte/icons/info';
 	import Play from '@lucide/svelte/icons/play';
+	import { page } from '$app/state';
 	import StatusChip from '#lib/home/StatusChip.svelte';
 	import { fadeIn } from '#lib/media/fade.ts';
 	import { t } from '#lib/strings.ts';
 	import { dt } from '#lib/details/strings.ts';
 	import {
 		detailApiPath,
+		publicQuery,
+		withQuery,
 		type DetailCard,
 		type DetailEpisode,
 		type DetailIssue,
@@ -117,7 +120,8 @@
 		const forSections = sections;
 		loadedFlat = { ...flatState, loading: true, failed: false };
 		try {
-			const response = await fetch(detailApiPath(mediaType, source, mediaId, 'sections', null, more.page), {
+			const path = detailApiPath(mediaType, source, mediaId, 'sections', null, more.page);
+			const response = await fetch(withQuery(path, publicQuery(page.url.searchParams)), {
 				credentials: 'same-origin'
 			});
 			if (!response.ok) throw new Error(String(response.status));
@@ -141,7 +145,8 @@
 		const forSections = sections;
 		loadedIssues = { ...issueState, loading: true, failed: false };
 		try {
-			const response = await fetch(detailApiPath(mediaType, source, mediaId, 'sections', null, more.page), {
+			const path = detailApiPath(mediaType, source, mediaId, 'sections', null, more.page);
+			const response = await fetch(withQuery(path, publicQuery(page.url.searchParams)), {
 				credentials: 'same-origin'
 			});
 			if (!response.ok) throw new Error(String(response.status));
@@ -161,6 +166,17 @@
 </script>
 
 <div class="ct-detail-sections">
+	{#if sections.owner_notes.length}
+		<!-- A public list's link, the list including notes: the owner's (P4-P8). -->
+		<section aria-labelledby="ct-notes-title">
+			<div class="ct-row-head">
+				<h2 class="ct-row-title" id="ct-notes-title">{dt.notes}</h2>
+			</div>
+			{#each sections.owner_notes as note, index (index)}
+				<p class="mb-3 rounded-ct-md bg-white/5 p-4 text-sm leading-relaxed whitespace-pre-line">{note}</p>
+			{/each}
+		</section>
+	{/if}
 	{#each sectionOrder as key (key)}
 		{#if key === 'episodes' && sections.seasons.length}
 			<section aria-labelledby="ct-episodes-title">
@@ -258,7 +274,7 @@
 				</div>
 				<div class={['ct-episode-list', issueState.loading && 'is-loading']} aria-busy={issueState.loading}>
 					{#each [...sections.issues, ...issueState.extra] as issue (issue.media_id)}
-						<IssueRow {issue} />
+						<IssueRow {issue} readonly={sections.public} />
 					{/each}
 					{#if issueState.more}
 						<div class="ct-ep-more">

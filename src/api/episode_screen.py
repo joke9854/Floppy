@@ -178,7 +178,9 @@ def build_episode_screen(
         if episode and not public and check_source_type(MediaTypes.TV.value, source)
         else None,
         "overview": overview,
+        # A signed-out visitor has no spoiler settings (episode_details.html).
         "overview_hidden": bool(overview)
+        and user.is_authenticated
         and bool(getattr(user, "hide_episode_overviews", False))
         and not history,
         "previous_url": _episode_url(context, context["prev_episode_number"])
@@ -205,6 +207,7 @@ def build_episode_screen(
         if source == "tmdb"
         else [],
         "track_time": settings.TRACK_TIME,
+        "public": public,
     }
 
 
@@ -261,3 +264,6 @@ class EpisodeScreenSerializer(serializers.Serializer):
     guest_stars = DetailPersonSerializer(many=True)
     crew = EpisodeCrewSerializer(many=True)
     track_time = serializers.BooleanField()
+    public = serializers.BooleanField(
+        help_text="A public view (signed out, or ?public_view=1): no tracking, no actions."
+    )

@@ -5938,6 +5938,10 @@ export interface components {
             genres: components["schemas"]["DetailNamedLink"][];
             fanart_poster: string | null;
             logo: string | null;
+            /** @description A public view (signed out, or ?public_view=1): no tracking, no actions. */
+            public: boolean;
+            /** @description A public list owner's notes on the title, for ?public_view=1&public_list=<ref> when that list holds it and includes notes; empty otherwise. */
+            owner_notes: string[];
         };
         /** @description The detail page's shell. */
         DetailShell: {
@@ -5964,6 +5968,8 @@ export interface components {
             synopsis: string;
             watch_on: components["schemas"]["DetailWatchOn"] | null;
             track_time: boolean;
+            /** @description A public view (signed out, or ?public_view=1): no tracking, no actions. */
+            public: boolean;
             /** @description A tracked show's Episode ordering page (Django); blank otherwise. */
             episode_ordering_url: string;
             /** @description A tracked movie's or show's Fix match page (Django); blank otherwise. */
@@ -6354,6 +6360,8 @@ export interface components {
             guest_stars: components["schemas"]["DetailPerson"][];
             crew: components["schemas"]["EpisodeCrew"][];
             track_time: boolean;
+            /** @description A public view (signed out, or ?public_view=1): no tracking, no actions. */
+            public: boolean;
         };
         /** @description An episode in the season strip. */
         EpisodeStrip: {
@@ -13833,16 +13841,7 @@ export interface operations {
                     "application/json": components["schemas"]["DetailError"];
                 };
             };
-            /** @description Credentials are missing, invalid, or expired. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DetailError"];
-                };
-            };
-            /** @description The token does not hold the scope this operation requires. */
+            /** @description No token may call this operation. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -13882,16 +13881,7 @@ export interface operations {
                     "application/json": components["schemas"]["DetailError"];
                 };
             };
-            /** @description Credentials are missing, invalid, or expired. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DetailError"];
-                };
-            };
-            /** @description The token does not hold the scope this operation requires. */
+            /** @description No token may call this operation. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -13936,16 +13926,7 @@ export interface operations {
                     "application/json": components["schemas"]["DetailError"];
                 };
             };
-            /** @description Credentials are missing, invalid, or expired. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DetailError"];
-                };
-            };
-            /** @description The token does not hold the scope this operation requires. */
+            /** @description No token may call this operation. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -13985,16 +13966,7 @@ export interface operations {
                     "application/json": components["schemas"]["DetailError"];
                 };
             };
-            /** @description Credentials are missing, invalid, or expired. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DetailError"];
-                };
-            };
-            /** @description The token does not hold the scope this operation requires. */
+            /** @description No token may call this operation. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -14037,16 +14009,7 @@ export interface operations {
                     "application/json": components["schemas"]["DetailError"];
                 };
             };
-            /** @description Credentials are missing, invalid, or expired. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DetailError"];
-                };
-            };
-            /** @description The token does not hold the scope this operation requires. */
+            /** @description No token may call this operation. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -14090,16 +14053,7 @@ export interface operations {
                     "application/json": components["schemas"]["EpisodeScreen"];
                 };
             };
-            /** @description Credentials are missing, invalid, or expired. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DetailError"];
-                };
-            };
-            /** @description The token does not hold the scope this operation requires. */
+            /** @description No token may call this operation. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -14432,16 +14386,7 @@ export interface operations {
                     "application/json": components["schemas"]["DetailError"];
                 };
             };
-            /** @description Credentials are missing, invalid, or expired. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DetailError"];
-                };
-            };
-            /** @description The token does not hold the scope this operation requires. */
+            /** @description No token may call this operation. */
             403: {
                 headers: {
                     [name: string]: unknown;

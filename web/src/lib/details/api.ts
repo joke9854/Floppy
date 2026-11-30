@@ -33,6 +33,25 @@ export type PersonScreen = components['schemas']['PersonScreen'];
 export type StudioScreen = components['schemas']['StudioScreen'];
 export type EpisodeScreen = components['schemas']['EpisodeScreen'];
 
+/**
+ * The query a public list card's link adds (P4-P8): `?public_view=1` with
+ * `public_list=<ref>`, which the page's reads pass on so the API answers its
+ * public view (no tracking, the list owner's notes). '' on any other page.
+ */
+export function publicQuery(params: Pick<URLSearchParams, 'get'>): string {
+	if (params.get('public_view') !== '1') return '';
+	const query = new URLSearchParams({ public_view: '1' });
+	const list = params.get('public_list');
+	if (list) query.set('public_list', list);
+	return query.toString();
+}
+
+/** `path` with `extra` (a query string, maybe '') added to its query. */
+export function withQuery(path: string, extra: string): string {
+	if (!extra) return path;
+	return `${path}${path.includes('?') ? '&' : '?'}${extra}`;
+}
+
 /** A person page's read (GET details/person/...). */
 export function personApiPath(source: string, id: string): string {
 	return `/api/v1/details/person/${encodeURIComponent(source)}/${encodeURIComponent(id)}/`;

@@ -3,6 +3,7 @@
 import hashlib
 from datetime import timedelta
 
+from django.core.exceptions import FieldDoesNotExist
 from django.db.models import Q
 from django.utils import timezone
 from rest_framework.authentication import BaseAuthentication
@@ -245,11 +246,41 @@ class HasScope(BasePermission):
         return token.has_scope(scope)
 
 
+class SignedOutVisitor:
+    """A signed-out visitor who reads display settings as a new account has them (P4-P4).
+
+    The web's builders read the viewer's settings (progress bar, title
+    language, date format, spoiler options); the Django templates read them
+    off AnonymousUser as blanks. Everything else is the AnonymousUser's own,
+    so the visitor stays signed out (``is_authenticated`` is False).
+    """
+
+    def __init__(self, anonymous):
+        """Wrap the request's AnonymousUser."""
+        self._anonymous = anonymous
+
+    def __getattr__(self, name):
+        """Answer AnonymousUser's attribute, else the User field's default."""
+        try:
+            return getattr(self._anonymous, name)
+        except AttributeError:
+            try:
+                return User._meta.get_field(name).get_default()
+            except FieldDoesNotExist:
+                raise AttributeError(name) from None
+
+
+def admit_signed_out(request):
+    """Give a signed-out request a ``SignedOutVisitor`` (a DRF request sets both)."""
+    if not request.user.is_authenticated:
+        request.user = SignedOutVisitor(request.user)
+
+
 class SessionOrSignedOut(BasePermission):
     """Admit the web: a signed-in session or a signed-out visitor, never a token (v2 P4-P).
 
     For the pages Django also shows signed out (a user's profile, a public
-    list). Not ``permission_classes = []``: authentication still runs there, so
+    list, a title's page and its episodes). Not ``permission_classes = []``: authentication still runs there, so
     a token would get through to an endpoint its scope map says no token may
     call. The view decides what a signed-out visitor may see.
     """

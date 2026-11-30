@@ -141,10 +141,12 @@
 							<span>{dt.markAsWatched}</span>
 						</button>
 					{/if}
-					<button type="button" class="ct-btn-quiet" title={dt.trackTitle} onclick={trackEpisode}>
-						<SlidersHorizontal class="size-4" aria-hidden="true" />
-						<span>{t.track}</span>
-					</button>
+					{#if !episode.public}
+						<button type="button" class="ct-btn-quiet" title={dt.trackTitle} onclick={trackEpisode}>
+							<SlidersHorizontal class="size-4" aria-hidden="true" />
+							<span>{t.track}</span>
+						</button>
+					{/if}
 					<span class="ct-ep-nav">
 						{#if episode.previous_url}
 							<a

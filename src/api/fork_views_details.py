@@ -25,7 +25,7 @@ from rest_framework.response import Response
 from app.models import MediaTypes
 from app.providers import credentials
 
-from .authentication import SessionOrSignedOut
+from .authentication import SessionOrSignedOut, admit_signed_out
 from .calendar_screen import CalendarScreenSerializer, build_calendar_screen
 from .collection_screen import CollectionScreenSerializer, build_collection_screen
 from .contract_serializers import DetailErrorSerializer
@@ -109,9 +109,21 @@ _UNSUPPORTED = {"detail": "This media type has no web detail page yet."}
 _REDIRECTED = {"detail": "The Django page answers this title with a redirect."}
 
 
+class _TitlePageRead(drf_views.APIView):
+    """A read of a title's page, which Django also shows signed out (P4-P8).
+
+    A signed-out visitor, or ``?public_view=1`` (with ``public_list=<ref>``
+    from a public list's card), gets the page's public view: no tracking and
+    no actions; the payload says ``public``. Tokens stay refused.
+    """
+
+    permission_classes = [SessionOrSignedOut]
+
+
 def _screen(request, media_type, source, media_id, part, serializer):
     if media_type not in DETAIL_SCREEN_TYPES:
         return Response(_UNSUPPORTED, status=HTTP.BAD_REQUEST)
+    admit_signed_out(request)
     with credentials.current_user_scope(request.user):
         data = build_detail_screen(request._request, media_type, source, media_id, part)
     if isinstance(data, HttpResponse):
@@ -124,7 +136,7 @@ def _screen(request, media_type, source, media_id, part, serializer):
 
 
 # /api/v1/details/{media_type}/{source}/{media_id}/
-class DetailShellView(drf_views.APIView):
+class DetailShellView(_TitlePageRead):
     """The hero of a movie or show page: what the page paints first."""
 
     @extend_schema(
@@ -141,7 +153,7 @@ class DetailShellView(drf_views.APIView):
 
 
 # /api/v1/details/{media_type}/{source}/{media_id}/sections/
-class DetailSectionsView(drf_views.APIView):
+class DetailSectionsView(_TitlePageRead):
     """The sections below the hero of a movie or show page."""
 
     @extend_schema(
@@ -173,7 +185,7 @@ class DetailSectionsView(drf_views.APIView):
 
 
 # /api/v1/details/tv/{source}/{media_id}/season/?season=N
-class DetailSeasonView(drf_views.APIView):
+class DetailSeasonView(_TitlePageRead):
     """One season of a show page's episode list."""
 
     @extend_schema(
@@ -202,7 +214,7 @@ class DetailSeasonView(drf_views.APIView):
 
 
 # /api/v1/details/anime/{source}/{media_id}/season/?season=N
-class DetailAnimeSeasonView(drf_views.APIView):
+class DetailAnimeSeasonView(_TitlePageRead):
     """One season of an anime page's episode list (the anime bucket's rows)."""
 
     @extend_schema(
@@ -231,7 +243,7 @@ class DetailAnimeSeasonView(drf_views.APIView):
 
 
 # /api/v1/details/{media_type}/{source}/{media_id}/trailers/
-class DetailTrailersView(drf_views.APIView):
+class DetailTrailersView(_TitlePageRead):
     """A movie's or show's trailers and teasers (the page's ?fragment=trailers)."""
 
     @extend_schema(
@@ -251,7 +263,7 @@ class DetailTrailersView(drf_views.APIView):
 
 
 # /api/v1/details/{tv|anime}/{source}/{media_id}/graphs/
-class DetailGraphsView(drf_views.APIView):
+class DetailGraphsView(_TitlePageRead):
     """A show's ratings graphs (the score chips' series graphs)."""
 
     @extend_schema(
@@ -477,7 +489,7 @@ class SessionsScreenView(drf_views.APIView):
 
 
 # /api/v1/details/episode/{source}/{media_id}/{season_number}/{episode_number}/
-class EpisodeScreenView(drf_views.APIView):
+class EpisodeScreenView(_TitlePageRead):
     """An episode page for the new web app (v2 P4-C3)."""
 
     @extend_schema(
@@ -503,6 +515,8 @@ class EpisodeScreenView(drf_views.APIView):
         """Return the episode page."""
         parent = "anime" if request.GET.get("parent") == "anime" else None
         from app.providers import services
+
+        admit_signed_out(request)
 
         try:
             with credentials.current_user_scope(request.user):
