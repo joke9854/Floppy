@@ -1290,6 +1290,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/integrations/match-fix/{item_id}/screen/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The Django Fix match page for a movie or show the user tracks: the title, the same-type TMDB titles a search for `q` finds (as the page searches them) and how many saved source references move. Preview and apply with previewMatchFix and applyMatchFix. Web only: the search can store metadata, so integration tokens cannot call it. */
+        get: operations["getMatchFixScreen"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/integrations/match-references/": {
         parameters: {
             query?: never;
@@ -5932,6 +5949,8 @@ export interface components {
             track_time: boolean;
             /** @description A tracked show's Episode ordering page (Django); blank otherwise. */
             episode_ordering_url: string;
+            /** @description A tracked movie's or show's Fix match page (Django); blank otherwise. */
+            fix_match_url: string;
             /** @description The ratings graphs this show has (provider, trakt, imdb): GET details/<type>/<source>/<id>/graphs/. */
             graphs: string[];
         };
@@ -8290,6 +8309,12 @@ export interface components {
             };
             note?: string;
         };
+        /** @description A same-type TMDB title the search found. */
+        MatchCandidate: {
+            media_id: string;
+            title: string;
+            year: string;
+        };
         /** @description What to do with a reference. */
         MatchDecisionRequest: {
             /**
@@ -8299,6 +8324,15 @@ export interface components {
              *     * `remove_correction` - remove_correction
              */
             decision: components["schemas"]["DecisionEnum"];
+        };
+        /** @description The Fix match page before a preview. */
+        MatchFixScreen: {
+            item: components["schemas"]["MatchItem"];
+            query: string;
+            candidates: components["schemas"]["MatchCandidate"][];
+            search_error: string;
+            /** @description Saved source references the correction moves. */
+            reference_count: number;
         };
         /** @description A Floppy title. */
         MatchItem: {
@@ -16414,6 +16448,55 @@ export interface operations {
             };
             /** @description Metadata provider unavailable. Try again later. Code `provider_unavailable`. */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+        };
+    };
+    getMatchFixScreen: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchFixScreen"];
+                };
+            };
+            /** @description Credentials are missing, invalid, or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            /** @description The token does not hold the scope this operation requires. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

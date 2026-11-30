@@ -4257,6 +4257,56 @@ paths:
                 $ref: '#/components/schemas/DetailError'
           description: The token does not hold the scope this operation requires.
       x-required-scope: watchlist:read
+  /api/v1/integrations/match-fix/{item_id}/screen/:
+    get:
+      operationId: getMatchFixScreen
+      description: 'The Django Fix match page for a movie or show the user tracks:
+        the title, the same-type TMDB titles a search for `q` finds (as the page searches
+        them) and how many saved source references move. Preview and apply with previewMatchFix
+        and applyMatchFix. Web only: the search can store metadata, so integration
+        tokens cannot call it.'
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      - in: query
+        name: q
+        schema:
+          type: string
+      tags:
+      - api
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchFixScreen'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Credentials are missing, invalid, or expired.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: The token does not hold the scope this operation requires.
+      x-required-scope: none (session or account token only)
   /api/v1/integrations/match-references/:
     get:
       operationId: listMatchReferences
@@ -22475,6 +22525,10 @@ components:
         episode_ordering_url:
           type: string
           description: A tracked show's Episode ordering page (Django); blank otherwise.
+        fix_match_url:
+          type: string
+          description: A tracked movie's or show's Fix match page (Django); blank
+            otherwise.
         graphs:
           type: array
           items:
@@ -22486,6 +22540,7 @@ components:
       - backdrop
       - episode_ordering_url
       - fanart_poster
+      - fix_match_url
       - graphs
       - links
       - logo
@@ -28091,6 +28146,20 @@ components:
       required:
       - destination_item_id
       - token
+    MatchCandidate:
+      type: object
+      description: A same-type TMDB title the search found.
+      properties:
+        media_id:
+          type: string
+        title:
+          type: string
+        year:
+          type: string
+      required:
+      - media_id
+      - title
+      - year
     MatchDecisionRequest:
       type: object
       description: What to do with a reference.
@@ -28105,6 +28174,29 @@ components:
             * `remove_correction` - remove_correction
       required:
       - decision
+    MatchFixScreen:
+      type: object
+      description: The Fix match page before a preview.
+      properties:
+        item:
+          $ref: '#/components/schemas/MatchItem'
+        query:
+          type: string
+        candidates:
+          type: array
+          items:
+            $ref: '#/components/schemas/MatchCandidate'
+        search_error:
+          type: string
+        reference_count:
+          type: integer
+          description: Saved source references the correction moves.
+      required:
+      - candidates
+      - item
+      - query
+      - reference_count
+      - search_error
     MatchItem:
       type: object
       description: A Floppy title.

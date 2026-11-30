@@ -131,6 +131,15 @@ const PAGES = [
 		budgetKb: 115
 	},
 	{
+		name: 'Fix match with the shell',
+		routes: [
+			'src/routes/+layout.svelte',
+			'src/routes/(app)/+layout.svelte',
+			'src/routes/(app)/matches/[id]/+page.svelte'
+		],
+		budgetKb: 115
+	},
+	{
 		name: 'Tags with the shell',
 		routes: ['src/routes/+layout.svelte', 'src/routes/(app)/+layout.svelte', 'src/routes/(app)/tags/+page.svelte'],
 		budgetKb: 115

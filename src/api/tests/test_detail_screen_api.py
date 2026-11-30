@@ -245,11 +245,14 @@ class DetailScreenApiTests(TestCase):
         self.assertEqual(shell["meta"]["certification"], "R")
         self.assertEqual(shell["meta"]["year"], "1972")
         self.assertEqual(shell["page_url"], "/details/tmdb/movie/238/test-movie")
+        # Fix match is for what the user tracks.
+        self.assertEqual(shell["fix_match_url"], "")
 
     def test_watched_movie_lists_its_plays(self, _metadata_mock):
-        self._movie(Status.COMPLETED.value, end_date=timezone.now(), score=8)
+        movie = self._movie(Status.COMPLETED.value, end_date=timezone.now(), score=8)
 
         shell = self._api("api_detail_shell", "movie", "tmdb", "238")
+        self.assertEqual(shell["fix_match_url"], reverse("match_fix", args=[movie.item_id]))
         sections = self._api("api_detail_sections", "movie", "tmdb", "238")
         page = self._movie_page("?fragment=secondary")
 
@@ -379,6 +382,7 @@ class DetailScreenApiTests(TestCase):
             shell["episode_ordering_url"],
             reverse("episode_ordering_settings", args=[tv.pk]),
         )
+        self.assertEqual(shell["fix_match_url"], reverse("match_fix", args=[show_item.pk]))
         self.assertEqual(
             [cover["short"] for cover in sections["seasons"]], ["S1", "S2"]
         )

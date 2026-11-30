@@ -1,0 +1,45 @@
+/* Fix match (P4-P2), as the Django page (integrations/match_fix.html), in the settings look. */
+.ct-match {
+	max-width: 760px;
+	margin-inline: auto;
+}
+
+.ct-match__back {
+	color: var(--color-link);
+	font-size: 14px;
+}
+
+.ct-match__search {
+	display: flex;
+	gap: 8px;
+}
+
+.ct-match__search input {
+	min-width: 0;
+	flex: 1;
+}
+
+.ct-match__review {
+	border: 1px solid rgb(245 158 11 / 40%);
+	background-color: rgb(245 158 11 / 10%);
+}
+
+.ct-match__counts {
+	display: grid;
+	gap: 4px;
+	padding-left: 20px;
+	color: var(--color-text-secondary);
+	font-size: 14px;
+	list-style: disc;
+}
+
+.ct-match__conflict select {
+	min-height: 40px;
+	padding: 8px 12px;
+	border: 1px solid rgb(255 255 255 / 12%);
+	border-radius: 10px;
+	background-color: var(--color-bg, rgb(0 0 0 / 20%));
+	color: var(--color-text);
+	color-scheme: dark;
+	font-weight: 400;
+}

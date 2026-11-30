@@ -366,6 +366,9 @@
 							<a class="ct-meta-link" href={detailHref(shell.episode_ordering_url)}>{dt.episodeOrdering}</a>
 						</span>
 					{/if}
+					{#if shell.fix_match_url}
+						<span><a class="ct-meta-link" href={detailHref(shell.fix_match_url)}>{dt.fixMatch}</a></span>
+					{/if}
 					{#snippet line(text: string)}
 						{#if shell.meta.sessions_query}
 							<span>

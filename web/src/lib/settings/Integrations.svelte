@@ -11,6 +11,7 @@
 	import SeerrPanel from './integrations/SeerrPanel.svelte';
 	import StremioPanel from './integrations/StremioPanel.svelte';
 	import SyncPanel from './integrations/SyncPanel.svelte';
+	import { detailHref } from '#lib/shell/nav.ts';
 	import { postForm } from './integrations/actions.ts';
 	import { st } from './strings.ts';
 	import type { SettingsScreen } from './types.ts';
@@ -170,7 +171,7 @@
 			{#each integrations.matches.review as reference (reference.id)}
 				<li class="ct-settings-row">
 					<span>{reference.title} ({reference.integration})</span>
-					{#if reference.fix_url}<a class="ct-settings-button" href={reference.fix_url} data-sveltekit-reload>
+					{#if reference.fix_url}<a class="ct-settings-button" href={detailHref(reference.fix_url)}>
 							{local.fix}
 						</a>{/if}
 					<button type="button" class="ct-settings-button" disabled={busy} onclick={() => decide(reference.ignore_url)}>
@@ -195,7 +196,7 @@
 			{#each integrations.matches.saved as reference (reference.id)}
 				<li class="ct-settings-row">
 					<span>{reference.title} ({reference.integration})<small>{reference.status}</small></span>
-					{#if reference.edit_url}<a class="ct-settings-button" href={reference.edit_url} data-sveltekit-reload>
+					{#if reference.edit_url}<a class="ct-settings-button" href={detailHref(reference.edit_url)}>
 							{local.edit}
 						</a>{/if}
 					<button type="button" class="ct-settings-button" disabled={busy} onclick={() => decide(reference.remove_url)}>

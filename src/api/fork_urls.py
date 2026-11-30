@@ -773,6 +773,12 @@ urlpatterns = [
         fork_views_match.MatchReferenceDecisionView.as_view(),
         name="api_match_reference_decision",
     ),
+    # The web Fix match page (P4-P2).
+    re_path(
+        r"^integrations/match-fix/(?P<item_id>\d+)/screen/?$",
+        fork_views_match.MatchFixScreenView.as_view(),
+        name="api_match_fix_screen",
+    ),
     re_path(
         r"^integrations/match-fix/(?P<item_id>\d+)/preview/?$",
         fork_views_match.MatchFixPreviewView.as_view(),

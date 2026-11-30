@@ -373,6 +373,7 @@ VIEW_SCOPES: dict[str, dict[str, str]] = {
     "api.fork_views_sync_settings.SyncSettingDetailView": {"PATCH": NEVER},
     "api.fork_views_match.MatchReferencesView": {"GET": "watchlist:read"},
     "api.fork_views_match.MatchReferenceDecisionView": {"POST": "watchlist:write"},
+    "api.fork_views_match.MatchFixScreenView": {"GET": NEVER},
     "api.fork_views_match.MatchFixPreviewView": {"POST": "watchlist:read"},
     "api.fork_views_match.MatchFixApplyView": {"POST": "watchlist:write"},
     # Account and credential management (P1-G): session logins only, so no

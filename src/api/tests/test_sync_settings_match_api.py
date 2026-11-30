@@ -3,6 +3,8 @@
 from http import HTTPStatus as HTTP  # noqa: N814
 from unittest.mock import patch
 
+from django.urls import reverse
+
 from integrations.imports.helpers import encrypt
 from integrations.models import (
     ExternalReference,
@@ -181,3 +183,49 @@ class MatchReviewTests(FloppyApiTestCase):
             headers=self.auth_headers2,
         )
         self.assertEqual(response.status_code, HTTP.NOT_FOUND)
+
+    @patch(
+        "app.providers.services.search",
+        return_value={"results": [
+            {"media_id": 999001, "title": "Right Movie", "year": 1999},
+            {"media_id": None, "title": "No id"},
+        ]},
+    )
+    def test_web_screen_searches_like_the_page(self, search):
+        """The web Fix match page (P4-P2): title, same-type results, references."""
+        self.client.force_login(self.user1)
+
+        response = self.client.get(
+            reverse("api_match_fix_screen", args=[self.movie.item.id]), {"q": " right "},
+        )
+
+        self.assertEqual(response.status_code, HTTP.OK)
+        data = response.json()
+        self.assertEqual(data["item"]["id"], self.movie.item.id)
+        self.assertEqual(data["query"], "right")
+        self.assertEqual(
+            data["candidates"], [{"media_id": "999001", "title": "Right Movie", "year": "1999"}]
+        )
+        self.assertEqual(data["search_error"], "")
+        self.assertEqual(data["reference_count"], 1)
+        self.assertEqual(search.call_args.args[:2], ("movie", "right"))
+
+    def test_web_screen_without_a_query_does_not_search(self):
+        """No query, no TMDB call; an untracked title is a 404."""
+        self.client.force_login(self.user1)
+        url = reverse("api_match_fix_screen", args=[self.movie.item.id])
+
+        with patch("app.providers.services.search") as search:
+            data = self.client.get(url).json()
+        search.assert_not_called()
+        self.assertEqual(data["candidates"], [])
+
+        self.client.force_login(self.user2)
+        self.assertEqual(self.client.get(url).status_code, HTTP.NOT_FOUND)
+
+    def test_web_screen_is_not_for_tokens(self):
+        """Scope NEVER: an integration token cannot read it."""
+        response = self.call_api(
+            "get", "api_match_fix_screen", args=(self.movie.item.id,), headers=self.auth_headers,
+        )
+        self.assertIn(response.status_code, (HTTP.UNAUTHORIZED, HTTP.FORBIDDEN))

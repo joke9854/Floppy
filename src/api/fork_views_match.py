@@ -9,7 +9,7 @@ come back with the apply, and an apply against changed data is refused
 
 from http import HTTPStatus as HTTP  # noqa: N814
 
-from drf_spectacular.utils import OpenApiResponse, extend_schema
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import serializers
 from rest_framework import views as drf_views
 from rest_framework.response import Response
@@ -277,6 +277,76 @@ def _destination(user, media_type, media_id):
 
 
 _SOURCE_NOT_FOUND = {"detail": "This movie or show is not tracked."}
+
+
+class MatchCandidateSerializer(serializers.Serializer):
+    """A same-type TMDB title the search found."""
+
+    media_id = serializers.CharField()
+    title = serializers.CharField()
+    year = serializers.CharField(allow_blank=True)
+
+
+class MatchFixScreenSerializer(serializers.Serializer):
+    """The Fix match page before a preview."""
+
+    item = MatchItemSerializer()
+    query = serializers.CharField(allow_blank=True)
+    candidates = MatchCandidateSerializer(many=True)
+    search_error = serializers.CharField(allow_blank=True)
+    reference_count = serializers.IntegerField(help_text="Saved source references the correction moves.")
+
+
+def build_match_fix_screen(user, item_id, query):
+    """Return the Django Fix match page's title, search and reference count, or None."""
+    source_item = _tracked_source(user, item_id)
+    if source_item is None:
+        return None
+    candidates, search_error = [], ""
+    if query:
+        try:
+            results = services.search(
+                source_item.media_type, query, 1, source=Sources.TMDB.value, user=user,
+            ).get("results", [])
+        except services.ProviderAPIError as error:
+            results, search_error = [], f"Could not search TMDB: {error}"
+        for result in results:
+            media_id = result.get("media_id") or result.get("id")
+            title = result.get("title") or result.get("name")
+            if media_id and title:
+                candidates.append(
+                    {"media_id": str(media_id), "title": title, "year": str(result.get("year") or "")},
+                )
+    return {
+        "item": _item_payload(source_item),
+        "query": query,
+        "candidates": candidates,
+        "search_error": search_error,
+        "reference_count": len(_reference_ids(user, source_item)),
+    }
+
+
+class MatchFixScreenView(drf_views.APIView):
+    """The Fix match page for the web app (v2 P4-P2)."""
+
+    @extend_schema(
+        operation_id="getMatchFixScreen",
+        description=(
+            "The Django Fix match page for a movie or show the user tracks: the "
+            "title, the same-type TMDB titles a search for `q` finds (as the page "
+            "searches them) and how many saved source references move. Preview "
+            "and apply with previewMatchFix and applyMatchFix. Web only: the "
+            "search can store metadata, so integration tokens cannot call it."
+        ),
+        parameters=[OpenApiParameter("q", str, required=False)],
+        responses={200: MatchFixScreenSerializer, 404: DetailErrorSerializer},
+    )
+    def get(self, request, item_id):
+        """Return the Fix match page."""
+        data = build_match_fix_screen(request.user, int(item_id), request.query_params.get("q", "").strip())
+        if data is None:
+            return Response(_SOURCE_NOT_FOUND, status=HTTP.NOT_FOUND)
+        return Response(MatchFixScreenSerializer(data).data, status=HTTP.OK)
 
 
 class MatchFixPreviewView(drf_views.APIView):

@@ -337,6 +337,14 @@ def build_detail_shell(request, context) -> dict:
         and current is not None
         and not context.get("public_view")
         else "",
+        # The page's Fix match button (detail_action_buttons.html), for a movie
+        # or show the user tracks (the page 404s for anything else).
+        "fix_match_url": reverse("match_fix", args=[context["match_item"].pk])
+        if context["media_type"] in (MediaTypes.MOVIE.value, MediaTypes.TV.value)
+        and context.get("match_item") is not None
+        and current is not None
+        and not context.get("public_view")
+        else "",
         "graphs": [
             kind
             for kind, key in _GRAPH_KEYS
@@ -1125,6 +1133,9 @@ class DetailShellSerializer(serializers.Serializer):
     track_time = serializers.BooleanField()
     episode_ordering_url = serializers.CharField(
         allow_blank=True, help_text="A tracked show's Episode ordering page (Django); blank otherwise."
+    )
+    fix_match_url = serializers.CharField(
+        allow_blank=True, help_text="A tracked movie's or show's Fix match page (Django); blank otherwise."
     )
     graphs = serializers.ListField(
         child=serializers.CharField(),
