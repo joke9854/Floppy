@@ -174,6 +174,40 @@ class MatchReviewTests(FloppyApiTestCase):
         self.reference.refresh_from_db()
         self.assertEqual(self.reference.corrected_item_id, body["destination_item_id"])
 
+    @patch(
+        "app.providers.services.get_media_metadata",
+        return_value={"title": "Right Show", "image": ""},
+    )
+    def test_show_applies_with_the_previews_mapping(self, _metadata):
+        """A show previews with a default episode mapping; applying with it as sent moves the watches."""
+        show = self.tv_medias[0]
+        preview = self.call_api(
+            "post",
+            "api_match_fix_preview",
+            args=(show.item.id,),
+            payload={"destination_media_id": "999002"},
+            headers=self.auth_headers,
+        )
+        self.assertEqual(preview.status_code, HTTP.OK, preview.content[:300])
+        body = preview.json()
+        self.assertTrue(body["required_episode_keys"])
+        self.assertEqual(set(body["episode_mapping"]), set(body["required_episode_keys"]))
+
+        # The web sends the mapping back as it got it (P4-P2).
+        applied = self.call_api(
+            "post",
+            "api_match_fix_apply",
+            args=(show.item.id,),
+            payload={
+                "destination_item_id": body["destination_item_id"],
+                "token": body["token"],
+                "episode_mapping": body["episode_mapping"],
+            },
+            headers=self.auth_headers,
+        )
+        self.assertEqual(applied.status_code, HTTP.OK, applied.content[:300])
+        self.assertEqual(applied.json()["media_id"], "999002")
+
     def test_untracked_source_is_404(self):
         response = self.call_api(
             "post",
