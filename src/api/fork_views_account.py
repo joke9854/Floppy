@@ -498,6 +498,76 @@ class PasswordRecoverRequestSerializer(serializers.Serializer):
     new_password2 = serializers.CharField()
 
 
+class SignInProviderSerializer(serializers.Serializer):
+    """A single sign-on provider's button (socialaccount/snippets/provider_list.html)."""
+
+    id = serializers.CharField()
+    name = serializers.CharField()
+    login_url = serializers.CharField(
+        help_text="Django's provider sign-in: POST it with the CSRF token (a form), add ?next=."
+    )
+
+
+class SignInScreenSerializer(serializers.Serializer):
+    """What the sign-in page shows (account/login.html)."""
+
+    first_run = serializers.BooleanField(help_text="No real (non-demo) account exists yet.")
+    signup_open = serializers.BooleanField(
+        help_text="Sign-up is open: REGISTRATION, or the first account on a fresh install."
+    )
+    social_only = serializers.BooleanField(help_text="SOCIALACCOUNT_ONLY: no password form.")
+    redirect_to_sso = serializers.BooleanField(
+        help_text="REDIRECT_LOGIN_TO_SSO: with one provider, go straight to it (not after signing out)."
+    )
+    providers = SignInProviderSerializer(many=True)
+
+
+def build_sign_in_screen(request) -> dict:
+    """Return the sign-in page's switches and SSO providers, as login.html reads them."""
+    from allauth.account.adapter import get_adapter
+    from allauth.socialaccount.adapter import get_adapter as get_social_adapter
+    from django.conf import settings
+    from django.contrib.auth import get_user_model
+
+    providers = [
+        {
+            "id": str(provider.id),
+            "name": str(provider.name),
+            "login_url": provider.get_login_url(request, process="login"),
+        }
+        for provider in get_social_adapter(request).list_providers(request)
+    ]
+    return {
+        "first_run": not get_user_model().objects.filter(is_demo=False).exists(),
+        # The adapter decides, as the headless sign-up does (403 when closed).
+        "signup_open": bool(get_adapter(request).is_open_for_signup(request)),
+        "social_only": bool(settings.SOCIALACCOUNT_ONLY),
+        "redirect_to_sso": bool(settings.REDIRECT_LOGIN_TO_SSO),
+        "providers": providers,
+    }
+
+
+class SignInScreenView(drf_views.APIView):
+    """The web sign-in page's switches (v2 P4-P5): first run, sign-up, SSO.
+
+    Signed out, like the page: no credentials are read. The web signs in and
+    signs up through allauth's headless routes; SSO buttons post to Django's
+    provider sign-in, and the callbacks stay Django's.
+    """
+
+    authentication_classes = []
+    permission_classes = []
+
+    @extend_schema(
+        operation_id="getSignInScreen",
+        responses={200: SignInScreenSerializer},
+        auth=[],
+    )
+    def get(self, request):
+        """Return the sign-in page's switches."""
+        return Response(SignInScreenSerializer(build_sign_in_screen(request._request)).data)
+
+
 class PasswordRecoverView(drf_views.APIView):
     """Set a new password with a recovery code (signed out).
 

@@ -1,0 +1,119 @@
+"""The web's account pages (v2 P4-P5): sign-in switches, sign-up, inactive accounts.
+
+The web signs up and signs in through allauth's headless routes, as /login
+does since P3-B; the sign-in screen read says what Django's login.html shows.
+"""
+
+import json
+from http import HTTPStatus as HTTP  # noqa: N814
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from django.contrib.auth import get_user_model
+from django.test import TestCase, override_settings
+from django.urls import reverse
+
+from api.tests.test_session_bridge import PASSWORD, _csrf_client
+
+SIGNUP_URL = "/_allauth/browser/v1/auth/signup"
+LOGIN_URL = "/_allauth/browser/v1/auth/login"
+
+
+def _post(client, url, body):
+    return client.post(url, json.dumps(body), content_type="application/json", **client.csrf_header)
+
+
+class SignInScreenTests(TestCase):
+    """GET /api/v1/auth/sign-in/screen/ answers signed out with login.html's switches."""
+
+    def _screen(self):
+        response = _csrf_client().get(reverse("api_sign_in_screen"))
+        self.assertEqual(response.status_code, HTTP.OK, response.content[:300])
+        return response.json()
+
+    def test_a_fresh_install_opens_sign_up_for_its_first_account(self):
+        get_user_model().objects.create_user(username="demo", password=PASSWORD, is_demo=True)
+
+        screen = self._screen()
+
+        self.assertTrue(screen["first_run"])
+        self.assertTrue(screen["signup_open"])
+        self.assertEqual(screen["providers"], [])
+        self.assertFalse(screen["social_only"])
+        self.assertFalse(screen["redirect_to_sso"])
+
+    def test_sign_up_closes_once_an_account_exists(self):
+        get_user_model().objects.create_user(username="owner", password=PASSWORD)
+
+        screen = self._screen()
+
+        self.assertFalse(screen["first_run"])
+        self.assertFalse(screen["signup_open"])
+
+    @override_settings(
+        ACCOUNT_ADAPTER="allauth.account.adapter.DefaultAccountAdapter",
+        REGISTRATION=True,
+        SOCIALACCOUNT_ONLY=True,
+        REDIRECT_LOGIN_TO_SSO=True,
+    )
+    def test_open_registration_and_sso_switches(self):
+        get_user_model().objects.create_user(username="owner", password=PASSWORD)
+        provider = SimpleNamespace(
+            id="authelia", name="Authelia", get_login_url=lambda request, process: "/accounts/oidc/authelia/login/"
+        )
+
+        with patch(
+            "allauth.socialaccount.adapter.DefaultSocialAccountAdapter.list_providers", return_value=[provider]
+        ):
+            screen = self._screen()
+
+        self.assertTrue(screen["signup_open"])
+        self.assertTrue(screen["social_only"])
+        self.assertTrue(screen["redirect_to_sso"])
+        self.assertEqual(
+            screen["providers"],
+            [{"id": "authelia", "name": "Authelia", "login_url": "/accounts/oidc/authelia/login/"}],
+        )
+
+
+class HeadlessAccountFlowTests(TestCase):
+    """What the web's sign-up and sign-in pages rely on from the headless routes."""
+
+    def test_the_first_account_signs_up_and_is_signed_in(self):
+        client = _csrf_client()
+
+        response = _post(client, SIGNUP_URL, {"username": "first", "password": PASSWORD})
+
+        self.assertEqual(response.status_code, HTTP.OK, response.content[:300])
+        self.assertTrue(response.json()["meta"]["is_authenticated"])
+        self.assertTrue(get_user_model().objects.filter(username="first", is_active=True).exists())
+
+    def test_sign_up_answers_field_errors(self):
+        client = _csrf_client()
+
+        response = _post(client, SIGNUP_URL, {"username": "first", "password": "short"})
+
+        self.assertEqual(response.status_code, HTTP.BAD_REQUEST)
+        self.assertEqual(response.json()["errors"][0]["param"], "password")
+        self.assertFalse(get_user_model().objects.exists())
+
+    @override_settings(ACCOUNT_ADAPTER="allauth.account.adapter.DefaultAccountAdapter")
+    def test_a_taken_username_is_a_field_error_not_a_crash(self):
+        get_user_model().objects.create_user(username="taken", password=PASSWORD)
+        client = _csrf_client()
+
+        response = _post(client, SIGNUP_URL, {"username": "Taken", "password": PASSWORD})
+
+        self.assertEqual(response.status_code, HTTP.BAD_REQUEST)
+        self.assertEqual(response.json()["errors"][0]["code"], "username_taken")
+
+    def test_an_inactive_account_answers_401_not_a_wrong_password(self):
+        """The web says the account is inactive (Django's account_inactive page)."""
+        get_user_model().objects.create_user(username="sleepy", password=PASSWORD, is_active=False)
+
+        inactive = _post(_csrf_client(), LOGIN_URL, {"username": "sleepy", "password": PASSWORD})
+        wrong = _post(_csrf_client(), LOGIN_URL, {"username": "sleepy", "password": "not-the-password-1"})
+
+        self.assertEqual(inactive.status_code, HTTP.UNAUTHORIZED)
+        self.assertFalse(inactive.json()["meta"]["is_authenticated"])
+        self.assertEqual(wrong.status_code, HTTP.BAD_REQUEST)

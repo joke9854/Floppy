@@ -109,6 +109,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/sign-in/screen/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Return the sign-in page's switches. */
+        get: operations["getSignInScreen"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/calendar/": {
         parameters: {
             query?: never;
@@ -10440,6 +10457,25 @@ export interface components {
             image: string;
             website_url: string;
         };
+        /** @description A single sign-on provider's button (socialaccount/snippets/provider_list.html). */
+        SignInProvider: {
+            id: string;
+            name: string;
+            /** @description Django's provider sign-in: POST it with the CSRF token (a form), add ?next=. */
+            login_url: string;
+        };
+        /** @description What the sign-in page shows (account/login.html). */
+        SignInScreen: {
+            /** @description No real (non-demo) account exists yet. */
+            first_run: boolean;
+            /** @description Sign-up is open: REGISTRATION, or the first account on a fresh install. */
+            signup_open: boolean;
+            /** @description SOCIALACCOUNT_ONLY: no password form. */
+            social_only: boolean;
+            /** @description REDIRECT_LOGIN_TO_SSO: with one provider, go straight to it (not after signing out). */
+            redirect_to_sso: boolean;
+            providers: components["schemas"]["SignInProvider"][];
+        };
         /**
          * @description * `tmdb` - The Movie Database
          *     * `tvdb` - TheTVDB
@@ -12461,6 +12497,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    getSignInScreen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInScreen"];
+                };
             };
         };
     };

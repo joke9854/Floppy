@@ -356,6 +356,20 @@ paths:
         '429':
           description: Too many attempts; wait and try again.
       x-required-scope: none (signed out, no credentials)
+  /api/v1/auth/sign-in/screen/:
+    get:
+      operationId: getSignInScreen
+      description: Return the sign-in page's switches.
+      tags:
+      - api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInScreen'
+          description: ''
+      x-required-scope: none (signed out, no credentials)
   /api/v1/calendar/:
     get:
       operationId: api_v1_calendar_retrieve
@@ -33430,6 +33444,50 @@ components:
       - slug
       - title
       - website_url
+    SignInProvider:
+      type: object
+      description: A single sign-on provider's button (socialaccount/snippets/provider_list.html).
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        login_url:
+          type: string
+          description: 'Django''s provider sign-in: POST it with the CSRF token (a
+            form), add ?next=.'
+      required:
+      - id
+      - login_url
+      - name
+    SignInScreen:
+      type: object
+      description: What the sign-in page shows (account/login.html).
+      properties:
+        first_run:
+          type: boolean
+          description: No real (non-demo) account exists yet.
+        signup_open:
+          type: boolean
+          description: 'Sign-up is open: REGISTRATION, or the first account on a fresh
+            install.'
+        social_only:
+          type: boolean
+          description: 'SOCIALACCOUNT_ONLY: no password form.'
+        redirect_to_sso:
+          type: boolean
+          description: 'REDIRECT_LOGIN_TO_SSO: with one provider, go straight to it
+            (not after signing out).'
+        providers:
+          type: array
+          items:
+            $ref: '#/components/schemas/SignInProvider'
+      required:
+      - first_run
+      - providers
+      - redirect_to_sso
+      - signup_open
+      - social_only
     SourceEnum:
       enum:
       - tmdb

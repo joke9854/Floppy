@@ -30,6 +30,17 @@ const PAGES = [
 		routes: ['src/routes/+layout.svelte', 'src/routes/login/+page.svelte'],
 		budgetKb: 60
 	},
+	// The other signed-out account pages (P4-P5), on the sign-in budget.
+	{
+		name: 'Sign-up',
+		routes: ['src/routes/+layout.svelte', 'src/routes/signup/+page.svelte'],
+		budgetKb: 60
+	},
+	{
+		name: 'Password recovery',
+		routes: ['src/routes/+layout.svelte', 'src/routes/recover/+page.svelte'],
+		budgetKb: 60
+	},
 	{
 		name: 'Start page with the shell',
 		routes: ['src/routes/+layout.svelte', 'src/routes/(app)/+layout.svelte', 'src/routes/(app)/+page.svelte'],

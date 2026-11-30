@@ -1,0 +1,68 @@
+import { page } from 'vitest/browser';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { render } from 'vitest-browser-svelte';
+import Signup from './+page.svelte';
+
+const screen = (overrides: object = {}) => ({
+	first_run: true,
+	signup_open: true,
+	social_only: false,
+	redirect_to_sso: false,
+	providers: [],
+	...overrides
+});
+
+const renderSignup = (overrides: object = {}) =>
+	render(Signup, { props: { data: { next: '/next/', screen: screen(overrides) } } as never });
+
+describe('/next/signup (P4-P5)', () => {
+	afterEach(() => vi.unstubAllGlobals());
+
+	it('says sign-up is closed when the server says so', async () => {
+		renderSignup({ first_run: false, signup_open: false });
+
+		await expect.element(page.getByRole('alert')).toHaveTextContent('Sign-up is closed');
+		await expect.element(page.getByLabelText('Username')).not.toBeInTheDocument();
+	});
+
+	it('checks the two passwords before posting', async () => {
+		const fetch = vi.fn();
+		vi.stubGlobal('fetch', fetch);
+		renderSignup();
+
+		await page.getByLabelText('Username').fill('first');
+		await page.getByLabelText('Password', { exact: true }).fill('a-long-password-1');
+		await page.getByLabelText('Confirm password').fill('a-long-password-2');
+		await page.getByRole('button', { name: 'Create account' }).click();
+
+		await expect.element(page.getByText('The two passwords are not the same.')).toBeVisible();
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it("shows allauth's field errors beside their fields", async () => {
+		document.cookie = 'csrftoken=test-token';
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(
+				async () =>
+					new Response(
+						JSON.stringify({
+							status: 400,
+							errors: [
+								{ param: 'username', code: 'username_taken', message: 'A user with that username already exists.' }
+							]
+						}),
+						{ status: 400 }
+					)
+			)
+		);
+		renderSignup();
+
+		await page.getByLabelText('Username').fill('taken');
+		await page.getByLabelText('Password', { exact: true }).fill('a-long-password-1');
+		await page.getByLabelText('Confirm password').fill('a-long-password-1');
+		await page.getByRole('button', { name: 'Create account' }).click();
+
+		await expect.element(page.getByText('A user with that username already exists.')).toBeVisible();
+	});
+});

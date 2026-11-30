@@ -383,6 +383,7 @@ VIEW_SCOPES: dict[str, dict[str, str]] = {
     "api.fork_views_account.PasswordChangeView": {"POST": NEVER},
     # Signed out, no credentials read at all (v2 P3-B).
     "api.fork_views_account.PasswordRecoverView": {"POST": NEVER},
+    "api.fork_views_account.SignInScreenView": {"GET": NEVER},
     "api.fork_views_account.IntegrationTokensView": {"GET": NEVER, "POST": NEVER},
     "api.fork_views_account.IntegrationTokenDetailView": {"DELETE": NEVER},
     "api.fork_views_account.CatalogGrantsView": {"GET": NEVER, "POST": NEVER},

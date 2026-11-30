@@ -1,5 +1,5 @@
-/** Pages a signed-out visitor may open: sign in. */
-const PUBLIC_PATHS = new Set(['/login']);
+/** Pages a signed-out visitor may open: sign in, sign up and password recovery (P4-P5). */
+const PUBLIC_PATHS = new Set(['/login', '/signup', '/recover']);
 
 /**
  * Pages Django also shows signed out (P4-P3, P4-P4, P4-P8): a user's profile,

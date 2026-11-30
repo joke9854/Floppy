@@ -4,6 +4,8 @@ import { isPublicPath } from './public.ts';
 describe('signed-out pages', () => {
 	it('opens sign in, a profile and a list page', () => {
 		expect(isPublicPath('/login')).toBe(true);
+		expect(isPublicPath('/signup')).toBe(true);
+		expect(isPublicPath('/recover')).toBe(true);
 		expect(isPublicPath('/user/someone')).toBe(true);
 		expect(isPublicPath('/list/7')).toBe(true);
 		expect(isPublicPath('/list/my-list')).toBe(true);
