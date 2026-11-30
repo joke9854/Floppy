@@ -208,6 +208,51 @@ class ListPageTests(TestCase):
         shown = self.client.get(url, {"layout": "table"})
         self.assertIn("Owner's note", shown.content.decode())
 
+    def test_signed_out_visitor_reads_a_tracked_shows_progress(self):
+        """A show the owner is watching: grid and table build without a user's settings."""
+        from app.models import TV, Episode, Season
+
+        show = Item.objects.create(
+            media_id="1396", source=Sources.TMDB.value, media_type=MediaTypes.TV.value, title="A Show",
+        )
+        tv = TV.objects.create(item=show, user=self.user, status=Status.IN_PROGRESS.value)
+        season_item = Item.objects.create(
+            media_id="1396", source=Sources.TMDB.value, media_type=MediaTypes.SEASON.value,
+            season_number=1, title="A Show",
+        )
+        season = Season.objects.create(
+            item=season_item, related_tv=tv, user=self.user, status=Status.IN_PROGRESS.value,
+        )
+        for number in (1, 2):
+            episode = Item.objects.create(
+                media_id="1396", source=Sources.TMDB.value, media_type=MediaTypes.EPISODE.value,
+                season_number=1, episode_number=number, title=f"Episode {number}",
+            )
+            Episode.objects.create(item=episode, related_season=season, end_date=timezone.now())
+        CustomListItem.objects.create(custom_list=self.custom_list, item=show)
+        self._signed_out()
+
+        for layout in ("grid", "table"):
+            screen = self._page(self.custom_list.id, f"?layout={layout}&sort=custom&type=tv")
+            self.assertTrue(screen["handled"], layout)
+            self.assertEqual([card["title"] for card in screen["cards"]], ["A Show"], layout)
+            self.assertIsNone(screen["cards"][0]["track"]["instance_id"], layout)
+
+    def test_signed_out_visitor_gets_a_smart_lists_summary_only(self):
+        """A public smart list opens signed out, rules hidden, as for a signed-in viewer."""
+        smart = self._smart_list()
+        smart.visibility = "public"
+        smart.save(update_fields=["visibility"])
+        self.client.logout()
+
+        for layout in ("grid", "table"):
+            screen = self._page(smart.id, f"?layout={layout}")
+            self.assertTrue(screen["handled"], layout)
+            self.assertFalse(screen["list"]["can_edit"], layout)
+            self.assertEqual(screen["smart"]["save_url"], "", layout)
+            self.assertEqual(screen["smart"]["rules"]["status"], [], layout)
+            self.assertEqual(screen["card_lists"], [], layout)
+
     def test_signed_out_private_and_missing_lists_look_the_same(self):
         """Signed out, a private list answers exactly as a missing one."""
         self._signed_out()

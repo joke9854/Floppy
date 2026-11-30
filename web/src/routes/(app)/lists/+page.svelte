@@ -7,6 +7,7 @@
 	import { page } from '$app/state';
 	import { BASE } from '#lib/paths.ts';
 	import ListCard from '#lib/lists/ListCard.svelte';
+	import { detailHref } from '#lib/shell/nav.ts';
 	import { ls } from '#lib/lists/strings.ts';
 	import { listsQuery, sortDirection, type ListCard as Card, type ListsScreen } from '#lib/lists/types.ts';
 	import type { PageProps } from './$types';
@@ -142,7 +143,7 @@
 					<button type="button" onclick={() => openImport('trakt')}>{ls.importTrakt}</button>
 					<button type="button" onclick={() => openImport('mdblist')}>{ls.importMdblist}</button>
 					<button type="button" onclick={() => openImport('csv')}>{ls.importCsv}</button>
-					<a href={screen.urls.profile} data-sveltekit-reload>{ls.publicProfile}</a>
+					<a href={detailHref(screen.urls.profile)}>{ls.publicProfile}</a>
 				</div>
 			</details>
 		</div>
