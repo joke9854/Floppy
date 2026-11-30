@@ -609,6 +609,11 @@ urlpatterns = [
         name="api_user_token_regenerate",
     ),
     re_path(
+        r"^setup/screen/?$",
+        fork_views_onboarding.SetupScreenView.as_view(),
+        name="api_setup_screen",
+    ),
+    re_path(
         r"^user/onboarding/?$",
         fork_views_onboarding.OnboardingView.as_view(),
         name="api_user_onboarding",

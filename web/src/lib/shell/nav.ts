@@ -170,8 +170,12 @@ const WEB_DETAIL = [
 	// A tracked show's Episode ordering page (P4-P1), and Fix match (P4-P2), any search.
 	/^\/matches\/\d+\/?(?:\?.*)?$/,
 	/^\/tv\/\d+\/episode-ordering\/?$/,
-	// The settings pages the web draws (P4-J1 to J3, K).
-	/^\/settings\/(?:account|appearance|notifications|sidebar|preferences|metadata|export|connected-apps|advanced|about|integrations|rss|import)\/?$/
+	// The settings pages the web draws (P4-J1 to J3, K); Import and Integrations
+	// with a panel open (?open=<tag>, ?onboarding=1 from guided setup, P4-P6).
+	/^\/settings\/(?:account|appearance|notifications|sidebar|preferences|metadata|export|connected-apps|advanced|about|rss)\/?$/,
+	/^\/settings\/(?:integrations|import)\/?(?:\?[^#]*)?$/,
+	// First-run setup (P4-P6): each step, and resume or restart.
+	/^\/setup(?:\/(?:services\/(?:\d+|summary)|connect|integrations|import-status|resume|restart))?\/?$/
 ];
 
 /**

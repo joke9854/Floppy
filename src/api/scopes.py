@@ -298,6 +298,7 @@ VIEW_SCOPES: dict[str, dict[str, str]] = {
     "api.fork_views_users.UserNotificationTestView": {"POST": "user:write"},
     # Rotating the account token would let a scoped token mint an unscoped one.
     "api.fork_views_onboarding.OnboardingView": {"GET": "user:read", "PATCH": "user:write"},
+    "api.fork_views_onboarding.SetupScreenView": {"GET": NEVER},
     "api.fork_views_users.UserTokenRegenerateView": {"POST": NEVER},
     # Instance administration and destructive maintenance (P1-I): session
     # logins only; instance-wide changes also need a superuser.

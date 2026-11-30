@@ -15661,6 +15661,42 @@ paths:
                 $ref: '#/components/schemas/DetailError'
           description: The token does not hold the scope this operation requires.
       x-required-scope: none (session or account token only)
+  /api/v1/setup/screen/:
+    get:
+      operationId: getSetupScreen
+      description: Return the step, or where the wizard sends this request.
+      parameters:
+      - in: query
+        name: path
+        schema:
+          type: string
+        description: 'The web path under /setup: empty, services/<n>, services/summary,
+          connect, integrations, import-status, resume or restart.'
+      tags:
+      - api
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SetupScreen'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Credentials are missing, invalid, or expired.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: The token does not hold the scope this operation requires.
+      x-required-scope: none (session or account token only)
   /api/v1/statistics/:
     get:
       operationId: api_v1_statistics_retrieve
@@ -33411,6 +33447,212 @@ components:
       required:
       - label
       - value
+    SetupConnect:
+      type: object
+      description: 'Step 4: the next source to connect.'
+      properties:
+        source:
+          $ref: '#/components/schemas/SetupSource'
+        remaining_count:
+          type: integer
+        import_url:
+          type: string
+          description: Settings > Import with this source open (?onboarding=1).
+        skip_url:
+          type: string
+          description: 'POST (form, Accept: application/json) to skip it.'
+      required:
+      - import_url
+      - remaining_count
+      - skip_url
+      - source
+    SetupImport:
+      type: object
+      description: 'Step 6: a connected source and its latest import.'
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        setup_kind:
+          type: string
+          description: oauth, api_key, host_url, credentials or upload.
+        state:
+          $ref: '#/components/schemas/SetupImportStateEnum'
+      required:
+      - name
+      - setup_kind
+      - slug
+      - state
+    SetupImportStateEnum:
+      enum:
+      - queued
+      - importing
+      - done
+      - failed
+      - cancelled
+      type: string
+      description: |-
+        * `queued` - queued
+        * `importing` - importing
+        * `done` - done
+        * `failed` - failed
+        * `cancelled` - cancelled
+    SetupIntegration:
+      type: object
+      description: 'Step 5: the next realtime integration to set up.'
+      properties:
+        source:
+          $ref: '#/components/schemas/SetupSource'
+        remaining_count:
+          type: integer
+        integrations_url:
+          type: string
+          description: Settings > Integrations with it open (?onboarding=1).
+        skip_url:
+          type: string
+          description: 'POST (form, Accept: application/json) to skip it.'
+      required:
+      - integrations_url
+      - remaining_count
+      - skip_url
+      - source
+    SetupMediaType:
+      type: object
+      description: A media type to track (step 1).
+      properties:
+        value:
+          type: string
+        label:
+          type: string
+        enabled:
+          type: boolean
+      required:
+      - enabled
+      - label
+      - value
+    SetupScreen:
+      type: object
+      description: One step of the setup wizard, or where to go instead.
+      properties:
+        step:
+          type: string
+          description: media_types, services, services_summary, service_setup, integration_setup
+            or import_status; empty with `redirect`.
+        redirect:
+          type: string
+          description: 'Where the wizard sends this request instead (a Django path:
+            /setup/... or /).'
+        message:
+          type: string
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/SetupStep'
+        save_url:
+          type: string
+          description: 'The step''s form (POST, Accept: application/json).'
+        media_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/SetupMediaType'
+        services:
+          $ref: '#/components/schemas/SetupServices'
+        summary:
+          $ref: '#/components/schemas/SetupSummary'
+        connect:
+          $ref: '#/components/schemas/SetupConnect'
+        integration:
+          $ref: '#/components/schemas/SetupIntegration'
+        imports:
+          type: array
+          items:
+            $ref: '#/components/schemas/SetupImport'
+      required:
+      - redirect
+      - step
+    SetupServices:
+      type: object
+      description: 'Step 2: the apps offered for one media type.'
+      properties:
+        media_type:
+          type: string
+        media_type_label:
+          type: string
+        candidates:
+          type: array
+          items:
+            $ref: '#/components/schemas/SetupSource'
+        selected:
+          type: array
+          items:
+            type: string
+        step_number:
+          type: integer
+        step_total:
+          type: integer
+        is_last_step:
+          type: boolean
+      required:
+      - candidates
+      - is_last_step
+      - media_type
+      - media_type_label
+      - selected
+      - step_number
+      - step_total
+    SetupSource:
+      type: object
+      description: An import source the wizard offers.
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        setup_kind:
+          type: string
+          description: oauth, api_key, host_url, credentials or upload.
+      required:
+      - name
+      - setup_kind
+      - slug
+    SetupStep:
+      type: object
+      description: A step in the wizard header.
+      properties:
+        slug:
+          type: string
+        label:
+          type: string
+        state:
+          $ref: '#/components/schemas/SetupStepStateEnum'
+      required:
+      - label
+      - slug
+      - state
+    SetupStepStateEnum:
+      enum:
+      - done
+      - active
+      - todo
+      type: string
+      description: |-
+        * `done` - done
+        * `active` - active
+        * `todo` - todo
+    SetupSummary:
+      type: object
+      description: 'Step 3: what is about to be tracked and connected.'
+      properties:
+        media_type_count:
+          type: integer
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/SetupSource'
+      required:
+      - media_type_count
+      - sources
     ShapeEnum:
       enum:
       - poster

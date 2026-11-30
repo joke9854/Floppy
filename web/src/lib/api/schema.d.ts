@@ -3389,6 +3389,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/setup/screen/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Return the step, or where the wizard sends this request. */
+        get: operations["getSetupScreen"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/statistics/": {
         parameters: {
             query?: never;
@@ -10441,6 +10458,99 @@ export interface components {
         SettingsValueLabel: {
             value: string;
             label: string;
+        };
+        /** @description Step 4: the next source to connect. */
+        SetupConnect: {
+            source: components["schemas"]["SetupSource"];
+            remaining_count: number;
+            /** @description Settings > Import with this source open (?onboarding=1). */
+            import_url: string;
+            /** @description POST (form, Accept: application/json) to skip it. */
+            skip_url: string;
+        };
+        /** @description Step 6: a connected source and its latest import. */
+        SetupImport: {
+            slug: string;
+            name: string;
+            /** @description oauth, api_key, host_url, credentials or upload. */
+            setup_kind: string;
+            state: components["schemas"]["SetupImportStateEnum"];
+        };
+        /**
+         * @description * `queued` - queued
+         *     * `importing` - importing
+         *     * `done` - done
+         *     * `failed` - failed
+         *     * `cancelled` - cancelled
+         * @enum {string}
+         */
+        SetupImportStateEnum: "queued" | "importing" | "done" | "failed" | "cancelled";
+        /** @description Step 5: the next realtime integration to set up. */
+        SetupIntegration: {
+            source: components["schemas"]["SetupSource"];
+            remaining_count: number;
+            /** @description Settings > Integrations with it open (?onboarding=1). */
+            integrations_url: string;
+            /** @description POST (form, Accept: application/json) to skip it. */
+            skip_url: string;
+        };
+        /** @description A media type to track (step 1). */
+        SetupMediaType: {
+            value: string;
+            label: string;
+            enabled: boolean;
+        };
+        /** @description One step of the setup wizard, or where to go instead. */
+        SetupScreen: {
+            /** @description media_types, services, services_summary, service_setup, integration_setup or import_status; empty with `redirect`. */
+            step: string;
+            /** @description Where the wizard sends this request instead (a Django path: /setup/... or /). */
+            redirect: string;
+            message?: string;
+            steps?: components["schemas"]["SetupStep"][];
+            /** @description The step's form (POST, Accept: application/json). */
+            save_url?: string;
+            media_types?: components["schemas"]["SetupMediaType"][];
+            services?: components["schemas"]["SetupServices"];
+            summary?: components["schemas"]["SetupSummary"];
+            connect?: components["schemas"]["SetupConnect"];
+            integration?: components["schemas"]["SetupIntegration"];
+            imports?: components["schemas"]["SetupImport"][];
+        };
+        /** @description Step 2: the apps offered for one media type. */
+        SetupServices: {
+            media_type: string;
+            media_type_label: string;
+            candidates: components["schemas"]["SetupSource"][];
+            selected: string[];
+            step_number: number;
+            step_total: number;
+            is_last_step: boolean;
+        };
+        /** @description An import source the wizard offers. */
+        SetupSource: {
+            slug: string;
+            name: string;
+            /** @description oauth, api_key, host_url, credentials or upload. */
+            setup_kind: string;
+        };
+        /** @description A step in the wizard header. */
+        SetupStep: {
+            slug: string;
+            label: string;
+            state: components["schemas"]["SetupStepStateEnum"];
+        };
+        /**
+         * @description * `done` - done
+         *     * `active` - active
+         *     * `todo` - todo
+         * @enum {string}
+         */
+        SetupStepStateEnum: "done" | "active" | "todo";
+        /** @description Step 3: what is about to be tracked and connected. */
+        SetupSummary: {
+            media_type_count: number;
+            sources: components["schemas"]["SetupSource"][];
         };
         /**
          * @description * `poster` - poster
@@ -26592,6 +26702,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SettingsScreen"];
+                };
+            };
+            /** @description Credentials are missing, invalid, or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            /** @description The token does not hold the scope this operation requires. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+        };
+    };
+    getSetupScreen: {
+        parameters: {
+            query?: {
+                /** @description The web path under /setup: empty, services/<n>, services/summary, connect, integrations, import-status, resume or restart. */
+                path?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetupScreen"];
                 };
             };
             /** @description Credentials are missing, invalid, or expired. */

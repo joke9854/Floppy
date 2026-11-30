@@ -7,7 +7,7 @@ connecting a service uses that service's own import endpoint.
 
 from http import HTTPStatus as HTTP  # noqa: N814
 
-from drf_spectacular.utils import OpenApiResponse, extend_schema
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import serializers
 from rest_framework import views as drf_views
 from rest_framework.response import Response
@@ -17,6 +17,7 @@ from users.models import OnboardingStatusChoices, OnboardingStepChoices
 from users.onboarding_views import _remaining_integrations, _remaining_sources
 
 from .contract_serializers import DetailErrorSerializer
+from .setup_screen import SetupScreenSerializer, build_setup_screen
 
 _SOURCE_LIST_FIELDS = (
     "selected_sources",
@@ -166,3 +167,33 @@ class OnboardingView(drf_views.APIView):
                 setattr(user, field, value)
             user.save(update_fields=list(updates))
         return Response(_state(user), status=HTTP.OK)
+
+
+
+# /api/v1/setup/screen/?path=<web path under /setup>
+class SetupScreenView(drf_views.APIView):
+    """The web's first-run setup page (v2 P4-P6): one step of the Django wizard.
+
+    Built by the wizard's own page builders, so a step that advances (none
+    left to connect, no media type enabled) answers ``redirect``, and the
+    read can save the step it moved to, as the Django page does. Session only.
+    """
+
+    @extend_schema(
+        operation_id="getSetupScreen",
+        parameters=[
+            OpenApiParameter(
+                "path",
+                str,
+                description=(
+                    "The web path under /setup: empty, services/<n>, services/summary, connect, "
+                    "integrations, import-status, resume or restart."
+                ),
+            )
+        ],
+        responses={200: SetupScreenSerializer},
+    )
+    def get(self, request):
+        """Return the step, or where the wizard sends this request."""
+        screen = build_setup_screen(request._request, request.GET.get("path", ""))
+        return Response(SetupScreenSerializer(screen).data, status=HTTP.OK)

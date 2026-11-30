@@ -29,10 +29,12 @@ Wizard state lives on a handful of ``User`` fields
 from __future__ import annotations
 
 from django.contrib import messages
+from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods
 
+from app.helpers import answers_json
 from app.models import MediaTypes
 from app.providers import credentials
 from integrations.models import ImportRun
@@ -107,6 +109,13 @@ def _advance(user, request, step, fields=()):
     return _step_redirect(step)
 
 
+def _render(request, template, page):
+    """Render a step's page, or follow the redirect its builder answered."""
+    if isinstance(page, HttpResponse):
+        return page
+    return render(request, template, page)
+
+
 def _finish(user):
     user.onboarding_status = "completed"
     user.onboarding_step = "done"
@@ -114,7 +123,16 @@ def _finish(user):
     return redirect("home")
 
 
+def media_types_page(request) -> dict:
+    """Step 1's page: the media types in the user's sidebar order."""
+    preferred_order = request.user.sidebar_media_type_order or []
+    media_types = [mt for mt in preferred_order if mt in ONBOARDING_MEDIA_TYPES]
+    media_types += [mt for mt in ONBOARDING_MEDIA_TYPES if mt not in media_types]
+    return {"media_types": media_types, **_wizard_progress("media_types")}
+
+
 @require_http_methods(["GET", "POST"])
+@answers_json
 def onboarding_media_types(request):
     """Step 1: choose which media types to track."""
     blocked = _blocked_for_demo(request)
@@ -138,14 +156,7 @@ def onboarding_media_types(request):
         )
         return _advance(request.user, request, "services", fields)
 
-    preferred_order = request.user.sidebar_media_type_order or []
-    media_types = [mt for mt in preferred_order if mt in ONBOARDING_MEDIA_TYPES]
-    media_types += [mt for mt in ONBOARDING_MEDIA_TYPES if mt not in media_types]
-    return render(
-        request,
-        "users/onboarding/media_types.html",
-        {"media_types": media_types, **_wizard_progress("media_types")},
-    )
+    return _render(request, "users/onboarding/media_types.html", media_types_page(request))
 
 
 def _walk_media_types(user):
@@ -154,12 +165,34 @@ def _walk_media_types(user):
     return [mt for mt in _MEDIA_TYPE_WALK_ORDER if mt in enabled]
 
 
+def services_page(request, index=0) -> dict | HttpResponse:
+    """Step 2's page for one media type, or the summary when none is enabled."""
+    walk = _walk_media_types(request.user)
+    if not walk:
+        return _advance(request.user, request, "services_summary")
+    index = max(0, min(index, len(walk) - 1))
+    current_media_type = walk[index]
+    return {
+        "current_media_type": current_media_type,
+        "candidates": sources_for_media_type(current_media_type),
+        "already_selected": set(request.user.onboarding_selected_sources),
+        "step_number": index + 1,
+        "step_total": len(walk),
+        "is_last_step": index + 1 == len(walk),
+        **_wizard_progress("services"),
+    }
+
+
 @require_http_methods(["GET", "POST"])
+@answers_json
 def onboarding_services(request, index=0):
     """Step 2: for each enabled media type, ask which apps the user uses."""
     blocked = _blocked_for_demo(request)
     if blocked:
         return blocked
+
+    if request.method != "POST":
+        return _render(request, "users/onboarding/services.html", services_page(request, index))
 
     walk = _walk_media_types(request.user)
     if not walk:
@@ -169,37 +202,35 @@ def onboarding_services(request, index=0):
     current_media_type = walk[index]
     candidates = sources_for_media_type(current_media_type)
 
-    if request.method == "POST":
-        chosen = set(request.user.onboarding_selected_sources)
-        candidate_slugs = {source.slug for source in candidates}
-        chosen -= candidate_slugs
-        chosen |= set(request.POST.getlist("sources")) & candidate_slugs
+    chosen = set(request.user.onboarding_selected_sources)
+    candidate_slugs = {source.slug for source in candidates}
+    chosen -= candidate_slugs
+    chosen |= set(request.POST.getlist("sources")) & candidate_slugs
 
-        request.user.onboarding_selected_sources = sorted(chosen)
-        if index + 1 < len(walk):
-            request.user.save(update_fields=["onboarding_selected_sources"])
-            return redirect("onboarding_services", index=index + 1)
-        return _advance(
-            request.user, request, "services_summary", ["onboarding_selected_sources"]
-        )
-
-    already_selected = set(request.user.onboarding_selected_sources)
-    return render(
-        request,
-        "users/onboarding/services.html",
-        {
-            "current_media_type": current_media_type,
-            "candidates": candidates,
-            "already_selected": already_selected,
-            "step_number": index + 1,
-            "step_total": len(walk),
-            "is_last_step": index + 1 == len(walk),
-            **_wizard_progress("services"),
-        },
+    request.user.onboarding_selected_sources = sorted(chosen)
+    if index + 1 < len(walk):
+        request.user.save(update_fields=["onboarding_selected_sources"])
+        return redirect("onboarding_services", index=index + 1)
+    return _advance(
+        request.user, request, "services_summary", ["onboarding_selected_sources"]
     )
 
 
+def services_summary_page(request) -> dict:
+    """Step 3's page: what is about to be tracked and connected."""
+    return {
+        "media_type_count": len(_walk_media_types(request.user)),
+        "selected_sources": [
+            source
+            for slug in request.user.onboarding_selected_sources
+            if (source := get_source(slug))
+        ],
+        **_wizard_progress("services_summary"),
+    }
+
+
 @require_http_methods(["GET", "POST"])
+@answers_json
 def onboarding_services_summary(request):
     """Step 3: summarize what's about to be tracked, offer now/later."""
     blocked = _blocked_for_demo(request)
@@ -211,20 +242,7 @@ def onboarding_services_summary(request):
             return _finish(request.user)
         return _advance(request.user, request, "service_setup")
 
-    selected_sources = [
-        source
-        for slug in request.user.onboarding_selected_sources
-        if (source := get_source(slug))
-    ]
-    return render(
-        request,
-        "users/onboarding/services_summary.html",
-        {
-            "media_type_count": len(_walk_media_types(request.user)),
-            "selected_sources": selected_sources,
-            **_wizard_progress("services_summary"),
-        },
-    )
+    return _render(request, "users/onboarding/services_summary.html", services_summary_page(request))
 
 
 def _remaining_sources(user):
@@ -255,27 +273,27 @@ def onboarding_service_setup(request):
     if blocked:
         return blocked
 
+    return _render(request, "users/onboarding/service_setup.html", service_setup_page(request))
+
+
+def service_setup_page(request) -> dict | HttpResponse:
+    """Step 4's page: the next selected source to connect, or step 5 when none is left."""
     remaining = _remaining_sources(request.user)
     if not remaining:
         return _advance(request.user, request, "integration_setup")
-
-    current = remaining[0]
-    return render(
-        request,
-        "users/onboarding/service_setup.html",
-        {
-            "current_source": current,
-            "remaining_count": len(remaining),
-            "trakt_configured": bool(
-                credentials.get("trakt", "client_id")
-                and credentials.get("trakt", "client_secret"),
-            ),
-            **_wizard_progress("service_setup"),
-        },
-    )
+    return {
+        "current_source": remaining[0],
+        "remaining_count": len(remaining),
+        "trakt_configured": bool(
+            credentials.get("trakt", "client_id")
+            and credentials.get("trakt", "client_secret"),
+        ),
+        **_wizard_progress("service_setup"),
+    }
 
 
 @require_http_methods(["POST"])
+@answers_json
 def onboarding_skip_service(request, slug):
     """Skip a queued source without losing progress on the others."""
     blocked = _blocked_for_demo(request)
@@ -290,6 +308,7 @@ def onboarding_skip_service(request, slug):
 
 
 @require_http_methods(["GET", "POST"])
+@answers_json
 def onboarding_import_status(request):
     """Step 6: show import progress/history for connected services, then continue."""
     blocked = _blocked_for_demo(request)
@@ -299,6 +318,11 @@ def onboarding_import_status(request):
     if request.method == "POST":
         return _finish(request.user)
 
+    return _render(request, "users/onboarding/import_status.html", import_status_page(request))
+
+
+def import_status_page(request) -> dict:
+    """Step 6's page: each connected source with its latest import run."""
     connected_slugs = set(request.user.onboarding_connected_sources)
     connected_sources = [
         source
@@ -320,15 +344,10 @@ def onboarding_import_status(request):
         {"source": source, "run": latest_run_by_source.get(source.slug)}
         for source in connected_sources
     ]
-
-    return render(
-        request,
-        "users/onboarding/import_status.html",
-        {
-            "connected_sources": connected_sources_with_status,
-            **_wizard_progress("import_status"),
-        },
-    )
+    return {
+        "connected_sources": connected_sources_with_status,
+        **_wizard_progress("import_status"),
+    }
 
 
 def _remaining_integrations(user):
@@ -363,23 +382,23 @@ def onboarding_integration_setup(request):
     if blocked:
         return blocked
 
+    return _render(request, "users/onboarding/integration_setup.html", integration_setup_page(request))
+
+
+def integration_setup_page(request) -> dict | HttpResponse:
+    """Step 5's page: the next connected source's realtime integration, or step 6."""
     remaining = _remaining_integrations(request.user)
     if not remaining:
         return _advance(request.user, request, "import_status")
-
-    current = remaining[0]
-    return render(
-        request,
-        "users/onboarding/integration_setup.html",
-        {
-            "current_source": current,
-            "remaining_count": len(remaining),
-            **_wizard_progress("integration_setup"),
-        },
-    )
+    return {
+        "current_source": remaining[0],
+        "remaining_count": len(remaining),
+        **_wizard_progress("integration_setup"),
+    }
 
 
 @require_http_methods(["POST"])
+@answers_json
 def onboarding_skip_integration(request, slug):
     """Skip a queued integration without losing progress on the others."""
     blocked = _blocked_for_demo(request)

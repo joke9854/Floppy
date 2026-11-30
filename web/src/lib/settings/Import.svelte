@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { setupHref } from '#lib/setup/href.ts';
 	import { page } from '$app/state';
 	import Download from '@lucide/svelte/icons/download';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
@@ -72,7 +73,8 @@
 			You're connecting this service as part of guided setup. Finish here, then continue the wizard.
 		</p>
 		<div class="ct-settings-actions" style="justify-content: flex-start">
-			<a class="ct-settings-button is-primary" href={urls.onboarding} data-sveltekit-reload>Continue Guided Setup</a>
+			<!-- The web's setup (P4-P6) re-reads the queue, so this source drops off once connected. -->
+			<a class="ct-settings-button is-primary" href={setupHref(urls.onboarding)}>Continue Guided Setup</a>
 		</div>
 	</section>
 {/if}
@@ -111,7 +113,7 @@
 <section class="ct-settings-section">
 	<div class="ct-settings-actions is-split">
 		<h2>Import Sources</h2>
-		<a class="ct-settings-button" href={urls.restart_setup} data-sveltekit-reload>Run guided setup</a>
+		<a class="ct-settings-button" href={setupHref(urls.restart_setup)}>Run guided setup</a>
 	</div>
 	<p class="ct-settings-note">
 		Some of these require additional configuration, check the

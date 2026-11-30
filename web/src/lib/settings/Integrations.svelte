@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { setupHref } from '#lib/setup/href.ts';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import { invalidate, pushState } from '$app/navigation';
 	import { page } from '$app/state';
@@ -141,7 +142,7 @@
 	<section class="ct-settings-section" role="status">
 		<p class="ct-settings-note">{local.onboarding}</p>
 		<div class="ct-settings-actions">
-			<a class="ct-settings-button is-primary" href={integrations.onboarding_url} data-sveltekit-reload>
+			<a class="ct-settings-button is-primary" href={setupHref(integrations.onboarding_url)}>
 				{local.continue}
 			</a>
 		</div>

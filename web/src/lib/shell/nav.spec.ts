@@ -81,6 +81,21 @@ describe('detail links', () => {
 			'/details/comicvine/comicissue/4000-1/one'
 		);
 		expect(detailHref('/details/tmdb/tv/1399/got?season=2', '/next')).toBe('/next/details/tmdb/tv/1399/got?season=2');
+		// First-run setup's steps (P4-P6), and Import opened from it.
+		for (const step of [
+			'/setup/',
+			'/setup/services/0/',
+			'/setup/services/summary/',
+			'/setup/connect/',
+			'/setup/restart/'
+		]) {
+			expect(detailHref(step, '/next'), step).toBe(`/next${step}`);
+		}
+		expect(detailHref('/setup/connect/radarr/skip/', '/next')).toBe('/setup/connect/radarr/skip/');
+		expect(detailHref('/settings/import?open=radarr&onboarding=1', '/next')).toBe(
+			'/next/settings/import?open=radarr&onboarding=1'
+		);
+		expect(detailHref('/settings/account?x=1', '/next')).toBe('/settings/account?x=1');
 		// A public list card's link (P4-P8); any other query stays on Django.
 		expect(detailHref('/details/tmdb/movie/238/x?public_view=1&public_list=my-list', '/next')).toBe(
 			'/next/details/tmdb/movie/238/x?public_view=1&public_list=my-list'

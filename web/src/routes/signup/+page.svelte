@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import AuthCard from '#lib/auth/AuthCard.svelte';
 	import { headlessErrors } from '#lib/auth/screen.ts';
 	import { at } from '#lib/auth/strings.ts';
@@ -35,8 +36,8 @@
 		try {
 			const response = await djangoWrite('/_allauth/browser/v1/auth/signup', 'POST', { username, password });
 			if (response.ok) {
-				// A new account starts in guided setup, as Django's sign-up does.
-				window.location.assign('/setup/');
+				// A new account starts in guided setup, as Django's sign-up does (P4-P6).
+				await goto(`${BASE}/setup`, { invalidateAll: true });
 				return;
 			}
 			if (response.status === 403) {

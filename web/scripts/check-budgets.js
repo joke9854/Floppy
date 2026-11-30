@@ -152,6 +152,15 @@ const PAGES = [
 		budgetKb: 120
 	},
 	{
+		name: 'First-run setup with the shell',
+		routes: [
+			'src/routes/+layout.svelte',
+			'src/routes/(app)/+layout.svelte',
+			'src/routes/(app)/setup/[...path]/+page.svelte'
+		],
+		budgetKb: 120
+	},
+	{
 		name: 'Profile with the shell',
 		routes: [
 			'src/routes/+layout.svelte',
