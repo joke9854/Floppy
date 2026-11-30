@@ -8,9 +8,10 @@
  * SvelteKit generates, so the budget follows the app, not a folder total
  * that grows with every screen.
  *
- * 115 kB for pages with the shell (raised from 110 on 2026-11-23, P4-I1):
- * every new route grows the shared route table and re-splits shared code, so
- * Library, Discover and the detail page had no headroom left. New sections
+ * 120 kB for pages with the shell (110, then 115 on 2026-11-23 with P4-I1,
+ * then 120 on 2026-11-30 before P4-P5): every new route grows the shared
+ * route table and re-splits shared code, so Library, Discover and the detail
+ * page had no headroom left; P4-P4 left the List page at 114.8. New sections
  * still load lazily where they can.
  */
 import { readFileSync } from 'node:fs';
@@ -32,7 +33,7 @@ const PAGES = [
 	{
 		name: 'Start page with the shell',
 		routes: ['src/routes/+layout.svelte', 'src/routes/(app)/+layout.svelte', 'src/routes/(app)/+page.svelte'],
-		budgetKb: 115
+		budgetKb: 120
 	},
 	{
 		name: 'Library with the shell',
@@ -41,7 +42,7 @@ const PAGES = [
 			'src/routes/(app)/+layout.svelte',
 			'src/routes/(app)/library/[type]/+page.svelte'
 		],
-		budgetKb: 115
+		budgetKb: 120
 	},
 	{
 		name: 'Detail page with the shell',
@@ -50,7 +51,7 @@ const PAGES = [
 			'src/routes/(app)/+layout.svelte',
 			'src/routes/(app)/details/[source]/[type]/[id]/[[title]]/+page.svelte'
 		],
-		budgetKb: 115
+		budgetKb: 120
 	},
 	{
 		name: 'Episode page with the shell',
@@ -59,7 +60,7 @@ const PAGES = [
 			'src/routes/(app)/+layout.svelte',
 			'src/routes/(app)/details/[source]/tv/[id]/[title]/season/[season]/episode/[episode]/+page.svelte'
 		],
-		budgetKb: 115
+		budgetKb: 120
 	},
 	{
 		name: 'Anime episode page with the shell',
@@ -68,7 +69,7 @@ const PAGES = [
 			'src/routes/(app)/+layout.svelte',
 			'src/routes/(app)/details/[source]/anime/[id]/[title]/season/[season]/episode/[episode]/+page.svelte'
 		],
-		budgetKb: 115
+		budgetKb: 120
 	},
 	{
 		name: 'List page with the shell',
@@ -77,7 +78,7 @@ const PAGES = [
 			'src/routes/(app)/+layout.svelte',
 			'src/routes/(app)/list/[ref]/+page.svelte'
 		],
-		budgetKb: 115
+		budgetKb: 120
 	},
 	{
 		name: 'Settings with the shell',
@@ -86,12 +87,12 @@ const PAGES = [
 			'src/routes/(app)/+layout.svelte',
 			'src/routes/(app)/settings/[page]/+page.svelte'
 		],
-		budgetKb: 115
+		budgetKb: 120
 	},
 	{
 		name: 'Lists with the shell',
 		routes: ['src/routes/+layout.svelte', 'src/routes/(app)/+layout.svelte', 'src/routes/(app)/lists/+page.svelte'],
-		budgetKb: 115
+		budgetKb: 120
 	},
 	{
 		name: 'Statistics with the shell',
@@ -100,12 +101,12 @@ const PAGES = [
 			'src/routes/(app)/+layout.svelte',
 			'src/routes/(app)/statistics/+page.svelte'
 		],
-		budgetKb: 115
+		budgetKb: 120
 	},
 	{
 		name: 'Discover with the shell',
 		routes: ['src/routes/+layout.svelte', 'src/routes/(app)/+layout.svelte', 'src/routes/(app)/discover/+page.svelte'],
-		budgetKb: 115
+		budgetKb: 120
 	},
 	{
 		name: 'List Add New Item with the shell',
@@ -114,12 +115,12 @@ const PAGES = [
 			'src/routes/(app)/+layout.svelte',
 			'src/routes/(app)/list/[ref]/add/+page.svelte'
 		],
-		budgetKb: 115
+		budgetKb: 120
 	},
 	{
 		name: 'Create with the shell',
 		routes: ['src/routes/+layout.svelte', 'src/routes/(app)/+layout.svelte', 'src/routes/(app)/create/+page.svelte'],
-		budgetKb: 115
+		budgetKb: 120
 	},
 	{
 		name: 'Episode ordering with the shell',
@@ -128,7 +129,7 @@ const PAGES = [
 			'src/routes/(app)/+layout.svelte',
 			'src/routes/(app)/tv/[id]/episode-ordering/+page.svelte'
 		],
-		budgetKb: 115
+		budgetKb: 120
 	},
 	{
 		name: 'Fix match with the shell',
@@ -137,7 +138,7 @@ const PAGES = [
 			'src/routes/(app)/+layout.svelte',
 			'src/routes/(app)/matches/[id]/+page.svelte'
 		],
-		budgetKb: 115
+		budgetKb: 120
 	},
 	{
 		name: 'Profile with the shell',
@@ -146,12 +147,12 @@ const PAGES = [
 			'src/routes/(app)/+layout.svelte',
 			'src/routes/(app)/user/[username]/+page.svelte'
 		],
-		budgetKb: 115
+		budgetKb: 120
 	},
 	{
 		name: 'Tags with the shell',
 		routes: ['src/routes/+layout.svelte', 'src/routes/(app)/+layout.svelte', 'src/routes/(app)/tags/+page.svelte'],
-		budgetKb: 115
+		budgetKb: 120
 	},
 	{
 		name: 'Monthly recap with the shell',
@@ -160,7 +161,7 @@ const PAGES = [
 			'src/routes/(app)/+layout.svelte',
 			'src/routes/(app)/statistics/recap/+page.svelte'
 		],
-		budgetKb: 115
+		budgetKb: 120
 	},
 	{
 		name: 'Collection with the shell',
@@ -169,22 +170,22 @@ const PAGES = [
 			'src/routes/(app)/+layout.svelte',
 			'src/routes/(app)/collection/+page.svelte'
 		],
-		budgetKb: 115
+		budgetKb: 120
 	},
 	{
 		name: 'Search with the shell',
 		routes: ['src/routes/+layout.svelte', 'src/routes/(app)/+layout.svelte', 'src/routes/(app)/search/+page.svelte'],
-		budgetKb: 115
+		budgetKb: 120
 	},
 	{
 		name: 'Calendar with the shell',
 		routes: ['src/routes/+layout.svelte', 'src/routes/(app)/+layout.svelte', 'src/routes/(app)/calendar/+page.svelte'],
-		budgetKb: 115
+		budgetKb: 120
 	},
 	{
 		name: 'History with the shell',
 		routes: ['src/routes/+layout.svelte', 'src/routes/(app)/+layout.svelte', 'src/routes/(app)/history/+page.svelte'],
-		budgetKb: 115
+		budgetKb: 120
 	},
 	{
 		name: 'Person page with the shell',
@@ -193,7 +194,7 @@ const PAGES = [
 			'src/routes/(app)/+layout.svelte',
 			'src/routes/(app)/person/[source]/[id]/[[name]]/+page.svelte'
 		],
-		budgetKb: 115
+		budgetKb: 120
 	},
 	{
 		name: 'Studio page with the shell',
@@ -202,7 +203,7 @@ const PAGES = [
 			'src/routes/(app)/+layout.svelte',
 			'src/routes/(app)/studio/[source]/[id]/[[name]]/+page.svelte'
 		],
-		budgetKb: 115
+		budgetKb: 120
 	},
 	{
 		name: 'Artist page with the shell',
@@ -211,7 +212,7 @@ const PAGES = [
 			'src/routes/(app)/+layout.svelte',
 			'src/routes/(app)/details/music/artist/[artistId]/[slug]/+page.svelte'
 		],
-		budgetKb: 115
+		budgetKb: 120
 	},
 	{
 		name: 'Album page with the shell',
@@ -220,7 +221,7 @@ const PAGES = [
 			'src/routes/(app)/+layout.svelte',
 			'src/routes/(app)/details/music/artist/[artistId]/[slug]/album/[albumId]/[albumSlug]/+page.svelte'
 		],
-		budgetKb: 115
+		budgetKb: 120
 	},
 	{
 		name: 'Podcast page with the shell',
@@ -229,7 +230,7 @@ const PAGES = [
 			'src/routes/(app)/+layout.svelte',
 			'src/routes/(app)/details/[source]/podcast/[id]/[[title]]/+page.svelte'
 		],
-		budgetKb: 115
+		budgetKb: 120
 	}
 ];
 

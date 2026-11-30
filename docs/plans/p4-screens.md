@@ -709,7 +709,9 @@ New tap-opened dialogs should use it too.
 
 Page budgets went from 110 to 115 kB with I1 (the user's call, 2026-11-23):
 each new route grows the shared route table and re-splits shared code, and
-an empty Lists route alone tipped Discover over.
+an empty Lists route alone tipped Discover over. They went to 120 kB on
+2026-11-30 (the user's call again), after P4-P4 left the List page at 114.8
+and the Detail page at 114.5, before P4-P5 to P4-P7 add their routes.
 
 ### P4-J: Settings and integrations
 
@@ -1071,7 +1073,7 @@ drawn by Django:
 | Sign-up, password recovery, social accounts, inactive account | `accounts/...` | signed-out flows | The web has `/login` only. |
 | OAuth device sign-in | `o/device/`, `o/device-confirm/...` | CineTrack and other apps | Auth flow. |
 | Stremio add-on configure | `stremio-addon/<token>/configure` | Stremio | External client page. |
-| Signed-out and public views | public lists, `?public_view=1` details, `list/share-view` | shared links | Public lists on the web since P4-P4. Still Django: a title's `?public_view=1` page (a signed-out list card opens it) and `list/share-view`; neither is in P4-P yet. |
+| Signed-out and public views | public lists, `?public_view=1` details, `list/share-view` | shared links | Public lists on the web since P4-P4. Still Django: a title's page signed out or with `?public_view=1` (a list card opens it for a viewer); not in P4-P yet. `list/share-view` is not a page: it is the Library's Share View action, which the web already posts to. |
 | Discover debug | `discover?discover_debug=1` | manual | On purpose. |
 
 And Django still serves `/`: the web lives under `/next/` until P5 (cutover).
