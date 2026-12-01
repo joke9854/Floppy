@@ -86,3 +86,27 @@
 	color: var(--color-error-text, #fca5a5);
 	font-size: 14px;
 }
+
+/* The tags dialog's new tag (TagsDialog.svelte). */
+.ct-tags-new {
+	display: flex;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.ct-tags-new input {
+	flex: 1;
+	min-width: 0;
+	height: 38px;
+	padding-inline: 12px;
+	border: 1px solid rgb(255 255 255 / 12%);
+	border-radius: 8px;
+	background-color: var(--color-surface);
+	color: var(--color-text);
+}
+
+.ct-tags-new input:focus-visible {
+	border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+	outline: none;
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 18%, transparent);
+}

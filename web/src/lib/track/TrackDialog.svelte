@@ -12,7 +12,14 @@
 	import DiscoverTab from './DiscoverTab.svelte';
 	import MetadataTab from './MetadataTab.svelte';
 	import PlaysTab from './PlaysTab.svelte';
-	import type { TrackTarget } from './open.svelte.ts';
+	import Box from '@lucide/svelte/icons/box';
+	import Database from '@lucide/svelte/icons/database';
+	import Eye from '@lucide/svelte/icons/eye';
+	import ListChecks from '@lucide/svelte/icons/list-checks';
+	import SquarePen from '@lucide/svelte/icons/square-pen';
+	import { onMount } from 'svelte';
+	import NotesEditor from './NotesEditor.svelte';
+	import { settlePending, type TrackTarget } from './open.svelte.ts';
 	import {
 		changeStatus,
 		clearDate,
@@ -56,7 +63,9 @@
 	let problem = $state('');
 	let rewatchSince = $state('');
 	/** The Django dialog's tabs: General, then Metadata, Collection, Episode Plays and Discover where the page has them. */
-	let tab = $state<'general' | 'metadata' | 'plays' | 'collection' | 'discover'>('general');
+	// svelte-ignore state_referenced_locally
+	let tab = $state<'general' | 'metadata' | 'plays' | 'collection' | 'discover'>(target.tab ?? 'general');
+	onMount(settlePending);
 
 	function apiPath(): string {
 		const query = new URLSearchParams();
@@ -161,259 +170,265 @@
 				</Dialog.Close>
 			</header>
 
-			{#if (screen?.metadata || screen?.plays || screen?.collection || screen?.discover) && form && !loadError}
-				<div class="ct-track__tabs" role="tablist">
-					<button
-						type="button"
-						role="tab"
-						class="ct-track__tab"
-						aria-selected={tab === 'general'}
-						onclick={() => (tab = 'general')}
-					>
-						{tt.general}
-					</button>
-					{#if screen.metadata}
+			{@const hasTabs = !!(
+				(screen?.metadata || screen?.plays || screen?.collection || screen?.discover) &&
+				form &&
+				!loadError
+			)}
+			<div class={['ct-track__layout', hasTabs && 'has-tabs']}>
+				{#if hasTabs && screen}
+					<div class="ct-track__tabs" role="tablist" aria-orientation="vertical">
 						<button
 							type="button"
 							role="tab"
 							class="ct-track__tab"
-							aria-selected={tab === 'metadata'}
-							onclick={() => (tab = 'metadata')}
+							aria-selected={tab === 'general'}
+							onclick={() => (tab = 'general')}
 						>
-							{tt.metadata}
+							<SquarePen class="ct-track__tab-icon size-4" aria-hidden="true" />{tt.general}
 						</button>
-					{/if}
-					{#if screen.collection}
-						<button
-							type="button"
-							role="tab"
-							class="ct-track__tab"
-							aria-selected={tab === 'collection'}
-							onclick={() => (tab = 'collection')}
-						>
-							{tt.collection}
-						</button>
-					{/if}
-					{#if screen.plays}
-						<button
-							type="button"
-							role="tab"
-							class="ct-track__tab"
-							aria-selected={tab === 'plays'}
-							onclick={() => (tab = 'plays')}
-						>
-							{screen.plays.tab_label}
-						</button>
-					{/if}
-					{#if screen.discover}
-						<button
-							type="button"
-							role="tab"
-							class="ct-track__tab"
-							aria-selected={tab === 'discover'}
-							onclick={() => (tab = 'discover')}
-						>
-							{tt.discover}
-						</button>
-					{/if}
-				</div>
-			{/if}
-
-			{#if loadError}
-				<p class="ct-track__problem" role="alert">{loadError}</p>
-			{:else if !screen || !form}
-				<div class="ct-track__loading" aria-busy="true">{tt.loading}</div>
-			{:else if tab === 'plays' && screen.plays}
-				<PlaysTab plays={screen.plays} trackTime={screen.track_time} {onsaved} />
-			{:else if tab === 'metadata' && screen.metadata}
-				<MetadataTab
-					metadata={screen.metadata}
-					image={value('image_url')}
-					onimage={(next) => set('image_url', next)}
-					{onsaved}
-				/>
-			{:else if tab === 'collection' && screen.collection}
-				<CollectionTab collection={screen.collection} {onsaved} />
-			{:else if tab === 'discover' && screen.discover}
-				<DiscoverTab discover={screen.discover} {onsaved} />
-			{:else}
-				<form
-					class="ct-track__form"
-					novalidate
-					onsubmit={(event) => {
-						event.preventDefault();
-						post(screen!.save_url);
-					}}
-				>
-					<div class="ct-track__grid">
-						{#each screen.fields as field (field.name)}
-							{@const id = `track-${field.name}`}
-							<div
-								class={[
-									'ct-track__field',
-									(field.kind === 'datetime' || field.kind === 'date' || field.name === 'progress') && 'is-wide'
-								]}
+						{#if screen.metadata}
+							<button
+								type="button"
+								role="tab"
+								class="ct-track__tab"
+								aria-selected={tab === 'metadata'}
+								onclick={() => (tab = 'metadata')}
 							>
-								{#if field.kind === 'datetime' || field.kind === 'date'}
-									{@const name = field.name as DateName}
-									<DateField
-										{id}
-										label={field.label}
-										value={value(field.name)}
-										trackTime={field.kind === 'datetime'}
-										releaseLabel={screen.date_suggestion.label}
-										copyLabel={name === 'start_date' ? tt.end : tt.start}
-										oninput={(next) => (form = settle(form!, setDate(form!, name, next)))}
-										onaction={(action) => dateAction(name, action)}
-									/>
-								{:else}
-									<label class="ct-track-label" for={id}>{field.label}</label>
-									{#if field.kind === 'select'}
-										<select
+								<Database class="ct-track__tab-icon size-4" aria-hidden="true" />{tt.metadata}
+							</button>
+						{/if}
+						{#if screen.collection}
+							<button
+								type="button"
+								role="tab"
+								class="ct-track__tab"
+								aria-selected={tab === 'collection'}
+								onclick={() => (tab = 'collection')}
+							>
+								<Box class="ct-track__tab-icon size-4" aria-hidden="true" />{tt.collection}
+							</button>
+						{/if}
+						{#if screen.plays}
+							<button
+								type="button"
+								role="tab"
+								class="ct-track__tab"
+								aria-selected={tab === 'plays'}
+								onclick={() => (tab = 'plays')}
+							>
+								<ListChecks class="ct-track__tab-icon size-4" aria-hidden="true" />{screen.plays.tab_label}
+							</button>
+						{/if}
+						{#if screen.discover}
+							<button
+								type="button"
+								role="tab"
+								class="ct-track__tab"
+								aria-selected={tab === 'discover'}
+								onclick={() => (tab = 'discover')}
+							>
+								<Eye class="ct-track__tab-icon size-4" aria-hidden="true" />{tt.discover}
+							</button>
+						{/if}
+					</div>
+				{/if}
+
+				{#if loadError}
+					<p class="ct-track__problem" role="alert">{loadError}</p>
+				{:else if !screen || !form}
+					<div class="ct-track__loading" aria-busy="true">{tt.loading}</div>
+				{:else if tab === 'plays' && screen.plays}
+					<PlaysTab plays={screen.plays} trackTime={screen.track_time} {onsaved} />
+				{:else if tab === 'metadata' && screen.metadata}
+					<MetadataTab
+						metadata={screen.metadata}
+						image={value('image_url')}
+						onimage={(next) => set('image_url', next)}
+						{onsaved}
+					/>
+				{:else if tab === 'collection' && screen.collection}
+					<CollectionTab collection={screen.collection} {onsaved} />
+				{:else if tab === 'discover' && screen.discover}
+					<DiscoverTab discover={screen.discover} {onsaved} />
+				{:else}
+					<form
+						class="ct-track__form"
+						novalidate
+						onsubmit={(event) => {
+							event.preventDefault();
+							post(screen!.save_url);
+						}}
+					>
+						<div class="ct-track__grid">
+							{#each screen.fields as field (field.name)}
+								{@const id = `track-${field.name}`}
+								<div
+									class={[
+										'ct-track__field',
+										(field.kind === 'datetime' || field.kind === 'date' || field.name === 'progress') && 'is-wide'
+									]}
+								>
+									{#if field.kind === 'datetime' || field.kind === 'date'}
+										{@const name = field.name as DateName}
+										<DateField
 											{id}
-											class="ct-track-input"
+											label={field.label}
 											value={value(field.name)}
-											onchange={(e) => set(field.name, e.currentTarget.value)}
-										>
-											{#each field.choices as choice (choice.value)}
-												<option value={choice.value}>{choice.label}</option>
-											{/each}
-										</select>
-									{:else if field.kind === 'number'}
-										<div class="ct-track-number">
+											trackTime={field.kind === 'datetime'}
+											releaseLabel={screen.date_suggestion.label}
+											copyLabel={name === 'start_date' ? tt.end : tt.start}
+											oninput={(next) => (form = settle(form!, setDate(form!, name, next)))}
+											onaction={(action) => dateAction(name, action)}
+										/>
+									{:else}
+										<label class="ct-track-label" for={id}>{field.label}</label>
+										{#if field.kind === 'select'}
+											<select
+												{id}
+												class="ct-track-input"
+												value={value(field.name)}
+												onchange={(e) => set(field.name, e.currentTarget.value)}
+											>
+												{#each field.choices as choice (choice.value)}
+													<option value={choice.value}>{choice.label}</option>
+												{/each}
+											</select>
+										{:else if field.kind === 'number'}
+											<div class="ct-track-number">
+												<input
+													{id}
+													class="ct-track-input"
+													type="number"
+													inputmode="decimal"
+													min={field.min ?? undefined}
+													max={field.max ?? undefined}
+													step={field.step ?? undefined}
+													placeholder={field.placeholder}
+													value={value(field.name)}
+													oninput={(e) => set(field.name, e.currentTarget.value)}
+												/>
+												<button
+													type="button"
+													class="ct-track-icon"
+													aria-label={tt.decrease(field.label)}
+													onclick={() => step(field, -1)}
+												>
+													<Minus class="size-4" aria-hidden="true" />
+												</button>
+												<button
+													type="button"
+													class="ct-track-icon"
+													aria-label={tt.increase(field.label)}
+													onclick={() => step(field, 1)}
+												>
+													<Plus class="size-4" aria-hidden="true" />
+												</button>
+											</div>
+										{:else}
 											<input
 												{id}
 												class="ct-track-input"
-												type="number"
-												inputmode="decimal"
-												min={field.min ?? undefined}
-												max={field.max ?? undefined}
-												step={field.step ?? undefined}
+												type="text"
 												placeholder={field.placeholder}
 												value={value(field.name)}
 												oninput={(e) => set(field.name, e.currentTarget.value)}
 											/>
-											<button
-												type="button"
-												class="ct-track-icon"
-												aria-label={tt.decrease(field.label)}
-												onclick={() => step(field, -1)}
-											>
-												<Minus class="size-4" aria-hidden="true" />
-											</button>
-											<button
-												type="button"
-												class="ct-track-icon"
-												aria-label={tt.increase(field.label)}
-												onclick={() => step(field, 1)}
-											>
-												<Plus class="size-4" aria-hidden="true" />
-											</button>
-										</div>
-									{:else}
-										<input
-											{id}
-											class="ct-track-input"
-											type="text"
-											placeholder={field.placeholder}
-											value={value(field.name)}
-											oninput={(e) => set(field.name, e.currentTarget.value)}
-										/>
+										{/if}
+									{/if}
+									{#each errors[field.name] ?? [] as error (error)}
+										<p class="ct-track__error">{error}</p>
+									{/each}
+								</div>
+							{/each}
+						</div>
+
+						{#if screen.koreader}
+							<div class="ct-track__field">
+								<label class="ct-track-label" for="track-koreader">{tt.koreaderId}</label>
+								<input
+									id="track-koreader"
+									class="ct-track-input font-mono"
+									maxlength="32"
+									autocapitalize="off"
+									spellcheck="false"
+									placeholder={tt.koreaderPlaceholder}
+									value={value('koreader_document_id')}
+									oninput={(e) => set('koreader_document_id', e.currentTarget.value)}
+								/>
+								<p class="ct-track__help">{tt.koreaderHelp}</p>
+							</div>
+						{/if}
+
+						{#if screen.notes}
+							<div class="ct-track__field">
+								<label class="ct-track-label" for="track-notes">{tt.notes}</label>
+								<NotesEditor
+									id="track-notes"
+									placeholder={screen.notes.placeholder}
+									value={value('notes')}
+									oninput={(next) => set('notes', next)}
+								/>
+							</div>
+						{/if}
+
+						{#each errors.__all__ ?? [] as error (error)}
+							<p class="ct-track__error">{error}</p>
+						{/each}
+						{#if problem}<p class="ct-track__problem" role="alert">{problem}</p>{/if}
+
+						<footer class="ct-track__actions">
+							<div class="ct-track__actions-start">
+								{#if screen.delete_url}
+									<button
+										type="button"
+										class="ct-track-btn is-danger"
+										disabled={busy}
+										onclick={() => post(screen!.delete_url, {}, 'delete')}
+									>
+										{tt.delete}
+									</button>
+								{/if}
+								{#if screen.rewatch}
+									<button
+										type="button"
+										class="ct-track-btn"
+										disabled={busy}
+										onclick={() => post(screen!.rewatch!.url, { rewatch_started_at: rewatchSince }, 'rewatch')}
+									>
+										{screen.rewatch.label}
+									</button>
+									{#if screen.rewatch.action === 'start'}
+										<label class="ct-track__since">
+											{tt.since}
+											<input type="date" class="ct-track-input" title={tt.sinceHelp} bind:value={rewatchSince} />
+										</label>
+									{:else if screen.rewatch.started_at}
+										<span class="ct-track__since">
+											{tt.rewatchingSince(new Date(screen.rewatch.started_at).toLocaleDateString())}
+										</span>
 									{/if}
 								{/if}
-								{#each errors[field.name] ?? [] as error (error)}
-									<p class="ct-track__error">{error}</p>
-								{/each}
 							</div>
-						{/each}
-					</div>
-
-					{#if screen.koreader}
-						<div class="ct-track__field">
-							<label class="ct-track-label" for="track-koreader">{tt.koreaderId}</label>
-							<input
-								id="track-koreader"
-								class="ct-track-input font-mono"
-								maxlength="32"
-								autocapitalize="off"
-								spellcheck="false"
-								placeholder={tt.koreaderPlaceholder}
-								value={value('koreader_document_id')}
-								oninput={(e) => set('koreader_document_id', e.currentTarget.value)}
-							/>
-							<p class="ct-track__help">{tt.koreaderHelp}</p>
-						</div>
-					{/if}
-
-					{#if screen.notes}
-						<div class="ct-track__field">
-							<label class="ct-track-label" for="track-notes">{tt.notes}</label>
-							<textarea
-								id="track-notes"
-								class="ct-track-input"
-								rows="4"
-								placeholder={screen.notes.placeholder}
-								value={value('notes')}
-								oninput={(e) => set('notes', e.currentTarget.value)}></textarea>
-						</div>
-					{/if}
-
-					{#each errors.__all__ ?? [] as error (error)}
-						<p class="ct-track__error">{error}</p>
-					{/each}
-					{#if problem}<p class="ct-track__problem" role="alert">{problem}</p>{/if}
-
-					<footer class="ct-track__actions">
-						<div class="ct-track__actions-start">
-							{#if screen.delete_url}
-								<button
-									type="button"
-									class="ct-track-btn is-danger"
-									disabled={busy}
-									onclick={() => post(screen!.delete_url, {}, 'delete')}
-								>
-									{tt.delete}
-								</button>
-							{/if}
-							{#if screen.rewatch}
-								<button
-									type="button"
-									class="ct-track-btn"
-									disabled={busy}
-									onclick={() => post(screen!.rewatch!.url, { rewatch_started_at: rewatchSince }, 'rewatch')}
-								>
-									{screen.rewatch.label}
-								</button>
-								{#if screen.rewatch.action === 'start'}
-									<label class="ct-track__since">
-										{tt.since}
-										<input type="date" class="ct-track-input" title={tt.sinceHelp} bind:value={rewatchSince} />
-									</label>
-								{:else if screen.rewatch.started_at}
-									<span class="ct-track__since">
-										{tt.rewatchingSince(new Date(screen.rewatch.started_at).toLocaleDateString())}
-									</span>
+							<div class="ct-track__actions-end">
+								{#if screen.save_as_new}
+									<button
+										type="button"
+										class="ct-track-btn is-primary"
+										disabled={busy}
+										onclick={() => post(screen!.save_url, { save_as_new_entry: '1' })}
+									>
+										{screen.save_as_new}
+									</button>
 								{/if}
-							{/if}
-						</div>
-						<div class="ct-track__actions-end">
-							{#if screen.save_as_new}
-								<button
-									type="button"
-									class="ct-track-btn is-primary"
-									disabled={busy}
-									onclick={() => post(screen!.save_url, { save_as_new_entry: '1' })}
-								>
-									{screen.save_as_new}
+								<button type="submit" class="ct-track-btn is-primary" disabled={busy}>
+									{screen.tracked ? tt.update : t.add}
 								</button>
-							{/if}
-							<button type="submit" class="ct-track-btn is-primary" disabled={busy}>
-								{screen.tracked ? tt.update : t.add}
-							</button>
-						</div>
-					</footer>
-				</form>
-			{/if}
+							</div>
+						</footer>
+					</form>
+				{/if}
+			</div>
 		</Dialog.Content>
 	</Dialog.Portal>
 </Dialog.Root>

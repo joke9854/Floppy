@@ -11,6 +11,8 @@
 		description?: string;
 		sheet?: boolean;
 		closeLabel?: string;
+		wide?: boolean;
+		hideTitle?: boolean;
 		children: Snippet;
 	};
 	let { open = $bindable(false), ...rest }: Props = $props();

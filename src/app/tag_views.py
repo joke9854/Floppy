@@ -3,14 +3,14 @@ from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.db.models import Count
-from django.http import HttpResponse, HttpResponseBadRequest
+from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.translation import gettext
 from django.views.decorators.http import require_GET, require_POST
 
-from app import cache_utils, library_actions
+from app import cache_utils, helpers, library_actions
 from app import statistics as stats
 from app.models import Item, ItemTag, MediaTypes, Tag
 from app.providers import services
@@ -391,6 +391,20 @@ def tags_modal(
         item_updates.append("implied_genres")
     if item_updates:
         item.save(update_fields=item_updates)
+
+    # The web app's tags dialog (v2 detail hero): the same tags, as data. It
+    # toggles one with tag_item_toggle and adds one with tag_create.
+    if helpers.wants_json(request):
+        return JsonResponse(
+            {
+                "item_id": item.id,
+                "title": item.title,
+                "tags": [
+                    {"id": tag.id, "name": tag.name, "has_item": tag.has_tag}
+                    for tag in _user_tags_for_item(request.user, item)
+                ],
+            },
+        )
 
     return render(
         request,

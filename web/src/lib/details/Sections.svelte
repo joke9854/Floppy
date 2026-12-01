@@ -58,6 +58,28 @@
 		onplay: (key: string) => void;
 	} = $props();
 
+	// Covers or Text season pills (detail_secondary.html): the Django page's
+	// own choice in localStorage, else covers from md up and text on phones.
+	const SEASON_STYLE = 'ct-season-style';
+	function readSeasonStyle(): 'covers' | 'text' {
+		try {
+			const saved = localStorage.getItem(SEASON_STYLE);
+			if (saved === 'covers' || saved === 'text') return saved;
+		} catch {
+			// No storage: the default below.
+		}
+		return matchMedia('(min-width: 768px)').matches ? 'covers' : 'text';
+	}
+	let seasonStyle = $state(readSeasonStyle());
+	function toggleSeasonStyle() {
+		seasonStyle = seasonStyle === 'covers' ? 'text' : 'covers';
+		try {
+			localStorage.setItem(SEASON_STYLE, seasonStyle);
+		} catch {
+			// Kept for this page only.
+		}
+	}
+
 	// The page's section order; Trailers has no layout key and sits after Cast.
 	// Books, manga, games, comics and board games add Time to Beat, Genres and Studios (P4-L1).
 	const ORDER = [
@@ -182,9 +204,14 @@
 			<section aria-labelledby="ct-episodes-title">
 				<div class="ct-row-head">
 					<h2 class="ct-row-title" id="ct-episodes-title">{dt.episodes}</h2>
+					{#if sections.seasons.length > 1}
+						<button type="button" class="ct-style-toggle" onclick={toggleSeasonStyle}>
+							{seasonStyle === 'covers' ? dt.textStyle : dt.coversStyle}
+						</button>
+					{/if}
 				</div>
 				{#if sections.seasons.length > 1}
-					<div class="ct-season-picker" role="tablist" aria-label={dt.seasons}>
+					<div class={['ct-season-picker', seasonStyle === 'text' && 'is-text']} role="tablist" aria-label={dt.seasons}>
 						{#each sections.seasons as cover (cover.number)}
 							<div class="ct-season-item">
 								<button

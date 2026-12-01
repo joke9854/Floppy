@@ -29,6 +29,11 @@ interface Visitor {
 	 * nginx would have sent Django for this site.
 	 */
 	cookie: string | null;
+	/**
+	 * The visitor's Accept-Language, which SvelteKit's fetch drops too. Django
+	 * reads its country as the "Watch on" region when the user picked none.
+	 */
+	language?: string | null;
 }
 
 export interface DjangoCall {
@@ -52,6 +57,7 @@ export function djangoCall(request: Request, visitor: Visitor, origin: string = 
 	// Django sees what nginx would have sent: the public host and scheme, and
 	// the visitor's address (allauth refuses requests without it in production).
 	if (visitor.cookie && !headers.cookie) headers.cookie = visitor.cookie;
+	if (visitor.language && !headers['accept-language']) headers['accept-language'] = visitor.language;
 	headers.host = visitor.url.host;
 	headers['x-forwarded-proto'] = visitor.url.protocol.replace(':', '');
 	headers['x-real-ip'] = visitor.address;

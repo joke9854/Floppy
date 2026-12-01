@@ -128,6 +128,23 @@ export function isCurrentHref(href: string, pathname: string, base: string = BAS
 }
 
 /**
+ * The Library a title's page belongs to, as the Django sidebar marks it: a
+ * movie page marks Movies, a show or its episode TV Shows, an album Music
+ * (/details/<source>/<type>/..., /details/music/...). Null elsewhere.
+ */
+export function sectionHref(pathname: string, base: string = BASE): string | null {
+	if (!pathname.startsWith(`${base}/details/`)) return null;
+	const [first, second] = pathname.slice(`${base}/details/`.length).split('/');
+	const type = first === 'music' ? 'music' : second === 'comicissue' ? 'comic' : second;
+	return type && type in MEDIA_ICONS ? libraryHref(type, base) : null;
+}
+
+/** Whether a sidebar link is the current page, or the Library of the title on screen. */
+export function isCurrentNav(href: string, pathname: string, base: string = BASE): boolean {
+	return isCurrentHref(href, pathname, base) || href === sectionHref(pathname, base);
+}
+
+/**
  * Django pages with a web screen: a movie, show, manga, game, book, comic or board game
  * (/details/<source>/<movie|tv|anime|...>/<id>/<title>[?season=N]), a show or
  * anime episode (.../<tv|anime>/<id>/<title>/season/<n>/episode/<n>), a person

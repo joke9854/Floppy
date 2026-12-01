@@ -3,6 +3,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.contrib.messages import get_messages
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -512,6 +513,21 @@ class MediaStatusViewTests(TestCase):
         self.assertIsNotNone(self.movie.end_date)
         self.assertEqual(self.movie.score, 8)
         self.assertEqual(self.movie.notes, "Rewatch with friends")
+
+    def test_the_web_app_gets_json_and_no_flash(self, *_mocks):
+        response = self.client.post(
+            reverse("media_status"),
+            {"media_type": "movie", "instance_id": self.movie.id, "status": "Paused"},
+            headers={"accept": "application/json"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["saved"])
+        self.assertIn("Paused", response.json()["message"])
+        self.movie.refresh_from_db()
+        self.assertEqual(self.movie.status, "Paused")
+        # The message was the answer: the next Django page does not flash it.
+        self.assertEqual(list(get_messages(response.wsgi_request)), [])
 
     def test_bad_input_and_other_users_entries_are_refused(self, *_mocks):
         self.assertEqual(self._post(status="Nope").status_code, 400)

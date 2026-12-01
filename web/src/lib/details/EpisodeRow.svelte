@@ -33,6 +33,18 @@
 
 	const done = $derived(episode.watched || saved);
 
+	function showHistory() {
+		const c = episode.check;
+		if (!c) return;
+		openActivity({
+			mediaType: 'episode',
+			source: c.source,
+			mediaId: c.media_id,
+			season: c.season_number,
+			episode: c.episode_number
+		});
+	}
+
 	async function check() {
 		if (!episode.check || busy || done) return;
 		busy = true;
@@ -85,7 +97,17 @@
 				<span class="ct-ep-title">{episode.title}</span>
 			{/if}
 		</div>
-		{#if episode.history}
+		{#if episode.history && episode.check && done}
+			<!-- On phones this line opens the history (the row has no room for its button). -->
+			<button
+				type="button"
+				class="ct-ep-sub is-watched ct-ep-sub-link"
+				aria-label={`${episode.history}. View your activity history`}
+				onclick={showHistory}
+			>
+				{episode.history}
+			</button>
+		{:else if episode.history}
 			<span class="ct-ep-sub is-watched">{episode.history}</span>
 		{:else if saved}
 			<span class="ct-ep-sub is-watched">{dt.watched}</span>
@@ -115,20 +137,12 @@
 		</button>
 	{/if}
 	{#if episode.check && done}
-		{@const c = episode.check}
 		<button
 			type="button"
-			class="ct-ep-info"
+			class="ct-ep-info ct-ep-history"
 			title="View your activity history"
 			aria-label={`View your activity history for ${episode.title}`}
-			onclick={() =>
-				openActivity({
-					mediaType: 'episode',
-					source: c.source,
-					mediaId: c.media_id,
-					season: c.season_number,
-					episode: c.episode_number
-				})}
+			onclick={showHistory}
 		>
 			<History class="size-5" aria-hidden="true" />
 		</button>

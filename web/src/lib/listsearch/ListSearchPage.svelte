@@ -60,7 +60,7 @@
 
 <svelte:head><title>{ls.pageTitle(screen.mode, screen.list.name)}</title></svelte:head>
 
-<main class="ct-listsearch mx-auto max-w-[1400px] px-5 pt-6 pb-28 md:px-8 md:pt-8">
+<main class="ct-listsearch mx-auto max-w-[1536px] px-5 pt-6 pb-28 md:px-8 md:pt-8">
 	<div class="ct-listsearch__head">
 		<a href={listHref} data-sveltekit-reload={reloadFor(listHref)} class="ct-listsearch__back">
 			<ChevronLeft class="size-4" aria-hidden="true" />

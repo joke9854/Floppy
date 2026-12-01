@@ -22348,6 +22348,10 @@ components:
         short:
           type: string
           description: 'The chip''s badge: TMDB, Trakt, IMDb, MAL.'
+        logo:
+          type: string
+          nullable: true
+          description: The source's logo, shown instead of `short`.
         rating:
           type: string
         count:
@@ -22357,6 +22361,7 @@ components:
       - count
       - key
       - label
+      - logo
       - rating
       - short
     DetailSeason:
@@ -22627,6 +22632,10 @@ components:
           allOf:
           - $ref: '#/components/schemas/DetailAction'
           nullable: true
+        tracking:
+          allOf:
+          - $ref: '#/components/schemas/DetailTracking'
+          nullable: true
         synopsis:
           type: string
         watch_on:
@@ -22675,7 +22684,81 @@ components:
       - synopsis
       - title
       - track_time
+      - tracking
       - watch_on
+    DetailStatusChoice:
+      type: object
+      description: One status in the quick status menu.
+      properties:
+        value:
+          type: string
+        label:
+          type: string
+      required:
+      - label
+      - value
+    DetailTracking:
+      type: object
+      description: 'The hero''s tracking actions: status menu, rating, lists, tags,
+        sync.'
+      properties:
+        status:
+          type: string
+          nullable: true
+          description: The entry's status; null untracked.
+        status_url:
+          type: string
+          description: POST `status` with `status_fields` as a form (media_status,
+            or media_save for an untracked title).
+        status_fields:
+          type: object
+          additionalProperties:
+            type: string
+        statuses:
+          type: array
+          items:
+            $ref: '#/components/schemas/DetailStatusChoice'
+        score:
+          type: number
+          format: double
+          nullable: true
+          description: Your score on your scale.
+        score_url:
+          type: string
+          nullable: true
+          description: POST `score` (and `toggle`) as a form; null untracked.
+        scale_max:
+          type: integer
+          description: 5 or 10.
+        lists_url:
+          type: string
+          description: The lists dialog (JSON).
+        tags_url:
+          type: string
+          description: The tags dialog (JSON).
+        sync_url:
+          type: string
+          description: POST to sync metadata.
+        sync_fields:
+          type: object
+          additionalProperties:
+            type: string
+        collection:
+          type: boolean
+          description: Whether the title takes collection data.
+      required:
+      - collection
+      - lists_url
+      - scale_max
+      - score
+      - score_url
+      - status
+      - status_fields
+      - status_url
+      - statuses
+      - sync_fields
+      - sync_url
+      - tags_url
     DetailTrailer:
       type: object
       description: A YouTube trailer or teaser (ct/trailers.html).
@@ -23631,6 +23714,14 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DetailScore'
+        tracking:
+          allOf:
+          - $ref: '#/components/schemas/EpisodeTracking'
+          nullable: true
+        poster:
+          type: string
+          nullable: true
+          description: 'The season''s poster: the hero button''s colour.'
         watched:
           type: boolean
         check:
@@ -23683,6 +23774,7 @@ components:
       - overview
       - overview_hidden
       - page_url
+      - poster
       - previous_url
       - public
       - runtime
@@ -23696,6 +23788,7 @@ components:
       - still
       - title
       - track_time
+      - tracking
       - watched
     EpisodeStrip:
       type: object
@@ -23731,6 +23824,35 @@ components:
       - title
       - url
       - watched
+    EpisodeTracking:
+      type: object
+      description: The episode hero's rating, lists and history.
+      properties:
+        score:
+          type: number
+          format: double
+          nullable: true
+          description: Your score on your scale.
+        score_url:
+          type: string
+          nullable: true
+          description: POST `score` (and `toggle`) as a form; null until the episode
+            has a play.
+        scale_max:
+          type: integer
+          description: 5 or 10.
+        lists_url:
+          type: string
+          description: The lists dialog (JSON).
+        history:
+          type: boolean
+          description: Whether the Activity History dialog has the episode.
+      required:
+      - history
+      - lists_url
+      - scale_max
+      - score
+      - score_url
     EpisodeWatchRequest:
       type: object
       description: Optional details for an episode play.

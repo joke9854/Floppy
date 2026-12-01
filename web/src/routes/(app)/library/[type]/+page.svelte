@@ -146,7 +146,7 @@
 	<title>{screen.title} · Floppy</title>
 </svelte:head>
 
-<main class="mx-auto max-w-[1400px] px-5 pt-6 pb-10 md:px-8 md:pt-8">
+<main class="mx-auto max-w-[1536px] px-5 pt-6 pb-10 md:px-8 md:pt-8">
 	<div class="ct-page-head ct-library-titlebar">
 		<div class="min-w-0">
 			<h1 class="ct-page-title">

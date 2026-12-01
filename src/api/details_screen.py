@@ -18,6 +18,7 @@ from urllib.parse import parse_qs, quote, urlencode
 
 from django.conf import settings
 from django.template.defaultfilters import floatformat
+from django.templatetags.static import static
 from django.urls import NoReverseMatch, reverse
 from django.utils.html import strip_tags
 from rest_framework import serializers
@@ -153,18 +154,33 @@ def _watch_on(watch_on) -> dict | None:
     }
 
 
+# The score chips' logos (detail_score_chips.html); a provider without one
+# shows its short name.
+_PROVIDER_LOGOS = {
+    Sources.TMDB.value: "img/tmdb-logo.png",
+    Sources.MAL.value: "img/myanimelist-logo.svg",
+    Sources.IGDB.value: "img/igdb-logo.png",
+}
+_SCORE_LOGOS = {
+    "trakt_score": "img/trakt-logo.svg",
+    "imdb_score": "img/imdb-logo.png",
+    "mal_score": "img/myanimelist-logo.svg",
+}
+
+
 def _scores(context) -> list[dict]:
     """Return the score chips' values (detail_score_chips.html), without graphs."""
     media = context["media"]
     scores = []
     if media.get("score_count") is not None and media.get("score") is not None:
+        provider = context.get("display_provider")
+        logo = _PROVIDER_LOGOS.get(provider)
         scores.append(
             {
                 "key": "provider",
-                "label": _text(
-                    app_tags.source_readable(context.get("display_provider"))
-                ),
-                "short": _text(context.get("display_provider")).upper()[:4],
+                "label": _text(app_tags.source_readable(provider)),
+                "short": _text(provider).upper()[:4],
+                "logo": static(logo) if logo else None,
                 "rating": _text(media.get("score")),
                 "count": media.get("score_count"),
             }
@@ -181,6 +197,7 @@ def _scores(context) -> list[dict]:
                     "key": key.removesuffix("_score"),
                     "label": label,
                     "short": label,
+                    "logo": static(_SCORE_LOGOS[key]),
                     "rating": _text(score.get("rating")),
                     "count": score.get("rating_count"),
                 }
@@ -213,6 +230,68 @@ def _check_target(target, media_type=MediaTypes.TV.value) -> dict | None:
         "library_media_type": MediaTypes.ANIME.value
         if media_type == MediaTypes.ANIME.value
         else target.get("library_media_type"),
+    }
+
+
+def _tracking(request, context) -> dict | None:
+    """Return the hero's tracking actions (detail_track_action.html and its more row).
+
+    The quick status menu posts `status` to `status_url` with `status_fields`
+    (an entry's own media_status, which changes only the status; media_save
+    adds an untracked title). The rating posts `score` to `score_url`. None
+    on a public view or signed out.
+    """
+    user = request.user
+    if context.get("public_view") or not user.is_authenticated:
+        return None
+    media = context["media"]
+    media_type = context["media_type"]
+    current = context.get("current_instance")
+    if current is not None:
+        status_url = reverse("media_status")
+        status_fields = {
+            "media_type": current.item.media_type,
+            "instance_id": str(current.id),
+        }
+        score_url = (
+            reverse("update_media_score", args=[media_type, current.id])
+            + "?"
+            + urlencode(
+                {"media_id": media.get("media_id"), "source": media.get("source")}
+            )
+        )
+    else:
+        status_url = reverse("media_save")
+        status_fields = {
+            "media_id": str(media.get("media_id")),
+            "source": _text(media.get("source")),
+            "media_type": _text(media.get("media_type") or media_type),
+        }
+        if media.get("season_number") is not None:
+            status_fields["season_number"] = str(media["season_number"])
+        if media.get("library_media_type"):
+            status_fields["library_media_type"] = _text(media["library_media_type"])
+        score_url = None
+    score = (
+        app_tags.score_display(current.score, user) if current is not None else None
+    )
+    anime = MediaTypes.ANIME.value in (media_type, context.get("parent_media_type"))
+    return {
+        "status": getattr(current, "status", None) or None,
+        "status_url": status_url,
+        "status_fields": status_fields,
+        "statuses": [
+            {"value": value, "label": _text(app_tags.media_status_readable(value))}
+            for value, _label in Status.choices
+        ],
+        "score": float(score) if score is not None else None,
+        "score_url": score_url,
+        "scale_max": app_tags.rating_scale_max(user),
+        "lists_url": str(app_tags.media_view_url("lists_modal", media) or ""),
+        "tags_url": str(app_tags.media_view_url("tags_modal", media) or ""),
+        "sync_url": str(app_tags.media_view_url("sync_metadata", media) or ""),
+        "sync_fields": {"library_media_type": "anime" if anime else ""},
+        "collection": media_type != MediaTypes.PODCAST.value,
     }
 
 
@@ -327,6 +406,7 @@ def build_detail_shell(request, context) -> dict:
         "my_score": getattr(current, "score", None) if current is not None else None,
         "status": getattr(current, "status", None) or None,
         "action": _action(context),
+        "tracking": _tracking(request, context),
         "synopsis": strip_tags(_text(media.get("synopsis"))).strip(),
         "watch_on": _watch_on(context.get("watch_on")),
         "track_time": settings.TRACK_TIME,
@@ -1060,6 +1140,9 @@ class DetailScoreSerializer(serializers.Serializer):
     key = serializers.CharField(help_text="provider, trakt, imdb or mal.")
     label = serializers.CharField()
     short = serializers.CharField(help_text="The chip's badge: TMDB, Trakt, IMDb, MAL.")
+    logo = serializers.CharField(
+        allow_null=True, help_text="The source's logo, shown instead of `short`."
+    )
     rating = serializers.CharField()
     count = serializers.IntegerField(allow_null=True)
 
@@ -1135,6 +1218,42 @@ class DetailLinkSectionSerializer(serializers.Serializer):
     links = DetailLinkSerializer(many=True)
 
 
+class DetailStatusChoiceSerializer(serializers.Serializer):
+    """One status in the quick status menu."""
+
+    value = serializers.CharField()
+    label = serializers.CharField()
+
+
+class DetailTrackingSerializer(serializers.Serializer):
+    """The hero's tracking actions: status menu, rating, lists, tags, sync."""
+
+    status = serializers.CharField(
+        allow_null=True, help_text="The entry's status; null untracked."
+    )
+    status_url = serializers.CharField(
+        help_text=(
+            "POST `status` with `status_fields` as a form (media_status, or "
+            "media_save for an untracked title)."
+        )
+    )
+    status_fields = serializers.DictField(child=serializers.CharField())
+    statuses = DetailStatusChoiceSerializer(many=True)
+    score = serializers.FloatField(allow_null=True, help_text="Your score on your scale.")
+    score_url = serializers.CharField(
+        allow_null=True,
+        help_text="POST `score` (and `toggle`) as a form; null untracked.",
+    )
+    scale_max = serializers.IntegerField(help_text="5 or 10.")
+    lists_url = serializers.CharField(allow_blank=True, help_text="The lists dialog (JSON).")
+    tags_url = serializers.CharField(allow_blank=True, help_text="The tags dialog (JSON).")
+    sync_url = serializers.CharField(allow_blank=True, help_text="POST to sync metadata.")
+    sync_fields = serializers.DictField(child=serializers.CharField(allow_blank=True))
+    collection = serializers.BooleanField(
+        help_text="Whether the title takes collection data."
+    )
+
+
 class DetailShellSerializer(serializers.Serializer):
     """The detail page's shell."""
 
@@ -1158,6 +1277,7 @@ class DetailShellSerializer(serializers.Serializer):
     my_score = serializers.FloatField(allow_null=True)
     status = serializers.CharField(allow_null=True)
     action = DetailActionSerializer(allow_null=True)
+    tracking = DetailTrackingSerializer(allow_null=True)
     synopsis = serializers.CharField(allow_blank=True)
     watch_on = DetailWatchOnSerializer(allow_null=True)
     track_time = serializers.BooleanField()

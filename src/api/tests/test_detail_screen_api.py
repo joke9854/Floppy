@@ -262,6 +262,50 @@ class DetailScreenApiTests(TestCase):
         self.assertIn("Your Plays", page)
         self.assertIn(f"Rated {sections['plays'][0]['score']}", page)
 
+    def test_hero_tracking_actions_are_the_pages(self, _metadata_mock):
+        """Status menu, rating, lists, tags and sync, as detail_action_buttons.html."""
+        untracked = self._api("api_detail_shell", "movie", "tmdb", "238")["tracking"]
+        self.assertIsNone(untracked["status"])
+        self.assertEqual(untracked["status_url"], reverse("media_save"))
+        self.assertEqual(
+            untracked["status_fields"],
+            {"media_id": "238", "source": "tmdb", "media_type": "movie"},
+        )
+        self.assertIsNone(untracked["score_url"])
+        self.assertEqual(
+            [choice["value"] for choice in untracked["statuses"]],
+            [value for value, _label in Status.choices],
+        )
+
+        movie = self._movie(Status.IN_PROGRESS.value, score=7)
+        tracking = self._api("api_detail_shell", "movie", "tmdb", "238")["tracking"]
+
+        self.assertEqual(tracking["status"], Status.IN_PROGRESS.value)
+        self.assertEqual(tracking["status_url"], reverse("media_status"))
+        self.assertEqual(
+            tracking["status_fields"],
+            {"media_type": "movie", "instance_id": str(movie.id)},
+        )
+        self.assertEqual(tracking["score"], 7.0)
+        self.assertEqual(tracking["scale_max"], 10)
+        self.assertTrue(
+            tracking["score_url"].startswith(
+                reverse("update_media_score", args=["movie", movie.id])
+            )
+        )
+        self.assertEqual(tracking["lists_url"], "/lists_modal/tmdb/movie/238")
+        self.assertEqual(tracking["tags_url"], "/tags_modal/tmdb/movie/238")
+        self.assertEqual(tracking["sync_url"], "/details/sync/tmdb/movie/238")
+        self.assertTrue(tracking["collection"])
+
+    def test_signed_out_hero_has_no_tracking(self, _metadata_mock):
+        self.client.logout()
+        response = self.client.get(
+            reverse("api_detail_shell", args=["movie", "tmdb", "238"])
+        )
+        if response.status_code == 200:
+            self.assertIsNone(response.json()["tracking"])
+
     def test_planned_movie_is_not_a_play(self, _metadata_mock):
         self._movie(Status.PLANNING.value)
 

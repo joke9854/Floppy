@@ -100,6 +100,11 @@ class EpisodeScreenApiTests(TestCase):
         self.assertEqual(body["guest_stars"][0]["role"], "Waiter")
         self.assertEqual(body["crew"][0], {"label": "Director", "name": "Some Director", "url": "/person/tmdb/6/some-director"})
         self.assertEqual(body["scores"][0]["rating"], "8.2")
+        self.assertEqual(body["scores"][0]["logo"], "/static/img/tmdb-logo.png")
+        # An unwatched episode: lists and no rating yet (the page's chip needs a play).
+        self.assertEqual(body["tracking"]["lists_url"], "/lists_modal/tmdb/episode/1668/1/2")
+        self.assertIsNone(body["tracking"]["score_url"])
+        self.assertEqual(body["tracking"]["scale_max"], 10)
         content = page.content.decode()
         for name in ("Guest Person", "Some Director"):
             self.assertIn(name, content)
@@ -118,6 +123,7 @@ class EpisodeScreenApiTests(TestCase):
         # No spoiler settings signed out: the overview shows, as on Django.
         self.assertEqual(body["overview"], "Overview 2.")
         self.assertFalse(body["overview_hidden"])
+        self.assertIsNone(body["tracking"])
 
     def test_season_edges(self, *_mocks):
         self.assertIsNone(self._api(1)["previous_url"])

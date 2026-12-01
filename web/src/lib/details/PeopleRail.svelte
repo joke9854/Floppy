@@ -3,6 +3,7 @@
 	import type { components } from '#lib/api/client.ts';
 	import { fadeIn } from '#lib/media/fade.ts';
 	import { dt } from '#lib/details/strings.ts';
+	import Row from '#lib/home/Row.svelte';
 	import { detailLink } from './link.ts';
 
 	type Person = components['schemas']['DetailPerson'];
@@ -49,7 +50,7 @@
 			</a>
 		{/if}
 	</div>
-	<div class="ct-detail-rail" role="tabpanel">
+	<Row rowClass="ct-detail-rail" role="tabpanel" art=".ct-person-frame">
 		{#each people as person, index (`${tab}-${index}`)}
 			{@const picture = tab === 'characters' ? person.character_image || person.image : person.image}
 			{@const primary = tab === 'characters' ? person.role || person.name : person.name}
@@ -79,5 +80,5 @@
 				</svelte:element>
 			</article>
 		{/each}
-	</div>
+	</Row>
 </section>

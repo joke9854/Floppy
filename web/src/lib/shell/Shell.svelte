@@ -20,6 +20,7 @@
 		PRIMARY,
 		YOU,
 		isCurrentHref,
+		sectionHref,
 		libraryItems,
 		reloadFor,
 		type LibraryType,
@@ -209,7 +210,9 @@
 		<button
 			type="button"
 			class={tab}
-			aria-current={page.url.pathname.startsWith(`${BASE}/library/`) ? 'page' : undefined}
+			aria-current={page.url.pathname.startsWith(`${BASE}/library/`) || sectionHref(page.url.pathname)
+				? 'page'
+				: undefined}
 			onclick={() => (librarySheet = true)}
 		>
 			<span class={tabIcon}><LIBRARY_ICON class="size-5" aria-hidden="true" /></span>

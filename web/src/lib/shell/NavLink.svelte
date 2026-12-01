@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { isCurrentHref, reloadFor, type NavItem } from './nav.ts';
+	import { isCurrentNav, reloadFor, type NavItem } from './nav.ts';
 
 	/**
 	 * One sidebar link: an icon in the compact rail (md), icon and label in
@@ -9,7 +9,7 @@
 	 */
 	let { item, current = false }: { item: NavItem; current?: boolean } = $props();
 	const Icon = $derived(item.icon);
-	const isCurrent = $derived(current || isCurrentHref(item.href, page.url.pathname));
+	const isCurrent = $derived(current || isCurrentNav(item.href, page.url.pathname));
 </script>
 
 <a

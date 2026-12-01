@@ -9,6 +9,7 @@ values follow the CineTrack templates (`episode_details.html` with ct_shell,
 from __future__ import annotations
 
 from django.conf import settings
+from django.templatetags.static import static
 from django.urls import NoReverseMatch, reverse
 from django.utils.html import strip_tags
 from rest_framework import serializers
@@ -68,6 +69,14 @@ def _show_url(context) -> str | None:
         return None
 
 
+def _poster(context) -> str | None:
+    """Return the season's poster (the page's poster accent), or None."""
+    image = (context.get("season_metadata") or {}).get("image")
+    if not image or image == settings.IMG_NONE:
+        return None
+    return app_tags.image_url(app_tags.tmdb_size(image, "w342"))
+
+
 def _scores(context) -> list[dict]:
     """Return the score chips (TMDB's episode score, IMDb's), as the page."""
     metadata = context.get("episode_metadata") or {}
@@ -78,6 +87,7 @@ def _scores(context) -> list[dict]:
                 "key": "provider",
                 "label": "The Movie Database",
                 "short": "TMDB",
+                "logo": static("img/tmdb-logo.png"),
                 "rating": _text(metadata.get("score")),
                 "count": metadata.get("score_count"),
             }
@@ -89,11 +99,42 @@ def _scores(context) -> list[dict]:
                 "key": "imdb",
                 "label": "IMDb",
                 "short": "IMDb",
+                "logo": static("img/imdb-logo.png"),
                 "rating": _text(imdb.get("rating")),
                 "count": imdb.get("rating_count"),
             }
         )
     return scores
+
+
+def _episode_tracking(context, user, episode_number, public) -> dict | None:
+    """Return the hero's rating, lists and history (episode_details.html).
+
+    The rating is the page's chip: once the episode has a play and the season
+    an entry (detail_episode_rating_chip.html); POST `score` (and `toggle`) to
+    `score_url`. `lists_url` is the lists dialog (JSON); `history` whether
+    the Activity History dialog has the episode.
+    """
+    if public or not user.is_authenticated:
+        return None
+    episode = context.get("episode") or {}
+    current = context.get("current_instance")
+    plays = app_tags.rating_plays(episode) if episode else []
+    rated = bool(plays) and current is not None
+    score = app_tags.score_display(plays[0].score, user) if rated else None
+    item = episode.get("item")
+    lists_target = item or episode or None
+    return {
+        "score": float(score) if score is not None else None,
+        "score_url": reverse("update_episode_score", args=[current.id, episode_number])
+        if rated
+        else None,
+        "scale_max": app_tags.rating_scale_max(user),
+        "lists_url": str(app_tags.media_view_url("lists_modal", lists_target) or "")
+        if lists_target is not None
+        else "",
+        "history": item is not None,
+    }
 
 
 def build_episode_screen(
@@ -162,9 +203,12 @@ def build_episode_screen(
         "still": app_tags.image_url(image),
         "blurred": hide_spoilers and not public,
         "backdrop": app_tags.ct_detail_backdrop(context.get("season_metadata") or {}, allow_network=False),
+        # The season's poster, whose colour the hero's button wears (posterAccent.js).
+        "poster": _poster(context),
         "runtime": _text(episode.get("runtime")) or None,
         "aired": _text(user_tags.user_date_format(air_date, user)) if air_date else None,
         "scores": _scores(context),
+        "tracking": _episode_tracking(context, user, episode_number, public),
         "watched": bool(history),
         "check": {
             "source": source,
@@ -233,6 +277,21 @@ class EpisodeCrewSerializer(serializers.Serializer):
     url = serializers.CharField(allow_null=True)
 
 
+class EpisodeTrackingSerializer(serializers.Serializer):
+    """The episode hero's rating, lists and history."""
+
+    score = serializers.FloatField(allow_null=True, help_text="Your score on your scale.")
+    score_url = serializers.CharField(
+        allow_null=True,
+        help_text="POST `score` (and `toggle`) as a form; null until the episode has a play.",
+    )
+    scale_max = serializers.IntegerField(help_text="5 or 10.")
+    lists_url = serializers.CharField(allow_blank=True, help_text="The lists dialog (JSON).")
+    history = serializers.BooleanField(
+        help_text="Whether the Activity History dialog has the episode."
+    )
+
+
 class EpisodeScreenSerializer(serializers.Serializer):
     """The episode page."""
 
@@ -251,6 +310,10 @@ class EpisodeScreenSerializer(serializers.Serializer):
     runtime = serializers.CharField(allow_null=True)
     aired = serializers.CharField(allow_null=True)
     scores = DetailScoreSerializer(many=True)
+    tracking = EpisodeTrackingSerializer(allow_null=True)
+    poster = serializers.CharField(
+        allow_null=True, help_text="The season's poster: the hero button's colour."
+    )
     watched = serializers.BooleanField()
     check = HomeCheckTargetSerializer(allow_null=True)
     overview = serializers.CharField(allow_blank=True)

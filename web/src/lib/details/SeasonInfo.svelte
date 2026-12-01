@@ -6,7 +6,7 @@
 	type Info = components['schemas']['DetailSeasonInfo'];
 
 	/** A season's info (the season fragment's #ct-season-info), in the season dialog. */
-	let { info }: { info: Info } = $props();
+	let { info, title }: { info: Info; title: string } = $props();
 </script>
 
 <div class="ct-season-info">
@@ -15,6 +15,7 @@
 			<img alt="" class="ct-season-info__poster" src={info.poster} width="185" height="278" decoding="async" />
 		{/if}
 		<div>
+			<h2 class="ct-season-info__title">{title}</h2>
 			<p class="ct-detail-meta">
 				{#if info.year}<span>{info.year}</span>{/if}
 				{#if info.episodes}<span>{dt.episodeCount(info.episodes)}</span>{/if}

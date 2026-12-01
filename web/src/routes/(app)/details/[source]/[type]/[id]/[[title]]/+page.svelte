@@ -22,13 +22,14 @@
 		type DetailShell
 	} from '#lib/details/api.ts';
 	import Dialog from '#lib/ui/LazyDialog.svelte';
+	import { lazyAccent } from '#lib/media/lazyAccent.ts';
 	import { csrfToken } from '#lib/csrf.ts';
 	import { markWatched, type CheckOutcome, type Click } from '#lib/home/check.ts';
 	import { fadeIn } from '#lib/media/fade.ts';
 	import { detailHref, libraryHref } from '#lib/shell/nav.ts';
 	import { t } from '#lib/strings.ts';
 	import { dt } from '#lib/details/strings.ts';
-	import { openTrack } from '#lib/track/open.svelte.ts';
+	import { openTrack, preloadTrack } from '#lib/track/open.svelte.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -194,8 +195,17 @@
 		form.submit();
 	}
 
+	// Phones clamp the synopsis to 3 lines with Read more (as the Django page);
+	// desktop shows it in full. `synopsisClipped`: the clamp hides text.
 	let synopsisOpen = $state(false);
-	const longSynopsis = $derived(shell.synopsis.length > 260);
+	let synopsisClipped = $state(false);
+	function measureClamp(node: HTMLElement) {
+		const check = () => (synopsisClipped = node.scrollHeight > node.clientHeight + 1);
+		const observer = new ResizeObserver(check);
+		observer.observe(node);
+		check();
+		return { destroy: () => observer.disconnect() };
+	}
 	const watchOn = $derived(shell.watch_on ?? sections?.watch_on ?? null);
 	const backdrop = $derived(shell.backdrop ?? sections?.backdrop ?? null);
 	// fanart.tv's poster and title logo, from the cache or once the sections fetched them.
@@ -223,6 +233,9 @@
 	// The season info dialog: a season's own read, opened from its cover.
 	let seasonInfo = $state<{ number: number; info: DetailSeason['info'] | null } | null>(null);
 	let seasonInfoOpen = $state(false);
+	const seasonTitle = $derived(
+		sections?.seasons.find((cover) => cover.number === seasonInfo?.number)?.label ?? dt.seasons
+	);
 	async function openSeasonInfo(number: number) {
 		seasonInfo = { number, info: null };
 		seasonInfoOpen = true;
@@ -287,28 +300,24 @@
 	{/each}
 </Dialog>
 
-<Dialog
-	bind:open={seasonInfoOpen}
-	title={sections?.seasons.find((cover) => cover.number === seasonInfo?.number)?.label ?? dt.seasons}
-	sheet
->
+<Dialog bind:open={seasonInfoOpen} title={seasonTitle} closeLabel={t.close} wide hideTitle sheet>
 	{#if seasonInfo?.info}
 		{@const info = seasonInfo.info}
 		{#await import('#lib/details/SeasonInfo.svelte') then view}
-			<view.default {info} />
+			<view.default {info} title={seasonTitle} />
 		{/await}
 	{:else}
 		<div class="ct-sections-skeleton"></div>
 	{/if}
 </Dialog>
 
-<main class="ct-detail">
+<main class="ct-detail" data-poster-accent-scope use:lazyAccent={shell.poster}>
 	{#if backdrop}
 		<div class="ct-detail-backdrop" aria-hidden="true">
 			<img src={backdrop} alt="" decoding="async" fetchpriority="high" />
 		</div>
 	{/if}
-	<div class="mx-auto max-w-[1400px] px-5 md:px-8">
+	<div class="mx-auto max-w-[1536px] px-5 md:px-8">
 		<a class="ct-detail-back ct-glass-control" href={backHref} onclick={back} aria-label={t.back}>
 			<ChevronLeft class="size-5" aria-hidden="true" />
 		</a>
@@ -371,7 +380,7 @@
 							<a class="ct-meta-link" href={detailHref(shell.episode_ordering_url)}>{dt.episodeOrdering}</a>
 						</span>
 					{/if}
-					{#if shell.fix_match_url}
+					{#if shell.fix_match_url && !shell.tracking}
 						<span><a class="ct-meta-link" href={detailHref(shell.fix_match_url)}>{dt.fixMatch}</a></span>
 					{/if}
 					{#snippet line(text: string)}
@@ -393,13 +402,15 @@
 					{#if shell.meta.series}<span>{shell.meta.series}</span>{/if}
 					{#if shell.meta.progress}{@render line(shell.meta.progress)}{/if}
 				</p>
-				{#if shell.scores.length}
+				{#if shell.scores.length || shell.tracking?.score_url}
 					<div class="ct-detail-chips">
 						{#each shell.scores as score (score.key)}
 							{@const kind = shell.graphs.find((graph) => graph === score.key) as
 								'provider' | 'trakt' | 'imdb' | undefined}
 							{#snippet chip()}
-								<span class="ct-score__badge" aria-hidden="true">{score.short}</span>
+								<span class="ct-score__badge" aria-hidden="true">
+									{#if score.logo}<img src={score.logo} alt="" width="14" height="14" />{:else}{score.short}{/if}
+								</span>
 								<span class="sr-only">{score.label}</span>
 								<span class="ct-score__rating">{score.rating}</span>
 								{#if score.count !== null}<span class="ct-score__count">{dt.votes(score.count)}</span>{/if}
@@ -423,6 +434,22 @@
 								<span class="ct-score" title={score.label}>{@render chip()}</span>
 							{/if}
 						{/each}
+						{#if shell.tracking?.score_url}
+							{#await import('#lib/details/RatingChip.svelte')}
+								<!-- Its menu loads after first paint (bundle budget): the chip holds its place. -->
+								<span class="ct-score ct-rating-chip" aria-hidden="true">
+									<span class="ct-rating-chip__star"></span>
+									{#if shell.tracking.score !== null}<span class="ct-score__rating">{shell.tracking.score}</span>{/if}
+									<span class="ct-score__count">{shell.tracking.score === null ? dt.addRating : dt.editRating}</span>
+								</span>
+							{:then { default: RatingChip }}
+								<RatingChip
+									score={shell.tracking.score}
+									url={shell.tracking.score_url!}
+									max={shell.tracking.scale_max}
+								/>
+							{/await}
+						{/if}
 					</div>
 				{/if}
 
@@ -457,21 +484,52 @@
 						<button type="button" class="ct-btn-primary" disabled={heroBusy} onclick={markHero}>
 							<Check class="size-5" aria-hidden="true" />
 							<span>{dt.markEpisode(heroEpisode.season_number, heroEpisode.episode_number)}</span>
+							<kbd class="ct-btn-kbd" aria-hidden="true">W</kbd>
 						</button>
 					{/if}
-					{#if !shell.public}
-						<button type="button" class="ct-btn-quiet" title={dt.trackTitle} onclick={trackTitle}>
+					{#snippet trailerButton()}
+						{#if trailerList.length}
+							<button type="button" class="ct-btn-quiet" onclick={() => (playing = trailerList[0].key)}>
+								<Play class="size-4" aria-hidden="true" />
+								<span>{dt.trailer}</span>
+							</button>
+						{/if}
+					{/snippet}
+					{#if shell.tracking}
+						{@const tracking = shell.tracking}
+						<!-- Its menus load after first paint (bundle budget): the buttons hold their places. -->
+						{#await import('#lib/details/HeroActions.svelte')}
+							<span class="ct-btn-quiet ct-status-trigger" aria-hidden="true">
+								{tracking.statuses.find((entry) => entry.value === tracking.status)?.label ?? dt.addToTracker}
+							</span>
+							{@render trailerButton()}
+							{#if tracking.lists_url}<span class="ct-btn-quiet ct-btn-icon" aria-hidden="true"></span>{/if}
+							<span class="ct-btn-quiet ct-btn-icon" aria-hidden="true"></span>
+						{:then { default: HeroActions }}
+							<HeroActions
+								middle={trailerButton}
+								{tracking}
+								target={{ mediaType: shell.media_type, source: shell.source, mediaId: shell.media_id }}
+								hasLinks={shell.links.some((section) => section.links.length)}
+								fixMatchUrl={shell.fix_match_url}
+								onlinks={() => (linksOpen = true)}
+								onchanged={refresh}
+							/>
+						{/await}
+					{:else if !shell.public}
+						<button
+							type="button"
+							class="ct-btn-quiet"
+							title={dt.trackTitle}
+							onclick={trackTitle}
+							onpointerenter={preloadTrack}
+						>
 							<SlidersHorizontal class="size-4" aria-hidden="true" />
 							<span>{t.track}</span>
 						</button>
 					{/if}
-					{#if trailerList.length}
-						<button type="button" class="ct-btn-quiet" onclick={() => (playing = trailerList[0].key)}>
-							<Play class="size-4" aria-hidden="true" />
-							<span>{dt.trailer}</span>
-						</button>
-					{/if}
-					{#if shell.links.some((section) => section.links.length)}
+					{#if !shell.tracking}{@render trailerButton()}{/if}
+					{#if !shell.tracking && shell.links.some((section) => section.links.length)}
 						<button
 							type="button"
 							class="ct-btn-quiet ct-btn-icon"
@@ -490,10 +548,10 @@
 				</div>
 
 				{#if shell.synopsis}
-					<p class={['ct-detail-synopsis', longSynopsis && !synopsisOpen && 'is-clamped']}>
+					<p class={['ct-detail-synopsis', !synopsisOpen && 'is-clamped']} use:measureClamp>
 						{shell.synopsis}
 					</p>
-					{#if longSynopsis}
+					{#if synopsisOpen || synopsisClipped}
 						<button type="button" class="ct-detail-more" onclick={() => (synopsisOpen = !synopsisOpen)}>
 							{synopsisOpen ? dt.showLess : dt.readMore}
 						</button>

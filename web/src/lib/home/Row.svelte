@@ -13,10 +13,28 @@
 	let {
 		labelledby,
 		progress = false,
+		rowClass = 'ct-row',
+		role = 'region',
+		art = '.ct-progress-frame, .ct-poster-frame',
+		scroller = $bindable(),
 		children
-	}: { labelledby: string; progress?: boolean; children: Snippet } = $props();
+	}: {
+		labelledby?: string;
+		progress?: boolean;
+		/** The scroller's own class: a detail page's rails keep theirs (ct-detail-rail, ct-ep-strip). */
+		rowClass?: string;
+		role?: 'region' | 'tabpanel';
+		/** The cards' art, whose middle the arrows sit on. */
+		art?: string;
+		/** The scroller, for a page that scrolls it itself (the episode strip's current episode). */
+		scroller?: HTMLDivElement;
+		children: Snippet;
+	} = $props();
 
 	let row: HTMLDivElement;
+	$effect(() => {
+		scroller = row;
+	});
 	let dragging = $state(false);
 	let start: { x: number; scroll: number; id: number } | null = null;
 	let canBack = $state(false);
@@ -27,8 +45,8 @@
 	function measure() {
 		canBack = row.scrollLeft > 1;
 		canForward = row.scrollLeft + row.clientWidth < row.scrollWidth - 1;
-		const art = row.querySelector('.ct-progress-frame, .ct-poster-frame')?.getBoundingClientRect();
-		if (art?.height) artMiddle = Math.round(art.top - row.getBoundingClientRect().top + art.height / 2);
+		const frame = row.querySelector(art)?.getBoundingClientRect();
+		if (frame?.height) artMiddle = Math.round(frame.top - row.getBoundingClientRect().top + frame.height / 2);
 	}
 
 	$effect(() => {
@@ -76,8 +94,8 @@
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<div
 		bind:this={row}
-		class={['ct-row', progress && 'has-progress', dragging && 'is-dragging']}
-		role="region"
+		class={[rowClass, progress && 'has-progress', dragging && 'is-dragging']}
+		{role}
 		aria-labelledby={labelledby}
 		tabindex="0"
 		onpointerdown={down}

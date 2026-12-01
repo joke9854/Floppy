@@ -59,6 +59,35 @@ class TagsModalViewTest(TestCase):
         self.assertContains(response, "Remove")
 
 
+class TagsModalJsonTest(TagsModalViewTest):
+    """The web app's tags dialog reads the same tags as data."""
+
+    def test_json_lists_tags_with_whether_the_item_has_them(self):
+        ItemTag.objects.create(tag=self.tag1, item=self.item)
+        url = reverse(
+            "tags_modal",
+            kwargs={
+                "source": Sources.TMDB.value,
+                "media_type": MediaTypes.MOVIE.value,
+                "media_id": "278",
+            },
+        )
+        response = self.client.get(url, headers={"accept": "application/json"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(),
+            {
+                "item_id": self.item.id,
+                "title": "The Shawshank Redemption",
+                "tags": [
+                    {"id": self.tag1.id, "name": "Favorite", "has_item": True},
+                    {"id": self.tag2.id, "name": "Must Watch", "has_item": False},
+                ],
+            },
+        )
+
+
 class TagItemToggleViewTest(TestCase):
     """Test the tag_item_toggle view."""
 

@@ -7,15 +7,19 @@
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import EyeOff from '@lucide/svelte/icons/eye-off';
+	import History from '@lucide/svelte/icons/history';
+	import Plus from '@lucide/svelte/icons/plus';
 	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
 	import { invalidateAll } from '$app/navigation';
 	import { detailLink } from '#lib/details/link.ts';
+	import Row from '#lib/home/Row.svelte';
+	import { lazyAccent } from '#lib/media/lazyAccent.ts';
 	import { markWatched, type CheckOutcome, type Click } from '#lib/home/check.ts';
 	import { fadeIn } from '#lib/media/fade.ts';
 	import { t } from '#lib/strings.ts';
 	import { dt } from '#lib/details/strings.ts';
 	import { page } from '$app/state';
-	import { openTrack } from '#lib/track/open.svelte.ts';
+	import { openActivity, openTrack, preloadTrack } from '#lib/track/open.svelte.ts';
 	import type { PageProps } from './$types';
 
 	/**
@@ -23,8 +27,9 @@
 	 * the show and season, the still (blurred until watched when the user
 	 * hides spoilers), title, season and episode, runtime and air date, the
 	 * scores, Mark as watched in one click, the overview, then the season's
-	 * episodes, the guest stars and the key crew. The track window, rating,
-	 * lists and notes stay on the Django page (Track) until the track dialog.
+	 * episodes, the guest stars and the key crew. Beside Mark as watched: the
+	 * track dialog, "+" (custom lists) and the activity history; the rating
+	 * sits with the scores once the episode has a play.
 	 */
 	let { data }: PageProps = $props();
 	const episode = $derived(data.episode);
@@ -60,6 +65,30 @@
 		});
 	}
 
+	function showHistory() {
+		openActivity({
+			mediaType: 'episode',
+			source: page.params.source ?? '',
+			mediaId: page.params.id ?? '',
+			season: Number(page.params.season),
+			episode: Number(page.params.episode)
+		});
+	}
+
+	let listsUrl = $state<string | null>(null);
+
+	// The season strip opens on this episode (as the Django page's strip),
+	// scrolled within itself: scrollIntoView would move the page too.
+	let strip = $state<HTMLDivElement>();
+	$effect(() => {
+		const row = strip;
+		if (!row || !episode.episodes.length) return;
+		const card = row.querySelector<HTMLElement>('[aria-current="page"]');
+		if (!card) return;
+		const left = card.offsetLeft - row.offsetLeft - (row.clientWidth - card.offsetWidth) / 2;
+		row.scrollLeft = Math.max(0, left);
+	});
+
 	const blurred = $derived(episode.blurred && !revealed);
 	const hideOverview = $derived(episode.overview_hidden && !overviewShown);
 </script>
@@ -68,13 +97,13 @@
 	<title>{episode.title} · {episode.show_title} · Floppy</title>
 </svelte:head>
 
-<main class="ct-detail">
+<main class="ct-detail" data-poster-accent-scope use:lazyAccent={episode.poster}>
 	{#if episode.backdrop}
 		<div class="ct-detail-backdrop" aria-hidden="true">
 			<img src={episode.backdrop} alt="" decoding="async" />
 		</div>
 	{/if}
-	<div class="mx-auto max-w-[1400px] px-5 md:px-8">
+	<div class="mx-auto max-w-[1536px] px-5 md:px-8">
 		<nav class="ct-detail-crumbs" aria-label={dt.breadcrumb}>
 			{#if episode.season_url}
 				<a class="ct-detail-back ct-glass-control" {...detailLink(episode.season_url)} aria-label={dt.backToSeason}>
@@ -115,16 +144,36 @@
 					{#if episode.runtime}<span>{episode.runtime}</span>{/if}
 					{#if episode.aired}<span>{dt.aired(episode.aired)}</span>{/if}
 				</p>
-				{#if episode.scores.length}
+				{#if episode.scores.length || episode.tracking?.score_url}
 					<div class="ct-detail-chips">
 						{#each episode.scores as score (score.key)}
 							<span class="ct-score" title={score.label}>
-								<span class="ct-score__badge" aria-hidden="true">{score.short}</span>
+								<span class="ct-score__badge" aria-hidden="true">
+									{#if score.logo}<img src={score.logo} alt="" width="14" height="14" />{:else}{score.short}{/if}
+								</span>
 								<span class="sr-only">{score.label}</span>
 								<span class="ct-score__rating">{score.rating}</span>
 								{#if score.count !== null}<span class="ct-score__count">{dt.votes(score.count)}</span>{/if}
 							</span>
 						{/each}
+						{#if episode.tracking?.score_url}
+							{#await import('#lib/details/RatingChip.svelte')}
+								<!-- Its menu loads after first paint (bundle budget): the chip holds its place. -->
+								<span class="ct-score ct-rating-chip" aria-hidden="true">
+									<span class="ct-rating-chip__star"></span>
+									{#if episode.tracking.score !== null}<span class="ct-score__rating">
+											{episode.tracking.score}
+										</span>{/if}
+									<span class="ct-score__count">{episode.tracking.score === null ? dt.addRating : dt.editRating}</span>
+								</span>
+							{:then { default: RatingChip }}
+								<RatingChip
+									score={episode.tracking.score}
+									url={episode.tracking.score_url!}
+									max={episode.tracking.scale_max}
+								/>
+							{/await}
+						{/if}
 					</div>
 				{/if}
 
@@ -142,9 +191,39 @@
 						</button>
 					{/if}
 					{#if !episode.public}
-						<button type="button" class="ct-btn-quiet" title={dt.trackTitle} onclick={trackEpisode}>
+						<button
+							type="button"
+							class="ct-btn-quiet"
+							title={dt.trackTitle}
+							onclick={trackEpisode}
+							onpointerenter={preloadTrack}
+						>
 							<SlidersHorizontal class="size-4" aria-hidden="true" />
 							<span>{t.track}</span>
+						</button>
+					{/if}
+					{#if episode.tracking?.lists_url}
+						{@const url = episode.tracking.lists_url}
+						<button
+							type="button"
+							class="ct-btn-quiet ct-btn-icon"
+							aria-label={dt.addToLists}
+							title={dt.addToLists}
+							onclick={() => (listsUrl = url)}
+						>
+							<Plus class="size-5" aria-hidden="true" />
+						</button>
+					{/if}
+					{#if episode.tracking?.history}
+						<button
+							type="button"
+							class="ct-btn-quiet ct-btn-icon"
+							aria-label={dt.activityHistory}
+							title={dt.activityHistory}
+							onclick={showHistory}
+							onpointerenter={preloadTrack}
+						>
+							<History class="size-5" aria-hidden="true" />
 						</button>
 					{/if}
 					<span class="ct-ep-nav">
@@ -203,7 +282,12 @@
 							<span class="ct-row-detail">{dt.seasonWatched(episode.season_watched, episode.episodes.length)}</span>
 						{/if}
 					</div>
-					<div class="ct-detail-rail">
+					<Row
+						rowClass="ct-detail-rail ct-ep-strip"
+						labelledby="ct-season-strip-title"
+						art=".ct-ep-card__still"
+						bind:scroller={strip}
+					>
 						{#each episode.episodes as row (row.episode_number)}
 							<a class="ct-ep-card" {...detailLink(row.url ?? '')} aria-current={row.current ? 'page' : undefined}>
 								<span class="ct-ep-card__still">
@@ -227,7 +311,7 @@
 								</span>
 							</a>
 						{/each}
-					</div>
+					</Row>
 				</section>
 			{/if}
 
@@ -236,7 +320,7 @@
 					<div class="ct-row-head">
 						<h2 class="ct-row-title" id="ct-guests-title">{dt.guestStars}</h2>
 					</div>
-					<div class="ct-detail-rail">
+					<Row rowClass="ct-detail-rail" labelledby="ct-guests-title" art=".ct-person-frame">
 						{#each episode.guest_stars as person, index (index)}
 							{@const primary = person.role || person.name}
 							<article class="ct-person-card">
@@ -264,7 +348,7 @@
 								</svelte:element>
 							</article>
 						{/each}
-					</div>
+					</Row>
 				</section>
 			{/if}
 
@@ -288,3 +372,9 @@
 		</div>
 	</div>
 </main>
+
+{#if listsUrl !== null}
+	{#await import('#lib/discover/ListsDialog.svelte') then { default: ListsDialog }}
+		<ListsDialog bind:url={listsUrl} />
+	{/await}
+{/if}

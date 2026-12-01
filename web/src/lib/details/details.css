@@ -241,16 +241,18 @@ button.ct-score {
 }
 
 .ct-detail-synopsis {
-	max-width: 600px;
 	color: var(--color-text-secondary);
 	text-wrap: pretty;
 }
 
-.ct-detail-synopsis.is-clamped {
-	display: -webkit-box;
-	overflow: hidden;
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 3;
+/* Phones clamp it to 3 lines; desktop shows it in full, as the Django page. */
+@media (width < 48rem) {
+	.ct-detail-synopsis.is-clamped {
+		display: -webkit-box;
+		overflow: hidden;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+	}
 }
 
 .ct-detail-more {
@@ -380,35 +382,47 @@ button.ct-score {
 	display: none;
 }
 
-/* Phones get text pills, as the Django page's default below md. */
-@media (max-width: 767.98px) {
-	.ct-season-picker {
-		gap: 8px;
-	}
+/* Text pills (the Covers/Text switch; the default on phones), as the Django page. */
+.ct-season-picker.is-text {
+	gap: 8px;
+}
 
-	.ct-season-cover {
-		height: 38px;
-		justify-content: center;
-		padding: 0 18px;
-		border: 0.9px solid rgb(255 255 255 / 14%);
-		border-radius: 999px;
-		color: var(--color-text);
-		font-size: 14px;
-	}
+.ct-season-picker.is-text .ct-season-cover {
+	height: 38px;
+	justify-content: center;
+	padding: 0 18px;
+	border: 0.9px solid rgb(255 255 255 / 14%);
+	border-radius: 999px;
+	color: var(--color-text);
+	font-size: 14px;
+}
 
-	.ct-season-cover[aria-selected='true'] {
-		border-color: transparent;
-		background-color: var(--poster-accent, var(--color-accent));
-		color: var(--color-accent-contrast);
-	}
+.ct-season-picker.is-text .ct-season-cover[aria-selected='true'] {
+	border-color: transparent;
+	background-color: var(--poster-accent, var(--color-accent));
+	color: var(--color-accent-contrast);
+}
 
-	.ct-season-cover :is(.ct-season-cover__art, .ct-season-cover__label) {
-		display: none;
-	}
+.ct-season-picker.is-text .ct-season-cover :is(.ct-season-cover__art, .ct-season-cover__label) {
+	display: none;
+}
 
-	.ct-season-cover__short {
-		display: inline;
-	}
+.ct-season-picker.is-text .ct-season-cover__short {
+	display: inline;
+}
+
+.ct-style-toggle {
+	height: 28px;
+	padding: 0 12px;
+	border: 0.9px solid rgb(255 255 255 / 14%);
+	border-radius: 999px;
+	color: var(--color-text);
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.ct-style-toggle:hover {
+	background-color: rgb(255 255 255 / 6%);
 }
 
 .ct-season-progress {
@@ -1000,18 +1014,23 @@ a.ct-person-link:hover .ct-person-primary {
 	color: var(--color-link);
 }
 
-@media (max-width: 767.98px) {
-	.ct-season-info-btn {
-		position: static;
-		background: none;
-		color: var(--color-muted);
-	}
+.ct-season-picker.is-text .ct-season-info-btn {
+	position: static;
+	background: none;
+	color: var(--color-muted);
 }
 
 .ct-season-info__head {
 	display: flex;
 	align-items: flex-end;
 	gap: 16px;
+	padding-right: 40px;
+}
+
+.ct-season-info__title {
+	color: var(--color-text);
+	font-size: 22px;
+	font-weight: 800;
 }
 
 .ct-season-info__poster {
@@ -1228,4 +1247,175 @@ a.ct-genre-chip:hover {
 	gap: 6px;
 	color: var(--color-text-secondary);
 	font-size: 15px;
+}
+
+/* The score chips' source logos (detail_score_chips.html). */
+.ct-score__badge img {
+	width: 14px;
+	height: 14px;
+	object-fit: contain;
+}
+
+/* "★ Add rating" (RatingChip.svelte): a score chip with your own score. */
+.ct-rating-chip {
+	cursor: pointer;
+}
+
+.ct-rating-chip__star {
+	display: grid;
+	width: 32px;
+	height: 32px;
+	place-items: center;
+	border: 1px solid rgb(250 204 21 / 28%);
+	border-radius: 999px;
+	background-color: rgb(250 204 21 / 10%);
+	color: rgb(250 204 21 / 70%);
+}
+
+.ct-rating-chip.is-rated .ct-rating-chip__star {
+	color: rgb(250 204 21);
+}
+
+.ct-rating-chip.is-rated .ct-rating-chip__star svg {
+	fill: currentColor;
+}
+
+.ct-rating-chip:hover .ct-score__count {
+	color: var(--color-text);
+}
+
+.ct-rating-menu {
+	display: flex;
+	gap: 2px;
+	padding: 8px;
+}
+
+.ct-rating-menu__item {
+	display: flex;
+	width: 36px;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+	padding: 6px 0 4px;
+	border-radius: 8px;
+	color: rgb(255 255 255 / 30%);
+	cursor: pointer;
+	font-size: 11px;
+	outline: none;
+}
+
+.ct-rating-menu__item span {
+	color: var(--color-muted);
+}
+
+.ct-rating-menu__item.is-on {
+	color: rgb(250 204 21);
+}
+
+.ct-rating-menu__item.is-on svg {
+	fill: currentColor;
+}
+
+.ct-rating-menu__item[data-highlighted] {
+	background-color: rgb(255 255 255 / 8%);
+}
+
+/* The quick status menu's button (HeroActions.svelte). */
+.ct-status-trigger {
+	cursor: pointer;
+}
+
+.ct-status-trigger:disabled {
+	opacity: 0.7;
+}
+
+.ct-status-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background-color: var(--color-ct-watching);
+}
+
+.ct-status-dot[data-status='Completed'] {
+	background-color: var(--color-ct-completed);
+}
+
+.ct-status-dot[data-status='Paused'] {
+	background-color: var(--color-ct-paused);
+}
+
+.ct-status-dot[data-status='Dropped'] {
+	background-color: var(--color-ct-dropped);
+}
+
+.ct-status-dot[data-status='Planning'] {
+	background-color: var(--color-ct-planned);
+}
+
+/* The hero button's W shortcut (ct/detail_hero.html's <kbd>W</kbd>); phones have no keyboard. */
+.ct-btn-kbd {
+	display: grid;
+	min-width: 22px;
+	height: 22px;
+	place-items: center;
+	border-radius: 6px;
+	background-color: rgb(0 0 0 / 14%);
+	font-size: 11px;
+	font-weight: 800;
+}
+
+@media (width < 48rem), (hover: none) {
+	.ct-btn-kbd {
+		display: none;
+	}
+}
+
+/* An episode's "Watched …" line opens its history; on phones it replaces the row's button. */
+.ct-ep-sub-link {
+	cursor: pointer;
+	text-align: start;
+}
+
+.ct-ep-sub-link:hover {
+	color: var(--color-text);
+	text-decoration: underline dotted;
+	text-underline-offset: 3px;
+}
+
+@media (width < 48rem) {
+	.ct-ep-history {
+		display: none;
+	}
+}
+
+/* Phones: the main button and the status menu take a row each, the rest share
+   the next, as the Django page's action bar (w-full, then its more row). */
+@media (width < 40rem) {
+	.ct-detail-actions > :is(.ct-btn-primary, .ct-status-trigger),
+	.ct-detail-actions > form > .ct-btn-primary {
+		flex-basis: 100%;
+		justify-content: center;
+	}
+
+	.ct-detail-actions > .ct-btn-quiet:not(.ct-status-trigger) {
+		flex: 1 1 0;
+		justify-content: center;
+	}
+}
+
+/* Without a filled action (a movie in progress), the status menu keeps the
+   fill, so a screen still has exactly one (ct/detail_hero.html).
+   :has(): the placeholder and the menu's own button alike. */
+.ct-detail-actions:not(:has(.ct-btn-primary)) .ct-status-trigger {
+	border-color: transparent;
+	background-color: var(--poster-accent, var(--color-accent));
+	color: var(--color-accent-contrast);
+}
+
+.ct-detail-actions:not(:has(.ct-btn-primary)) .ct-status-trigger:hover {
+	filter: brightness(1.08);
+}
+
+.ct-detail-actions:not(:has(.ct-btn-primary)) .ct-status-dot {
+	background-color: currentColor;
 }

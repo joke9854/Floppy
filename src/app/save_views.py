@@ -549,6 +549,7 @@ def media_save(request):
 
 
 @require_POST
+@helpers.answers_json
 def media_status(request):
     """Set one tracked entry's status: the v2 detail quick status menu (A2/A10).
 

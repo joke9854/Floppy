@@ -28,6 +28,15 @@ describe('djangoCall', () => {
 		expect(call?.headers.cookie).toBe('sessionid=visitor');
 	});
 
+	it("passes the visitor's language on when the request has none", () => {
+		const call = djangoCall(new Request('https://floppy.example/api/v1/details/movie/tmdb/1/'), {
+			...visitor,
+			language: 'it-IT,it;q=0.9'
+		});
+
+		expect(call?.headers['accept-language']).toBe('it-IT,it;q=0.9');
+	});
+
 	it('leaves other sites and SvelteKit routes alone', () => {
 		expect(djangoCall(new Request('https://api.themoviedb.org/api/v1/x'), visitor)).toBeNull();
 		expect(djangoCall(new Request('https://floppy.example/next/health'), visitor)).toBeNull();

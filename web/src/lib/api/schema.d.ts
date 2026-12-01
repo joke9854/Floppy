@@ -5928,6 +5928,8 @@ export interface components {
             label: string;
             /** @description The chip's badge: TMDB, Trakt, IMDb, MAL. */
             short: string;
+            /** @description The source's logo, shown instead of `short`. */
+            logo: string | null;
             rating: string;
             count: number | null;
         };
@@ -6016,6 +6018,7 @@ export interface components {
             my_score: number | null;
             status: string | null;
             action: components["schemas"]["DetailAction"] | null;
+            tracking: components["schemas"]["DetailTracking"] | null;
             synopsis: string;
             watch_on: components["schemas"]["DetailWatchOn"] | null;
             track_time: boolean;
@@ -6027,6 +6030,42 @@ export interface components {
             fix_match_url: string;
             /** @description The ratings graphs this show has (provider, trakt, imdb): GET details/<type>/<source>/<id>/graphs/. */
             graphs: string[];
+        };
+        /** @description One status in the quick status menu. */
+        DetailStatusChoice: {
+            value: string;
+            label: string;
+        };
+        /** @description The hero's tracking actions: status menu, rating, lists, tags, sync. */
+        DetailTracking: {
+            /** @description The entry's status; null untracked. */
+            status: string | null;
+            /** @description POST `status` with `status_fields` as a form (media_status, or media_save for an untracked title). */
+            status_url: string;
+            status_fields: {
+                [key: string]: string;
+            };
+            statuses: components["schemas"]["DetailStatusChoice"][];
+            /**
+             * Format: double
+             * @description Your score on your scale.
+             */
+            score: number | null;
+            /** @description POST `score` (and `toggle`) as a form; null untracked. */
+            score_url: string | null;
+            /** @description 5 or 10. */
+            scale_max: number;
+            /** @description The lists dialog (JSON). */
+            lists_url: string;
+            /** @description The tags dialog (JSON). */
+            tags_url: string;
+            /** @description POST to sync metadata. */
+            sync_url: string;
+            sync_fields: {
+                [key: string]: string;
+            };
+            /** @description Whether the title takes collection data. */
+            collection: boolean;
         };
         /** @description A YouTube trailer or teaser (ct/trailers.html). */
         DetailTrailer: {
@@ -6399,6 +6438,9 @@ export interface components {
             runtime: string | null;
             aired: string | null;
             scores: components["schemas"]["DetailScore"][];
+            tracking: components["schemas"]["EpisodeTracking"] | null;
+            /** @description The season's poster: the hero button's colour. */
+            poster: string | null;
             watched: boolean;
             check: components["schemas"]["HomeCheckTarget"] | null;
             overview: string;
@@ -6425,6 +6467,22 @@ export interface components {
             air_date: string;
             current: boolean;
             url: string | null;
+        };
+        /** @description The episode hero's rating, lists and history. */
+        EpisodeTracking: {
+            /**
+             * Format: double
+             * @description Your score on your scale.
+             */
+            score: number | null;
+            /** @description POST `score` (and `toggle`) as a form; null until the episode has a play. */
+            score_url: string | null;
+            /** @description 5 or 10. */
+            scale_max: number;
+            /** @description The lists dialog (JSON). */
+            lists_url: string;
+            /** @description Whether the Activity History dialog has the episode. */
+            history: boolean;
         };
         /** @description Optional details for an episode play. */
         EpisodeWatchRequest: {

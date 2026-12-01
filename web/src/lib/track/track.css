@@ -655,3 +655,273 @@ button.ct-picker__result:hover {
 .ct-fields > .ct-track-btn {
 	align-self: flex-start;
 }
+
+/* Design review (best of both): the Django dialog's width and side column of
+   tabs with icons from md up; phones keep the full-height sheet and top tabs. */
+.ct-track__tab-icon {
+	display: none;
+}
+
+@media (min-width: 768px) {
+	.ct-track {
+		width: min(96vw, 72rem);
+	}
+
+	.ct-track__layout.has-tabs {
+		display: grid;
+		grid-template-columns: 200px minmax(0, 1fr);
+		align-items: start;
+	}
+
+	.ct-track__layout.has-tabs > .ct-track__tabs {
+		position: sticky;
+		top: 64px;
+		flex-direction: column;
+		gap: 2px;
+		margin: 4px 0 22px 22px;
+		padding: 0;
+		border-radius: 0;
+		background: none;
+	}
+
+	.ct-track__layout.has-tabs .ct-track__tab {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: 10px;
+		padding: 0 12px;
+		border-radius: 10px;
+		text-align: start;
+	}
+
+	.ct-track__layout.has-tabs .ct-track__tab:hover {
+		background-color: rgb(255 255 255 / 6%);
+	}
+
+	.ct-track__layout.has-tabs .ct-track__tab[aria-selected='true'] {
+		background-color: color-mix(in srgb, var(--color-accent) 16%, transparent);
+	}
+
+	.ct-track__tab-icon {
+		display: block;
+		color: var(--color-muted);
+	}
+
+	.ct-track__tab[aria-selected='true'] .ct-track__tab-icon {
+		color: var(--color-accent);
+	}
+}
+
+/* A date: one control holding the input, None and the shortcuts menu. */
+.ct-track-date__control {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	min-height: 42px;
+	padding-right: 4px;
+	border: 1px solid rgb(255 255 255 / 10%);
+	border-radius: 12px;
+	background-color: var(--color-surface-strong);
+}
+
+.ct-track-date__control:focus-within {
+	border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+
+.ct-track-date__input {
+	flex: 1;
+	min-width: 0;
+	height: 40px;
+	padding: 0 12px;
+	background: none;
+	color: var(--color-text);
+	font-size: 15px;
+	color-scheme: dark;
+	outline: none;
+}
+
+.ct-track-date__control .ct-track-icon {
+	width: 32px;
+	height: 32px;
+}
+
+.ct-track-date__menu {
+	display: inline-flex;
+	height: 32px;
+	flex: none;
+	align-items: center;
+	gap: 6px;
+	padding: 0 10px;
+	border-radius: 8px;
+	background-color: rgb(255 255 255 / 6%);
+	color: var(--color-text-secondary);
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.ct-track-date__menu:hover,
+.ct-track-date__menu[data-state='open'] {
+	background-color: rgb(255 255 255 / 12%);
+	color: var(--color-text);
+}
+
+.ct-track-date__menu:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 2px;
+}
+
+@media (max-width: 479.98px) {
+	.ct-track-date__menu span {
+		display: none;
+	}
+}
+
+/* Notes: Write | Preview and the formatting bar (markdown_notes.html). */
+.ct-notes {
+	overflow: hidden;
+	border: 1px solid rgb(255 255 255 / 10%);
+	border-radius: 12px;
+	background-color: var(--color-surface-strong);
+}
+
+.ct-notes:focus-within {
+	border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+
+.ct-notes__bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px;
+	padding: 4px;
+	border-bottom: 1px solid rgb(255 255 255 / 8%);
+}
+
+.ct-notes__modes {
+	display: flex;
+	gap: 2px;
+}
+
+.ct-notes__modes button,
+.ct-notes__tool {
+	min-width: 30px;
+	height: 30px;
+	padding: 0 10px;
+	border-radius: 8px;
+	color: var(--color-text-secondary);
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.ct-notes__modes button[aria-selected='true'] {
+	background-color: rgb(255 255 255 / 10%);
+	color: var(--color-text);
+}
+
+.ct-notes__tools {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1px;
+}
+
+.ct-notes__tool {
+	padding: 0 8px;
+}
+
+.ct-notes__tool.is-bold {
+	font-weight: 800;
+}
+
+.ct-notes__tool.is-italic {
+	font-style: italic;
+}
+
+.ct-notes__tool.is-code {
+	font-family: ui-monospace, monospace;
+}
+
+.ct-notes__modes button:hover,
+.ct-notes__tool:hover {
+	background-color: rgb(255 255 255 / 8%);
+	color: var(--color-text);
+}
+
+.ct-notes__modes button:focus-visible,
+.ct-notes__tool:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: -2px;
+}
+
+.ct-notes__area {
+	display: block;
+	width: 100%;
+	min-height: 140px;
+	padding: 10px 12px;
+	background: none;
+	color: var(--color-text);
+	font-size: 15px;
+	resize: vertical;
+	outline: none;
+}
+
+.ct-notes__preview {
+	min-height: 140px;
+	max-height: 18rem;
+	overflow-y: auto;
+	padding: 10px 12px;
+	color: var(--color-text-secondary);
+	font-size: 15px;
+	line-height: 1.55;
+}
+
+.ct-notes__preview :is(p, ul, ol, blockquote, h3, h4, h5) + * {
+	margin-top: 8px;
+}
+
+.ct-notes__preview :is(h3, h4, h5) {
+	color: var(--color-text);
+	font-weight: 700;
+}
+
+.ct-notes__preview h3 {
+	font-size: 18px;
+}
+
+.ct-notes__preview strong {
+	color: var(--color-text);
+}
+
+.ct-notes__preview code {
+	padding: 1px 5px;
+	border-radius: 5px;
+	background-color: rgb(255 255 255 / 8%);
+	font-family: ui-monospace, monospace;
+	font-size: 0.9em;
+}
+
+.ct-notes__preview a {
+	color: var(--color-link);
+	text-decoration: underline;
+}
+
+.ct-notes__preview ul {
+	padding-left: 20px;
+	list-style: disc;
+}
+
+.ct-notes__preview ol {
+	padding-left: 20px;
+	list-style: decimal;
+}
+
+.ct-notes__preview blockquote {
+	padding-left: 12px;
+	border-left: 3px solid rgb(255 255 255 / 16%);
+}
+
+.ct-notes__empty {
+	color: var(--color-muted);
+}

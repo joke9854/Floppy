@@ -50,6 +50,14 @@ export default defineConfig({
 				// A Discover card's Lists dialog (P4-G2).
 				'/lists_modal/',
 				'/list_item_toggle',
+				// The detail hero's status menu, rating, tags and sync (design review).
+				'/media_status',
+				'/update-score/',
+				'/update-episode-score/',
+				'/tags_modal/',
+				'/tag_item_toggle',
+				'/tag_create',
+				'/details/sync/',
 				// Statistics' controls (P4-H).
 				'/statistics/',
 				// The Collection tab (P4-D5): collection/add/ and collection/<id>/remove/.

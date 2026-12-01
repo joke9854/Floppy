@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { LIBRARY_MORE, PRIMARY, YOU, detailHref, isCurrentHref, libraryHref, libraryItems, reloadFor } from './nav.ts';
+import {
+	LIBRARY_MORE,
+	PRIMARY,
+	YOU,
+	detailHref,
+	isCurrentHref,
+	isCurrentNav,
+	libraryHref,
+	libraryItems,
+	reloadFor,
+	sectionHref
+} from './nav.ts';
 
 describe('libraryItems', () => {
 	it('keeps the order and names from the API and links each type to its Library', () => {
@@ -172,5 +183,22 @@ describe('list search pages', () => {
 			'/next/list/12/recommend?q=dune&media_type=movie'
 		);
 		expect(detailHref('/list/12/add/submit', '/next')).toBe('/list/12/add/submit');
+	});
+});
+
+describe('sectionHref', () => {
+	it('marks the Library of the title on screen, as the Django sidebar', () => {
+		expect(sectionHref('/next/details/tmdb/movie/693134/dune-part-two', '/next')).toBe('/next/library/movie');
+		expect(sectionHref('/next/details/tmdb/tv/1668/friends/season/1/episode/7', '/next')).toBe('/next/library/tv');
+		expect(sectionHref('/next/details/mal/anime/1/x/season/1/episode/2', '/next')).toBe('/next/library/anime');
+		expect(sectionHref('/next/details/music/artist/1/x/album/2/y', '/next')).toBe('/next/library/music');
+		expect(sectionHref('/next/details/comicvine/comicissue/9/x', '/next')).toBe('/next/library/comic');
+		expect(sectionHref('/next/library/movie', '/next')).toBeNull();
+		expect(sectionHref('/next/person/tmdb/1/x', '/next')).toBeNull();
+	});
+
+	it('makes the Library link current on a title page', () => {
+		expect(isCurrentNav('/next/library/movie', '/next/details/tmdb/movie/1/x', '/next')).toBe(true);
+		expect(isCurrentNav('/next/library/tv', '/next/details/tmdb/movie/1/x', '/next')).toBe(false);
 	});
 });

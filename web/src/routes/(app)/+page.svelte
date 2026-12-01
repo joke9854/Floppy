@@ -60,7 +60,7 @@
 	</form>
 </div>
 
-<main class="ct-home mx-auto max-w-[1400px] px-4 pt-6 md:px-8 md:pt-8" data-mobile-grid={home.mobile_grid_layout}>
+<main class="ct-home mx-auto max-w-[1536px] px-4 pt-6 md:px-8 md:pt-8" data-mobile-grid={home.mobile_grid_layout}>
 	<header class="ct-page-head mb-6 sm:mb-8">
 		<!-- Basis 0: on phones the head wraps for the Now Playing pill, and the
 		     title must keep the avatar beside it rather than push it down. -->

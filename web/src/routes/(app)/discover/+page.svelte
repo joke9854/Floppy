@@ -250,7 +250,7 @@
 
 <svelte:head><title>Discover - Floppy</title></svelte:head>
 
-<main class="ct-discover mx-auto max-w-[1400px] px-4 pt-6 md:px-8 md:pt-8">
+<main class="ct-discover mx-auto max-w-[1536px] px-4 pt-6 md:px-8 md:pt-8">
 	{#if hiddenView}
 		<HiddenView {screen} busy={unhiding} onback={() => switchMedia('all')} onunhide={unhide} />
 	{:else}

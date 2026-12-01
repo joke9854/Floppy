@@ -47,7 +47,8 @@ export const handleFetch: HandleFetch = async ({ event, request, fetch }) => {
 	const call = djangoCall(request, {
 		url: event.url,
 		address: clientAddress(event),
-		cookie: event.request.headers.get('cookie')
+		cookie: event.request.headers.get('cookie'),
+		language: event.request.headers.get('accept-language')
 	});
 	if (!call) return fetch(request);
 	return callDjango(call, request.body);

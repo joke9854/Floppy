@@ -6,7 +6,8 @@
 	import type { components } from '#lib/api/client.ts';
 	import { csrfToken } from '#lib/csrf.ts';
 	import { t } from '#lib/strings.ts';
-	import type { TrackTarget } from './open.svelte.ts';
+	import { onMount } from 'svelte';
+	import { settlePending, type TrackTarget } from './open.svelte.ts';
 	import { tt } from './strings.ts';
 	import './track.css';
 
@@ -28,6 +29,7 @@
 		onedit: (instanceId: number) => void;
 	} = $props();
 
+	onMount(settlePending);
 	let activity = $state.raw<Activity | null>(null);
 	let entries = $state.raw<Entry[]>([]);
 	let loadError = $state('');

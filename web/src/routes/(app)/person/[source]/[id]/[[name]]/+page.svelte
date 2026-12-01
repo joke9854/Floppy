@@ -73,7 +73,7 @@
 {/snippet}
 
 <main class="ct-detail">
-	<div class="mx-auto max-w-[1400px] px-5 md:px-8">
+	<div class="mx-auto max-w-[1536px] px-5 md:px-8">
 		<a class="ct-detail-back ct-glass-control" href="{BASE}/" onclick={back} aria-label={t.back}>
 			<ChevronLeft class="size-5" aria-hidden="true" />
 		</a>
