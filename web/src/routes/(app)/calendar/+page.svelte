@@ -7,6 +7,11 @@
 	import Grid from '@lucide/svelte/icons/calendar-days';
 	import ListIcon from '@lucide/svelte/icons/list';
 	import Settings from '@lucide/svelte/icons/cog';
+	import CircleCheck from '@lucide/svelte/icons/circle-check';
+	import Download from '@lucide/svelte/icons/download';
+	import LayoutGrid from '@lucide/svelte/icons/layout-grid';
+	import Link from '@lucide/svelte/icons/link';
+	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import {
 		allOn,
 		exportUrl,
@@ -21,7 +26,7 @@
 	import { ct } from '#lib/calendar/strings.ts';
 	import { djangoForm } from '#lib/csrf.ts';
 	import { BASE } from '#lib/paths.ts';
-	import { detailHref, reloadFor } from '#lib/shell/nav.ts';
+	import { MEDIA_ICONS, detailHref, reloadFor } from '#lib/shell/nav.ts';
 	import type { PageProps } from './$types';
 
 	/**
@@ -43,7 +48,14 @@
 		return null;
 	});
 	let notice = $state('');
-	let exportTypes = $derived(screen.export.types.filter((type) => type.enabled).map((type) => type.value));
+	// TV release events are stored per season, and the export adds TV Seasons
+	// to TV Shows by itself (download_calendar): one TV Shows switch covers both.
+	const exportTypeOptions = $derived(
+		screen.export.types.some((type) => type.value === 'tv')
+			? screen.export.types.filter((type) => type.value !== 'season')
+			: screen.export.types
+	);
+	let exportTypes = $derived(exportTypeOptions.filter((type) => type.enabled).map((type) => type.value));
 	let exportStatuses = $derived(screen.export.statuses.map((status) => status.value));
 
 	$effect(() => {
@@ -159,7 +171,7 @@
 	</a>
 {/snippet}
 
-<main class="ct-cal-page mx-auto px-5 pt-6 md:px-8 md:pt-8">
+<main class="ct-cal-page mx-auto px-4 pt-6 md:px-8 md:pt-8">
 	<div class="ct-cal-head">
 		<h1 class="ct-page-title">{ct.title}</h1>
 		<p class="ct-page-sub">{ct.subtitle}</p>
@@ -181,11 +193,19 @@
 				<summary class="ct-cal-pill"><Funnel class="size-4" aria-hidden="true" />{typeLabel}</summary>
 				<div class="ct-cal-menu__panel">
 					{#if submenu}
-						<button type="button" class="ct-cal-menu__back" onclick={() => (statusMenu = null)}>
-							<ChevronLeft class="size-4" aria-hidden="true" />{ct.backToTypes}
-						</button>
 						<div class="ct-cal-menu__head">
-							<span>{ct.statusOf(submenu.label)}</span>
+							<span class="ct-cal-menu__crumb">
+								<button
+									type="button"
+									class="ct-cal-menu__back"
+									aria-label={ct.backToTypes}
+									title={ct.backToTypes}
+									onclick={() => (statusMenu = null)}
+								>
+									<ChevronLeft class="size-4" aria-hidden="true" />
+								</button>
+								{ct.statusOf(submenu.label)}
+							</span>
 							<button
 								type="button"
 								onclick={() =>
@@ -203,7 +223,7 @@
 							</button>
 						</div>
 						{#each submenu.statuses as status (status.value)}
-							<label class={['ct-cal-check', !submenu.month_statuses.includes(status.value) && 'is-dim']}>
+							<label class={['ct-cal-check is-status', !submenu.month_statuses.includes(status.value) && 'is-dim']}>
 								<input
 									type="checkbox"
 									checked={(filter.selectedStatusesByType[submenu.value] ?? []).includes(status.value)}
@@ -257,8 +277,12 @@
 					<Settings class="size-5" aria-hidden="true" />
 				</summary>
 				<div class="ct-cal-menu__panel is-end">
-					<button type="button" class="ct-cal-menu__item" onclick={fetchReleases}>{ct.fetchNewReleases}</button>
-					<a class="ct-cal-menu__item" href={screen.export.url} data-sveltekit-reload>{ct.downloadCalendar}</a>
+					<button type="button" class="ct-cal-menu__item" onclick={fetchReleases}>
+						<RefreshCw class="size-4" aria-hidden="true" />{ct.fetchNewReleases}
+					</button>
+					<a class="ct-cal-menu__item" href={screen.export.url} data-sveltekit-reload>
+						<Download class="size-4" aria-hidden="true" />{ct.downloadCalendar}
+					</a>
 				</div>
 			</details>
 			<nav class="ct-cal-views" aria-label={ct.title}>
@@ -387,14 +411,15 @@
 	{/if}
 
 	<section class="ct-cal-export">
-		<h3 class="ct-cal-export__title">{ct.exportLink}</h3>
+		<h3 class="ct-cal-export__title"><Link class="size-4" aria-hidden="true" />{ct.exportLink}</h3>
 		<p class="ct-cal-export__help">{ct.exportHelp}</p>
-		<h4 class="ct-cal-export__sub">{ct.mediaTypes}</h4>
+		<h4 class="ct-cal-export__sub"><LayoutGrid class="size-4" aria-hidden="true" />{ct.mediaTypes}</h4>
 		<p class="ct-cal-export__help">{ct.exportTypesHelp}</p>
 		<div class="ct-cal-export__toggles">
-			{#each screen.export.types as type (type.value)}
+			{#each exportTypeOptions as type (type.value)}
+				{@const Icon = MEDIA_ICONS[type.value] ?? LayoutGrid}
 				<label class="ct-cal-toggle">
-					<span>{type.label}</span>
+					<span class="ct-cal-toggle__label"><Icon class="size-4" aria-hidden="true" />{type.label}</span>
 					<input
 						type="checkbox"
 						role="switch"
@@ -407,7 +432,7 @@
 				</label>
 			{/each}
 		</div>
-		<h4 class="ct-cal-export__sub">{ct.status}</h4>
+		<h4 class="ct-cal-export__sub"><CircleCheck class="size-4" aria-hidden="true" />{ct.status}</h4>
 		<p class="ct-cal-export__help">{ct.exportStatusHelp}</p>
 		<div class="ct-cal-export__toggles">
 			{#each screen.export.statuses as status (status.value)}

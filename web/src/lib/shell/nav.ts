@@ -62,6 +62,7 @@ export const MEDIA_ICONS: Record<string, Component> = {
 	game: Gamepad2,
 	book: Book,
 	comic: BookImage,
+	comicissue: BookImage,
 	boardgame: Dices,
 	music: Disc3,
 	podcast: Mic
