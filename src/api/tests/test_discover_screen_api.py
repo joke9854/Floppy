@@ -122,6 +122,18 @@ class DiscoverScreenTests(TestCase):
         self.assertEqual((hidden["item_id"], hidden["title"]), (item.id, "Star Wars"))
         self.assertTrue(hidden["meta"].startswith("Movie · Hidden "))
 
+    def test_hidden_view_is_not_saved_as_the_last_type(self, *_):
+        self._screen("?media_type=movie")
+        self._screen("?media_type=hidden")
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.last_discover_type, "movie")
+        self.assertEqual(self._screen("")["media_type"], "movie")
+
+    def test_a_saved_hidden_view_opens_all(self, *_):
+        self.user.last_discover_type = "hidden"
+        self.user.save(update_fields=["last_discover_type"])
+        self.assertEqual(self._screen("")["media_type"], "all")
+
 
 @patch("app.middleware.discover_tab_cache.maybe_schedule_user_warmup", return_value=0)
 class DiscoverActionJsonTests(TestCase):

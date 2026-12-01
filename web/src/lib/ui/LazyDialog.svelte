@@ -10,6 +10,7 @@
 		title: string;
 		description?: string;
 		sheet?: boolean;
+		closeLabel?: string;
 		children: Snippet;
 	};
 	let { open = $bindable(false), ...rest }: Props = $props();

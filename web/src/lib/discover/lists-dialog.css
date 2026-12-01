@@ -21,6 +21,16 @@
 	color: var(--color-text);
 }
 
+/* Focus shows as a soft accent edge, not the browser's bright ring. */
+.ct-lists-filter select:focus {
+	outline: none;
+}
+
+.ct-lists-filter select:focus-visible {
+	border-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+
 .ct-lists-count {
 	align-self: flex-end;
 	color: var(--color-text-secondary);

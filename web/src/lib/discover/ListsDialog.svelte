@@ -2,6 +2,7 @@
 	import './lists-dialog.css';
 	import { djangoForm } from '#lib/csrf.ts';
 	import Dialog from '#lib/ui/LazyDialog.svelte';
+	import { t } from '#lib/strings.ts';
 	import { dc } from './strings.ts';
 
 	/**
@@ -89,6 +90,7 @@
 		}
 	}
 	title={dc.lists}
+	closeLabel={t.close}
 	sheet
 >
 	{#if payload}

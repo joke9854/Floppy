@@ -75,6 +75,16 @@ def _resolve_discover_media_type_for_user(user, raw_media_type: str | None) -> s
     return discover_tab_cache.resolve_media_type_for_user(user, media_type)
 
 
+def _save_last_discover_type(user, media_type: str) -> None:
+    """Save the Discover type the user opened, for their next visit.
+
+    The Hidden view is a list to visit, not a type to return to: saving it
+    sent every later visit to Discover back to that list.
+    """
+    if media_type != DISCOVER_HIDDEN_SECTION:
+        user.update_preference("last_discover_type", media_type)
+
+
 def _discover_media_options(user):
     enabled_media_types = [
         media_type
@@ -392,7 +402,8 @@ def discover_page(request):
 def build_discover_context(request) -> dict:
     """Return the Discover page's context (the page and the web screen, P4-G).
 
-    A ``media_type`` in the query is saved as the user's last Discover type.
+    A ``media_type`` in the query is saved as the user's last Discover type,
+    except the Hidden view; a Hidden view saved before that opens All.
     """
     raw_param = request.GET.get("media_type")
     if raw_param is not None:
@@ -400,11 +411,12 @@ def build_discover_context(request) -> dict:
             request.user,
             raw_param,
         )
-        request.user.update_preference("last_discover_type", selected_media_type)
+        _save_last_discover_type(request.user, selected_media_type)
     else:
+        saved = request.user.last_discover_type
         selected_media_type = _resolve_discover_media_type_for_user(
             request.user,
-            request.user.last_discover_type,
+            None if saved == DISCOVER_HIDDEN_SECTION else saved,
         )
     show_more = request.GET.get("show_more") in {"1", "true", "True"}
     discover_debug = _coerce_discover_debug(request.GET.get("discover_debug"))
@@ -449,7 +461,7 @@ def discover_rows(request):
         request.user,
         request.GET.get("media_type"),
     )
-    request.user.update_preference("last_discover_type", selected_media_type)
+    _save_last_discover_type(request.user, selected_media_type)
     show_more = request.GET.get("show_more") in {"1", "true", "True"}
     discover_debug = _coerce_discover_debug(request.GET.get("discover_debug"))
     rows = _discover_response_rows(

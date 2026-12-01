@@ -413,8 +413,20 @@ details[open] > .ct-discover-actions {
 .ct-discover-row-title {
 	margin-bottom: 12px;
 	color: var(--color-text);
-	font-size: 18px;
+	font-size: 20px;
 	font-weight: 700;
+}
+
+/* Django's row headings: 20px on phones, 22px from sm. */
+@media (width >= 40rem) {
+	.ct-discover-row-title {
+		font-size: 22px;
+	}
+}
+
+/* Django's 36px from the hero to the first row (the page's gap is 24px). */
+.ct-discover-hero + .ct-discover-rows {
+	margin-top: 12px;
 }
 
 .ct-discover-row-empty {
