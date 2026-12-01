@@ -5,6 +5,7 @@
 	import Activity from '@lucide/svelte/icons/activity';
 	import Bell from '@lucide/svelte/icons/bell';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import Search from '@lucide/svelte/icons/search';
 	import { invalidate } from '$app/navigation';
 	import AiringRow from '#lib/home/AiringRow.svelte';
 	import NowPlayingPill from '#lib/home/NowPlayingPill.svelte';
@@ -12,6 +13,7 @@
 	import PosterCard from '#lib/home/PosterCard.svelte';
 	import ProgressCard from '#lib/home/ProgressCard.svelte';
 	import Row from '#lib/home/Row.svelte';
+	import { BASE } from '#lib/paths.ts';
 	import { t } from '#lib/strings.ts';
 	import type { PageProps } from './$types';
 
@@ -40,7 +42,25 @@
 	<title>{t.home} · Floppy</title>
 </svelte:head>
 
-<main class="ct-home mx-auto max-w-[1400px] px-5 pt-6 md:px-8 md:pt-8" data-mobile-grid={home.mobile_grid_layout}>
+<!-- Phones: Django's top search bar. With no media_type, Search uses the
+     user's last search type, and its page has the type switch. -->
+<div
+	class="sticky top-0 z-30 border-b border-white/6 bg-[rgb(28_27_34/72%)] px-4 py-3 backdrop-blur-[16px] backdrop-saturate-[1.4] md:hidden"
+>
+	<form method="get" action="{BASE}/search" role="search" class="relative">
+		<Search class="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted" aria-hidden="true" />
+		<input
+			type="search"
+			name="q"
+			placeholder={t.search}
+			aria-label={t.search}
+			autocomplete="off"
+			class="ct-focus h-10 w-full rounded-ct-sm bg-panel pr-4 pl-10 text-sm text-text-secondary placeholder:text-muted"
+		/>
+	</form>
+</div>
+
+<main class="ct-home mx-auto max-w-[1400px] px-4 pt-6 md:px-8 md:pt-8" data-mobile-grid={home.mobile_grid_layout}>
 	<header class="ct-page-head mb-6 sm:mb-8">
 		<!-- Basis 0: on phones the head wraps for the Now Playing pill, and the
 		     title must keep the avatar beside it rather than push it down. -->
@@ -60,7 +80,7 @@
 		</a>
 		<a href="/settings/account" class="ct-page-account" aria-label={t.accountSettings}>
 			<span
-				class="flex size-10 items-center justify-center rounded-full bg-surface-strong text-sm font-bold"
+				class="flex size-10 items-center justify-center rounded-full bg-avatar text-sm font-bold text-white"
 				aria-hidden="true"
 			>
 				{data.username.slice(0, 2).toUpperCase()}

@@ -1,10 +1,14 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import { t } from '#lib/strings.ts';
 
 	/**
 	 * A horizontal row of cards. Touch and trackpads scroll it natively, a
-	 * mouse drags it (a drag never opens the card under the pointer), and once
-	 * focused the arrow keys scroll it.
+	 * mouse drags it (a drag never opens the card under the pointer), once
+	 * focused the arrow keys scroll it, and with a mouse the arrow buttons at
+	 * its ends page through it (shown only while there is more that way).
 	 */
 	let {
 		labelledby,
@@ -15,6 +19,30 @@
 	let row: HTMLDivElement;
 	let dragging = $state(false);
 	let start: { x: number; scroll: number; id: number } | null = null;
+	let canBack = $state(false);
+	let canForward = $state(false);
+	// The arrows sit on the middle of the cards' art, not of art and titles.
+	let artMiddle = $state<number | null>(null);
+
+	function measure() {
+		canBack = row.scrollLeft > 1;
+		canForward = row.scrollLeft + row.clientWidth < row.scrollWidth - 1;
+		const art = row.querySelector('.ct-progress-frame, .ct-poster-frame')?.getBoundingClientRect();
+		if (art?.height) artMiddle = Math.round(art.top - row.getBoundingClientRect().top + art.height / 2);
+	}
+
+	$effect(() => {
+		measure();
+		const observer = new ResizeObserver(measure);
+		observer.observe(row);
+		for (const card of row.children) observer.observe(card);
+		return () => observer.disconnect();
+	});
+
+	function page(direction: 1 | -1) {
+		const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+		row.scrollBy({ left: direction * row.clientWidth * 0.8, behavior: smooth ? 'smooth' : 'auto' });
+	}
 
 	function down(event: PointerEvent) {
 		if (event.pointerType !== 'mouse' || event.button !== 0) return;
@@ -43,18 +71,42 @@
 	}
 </script>
 
-<!-- A scrollable region takes focus so keyboards can scroll it (WCAG 2.1.1). -->
-<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div
-	bind:this={row}
-	class={['ct-row', progress && 'has-progress', dragging && 'is-dragging']}
-	role="region"
-	aria-labelledby={labelledby}
-	tabindex="0"
-	onpointerdown={down}
-	onpointermove={move}
-	onpointerup={up}
-	onpointercancel={up}
->
-	{@render children()}
+<div class="ct-row-wrap" style:--ct-row-art-middle={artMiddle === null ? null : `${artMiddle}px`}>
+	<!-- A scrollable region takes focus so keyboards can scroll it (WCAG 2.1.1). -->
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+	<div
+		bind:this={row}
+		class={['ct-row', progress && 'has-progress', dragging && 'is-dragging']}
+		role="region"
+		aria-labelledby={labelledby}
+		tabindex="0"
+		onpointerdown={down}
+		onpointermove={move}
+		onpointerup={up}
+		onpointercancel={up}
+		onscroll={measure}
+	>
+		{@render children()}
+	</div>
+	<!-- Mouse only: the row itself takes the keyboard, so these skip the tab order. -->
+	<button
+		type="button"
+		class="ct-row-arrow is-back"
+		tabindex="-1"
+		aria-label={t.scrollBack}
+		hidden={!canBack}
+		onclick={() => page(-1)}
+	>
+		<ChevronLeft class="size-5" aria-hidden="true" />
+	</button>
+	<button
+		type="button"
+		class="ct-row-arrow is-forward"
+		tabindex="-1"
+		aria-label={t.scrollForward}
+		hidden={!canForward}
+		onclick={() => page(1)}
+	>
+		<ChevronRight class="size-5" aria-hidden="true" />
+	</button>
 </div>

@@ -38,6 +38,8 @@
 	--color-muted: #a2aeb8;
 	--color-accent: #6aa8ff;
 	--color-accent-contrast: #0b1a22;
+	/* The account initials, as Django's .ct-avatar. */
+	--color-avatar: color-mix(in srgb, var(--color-accent) 45%, #1c1b22);
 	--color-link: #a9cbff;
 	--color-link-hover: #d3e4ff;
 	--color-error: #fca5a5;

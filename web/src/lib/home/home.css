@@ -25,6 +25,17 @@
 	padding-bottom: 24px;
 }
 
+/* Django's space-y-4 sm:space-y-8 between Home's sections. */
+.ct-home-section + .ct-home-section {
+	margin-top: 16px;
+}
+
+@media (width >= 40rem) {
+	.ct-home-section + .ct-home-section {
+		margin-top: 32px;
+	}
+}
+
 .ct-page-bell:focus-visible,
 .ct-row-link:focus-visible {
 	outline: 2px solid var(--color-accent);

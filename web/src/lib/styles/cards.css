@@ -91,6 +91,53 @@
 	outline-offset: 2px;
 }
 
+/* Row arrows: mouse and trackpad screens only (touch swipes), over the row's
+   ends, centred on the cards' art; hidden at the row's start and end. */
+.ct-row-wrap {
+	position: relative;
+}
+
+.ct-row-arrow {
+	display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.ct-row-arrow:not([hidden]) {
+		position: absolute;
+		z-index: 2;
+		top: var(--ct-row-art-middle, calc(50% - 6px));
+		display: flex;
+		width: 40px;
+		height: 40px;
+		align-items: center;
+		justify-content: center;
+		border: 0.9px solid rgb(255 255 255 / 10%);
+		border-radius: 9999px;
+		background-color: rgb(23 27 33 / 58%);
+		-webkit-backdrop-filter: blur(14px) saturate(1.4);
+		backdrop-filter: blur(14px) saturate(1.4);
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 16%),
+			0 4px 12px rgb(0 0 0 / 28%);
+		color: var(--color-text);
+		cursor: pointer;
+		transform: translateY(-50%);
+		transition: background-color var(--motion-short) var(--ease-standard);
+	}
+
+	.ct-row-arrow:hover {
+		background-color: rgb(40 44 52 / 82%);
+	}
+
+	.ct-row-arrow.is-back {
+		left: 8px;
+	}
+
+	.ct-row-arrow.is-forward {
+		right: 8px;
+	}
+}
+
 /* Poster cards (Recently Watched, Coming Soon). */
 .ct-poster-card {
 	position: relative;

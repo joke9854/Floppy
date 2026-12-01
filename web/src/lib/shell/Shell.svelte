@@ -97,7 +97,7 @@
 		aria-label={t.mainNav}
 		data-ct-sidebar={sidebarStyle}
 		data-ct-floating={floatingSidebar}
-		class="ct-rail ct-glass fixed top-3 left-3 z-40 hidden max-h-[calc(100dvh-24px)] w-16 flex-col items-center gap-3 rounded-ct-lg py-3 md:flex"
+		class="ct-rail ct-glass fixed top-3 left-3 z-40 hidden max-h-[calc(100dvh-24px)] w-16 flex-col items-center gap-2 rounded-ct-lg py-3 md:flex"
 	>
 		<a
 			href="{BASE}/"
@@ -123,12 +123,12 @@
 
 		<!-- Many media types outgrow short screens: the list scrolls in the room left. -->
 		<ul
-			class="ct-rail-list flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto [scrollbar-color:rgb(255_255_255/18%)_transparent] [scrollbar-width:thin]"
+			class="ct-rail-list flex min-h-0 flex-1 flex-col items-center gap-0.5 overflow-y-auto [scrollbar-color:rgb(255_255_255/18%)_transparent] [scrollbar-width:thin]"
 		>
 			{#each PRIMARY as item (item.href)}
 				<li><NavLink {item} /></li>
 			{/each}
-			<li class="hidden pt-2.5 pb-1 text-xs font-bold tracking-wide text-muted uppercase ct-rail-section">
+			<li class="ct-rail-section font-bold tracking-wide uppercase">
 				{t.library}
 			</li>
 			{#each libraryLinks as item (item.href)}
@@ -143,7 +143,7 @@
 					{/snippet}
 				</LinkMenu>
 			</li>
-			<li class="hidden pt-2.5 pb-1 text-xs font-bold tracking-wide text-muted uppercase ct-rail-section">
+			<li class="ct-rail-section font-bold tracking-wide uppercase">
 				{t.you}
 			</li>
 			{#each YOU as item (item.href)}
@@ -162,7 +162,7 @@
 			>
 				{#snippet trigger()}
 					<span
-						class="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-strong text-xs font-bold text-text"
+						class="flex size-8 shrink-0 items-center justify-center rounded-full bg-avatar text-xs font-bold text-white"
 						aria-hidden="true"
 					>
 						{initials}

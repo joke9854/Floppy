@@ -83,6 +83,8 @@ export const t = {
 
 	// Detail page (P4-C1), worded as the Django movie and show page.
 	back: 'Back',
+	scrollBack: 'Scroll back',
+	scrollForward: 'Scroll forward',
 	track: 'Track',
 	unknown: 'Unknown',
 

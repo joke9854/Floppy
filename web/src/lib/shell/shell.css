@@ -3,6 +3,23 @@
 	display: none;
 }
 
+/* Compact rail, as Django's: a group label is a hairline (the text stays for
+   screen readers), and 38px rows fit every item, History and Stats included,
+   on a 900px screen. */
+.ct-rail-section {
+	width: 28px;
+	height: 1px;
+	margin: 4px 0;
+	padding: 0;
+	overflow: hidden;
+	background-color: rgb(255 255 255 / 10%);
+	color: transparent;
+	font-size: 0;
+}
+.ct-rail-list .ct-rail-link {
+	height: 38px;
+}
+
 /* From lg the rail follows the sidebar style the user chose (data attributes on .ct-rail). */
 @media (width >= 64rem) {
 	.ct-rail[data-ct-sidebar='attached'] {
@@ -32,6 +49,19 @@
 		padding-inline: 8px;
 	}
 
+	/* The floating rail stops short of the screen's edges: on a laptop screen
+	   (900px) its wide state fits every item with Django's shorter rows. */
+	@media (height <= 960px) {
+		.ct-rail[data-ct-sidebar='floating']:is(
+				[data-ct-floating='expanded'],
+				[data-ct-floating='hover']:is(:hover, :focus-within, :has([data-state='open']))
+			)
+			.ct-rail-list
+			.ct-rail-link {
+			height: 34px;
+		}
+	}
+
 	/* Wide: attached, always expanded, or hovered. */
 	.ct-rail:is(
 		[data-ct-sidebar='attached'],
@@ -47,13 +77,21 @@
 		}
 		& .ct-rail-foot {
 			align-items: stretch;
+			padding-top: 10px;
+			border-top: 1px solid rgb(255 255 255 / 7%);
 		}
 		& .ct-rail-brand {
 			padding: 0 4px 4px;
 		}
 		& .ct-rail-section {
-			display: block;
-			padding-inline: 12px;
+			width: auto;
+			height: auto;
+			margin: 0;
+			padding: 10px 12px 4px;
+			overflow: visible;
+			background: none;
+			color: var(--color-muted);
+			font-size: 12px;
 		}
 		& .ct-rail-link {
 			width: 100%;
@@ -62,6 +100,10 @@
 			gap: 12px;
 			border-radius: var(--radius-ct-sm);
 			padding-inline: 12px;
+		}
+		/* The current page in the accent, as Django's sidebar. */
+		& .ct-rail-link[aria-current='page'] {
+			background-color: color-mix(in srgb, var(--color-accent) 18%, transparent);
 		}
 		& .ct-rail-label {
 			position: static;
