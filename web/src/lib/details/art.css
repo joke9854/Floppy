@@ -1,0 +1,25 @@
+/* Art that is missing or did not load (ArtBlank.svelte), as the old placeholder. */
+.ct-art-blank {
+	display: grid;
+	width: 100%;
+	height: 100%;
+	place-items: center;
+	background: radial-gradient(120% 90% at 20% 10%, #2f3a52 0%, #1c1b22 100%);
+	border-radius: inherit;
+	color: rgb(255 255 255 / 40%);
+}
+
+.ct-art-blank__icon {
+	width: 34%;
+	height: auto;
+	stroke-width: 1.5;
+}
+
+.ct-detail-poster > .ct-art-blank {
+	height: auto;
+	aspect-ratio: 2 / 3;
+	border-radius: var(--radius-ct-md);
+	box-shadow:
+		0 2px 4px rgb(0 0 0 / 30%),
+		0 18px 40px rgb(0 0 0 / 45%);
+}

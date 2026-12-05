@@ -1067,6 +1067,72 @@ paths:
                 $ref: '#/components/schemas/DetailError'
           description: The token does not hold the scope this operation requires.
       x-required-scope: watchlist:write
+  /api/v1/collection-form/{media_type}/{source}/{media_id}/:
+    get:
+      operationId: getCollectionForm
+      description: 'The Django collection dialog for a title: its owned copies (a
+        show lists them by season), the Add Copy form''s fields and the custom fields.
+        POST the fields with `item_id` to `save_url` as a form with `Accept: application/json`;
+        POST to an entry''s `remove_url` to remove it. A whole show or season adds
+        every episode not collected yet. Built by the Django page''s own builder,
+        so it shows what the page shows. Like the page, the read can store metadata
+        it resolves, so integration tokens cannot call it.'
+      parameters:
+      - in: path
+        name: media_id
+        schema:
+          type: string
+          pattern: ^.+?$
+        required: true
+      - in: path
+        name: media_type
+        schema:
+          type: string
+          pattern: ^[a-z_]+$
+        required: true
+      - in: path
+        name: source
+        schema:
+          type: string
+          pattern: ^[^/]+$
+        required: true
+      tags:
+      - api
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackCollection'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Credentials are missing, invalid, or expired.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: The token does not hold the scope this operation requires.
+      x-required-scope: none (session or account token only)
   /api/v1/collection/{entry_id}/:
     get:
       operationId: retrieveCollectionEntry
@@ -18924,6 +18990,7 @@ components:
           type: string
         image:
           type: string
+          description: Blank for none.
         url:
           type: string
         artists:
@@ -18980,6 +19047,10 @@ components:
           allOf:
           - $ref: '#/components/schemas/MediaTracker'
           nullable: true
+        tracking:
+          allOf:
+          - $ref: '#/components/schemas/DetailTracking'
+          nullable: true
         genres:
           type: array
           items:
@@ -18992,6 +19063,11 @@ components:
           allOf:
           - $ref: '#/components/schemas/AlbumRelease'
           nullable: true
+        collection:
+          allOf:
+          - $ref: '#/components/schemas/DetailCollection'
+          nullable: true
+          description: Null when nothing is collected.
         tracks:
           type: array
           items:
@@ -19016,6 +19092,7 @@ components:
       required:
       - activity
       - album
+      - collection
       - details
       - genres
       - history_url
@@ -19026,6 +19103,7 @@ components:
       - total_runtime
       - total_tracks
       - tracker
+      - tracking
       - tracks
     AlbumTrack:
       type: object
@@ -19060,15 +19138,37 @@ components:
           items:
             $ref: '#/components/schemas/MediaPlay'
           description: Newest first.
+        score:
+          type: number
+          format: double
+          nullable: true
+          description: Your score on your scale.
+        score_url:
+          type: string
+          nullable: true
+          description: POST `score` (and `toggle`) as a form; null for a song never
+            played.
+        lists_url:
+          type: string
+          description: The lists dialog (JSON).
+        history:
+          allOf:
+          - $ref: '#/components/schemas/MediaActivityTarget'
+          nullable: true
+          description: Null when there is nothing to show yet.
       required:
       - disc
       - duration
+      - history
       - last_played
+      - lists_url
       - music_id
       - number
       - play_count
       - plays
       - recording_id
+      - score
+      - score_url
       - title
       - track_id
     AlignEnum:
@@ -19184,6 +19284,7 @@ components:
           type: string
         image:
           type: string
+          description: Blank for none.
         url:
           type: string
         bio:
@@ -19236,6 +19337,7 @@ components:
           type: string
         image:
           type: string
+          description: Blank for none.
         url:
           type: string
         role:
@@ -19261,9 +19363,22 @@ components:
           nullable: true
         rating:
           $ref: '#/components/schemas/ArtistRating'
+        scores:
+          type: array
+          items:
+            $ref: '#/components/schemas/DetailScore'
+          description: MusicBrainz's, as a score chip.
+        collection:
+          allOf:
+          - $ref: '#/components/schemas/DetailCollection'
+          nullable: true
         tracker:
           allOf:
           - $ref: '#/components/schemas/MediaTracker'
+          nullable: true
+        tracking:
+          allOf:
+          - $ref: '#/components/schemas/DetailTracking'
           nullable: true
         genres:
           type: array
@@ -19297,6 +19412,7 @@ components:
       required:
       - activity
       - artist
+      - collection
       - details
       - discography
       - genres
@@ -19305,8 +19421,10 @@ components:
       - member_of
       - members
       - rating
+      - scores
       - sync_url
       - tracker
+      - tracking
     BackupFrequencyEnum:
       enum:
       - daily
@@ -21868,6 +21986,35 @@ components:
       - subtitle
       - title
       - url
+    DetailCollection:
+      type: object
+      description: 'The Collection section: counts and owned copies.'
+      properties:
+        stats:
+          type: array
+          items:
+            $ref: '#/components/schemas/DetailInfo'
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/DetailCollectionEntry'
+      required:
+      - entries
+      - stats
+    DetailCollectionEntry:
+      type: object
+      description: One owned copy.
+      properties:
+        lines:
+          type: array
+          items:
+            type: string
+        date:
+          type: string
+          description: When it was collected.
+      required:
+      - date
+      - lines
     DetailDash:
       type: object
       description: One episode's dash in a season's progress strip.
@@ -21879,6 +22026,22 @@ components:
       required:
       - label
       - percent
+    DetailDeletePlays:
+      type: object
+      description: Delete every play of an artist or album.
+      properties:
+        url:
+          type: string
+          description: POST with the CSRF token.
+        label:
+          type: string
+        confirm:
+          type: string
+          description: Ask this first.
+      required:
+      - confirm
+      - label
+      - url
     DetailEpisode:
       type: object
       description: The detail page's episode.
@@ -22229,6 +22392,10 @@ components:
           nullable: true
           description: 'Books, manga, games, comics: your progress line (Progress:
             120/300).'
+        dates:
+          type: string
+          nullable: true
+          description: When you played or read it, in your date format.
         series:
           type: string
           nullable: true
@@ -22240,6 +22407,7 @@ components:
             line; null without an activity line or in a public view.
       required:
       - certification
+      - dates
       - genres
       - percent
       - progress
@@ -22538,6 +22706,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DetailNamedLink'
+        collection:
+          allOf:
+          - $ref: '#/components/schemas/DetailCollection'
+          nullable: true
+          description: Null when nothing is collected.
         fanart_poster:
           type: string
           nullable: true
@@ -22559,6 +22732,7 @@ components:
       - backdrop
       - cast
       - cast_view_all_url
+      - collection
       - crew
       - fanart_poster
       - flat_episodes
@@ -22746,8 +22920,18 @@ components:
         collection:
           type: boolean
           description: Whether the title takes collection data.
+        history_url:
+          type: string
+          description: The History page for it; blank opens the Activity History dialog.
+        delete_plays:
+          allOf:
+          - $ref: '#/components/schemas/DetailDeletePlays'
+          nullable: true
+          description: Delete all plays (artists and albums).
       required:
       - collection
+      - delete_plays
+      - history_url
       - lists_url
       - scale_max
       - score
@@ -22843,6 +23027,7 @@ components:
           type: string
         image:
           type: string
+          description: Blank for none.
         release_date:
           type: string
           nullable: true
@@ -28592,6 +28777,20 @@ components:
       - date_start
       - primary_text
       - sessions_query
+    MediaActivityTarget:
+      type: object
+      description: What GET /api/v1/activity/<media_type>/<source>/<media_id>/ reads.
+      properties:
+        media_type:
+          type: string
+        source:
+          type: string
+        media_id:
+          type: string
+      required:
+      - media_id
+      - media_type
+      - source
     MediaPlay:
       type: object
       description: One completed play.
@@ -30258,9 +30457,19 @@ components:
           items:
             $ref: '#/components/schemas/MediaPlay'
           description: Newest first.
+        lists_url:
+          type: string
+          description: The lists dialog (JSON).
+        history:
+          allOf:
+          - $ref: '#/components/schemas/MediaActivityTarget'
+          nullable: true
+          description: Null when there is nothing to show yet.
       required:
       - duration
+      - history
       - id
+      - lists_url
       - number
       - play_count
       - plays
@@ -30511,6 +30720,10 @@ components:
           allOf:
           - $ref: '#/components/schemas/MediaTracker'
           nullable: true
+        tracking:
+          allOf:
+          - $ref: '#/components/schemas/DetailTracking'
+          nullable: true
         genres:
           type: array
           items:
@@ -30533,6 +30746,7 @@ components:
       - links
       - show
       - tracker
+      - tracking
     PodcastScreenOrEpisodesPage:
       oneOf:
       - $ref: '#/components/schemas/PodcastScreen'
@@ -30670,6 +30884,7 @@ components:
           type: string
         image:
           type: string
+          description: Blank for none.
         description:
           type: string
         url:
@@ -36313,6 +36528,8 @@ components:
         item_id:
           type: integer
           description: Post as item_id with the form.
+        item_title:
+          type: string
         item_media_type:
           type: string
           description: Custom fields apply per media type.
@@ -36344,6 +36561,7 @@ components:
       - fields
       - item_id
       - item_media_type
+      - item_title
       - save_url
       - schema
     TrackCollectionEntry:

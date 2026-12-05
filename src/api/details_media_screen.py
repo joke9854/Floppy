@@ -18,6 +18,7 @@ from urllib.parse import quote
 
 from django.conf import settings
 from django.http import HttpResponse, HttpResponseRedirect
+from django.template.defaultfilters import floatformat
 from django.urls import NoReverseMatch, reverse
 from rest_framework import serializers
 
@@ -26,11 +27,17 @@ from app.templatetags import app_tags
 from users.templatetags import user_tags
 
 from .details_screen import (
+    DetailCollectionSerializer,
     DetailInfoSerializer,
     DetailLinkSectionSerializer,
     DetailNamedLinkSerializer,
+    DetailScoreSerializer,
+    DetailTrackingSerializer,
     _links,
     _text,
+    plain_text,
+    share_text,
+    status_choices,
 )
 
 PODCAST_SOURCES = ("pocketcasts", "gpodder", "audiobookshelf")
@@ -38,7 +45,10 @@ EPISODES_PAGE_SIZE = 20
 
 
 def _image(value) -> str:
-    return app_tags.image_url(value or settings.IMG_NONE)
+    """Return the art, or "" for none: the web then draws the type's own icon."""
+    if not value or value == settings.IMG_NONE:
+        return ""
+    return app_tags.image_url(value)
 
 
 def _iso(value) -> str | None:
@@ -66,6 +76,80 @@ def _tracker(tracker) -> dict | None:
     return {"status": tracker.status or None, "score": _score(tracker.score)}
 
 
+def _view_url(name, media) -> str:
+    """Return a title's dialog URL, or "" for one its route cannot name."""
+    try:
+        return str(app_tags.media_view_url(name, media) or "")
+    except NoReverseMatch:
+        return ""
+
+
+def _media_tracking(
+    request,
+    kind,
+    target,
+    tracker,
+    *,
+    score_url,
+    lists_url="",
+    tags_url="",
+    sync_url="",
+    history_url="",
+    delete_plays=None,
+) -> dict | None:
+    """Return the hero's tracking row, in the shape of a title's (`_tracking`).
+
+    The status menu changes the tracker's status alone (`tracker_status`); the
+    rating is offered once there is a tracker, as on the page.
+    """
+    user = request.user
+    if not user.is_authenticated:
+        return None
+    score = app_tags.score_display(tracker.score, user) if tracker is not None else None
+    return {
+        "status": tracker.status if tracker is not None else None,
+        "status_url": reverse("tracker_status", args=[kind, target.id]),
+        "status_fields": {},
+        "statuses": status_choices(),
+        "score": float(score) if score is not None else None,
+        "score_url": score_url if tracker is not None else None,
+        "scale_max": app_tags.rating_scale_max(user),
+        "lists_url": lists_url,
+        "tags_url": tags_url,
+        "sync_url": sync_url,
+        "sync_fields": {},
+        "collection": False,
+        "history_url": history_url,
+        "delete_plays": delete_plays,
+    }
+
+
+def _delete_plays(context) -> dict | None:
+    """Return the page's "Delete all plays" button, or None."""
+    for action in context.get("detail_secondary_actions") or []:
+        if action.get("icon") == "trashcan":
+            return {
+                "url": _text(action.get("hx_post")),
+                "label": _text(action.get("title")),
+                "confirm": _text(action.get("confirm")),
+            }
+    return None
+
+
+def _row_actions(entry_item, user) -> dict:
+    """Return a song's or episode's lists dialog and Activity History target."""
+    if entry_item is None or not user.is_authenticated:
+        return {"lists_url": "", "history": None}
+    return {
+        "lists_url": _view_url("lists_modal", entry_item),
+        "history": {
+            "media_type": entry_item.media_type,
+            "source": entry_item.source,
+            "media_id": str(entry_item.media_id),
+        },
+    }
+
+
 def _plays(history, user) -> list[dict]:
     """Return the completed plays, newest first, as the page's dialog lists them."""
     plays = [
@@ -88,6 +172,12 @@ def _music_genres(names) -> list[dict]:
     ]
 
 
+def _shown_score(entry, user) -> float | None:
+    """Return an entry's score on the user's own scale."""
+    score = app_tags.score_display(entry.score, user) if entry is not None else None
+    return float(score) if score is not None else None
+
+
 def _relation(relation) -> dict:
     related = relation["artist"]
     return {
@@ -97,6 +187,42 @@ def _relation(relation) -> dict:
         "url": app_tags.music_artist_url(related),
         "role": _text(relation.get("role")),
         "is_current": bool(relation.get("is_current")),
+    }
+
+
+def _artist_collection(stats) -> dict | None:
+    """Return the artist's Collection counts (detail_music_artist.html)."""
+    if not stats:
+        return None
+    return {
+        "stats": [
+            {
+                "label": "Collected albums",
+                "value": share_text(stats["collected_albums"], stats["total_albums"]),
+            },
+            {
+                "label": "Collected tracks",
+                "value": share_text(stats["collected_tracks"], stats["total_tracks"]),
+            },
+        ],
+        "entries": [],
+    }
+
+
+def _album_collection(metadata, total_tracks) -> dict | None:
+    """Return an album's Collection section, or None with nothing collected."""
+    if not (metadata or {}).get("has_collection"):
+        return None
+    rows = (
+        ("Collected tracks", f"{metadata['collected_count']}/{total_tracks or 0}"),
+        ("Audio codec", metadata.get("audio_codec")),
+        ("Channels", metadata.get("audio_channels")),
+        ("Bitrate", metadata.get("bitrate")),
+        ("Media type", _text(metadata.get("media_type")).title()),
+    )
+    return {
+        "stats": [{"label": label, "value": _text(value)} for label, value in rows if value],
+        "entries": [],
     }
 
 
@@ -127,7 +253,7 @@ def build_artist_screen(request, artist_id) -> dict | HttpResponse | None:
             "name": _text(artist.name),
             "image": _image(artist.image),
             "url": app_tags.music_artist_url(artist),
-            "bio": _text(context.get("bio")),
+            "bio": plain_text(context.get("bio")),
             "musicbrainz_url": f"https://musicbrainz.org/artist/{artist.musicbrainz_id}"
             if artist.musicbrainz_id
             else None,
@@ -141,7 +267,30 @@ def build_artist_screen(request, artist_id) -> dict | HttpResponse | None:
             if rating.get("rating") is not None
             else None,
         },
+        "scores": [
+            {
+                "key": "musicbrainz",
+                "label": "MusicBrainz",
+                "short": "MB",
+                "logo": None,
+                "rating": floatformat(rating["rating"], 1),
+                "count": rating.get("rating_count"),
+            }
+        ]
+        if rating.get("rating") is not None
+        else [],
         "tracker": _tracker(context.get("artist_tracker")),
+        "tracking": _media_tracking(
+            request,
+            "artist",
+            artist,
+            context.get("artist_tracker"),
+            score_url=reverse("update_artist_score", args=[artist.id]),
+            sync_url=f"/api/v1/music/artists/{artist.id}/sync-discography/",
+            history_url=_text(context.get("detail_history_url")),
+            delete_plays=_delete_plays(context),
+        ),
+        "collection": _artist_collection(context.get("collection_stats")),
         "genres": [
             {"name": _text(name), "url": ""}
             for name in context.get("genre_chips") or []
@@ -234,6 +383,11 @@ def build_album_screen(request, artist_id, album_id) -> dict | HttpResponse | No
                 "play_count": len(plays),
                 "last_played": plays[0]["end_date"] if plays else None,
                 "plays": plays,
+                "score": _shown_score(music, user),
+                "score_url": reverse("update_track_score", args=[music.id])
+                if music
+                else None,
+                **_row_actions(music.item if music else None, user),
             }
         )
     return {
@@ -258,6 +412,21 @@ def build_album_screen(request, artist_id, album_id) -> dict | HttpResponse | No
             f"album={album.id}",
         ),
         "tracker": _tracker(context.get("album_tracker")),
+        "tracking": _media_tracking(
+            request,
+            "album",
+            album,
+            context.get("album_tracker"),
+            score_url=reverse("update_album_score", args=[album.id]),
+            lists_url=_view_url("lists_modal", context["media"]),
+            tags_url=_view_url("tags_modal", context["media"]),
+            sync_url=f"/api/v1/music/albums/{album.id}/resync/",
+            history_url=_text(context.get("detail_history_url")),
+            delete_plays=_delete_plays(context),
+        ),
+        "collection": _album_collection(
+            context.get("album_collection_metadata"), context.get("total_tracks")
+        ),
         "genres": genres,
         "details": [
             {"label": label, "value": _text(value)}
@@ -291,6 +460,7 @@ def _episodes_page(context, user) -> dict:
                 "website_url": episode.get("website_url") or None,
                 "play_count": len(plays),
                 "plays": plays,
+                **_row_actions(episode.get("item"), user),
             }
         )
     return {
@@ -383,7 +553,7 @@ def podcast_show_screen(request, show, episode_page=1) -> dict:
             "title": _text(show.title),
             "author": _text(show.author),
             "image": _image(show.image),
-            "description": _text(show.description),
+            "description": plain_text(show.description),
             "url": url,
             "website_url": show.website_url or None,
         },
@@ -393,6 +563,17 @@ def podcast_show_screen(request, show, episode_page=1) -> dict:
             f"media_type={MediaTypes.PODCAST.value}&podcast_show={show.id}",
         ),
         "tracker": _tracker(context.get("podcast_tracker")),
+        "tracking": _media_tracking(
+            request,
+            "podcast",
+            show,
+            context.get("podcast_tracker"),
+            score_url=reverse("update_podcast_show_score", args=[show.id]),
+            lists_url=_view_url("lists_modal", media) if show.podcast_uuid else "",
+            sync_url=_view_url("sync_metadata", media) if show.podcast_uuid else "",
+            history_url=f"{reverse('history')}?media_type={MediaTypes.PODCAST.value}"
+            f"&podcast_show={show.id}",
+        ),
         "genres": [{"name": _text(name), "url": ""} for name in show.genres or []],
         "details": [
             {"label": label, "value": _text(value)}
@@ -429,6 +610,14 @@ class MediaActivitySerializer(serializers.Serializer):
     )
 
 
+class MediaActivityTargetSerializer(serializers.Serializer):
+    """What GET /api/v1/activity/<media_type>/<source>/<media_id>/ reads."""
+
+    media_type = serializers.CharField()
+    source = serializers.CharField()
+    media_id = serializers.CharField()
+
+
 class MediaPlaySerializer(serializers.Serializer):
     """One completed play."""
 
@@ -453,7 +642,7 @@ class ArtistInfoSerializer(serializers.Serializer):
 
     id = serializers.IntegerField()
     name = serializers.CharField()
-    image = serializers.CharField()
+    image = serializers.CharField(allow_blank=True, help_text="Blank for none.")
     url = serializers.CharField()
     bio = serializers.CharField(allow_blank=True)
     musicbrainz_url = serializers.CharField(allow_null=True)
@@ -471,7 +660,7 @@ class ArtistRelationSerializer(serializers.Serializer):
 
     id = serializers.IntegerField()
     name = serializers.CharField()
-    image = serializers.CharField()
+    image = serializers.CharField(allow_blank=True, help_text="Blank for none.")
     url = serializers.CharField()
     role = serializers.CharField(allow_blank=True)
     is_current = serializers.BooleanField()
@@ -482,7 +671,7 @@ class DiscographyAlbumSerializer(serializers.Serializer):
 
     id = serializers.IntegerField()
     title = serializers.CharField()
-    image = serializers.CharField()
+    image = serializers.CharField(allow_blank=True, help_text="Blank for none.")
     release_date = serializers.CharField(allow_null=True)
     release_type = serializers.CharField(allow_blank=True)
     url = serializers.CharField()
@@ -503,7 +692,10 @@ class ArtistScreenSerializer(serializers.Serializer):
     artist = ArtistInfoSerializer()
     activity = MediaActivitySerializer(allow_null=True)
     rating = ArtistRatingSerializer()
+    scores = DetailScoreSerializer(many=True, help_text="MusicBrainz's, as a score chip.")
+    collection = DetailCollectionSerializer(allow_null=True)
     tracker = MediaTrackerSerializer(allow_null=True)
+    tracking = DetailTrackingSerializer(allow_null=True)
     genres = DetailNamedLinkSerializer(many=True)
     details = DetailInfoSerializer(many=True)
     members = ArtistRelationSerializer(many=True)
@@ -519,7 +711,7 @@ class AlbumInfoSerializer(serializers.Serializer):
 
     id = serializers.IntegerField()
     title = serializers.CharField()
-    image = serializers.CharField()
+    image = serializers.CharField(allow_blank=True, help_text="Blank for none.")
     url = serializers.CharField()
     artists = ArtistRefSerializer(many=True)
     musicbrainz_url = serializers.CharField(allow_null=True)
@@ -544,6 +736,15 @@ class AlbumTrackSerializer(serializers.Serializer):
     play_count = serializers.IntegerField()
     last_played = serializers.CharField(allow_null=True)
     plays = MediaPlaySerializer(many=True, help_text="Newest first.")
+    score = serializers.FloatField(allow_null=True, help_text="Your score on your scale.")
+    score_url = serializers.CharField(
+        allow_null=True,
+        help_text="POST `score` (and `toggle`) as a form; null for a song never played.",
+    )
+    lists_url = serializers.CharField(allow_blank=True, help_text="The lists dialog (JSON).")
+    history = MediaActivityTargetSerializer(
+        allow_null=True, help_text="Null when there is nothing to show yet."
+    )
 
 
 class AlbumScreenSerializer(serializers.Serializer):
@@ -552,9 +753,13 @@ class AlbumScreenSerializer(serializers.Serializer):
     album = AlbumInfoSerializer()
     activity = MediaActivitySerializer(allow_null=True)
     tracker = MediaTrackerSerializer(allow_null=True)
+    tracking = DetailTrackingSerializer(allow_null=True)
     genres = DetailNamedLinkSerializer(many=True)
     details = DetailInfoSerializer(many=True)
     release = AlbumReleaseSerializer(allow_null=True)
+    collection = DetailCollectionSerializer(
+        allow_null=True, help_text="Null when nothing is collected."
+    )
     tracks = AlbumTrackSerializer(many=True)
     total_tracks = serializers.IntegerField()
     total_runtime = serializers.CharField(allow_blank=True)
@@ -572,7 +777,7 @@ class PodcastShowInfoSerializer(serializers.Serializer):
     source = serializers.CharField()
     title = serializers.CharField()
     author = serializers.CharField(allow_blank=True)
-    image = serializers.CharField()
+    image = serializers.CharField(allow_blank=True, help_text="Blank for none.")
     description = serializers.CharField(allow_blank=True)
     url = serializers.CharField()
     website_url = serializers.CharField(allow_null=True)
@@ -590,6 +795,10 @@ class PodcastEpisodeSerializer(serializers.Serializer):
     website_url = serializers.CharField(allow_null=True)
     play_count = serializers.IntegerField()
     plays = MediaPlaySerializer(many=True, help_text="Newest first.")
+    lists_url = serializers.CharField(allow_blank=True, help_text="The lists dialog (JSON).")
+    history = MediaActivityTargetSerializer(
+        allow_null=True, help_text="Null when there is nothing to show yet."
+    )
 
 
 class PodcastEpisodesPageSerializer(serializers.Serializer):
@@ -607,6 +816,7 @@ class PodcastScreenSerializer(serializers.Serializer):
     show = PodcastShowInfoSerializer()
     activity = MediaActivitySerializer(allow_null=True)
     tracker = MediaTrackerSerializer(allow_null=True)
+    tracking = DetailTrackingSerializer(allow_null=True)
     genres = DetailNamedLinkSerializer(many=True)
     details = DetailInfoSerializer(many=True)
     links = DetailLinkSectionSerializer(many=True)

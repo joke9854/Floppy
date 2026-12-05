@@ -37,6 +37,7 @@
 		fanart_poster: null,
 		logo: null,
 		public: false,
+		collection: null,
 		owner_notes: []
 	};
 	const noSeason = { season: null, selected: null, loading: false, failed: false };

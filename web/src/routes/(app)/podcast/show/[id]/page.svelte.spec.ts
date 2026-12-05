@@ -1,7 +1,8 @@
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import Page from './+page.svelte';
+await import('#lib/details/HeroActions.svelte');
 
 const screen = {
 	show: {
@@ -17,6 +18,22 @@ const screen = {
 	},
 	activity: null,
 	tracker: null,
+	tracking: {
+		status: null,
+		status_url: '/trackers/podcast/12/status',
+		status_fields: {},
+		statuses: [{ value: 'Completed', label: 'Completed' }],
+		score: null,
+		score_url: null,
+		scale_max: 10,
+		lists_url: '/lists_modal/x',
+		tags_url: '',
+		sync_url: '/api/v1/sync/',
+		sync_fields: {},
+		collection: false,
+		history_url: '/history?x=1',
+		delete_plays: null
+	},
 	genres: [],
 	details: [],
 	links: [],
@@ -31,7 +48,9 @@ const screen = {
 				duration: '30 min',
 				website_url: null,
 				play_count: 0,
-				plays: []
+				plays: [],
+				lists_url: '',
+				history: null
 			}
 		],
 		total: 21,
@@ -43,7 +62,7 @@ const screen = {
 describe('/next/podcast/show/<id> (P4-P7)', () => {
 	afterEach(() => vi.unstubAllGlobals());
 
-	it('draws a show with no uuid, with no Track button, and reads more episodes by id', async () => {
+	it('draws a show with no uuid, with no Edit details, and reads more episodes by id', async () => {
 		const fetch = vi.fn(
 			async () => new Response(JSON.stringify({ episodes: [], total: 21, has_more: false, next_page: null }))
 		);
@@ -52,7 +71,11 @@ describe('/next/podcast/show/<id> (P4-P7)', () => {
 
 		await expect.element(page.getByRole('heading', { name: 'No Uuid Cast', level: 1 })).toBeVisible();
 		await expect.element(page.getByText('Episode One')).toBeVisible();
-		await expect.element(page.getByRole('button', { name: 'Track' })).not.toBeInTheDocument();
+		// Its status changes by id; the track dialog needs a uuid.
+		await page.getByRole('button', { name: 'Add to tracker' }).click();
+		await expect.element(page.getByRole('menuitem', { name: 'Completed' })).toBeVisible();
+		await expect.element(page.getByRole('menuitem', { name: 'Edit details' })).not.toBeInTheDocument();
+		await userEvent.keyboard('{Escape}');
 		await page.getByRole('button', { name: 'Show more episodes' }).click();
 
 		await vi.waitFor(() => expect(fetch).toHaveBeenCalled());

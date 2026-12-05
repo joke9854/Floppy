@@ -195,8 +195,8 @@
 		form.submit();
 	}
 
-	// Phones clamp the synopsis to 3 lines with Read more (as the Django page);
-	// desktop shows it in full. `synopsisClipped`: the clamp hides text.
+	// The synopsis is clamped to 3 lines with Read more, as the Django page.
+	// `synopsisClipped`: the clamp hides text.
 	let synopsisOpen = $state(false);
 	let synopsisClipped = $state(false);
 	function measureClamp(node: HTMLElement) {
@@ -212,6 +212,8 @@
 	const fanartPoster = $derived(shell.fanart_poster ?? sections?.fanart_poster ?? null);
 	const logo = $derived(shell.logo ?? sections?.logo ?? null);
 	let logoLoaded = $state(false);
+	// The poster that would not load: its type's icon takes its place.
+	let brokenPoster = $state('');
 
 	// Trailers load on their own (the page's ?fragment=trailers), TMDB titles only.
 	let trailers = $state.raw<{ for: DetailShell; list: DetailTrailer[] } | null>(null);
@@ -317,14 +319,18 @@
 			<img src={backdrop} alt="" decoding="async" fetchpriority="high" />
 		</div>
 	{/if}
-	<div class="mx-auto max-w-[1536px] px-5 md:px-8">
+	<div class="mx-auto max-w-[1536px] px-4 md:px-8">
 		<a class="ct-detail-back ct-glass-control" href={backHref} onclick={back} aria-label={t.back}>
 			<ChevronLeft class="size-5" aria-hidden="true" />
 		</a>
 
 		<div class="ct-detail-hero">
 			<div class="ct-detail-poster">
-				{#if fanartPoster}
+				{#if (fanartPoster ?? shell.poster) === brokenPoster}
+					{#await import('#lib/details/ArtBlank.svelte') then { default: ArtBlank }}
+						<ArtBlank type={shell.media_type} label={shell.title} />
+					{/await}
+				{:else if fanartPoster}
 					<img
 						alt={shell.title}
 						class="ct-fade-img"
@@ -333,7 +339,7 @@
 						height="1426"
 						decoding="async"
 						fetchpriority="high"
-						use:fadeIn
+						use:fadeIn={() => (brokenPoster = fanartPoster ?? shell.poster)}
 					/>
 				{:else}
 					<img
@@ -346,7 +352,7 @@
 						height="750"
 						decoding="async"
 						fetchpriority="high"
-						use:fadeIn
+						use:fadeIn={() => (brokenPoster = fanartPoster ?? shell.poster)}
 					/>
 				{/if}
 			</div>
@@ -401,6 +407,7 @@
 					{#if shell.meta.percent}{@render line(dt.percentWatched(shell.meta.percent))}{/if}
 					{#if shell.meta.series}<span>{shell.meta.series}</span>{/if}
 					{#if shell.meta.progress}{@render line(shell.meta.progress)}{/if}
+					{#if shell.meta.dates}<span>{shell.meta.dates}</span>{/if}
 				</p>
 				{#if shell.scores.length || shell.tracking?.score_url}
 					<div class="ct-detail-chips">

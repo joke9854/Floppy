@@ -653,6 +653,7 @@ def collection_remove(request, entry_id):
 
 
 @require_POST
+@helpers.answers_json
 def collection_remove_season(request, season_item_id):
     """Remove all collected episode rows for a season summary chip."""
     season_item = get_object_or_404(

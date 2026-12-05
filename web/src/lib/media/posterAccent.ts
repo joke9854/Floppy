@@ -107,7 +107,7 @@ function apply(scope: HTMLElement, value: string | null): void {
 // the visible poster's cached (non-CORS) copy never answers the CORS load,
 // and the same cache key as the Django page.
 function sampleUrl(src: string): string {
-	return src.replace(/(image\.tmdb\.org\/t\/p\/)(w\d+|original)\//, '$1w92/');
+	return src.replace(/(image\.tmdb\.org\/t\/p\/)([wh]\d+|original)\//, '$1w92/');
 }
 
 export function posterAccent(scope: HTMLElement, url: string | null | undefined) {

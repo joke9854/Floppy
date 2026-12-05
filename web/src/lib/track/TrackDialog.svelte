@@ -63,8 +63,7 @@
 	let problem = $state('');
 	let rewatchSince = $state('');
 	/** The Django dialog's tabs: General, then Metadata, Collection, Episode Plays and Discover where the page has them. */
-	// svelte-ignore state_referenced_locally
-	let tab = $state<'general' | 'metadata' | 'plays' | 'collection' | 'discover'>(target.tab ?? 'general');
+	let tab = $state<'general' | 'metadata' | 'plays' | 'collection' | 'discover'>('general');
 	onMount(settlePending);
 
 	function apiPath(): string {

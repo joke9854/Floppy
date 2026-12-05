@@ -14,6 +14,9 @@ which is why the route takes the session or the account token only.
 
 from __future__ import annotations
 
+import html
+import re
+from types import SimpleNamespace
 from urllib.parse import parse_qs, quote, urlencode
 
 from django.conf import settings
@@ -61,6 +64,7 @@ _SECTIONS = (
     ("cast", "content"),
     ("recommendations", "content"),
     ("details", "sidebar"),
+    ("collection", "sidebar"),
 )
 # The extended order for the L1 types (the layout family still filters it).
 _SECTIONS_L1 = (
@@ -73,6 +77,7 @@ _SECTIONS_L1 = (
     ("details", "sidebar"),
     ("genres", "sidebar"),
     ("studios", "sidebar"),
+    ("collection", "sidebar"),
 )
 # Information grid keys the template leaves out.
 _INFO_SKIPPED = {"themes", "format", "last_air_date", "seasons", "episodes"}
@@ -81,6 +86,47 @@ _INFO_SKIPPED_L1 = _INFO_SKIPPED - {"format"}
 
 def _text(value) -> str:
     return "" if value is None else str(value)
+
+
+# A Markdown link, whose text may hold escaped brackets (Open Library).
+_MARKDOWN_LINK = re.compile(r"\[((?:\\.|[^\[\]\\])+)\]\(https?://[^)\s]*\)")
+
+
+def plain_text(value) -> str:
+    """Return a provider's description as plain text, its paragraphs kept.
+
+    Providers send HTML, entities (BoardGameGeek) or Markdown (Open Library).
+    Tags go before entities are read, so an escaped `<` stays text.
+    """
+    text = _text(value).replace("\r\n", "\n").replace("\r", "\n")
+    text = re.sub(r"(?i)<br\s*/?>", "\n", text)
+    text = re.sub(r"(?i)</p\s*>", "\n\n", text)
+    text = html.unescape(strip_tags(text)).replace("\xa0", " ")
+    text = _MARKDOWN_LINK.sub(r"\1", text)
+    text = re.sub(r"\*\*(\S(?:.*?\S)?)\*\*", r"\1", text)
+    text = re.sub(r"\\([\[\]()*_])", r"\1", text)
+    # A Markdown rule on its own, or left inline by a provider's clean-up.
+    text = re.sub(r"(?:^|\s)-{3,}(?=\s|$)", "\n\n", text)
+    text = re.sub(r"[ \t]+\n", "\n", text)
+    text = re.sub(r"\n[ \t]+", "\n", text)
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
+def date_span(subtitle, user) -> str:
+    """Return an activity subtitle's dates (detail_activity_subtitle.html)."""
+    subtitle = subtitle or {}
+    start, end = subtitle.get("date_start"), subtitle.get("date_end")
+    first = _text(user_tags.user_date_format(start, user)) if start else ""
+    last = _text(user_tags.user_date_format(end, user)) if end else ""
+    if first and last and first != last and not subtitle.get("collapse_same_day"):
+        return f"{first} - {last}"
+    return first or last
+
+
+def share_text(part, total) -> str:
+    """Return "3/10 • 30%", as the Collection section counts."""
+    part, total = part or 0, total or 0
+    return f"{part}/{total} • {round(part * 100 / total)}%" if total else f"{part}/{total}"
 
 
 def _image(value, size: str) -> str:
@@ -280,10 +326,7 @@ def _tracking(request, context) -> dict | None:
         "status": getattr(current, "status", None) or None,
         "status_url": status_url,
         "status_fields": status_fields,
-        "statuses": [
-            {"value": value, "label": _text(app_tags.media_status_readable(value))}
-            for value, _label in Status.choices
-        ],
+        "statuses": status_choices(),
         "score": float(score) if score is not None else None,
         "score_url": score_url,
         "scale_max": app_tags.rating_scale_max(user),
@@ -292,7 +335,17 @@ def _tracking(request, context) -> dict | None:
         "sync_url": str(app_tags.media_view_url("sync_metadata", media) or ""),
         "sync_fields": {"library_media_type": "anime" if anime else ""},
         "collection": media_type != MediaTypes.PODCAST.value,
+        "history_url": "",
+        "delete_plays": None,
     }
+
+
+def status_choices() -> list[dict]:
+    """Return the quick status menu's choices."""
+    return [
+        {"value": value, "label": _text(app_tags.media_status_readable(value))}
+        for value, _label in Status.choices
+    ]
 
 
 def _action(context) -> dict | None:
@@ -339,9 +392,11 @@ def _meta(context) -> dict:
         progress = app_tags.ct_series_progress(media, context.get("current_instance"))
         percent = (progress or {}).get("percent") or None
     progress_text = None
+    dates = None
     if media_type in L1_TYPES and not context.get("public_view"):
         subtitle = context.get("activity_subtitle") or {}
         progress_text = _text(subtitle.get("primary_text")) or None
+        dates = date_span(subtitle, context.get("user")) or None
     sessions_query = None
     if (
         media_type in (*L1_TYPES, *_SERIES_TYPES)
@@ -378,6 +433,7 @@ def _meta(context) -> dict:
         "seasons": details.get("seasons") if media_type in _SERIES_TYPES else None,
         "percent": percent,
         "progress": progress_text,
+        "dates": dates,
         "series": series,
         "sessions_query": sessions_query,
     }
@@ -407,7 +463,7 @@ def build_detail_shell(request, context) -> dict:
         "status": getattr(current, "status", None) or None,
         "action": _action(context),
         "tracking": _tracking(request, context),
-        "synopsis": strip_tags(_text(media.get("synopsis"))).strip(),
+        "synopsis": plain_text(media.get("synopsis")),
         "watch_on": _watch_on(context.get("watch_on")),
         "track_time": settings.TRACK_TIME,
         "public": bool(context.get("public_view")),
@@ -1053,8 +1109,66 @@ def build_detail_sections(request, context) -> dict:
         "authors": authors,
         "studios": studios,
         "genres": _genres(media, media_type) if l1 else [],
+        "collection": _owned(context, user),
         "public": public,
         "owner_notes": _owner_notes(context),
+    }
+
+
+def _collection_entry(entry, media_type, user) -> dict:
+    """Return an owned copy (collection_entry_summary.html): its lines and date."""
+    from .track_screen import collection_entry_lines
+
+    if isinstance(entry, dict):
+        # A season's copies summed up (get_season_collection_metadata).
+        entry = SimpleNamespace(
+            **{
+                "media_type": "",
+                "resolution": "",
+                "hdr": "",
+                "audio_codec": "",
+                "audio_channels": "",
+                "bitrate": None,
+                "is_3d": False,
+                "purchase_price": None,
+                "purchase_location": "",
+                "collected_at": None,
+                **entry,
+            }
+        )
+    return {
+        "lines": collection_entry_lines(entry, game=media_type == MediaTypes.GAME.value),
+        "date": _text(user_tags.user_date_format(entry.collected_at, user))
+        if entry.collected_at
+        else "",
+    }
+
+
+def _owned(context, user) -> dict | None:
+    """Return the Collection section (detail_collection_section.html), or None.
+
+    Like the v2 page, a title with nothing collected has no section: its form
+    opens from the hero's More menu.
+    """
+    media_type = context["media_type"]
+    if context.get("public_view") or not user.is_authenticated:
+        return None
+    entries = list(context.get("collection_entries") or [])
+    if not entries and context.get("collection_entry"):
+        entries = [context["collection_entry"]]
+    stats = context.get("collection_stats") or {}
+    if not entries and not stats.get("collected_episodes"):
+        return None
+    return {
+        "stats": [
+            {"label": label, "value": share_text(stats.get(part), stats.get(total))}
+            for label, part, total in (
+                ("Collected seasons", "collected_seasons", "total_seasons"),
+                ("Collected episodes", "collected_episodes", "total_episodes"),
+            )
+            if part in stats
+        ],
+        "entries": [_collection_entry(entry, media_type, user) for entry in entries],
     }
 
 
@@ -1177,6 +1291,9 @@ class DetailMetaSerializer(serializers.Serializer):
         allow_null=True,
         help_text="Books, manga, games, comics: your progress line (Progress: 120/300).",
     )
+    dates = serializers.CharField(
+        allow_null=True, help_text="When you played or read it, in your date format."
+    )
     series = serializers.CharField(
         allow_null=True, help_text="Books: the series and the book's place in it."
     )
@@ -1225,6 +1342,14 @@ class DetailStatusChoiceSerializer(serializers.Serializer):
     label = serializers.CharField()
 
 
+class DetailDeletePlaysSerializer(serializers.Serializer):
+    """Delete every play of an artist or album."""
+
+    url = serializers.CharField(help_text="POST with the CSRF token.")
+    label = serializers.CharField()
+    confirm = serializers.CharField(help_text="Ask this first.")
+
+
 class DetailTrackingSerializer(serializers.Serializer):
     """The hero's tracking actions: status menu, rating, lists, tags, sync."""
 
@@ -1251,6 +1376,13 @@ class DetailTrackingSerializer(serializers.Serializer):
     sync_fields = serializers.DictField(child=serializers.CharField(allow_blank=True))
     collection = serializers.BooleanField(
         help_text="Whether the title takes collection data."
+    )
+    history_url = serializers.CharField(
+        allow_blank=True,
+        help_text="The History page for it; blank opens the Activity History dialog.",
+    )
+    delete_plays = DetailDeletePlaysSerializer(
+        allow_null=True, help_text="Delete all plays (artists and albums)."
     )
 
 
@@ -1422,6 +1554,20 @@ class DetailInfoSerializer(serializers.Serializer):
     value = serializers.CharField(allow_blank=True)
 
 
+class DetailCollectionEntrySerializer(serializers.Serializer):
+    """One owned copy."""
+
+    lines = serializers.ListField(child=serializers.CharField())
+    date = serializers.CharField(allow_blank=True, help_text="When it was collected.")
+
+
+class DetailCollectionSerializer(serializers.Serializer):
+    """The Collection section: counts and owned copies."""
+
+    stats = DetailInfoSerializer(many=True)
+    entries = DetailCollectionEntrySerializer(many=True)
+
+
 class DetailIssueSerializer(serializers.Serializer):
     """A comic volume's issue."""
 
@@ -1505,6 +1651,9 @@ class DetailSectionsSerializer(serializers.Serializer):
     authors = DetailNamedLinkSerializer(many=True)
     studios = DetailNamedLinkSerializer(many=True)
     genres = DetailNamedLinkSerializer(many=True)
+    collection = DetailCollectionSerializer(
+        allow_null=True, help_text="Null when nothing is collected."
+    )
     fanart_poster = serializers.CharField(allow_null=True)
     logo = serializers.CharField(allow_null=True)
     public = serializers.BooleanField(

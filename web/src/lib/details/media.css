@@ -1,6 +1,7 @@
 /* Music artist, album and podcast show pages (P4-L2). Reuses details.css. */
 
-.ct-media-art img {
+.ct-media-art img,
+.ct-detail-poster.ct-media-art > .ct-art-blank {
 	aspect-ratio: 1 / 1;
 }
 
@@ -11,7 +12,6 @@
 }
 
 .ct-media-bio {
-	max-width: 640px;
 	margin-top: 16px;
 	color: var(--color-text-secondary);
 	text-wrap: pretty;
@@ -22,7 +22,7 @@
 	display: -webkit-box;
 	overflow: hidden;
 	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 4;
+	-webkit-line-clamp: 3;
 }
 
 .ct-media-sections {
@@ -128,11 +128,40 @@
 	list-style: none;
 }
 
+.ct-media-rows > li {
+	display: flex;
+	align-items: center;
+}
+
+.ct-media-more {
+	display: grid;
+	flex: none;
+	width: 40px;
+	height: 40px;
+	place-items: center;
+	margin-right: 8px;
+	border-radius: 999px;
+	color: var(--color-text-secondary);
+	cursor: pointer;
+}
+
+.ct-media-more:hover,
+.ct-media-more[aria-expanded='true'] {
+	background-color: rgb(255 255 255 / 8%);
+	color: var(--color-text);
+}
+
+.ct-media-more:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: -2px;
+}
+
 .ct-media-row {
 	display: flex;
 	align-items: center;
 	gap: 16px;
-	width: 100%;
+	flex: 1;
+	min-width: 0;
 	padding: 12px 16px;
 	color: inherit;
 	text-align: start;
@@ -190,6 +219,39 @@
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
+}
+
+.ct-plays-dialog__head {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.ct-plays-dialog__head > :first-child {
+	flex: none;
+	width: 56px;
+	height: 56px;
+	border-radius: 10px;
+	object-fit: cover;
+}
+
+.ct-plays-dialog__title {
+	display: block;
+	color: var(--color-text);
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.ct-plays-dialog__sub {
+	display: block;
+	margin-top: 2px;
+	color: var(--color-muted);
+	font-size: 13px;
+}
+
+.ct-plays-dialog__form .ct-btn-primary {
+	justify-content: center;
 }
 
 .ct-plays-dialog__list {

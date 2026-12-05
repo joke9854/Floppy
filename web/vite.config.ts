@@ -52,6 +52,10 @@ export default defineConfig({
 				'/list_item_toggle',
 				// The detail hero's status menu, rating, tags and sync (design review).
 				'/media_status',
+				'/trackers/',
+				'/music/artist/',
+				'/music/album/',
+				'/music/track/',
 				'/update-score/',
 				'/update-episode-score/',
 				'/tags_modal/',

@@ -205,7 +205,16 @@ def update_track_score(request, music_id):
         score = None
 
     music.score = score
-    music.save()
+    # A song's plays are its history rows with an end date, so a rating must
+    # not write one (it would count as another play): the latest row takes it.
+    music.skip_history_when_saving = True
+    try:
+        music.save()
+    finally:
+        del music.skip_history_when_saving
+    latest = music.history.order_by("-history_date", "-history_id").first()
+    if latest is not None:
+        music.history.filter(history_id=latest.history_id).update(score=score)
     logger.info("%s score updated to %s", music, score)
 
     return JsonResponse(
@@ -216,6 +225,23 @@ def update_track_score(request, music_id):
             else None,
         }
     )
+
+
+def tracker_score_from_post(request, tracker):
+    """Return (score, None) from a tracker's rating post, or (None, the 400).
+
+    `toggle`: picking the score it already has clears it, as the titles' chip.
+    """
+    try:
+        score = Decimal(request.POST.get("score") or "")
+    except (InvalidOperation, TypeError):
+        return None, HttpResponseBadRequest("Invalid score.")
+    score = request.user.scale_score_for_storage(score)
+    if score is None:
+        return None, HttpResponseBadRequest("Invalid score.")
+    if request.POST.get("toggle") and tracker.score == score:
+        return None, None
+    return score, None
 
 
 @require_POST
@@ -230,16 +256,9 @@ def update_artist_score(request, artist_id):
         artist=artist,
     )
 
-    score_raw = request.POST.get("score")
-    if score_raw is None:
-        return HttpResponseBadRequest("Invalid score.")
-    try:
-        score = Decimal(score_raw)
-    except (InvalidOperation, TypeError):
-        return HttpResponseBadRequest("Invalid score.")
-    score = request.user.scale_score_for_storage(score)
-    if score is None:
-        return HttpResponseBadRequest("Invalid score.")
+    score, problem = tracker_score_from_post(request, tracker)
+    if problem:
+        return problem
     tracker.score = score
     tracker.save()
     logger.info(
@@ -260,7 +279,9 @@ def update_artist_score(request, artist_id):
     return JsonResponse(
         {
             "success": True,
-            "score": request.user.format_score_for_display(score),
+            "score": request.user.format_score_for_display(score)
+            if score is not None
+            else None,
         },
     )
 
@@ -277,16 +298,9 @@ def update_album_score(request, album_id):
         album=album,
     )
 
-    score_raw = request.POST.get("score")
-    if score_raw is None:
-        return HttpResponseBadRequest("Invalid score.")
-    try:
-        score = Decimal(score_raw)
-    except (InvalidOperation, TypeError):
-        return HttpResponseBadRequest("Invalid score.")
-    score = request.user.scale_score_for_storage(score)
-    if score is None:
-        return HttpResponseBadRequest("Invalid score.")
+    score, problem = tracker_score_from_post(request, tracker)
+    if problem:
+        return problem
     tracker.score = score
     tracker.save()
     logger.info(
@@ -310,6 +324,8 @@ def update_album_score(request, album_id):
     return JsonResponse(
         {
             "success": True,
-            "score": request.user.format_score_for_display(score),
+            "score": request.user.format_score_for_display(score)
+            if score is not None
+            else None,
         },
     )

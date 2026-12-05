@@ -325,6 +325,7 @@ VIEW_SCOPES: dict[str, dict[str, str]] = {
     "api.fork_views_details.PodcastScreenView": {"GET": NEVER},
     "api.fork_views_details.TrackScreenView": {"GET": NEVER},
     "api.fork_views_details.ActivityScreenView": {"GET": NEVER},
+    "api.fork_views_details.CollectionFormView": {"GET": NEVER},
     "api.fork_views_details.HistoryScreenView": {"GET": NEVER},
     "api.fork_views_details.CalendarScreenView": {"GET": NEVER},
     "api.fork_views_details.DiscoverScreenView": {"GET": NEVER},

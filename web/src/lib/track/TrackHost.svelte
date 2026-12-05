@@ -11,6 +11,7 @@
 
 	async function saved(message: string) {
 		trackRequest.target = null;
+		trackRequest.collection = null;
 		await invalidateAll();
 		trackRequest.notice = message;
 		clearTimeout(timer);
@@ -39,6 +40,15 @@
 {#if trackRequest.target}
 	{#await import('./TrackDialog.svelte') then { default: TrackDialog }}
 		<TrackDialog target={trackRequest.target} onclose={() => (trackRequest.target = null)} onsaved={saved} />
+	{/await}
+{/if}
+{#if trackRequest.collection}
+	{#await import('./CollectionDialog.svelte') then { default: CollectionDialog }}
+		<CollectionDialog
+			target={trackRequest.collection}
+			onclose={() => (trackRequest.collection = null)}
+			onsaved={saved}
+		/>
 	{/await}
 {/if}
 {#if trackRequest.notice}

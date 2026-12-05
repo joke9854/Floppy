@@ -1,4 +1,5 @@
 <script lang="ts">
+	import './sections.css';
 	import type { components } from '#lib/api/client.ts';
 	import Dialog from '#lib/ui/Dialog.svelte';
 	import { ls } from './lazyStrings.ts';

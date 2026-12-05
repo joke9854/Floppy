@@ -103,7 +103,7 @@
 			<img src={episode.backdrop} alt="" decoding="async" />
 		</div>
 	{/if}
-	<div class="mx-auto max-w-[1536px] px-5 md:px-8">
+	<div class="mx-auto max-w-[1536px] px-4 md:px-8">
 		<nav class="ct-detail-crumbs" aria-label={dt.breadcrumb}>
 			{#if episode.season_url}
 				<a class="ct-detail-back ct-glass-control" {...detailLink(episode.season_url)} aria-label={dt.backToSeason}>

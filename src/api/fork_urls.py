@@ -891,6 +891,11 @@ urlpatterns = [
         name="api_activity_screen",
     ),
     re_path(
+        r"^collection-form/(?P<media_type>[a-z_]+)/(?P<source>[^/]+)/(?P<media_id>.+?)/?$",
+        fork_views_details.CollectionFormView.as_view(),
+        name="api_collection_form",
+    ),
+    re_path(
         r"^track/(?P<media_type>[a-z_]+)/(?P<source>[^/]+)/(?P<media_id>.+?)/?$",
         fork_views_details.TrackScreenView.as_view(),
         name="api_track_screen",

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import './sections.css';
 	import Check from '@lucide/svelte/icons/check';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Info from '@lucide/svelte/icons/info';
@@ -20,7 +21,10 @@
 		type DetailTrailer
 	} from './api.ts';
 	import EpisodeRow from './EpisodeRow.svelte';
+	import Row from '#lib/home/Row.svelte';
+	import { openCollection } from '#lib/track/open.svelte.ts';
 	import IssueRow from './IssueRow.svelte';
+	import Owned from './Owned.svelte';
 	import { detailLink, genreLink } from './link.ts';
 	import PeopleRail from './PeopleRail.svelte';
 
@@ -92,7 +96,8 @@
 		'game_lengths',
 		'details',
 		'genres',
-		'studios'
+		'studios',
+		'collection'
 	];
 	const sectionOrder = $derived(ORDER.filter((key) => key === 'trailers' || sections.sections.includes(key)));
 
@@ -399,11 +404,11 @@
 			{#each sections.related as list (list.name)}
 				<section aria-label={list.name}>
 					<div class="ct-row-head"><h2 class="ct-row-title">{list.name}</h2></div>
-					<div class="ct-detail-rail">
+					<Row rowClass="ct-detail-rail" label={list.name}>
 						{#each list.cards as card (card.url)}
 							{@render poster(card)}
 						{/each}
-					</div>
+					</Row>
 				</section>
 			{/each}
 		{:else if key === 'cast' && (sections.cast.length || sections.crew.length)}
@@ -413,7 +418,7 @@
 				<div class="ct-row-head">
 					<h2 class="ct-row-title" id="ct-trailers-title">{dt.trailers}</h2>
 				</div>
-				<div class="ct-detail-rail">
+				<Row rowClass="ct-detail-rail" labelledby="ct-trailers-title" art=".ct-trailer-card__still">
 					{#each trailers as trailer (trailer.key)}
 						<button type="button" class="ct-trailer-card" onclick={() => onplay(trailer.key)}>
 							<span class="ct-trailer-card__still">
@@ -435,18 +440,18 @@
 							</span>
 						</button>
 					{/each}
-				</div>
+				</Row>
 			</section>
 		{:else if key === 'recommendations' && sections.recommendations.length}
 			<section aria-labelledby="ct-more-title">
 				<div class="ct-row-head">
 					<h2 class="ct-row-title" id="ct-more-title">{dt.moreLikeThis}</h2>
 				</div>
-				<div class="ct-detail-rail">
+				<Row rowClass="ct-detail-rail" labelledby="ct-more-title">
 					{#each sections.recommendations as card (card.url)}
 						{@render poster(card)}
 					{/each}
-				</div>
+				</Row>
 			</section>
 		{:else if key === 'details' && (sections.info.length || sections.authors.length)}
 			<section aria-labelledby="ct-info-title">
@@ -476,6 +481,8 @@
 					{/if}
 				</dl>
 			</section>
+		{:else if key === 'collection' && sections.collection}
+			<Owned collection={sections.collection} onadd={() => openCollection({ mediaType, source, mediaId })} />
 		{:else if key === 'genres' && sections.genres.length}
 			<section aria-labelledby="ct-genres-title">
 				<div class="ct-row-head">

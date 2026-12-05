@@ -316,6 +316,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/collection-form/{media_type}/{source}/{media_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The Django collection dialog for a title: its owned copies (a show lists them by season), the Add Copy form's fields and the custom fields. POST the fields with `item_id` to `save_url` as a form with `Accept: application/json`; POST to an entry's `remove_url` to remove it. A whole show or season adds every episode not collected yet. Built by the Django page's own builder, so it shows what the page shows. Like the page, the read can store metadata it resolves, so integration tokens cannot call it. */
+        get: operations["getCollectionForm"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/collection/{entry_id}/": {
         parameters: {
             query?: never;
@@ -4447,6 +4464,7 @@ export interface components {
         AlbumInfo: {
             id: number;
             title: string;
+            /** @description Blank for none. */
             image: string;
             url: string;
             artists: components["schemas"]["ArtistRef"][];
@@ -4469,9 +4487,12 @@ export interface components {
             album: components["schemas"]["AlbumInfo"];
             activity: components["schemas"]["MediaActivity"] | null;
             tracker: components["schemas"]["MediaTracker"] | null;
+            tracking: components["schemas"]["DetailTracking"] | null;
             genres: components["schemas"]["DetailNamedLink"][];
             details: components["schemas"]["DetailInfo"][];
             release: components["schemas"]["AlbumRelease"] | null;
+            /** @description Null when nothing is collected. */
+            collection: components["schemas"]["DetailCollection"] | null;
             tracks: components["schemas"]["AlbumTrack"][];
             total_tracks: number;
             total_runtime: string;
@@ -4495,6 +4516,17 @@ export interface components {
             last_played: string | null;
             /** @description Newest first. */
             plays: components["schemas"]["MediaPlay"][];
+            /**
+             * Format: double
+             * @description Your score on your scale.
+             */
+            score: number | null;
+            /** @description POST `score` (and `toggle`) as a form; null for a song never played. */
+            score_url: string | null;
+            /** @description The lists dialog (JSON). */
+            lists_url: string;
+            /** @description Null when there is nothing to show yet. */
+            history: components["schemas"]["MediaActivityTarget"] | null;
         };
         /**
          * @description * `start` - start
@@ -4551,6 +4583,7 @@ export interface components {
         ArtistInfo: {
             id: number;
             name: string;
+            /** @description Blank for none. */
             image: string;
             url: string;
             bio: string;
@@ -4572,6 +4605,7 @@ export interface components {
         ArtistRelation: {
             id: number;
             name: string;
+            /** @description Blank for none. */
             image: string;
             url: string;
             role: string;
@@ -4582,7 +4616,11 @@ export interface components {
             artist: components["schemas"]["ArtistInfo"];
             activity: components["schemas"]["MediaActivity"] | null;
             rating: components["schemas"]["ArtistRating"];
+            /** @description MusicBrainz's, as a score chip. */
+            scores: components["schemas"]["DetailScore"][];
+            collection: components["schemas"]["DetailCollection"] | null;
             tracker: components["schemas"]["MediaTracker"] | null;
+            tracking: components["schemas"]["DetailTracking"] | null;
             genres: components["schemas"]["DetailNamedLink"][];
             details: components["schemas"]["DetailInfo"][];
             members: components["schemas"]["ArtistRelation"][];
@@ -5743,10 +5781,29 @@ export interface components {
             /** @description The user's status, for the chip. */
             status: string | null;
         };
+        /** @description The Collection section: counts and owned copies. */
+        DetailCollection: {
+            stats: components["schemas"]["DetailInfo"][];
+            entries: components["schemas"]["DetailCollectionEntry"][];
+        };
+        /** @description One owned copy. */
+        DetailCollectionEntry: {
+            lines: string[];
+            /** @description When it was collected. */
+            date: string;
+        };
         /** @description One episode's dash in a season's progress strip. */
         DetailDash: {
             label: string;
             percent: number;
+        };
+        /** @description Delete every play of an artist or album. */
+        DetailDeletePlays: {
+            /** @description POST with the CSRF token. */
+            url: string;
+            label: string;
+            /** @description Ask this first. */
+            confirm: string;
         };
         /** @description The detail page's episode. */
         DetailEpisode: {
@@ -5883,6 +5940,8 @@ export interface components {
             percent: number | null;
             /** @description Books, manga, games, comics: your progress line (Progress: 120/300). */
             progress: string | null;
+            /** @description When you played or read it, in your date format. */
+            dates: string | null;
             /** @description Books: the series and the book's place in it. */
             series: string | null;
             /** @description The query of GET /api/v1/history/sessions/ for the activity line; null without an activity line or in a public view. */
@@ -5989,6 +6048,8 @@ export interface components {
             authors: components["schemas"]["DetailNamedLink"][];
             studios: components["schemas"]["DetailNamedLink"][];
             genres: components["schemas"]["DetailNamedLink"][];
+            /** @description Null when nothing is collected. */
+            collection: components["schemas"]["DetailCollection"] | null;
             fanart_poster: string | null;
             logo: string | null;
             /** @description A public view (signed out, or ?public_view=1): no tracking, no actions. */
@@ -6066,6 +6127,10 @@ export interface components {
             };
             /** @description Whether the title takes collection data. */
             collection: boolean;
+            /** @description The History page for it; blank opens the Activity History dialog. */
+            history_url: string;
+            /** @description Delete all plays (artists and albums). */
+            delete_plays: components["schemas"]["DetailDeletePlays"] | null;
         };
         /** @description A YouTube trailer or teaser (ct/trailers.html). */
         DetailTrailer: {
@@ -6103,6 +6168,7 @@ export interface components {
         DiscographyAlbum: {
             id: number;
             title: string;
+            /** @description Blank for none. */
             image: string;
             release_date: string | null;
             release_type: string;
@@ -8533,6 +8599,12 @@ export interface components {
             /** @description The query of GET /api/v1/history/sessions/ for this line; null for none. */
             sessions_query: string | null;
         };
+        /** @description What GET /api/v1/activity/<media_type>/<source>/<media_id>/ reads. */
+        MediaActivityTarget: {
+            media_type: string;
+            source: string;
+            media_id: string;
+        };
         /** @description One completed play. */
         MediaPlay: {
             /** @description DELETE /api/v1/history/<music|podcast>/<history_id>/ removes it. */
@@ -9246,6 +9318,10 @@ export interface components {
             play_count: number;
             /** @description Newest first. */
             plays: components["schemas"]["MediaPlay"][];
+            /** @description The lists dialog (JSON). */
+            lists_url: string;
+            /** @description Null when there is nothing to show yet. */
+            history: components["schemas"]["MediaActivityTarget"] | null;
         };
         /** @description The recorded play; `duplicate` marks a repeat within five minutes. */
         PodcastEpisodePlay: {
@@ -9336,6 +9412,7 @@ export interface components {
             show: components["schemas"]["PodcastShowInfo"];
             activity: components["schemas"]["MediaActivity"] | null;
             tracker: components["schemas"]["MediaTracker"] | null;
+            tracking: components["schemas"]["DetailTracking"] | null;
             genres: components["schemas"]["DetailNamedLink"][];
             details: components["schemas"]["DetailInfo"][];
             links: components["schemas"]["DetailLinkSection"][];
@@ -9390,6 +9467,7 @@ export interface components {
             source: string;
             title: string;
             author: string;
+            /** @description Blank for none. */
             image: string;
             description: string;
             url: string;
@@ -11672,6 +11750,7 @@ export interface components {
         TrackCollection: {
             /** @description Post as item_id with the form. */
             item_id: number;
+            item_title: string;
             /** @description Custom fields apply per media type. */
             item_media_type: string;
             schema: components["schemas"]["TrackCollectionSchema"];
@@ -13474,6 +13553,63 @@ export interface operations {
             };
             /** @description Item not found. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+        };
+    };
+    getCollectionForm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media_id: string;
+                media_type: string;
+                source: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackCollection"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            /** @description Credentials are missing, invalid, or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            /** @description The token does not hold the scope this operation requires. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

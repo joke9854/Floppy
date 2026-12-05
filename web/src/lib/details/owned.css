@@ -1,0 +1,58 @@
+/* The Collection section (Owned.svelte). */
+.ct-owned-add {
+	display: grid;
+	width: 28px;
+	height: 28px;
+	place-items: center;
+	align-self: center;
+	border: 0.9px solid rgb(255 255 255 / 14%);
+	border-radius: 999px;
+	color: var(--color-text);
+	cursor: pointer;
+}
+
+.ct-owned-add:hover {
+	background-color: rgb(255 255 255 / 6%);
+}
+
+.ct-owned-add:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 2px;
+}
+
+.ct-owned {
+	border-radius: var(--radius-ct-md);
+	background-color: rgb(255 255 255 / 4%);
+	list-style: none;
+}
+
+.ct-info-grid + .ct-owned {
+	margin-top: 16px;
+}
+
+.ct-owned__copy {
+	display: flex;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 14px 16px;
+	font-size: 14px;
+}
+
+.ct-owned__copy + .ct-owned__copy {
+	box-shadow: inset 0 0.9px 0 rgb(255 255 255 / 7%);
+}
+
+.ct-owned__line {
+	display: block;
+	color: var(--color-text-secondary);
+}
+
+.ct-owned__line:first-child {
+	color: var(--color-text);
+	font-weight: 600;
+}
+
+.ct-owned__date {
+	flex: none;
+	color: var(--color-muted);
+}

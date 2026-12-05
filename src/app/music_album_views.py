@@ -490,6 +490,7 @@ def song_save(request):
 
 
 @require_POST
+@helpers.answers_json
 def delete_all_album_plays_view(request, album_id):
     """Delete all music plays (listens) for an album."""
     album = get_object_or_404(Album, id=album_id)
@@ -523,6 +524,7 @@ def delete_all_album_plays_view(request, album_id):
 
 
 @require_POST
+@helpers.answers_json
 def delete_all_artist_plays_view(request, artist_id):
     """Delete all music plays (listens) for an artist."""
     artist = get_object_or_404(Artist, id=artist_id)

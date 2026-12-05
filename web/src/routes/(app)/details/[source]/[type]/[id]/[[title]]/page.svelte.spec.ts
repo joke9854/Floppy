@@ -77,7 +77,11 @@ const episode = (number: number, watched: boolean) => ({
 const sections = {
 	backdrop: null,
 	watch_on: null,
-	sections: ['episodes', 'cast', 'details'],
+	sections: ['episodes', 'cast', 'details', 'collection'],
+	collection: {
+		stats: [{ label: 'Collected episodes', value: '3/10 • 30%' }],
+		entries: [{ lines: ['Format: Blu-ray', '2160p • HDR10'], date: 'Dec. 4, 2026' }]
+	},
 	seasons: [
 		{ number: 1, label: 'Season 1', short: 'S1', image: null, current: true },
 		{ number: 2, label: 'Season 2', short: 'S2', image: null, current: false }
@@ -163,6 +167,9 @@ describe('/next detail page', () => {
 		await expect.element(page.getByText('Episode 2')).toBeVisible();
 		await expect.element(page.getByRole('button', { name: 'Watched', exact: true })).toBeVisible();
 		await expect.element(page.getByText('Ned Stark')).toBeVisible();
+		await expect.element(page.getByRole('heading', { name: 'Collection' })).toBeVisible();
+		await expect.element(page.getByText('2160p • HDR10')).toBeVisible();
+		await expect.element(page.getByRole('button', { name: 'Add collection data' })).toBeVisible();
 		await page.getByRole('tab', { name: 'Crew' }).click();
 		await expect.element(page.getByText('David Benioff')).toBeVisible();
 		await expect.element(page.getByText('Ended')).toBeVisible();

@@ -85,3 +85,8 @@
 		opacity: 1;
 	}
 }
+
+/* An image that could not load: its frame's panel shows instead (fade.ts). */
+.ct-fade-img.is-broken {
+	visibility: hidden;
+}

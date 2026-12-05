@@ -667,6 +667,11 @@ button.ct-picker__result:hover {
 		width: min(96vw, 72rem);
 	}
 
+	/* The collection dialog: one form, no tabs. */
+	.ct-track.is-narrow {
+		width: min(96vw, 44rem);
+	}
+
 	.ct-track__layout.has-tabs {
 		display: grid;
 		grid-template-columns: 200px minmax(0, 1fr);

@@ -12,6 +12,7 @@
 	 */
 	let {
 		labelledby,
+		label,
 		progress = false,
 		rowClass = 'ct-row',
 		role = 'region',
@@ -20,6 +21,8 @@
 		children
 	}: {
 		labelledby?: string;
+		/** The row's name, where its heading has no id. */
+		label?: string;
 		progress?: boolean;
 		/** The scroller's own class: a detail page's rails keep theirs (ct-detail-rail, ct-ep-strip). */
 		rowClass?: string;
@@ -43,7 +46,8 @@
 	let artMiddle = $state<number | null>(null);
 
 	function measure() {
-		canBack = row.scrollLeft > 1;
+		// A snapping rail rests on its own 4px padding, not on 0.
+		canBack = row.scrollLeft > 8;
 		canForward = row.scrollLeft + row.clientWidth < row.scrollWidth - 1;
 		const frame = row.querySelector(art)?.getBoundingClientRect();
 		if (frame?.height) artMiddle = Math.round(frame.top - row.getBoundingClientRect().top + frame.height / 2);
@@ -97,6 +101,7 @@
 		class={[rowClass, progress && 'has-progress', dragging && 'is-dragging']}
 		{role}
 		aria-labelledby={labelledby}
+		aria-label={label}
 		tabindex="0"
 		onpointerdown={down}
 		onpointermove={move}

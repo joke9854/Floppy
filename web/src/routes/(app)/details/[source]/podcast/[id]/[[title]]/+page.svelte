@@ -10,6 +10,7 @@
 		type PodcastEpisodesPage
 	} from '#lib/details/media.ts';
 	import { genreLink } from '#lib/details/link.ts';
+	import RowMore from '#lib/details/RowMore.svelte';
 	import { dt } from '#lib/details/strings.ts';
 	import type { PageProps } from './$types';
 
@@ -72,6 +73,10 @@
 		episode?.published ? { label: dt.publishedDate, local: toLocalInput(new Date(episode.published)) } : null
 	);
 
+	// A row's ⋯ menu loads on the first tap too, and serves every row.
+	let menu = $state<{ anchor: HTMLElement | null; id: number } | null>(null);
+	const menuRow = $derived(episodes.find((row) => row.id === menu?.id) ?? null);
+
 	function openPlays(row: PodcastEpisode) {
 		selected = row.id;
 		playsOpen = true;
@@ -93,7 +98,7 @@
 </svelte:head>
 
 <main class="ct-detail">
-	<div class="mx-auto max-w-[1536px] px-5 md:px-8">
+	<div class="mx-auto max-w-[1536px] px-4 md:px-8">
 		<MediaHero
 			title={screen.show.title}
 			image={screen.show.image}
@@ -101,7 +106,7 @@
 			backType="podcast"
 			meta={screen.show.author ? [screen.show.author] : []}
 			activity={screen.activity}
-			status={screen.tracker?.status}
+			tracking={screen.tracking}
 			track={screen.show.uuid
 				? { mediaType: 'podcast', source: screen.show.source, mediaId: screen.show.uuid }
 				: undefined}
@@ -139,6 +144,12 @@
 										{/if}
 									</span>
 								</button>
+								<RowMore
+									title={row.title}
+									{row}
+									open={!!menu?.anchor && menu.id === row.id}
+									onopen={(anchor) => (menu = { anchor, id: row.id })}
+								/>
 							</li>
 						{/each}
 					</ol>
@@ -199,11 +210,19 @@
 	</div>
 </main>
 
+{#if menu}
+	{#await import('#lib/details/RowMenu.svelte') then view}
+		<view.default bind:anchor={menu.anchor} row={menuRow} onplays={() => menuRow && openPlays(menuRow)} />
+	{/await}
+{/if}
+
 {#if episode}
 	{#await import('#lib/details/PlaysDialog.svelte') then view}
 		<view.default
 			bind:open={playsOpen}
 			title={episode.title}
+			image={screen.show.image}
+			sub={sub(episode)}
 			kind="podcast"
 			plays={episode.plays}
 			{suggestion}

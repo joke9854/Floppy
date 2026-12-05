@@ -9,13 +9,22 @@
 	import Plus from '@lucide/svelte/icons/plus';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import Tag from '@lucide/svelte/icons/tag';
+	import Trash from '@lucide/svelte/icons/trash-2';
 	import { DropdownMenu } from 'bits-ui';
 	import type { Snippet } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
-	import { djangoForm } from '#lib/csrf.ts';
+	import { djangoForm, djangoWrite } from '#lib/csrf.ts';
 	import { detailHref } from '#lib/shell/nav.ts';
-	import { notify, openActivity, openTrack, preloadTrack, type TrackTarget } from '#lib/track/open.svelte.ts';
+	import {
+		notify,
+		openActivity,
+		openCollection,
+		openTrack,
+		preloadTrack,
+		type TrackTarget
+	} from '#lib/track/open.svelte.ts';
 	import type { DetailShell } from './api.ts';
+	import { detailLink } from './link.ts';
 	import { dt } from './strings.ts';
 
 	type Tracking = NonNullable<DetailShell['tracking']>;
@@ -24,7 +33,8 @@
 	 * The hero's tracking row, as the Django page's (detail_track_action.html,
 	 * detail_action_buttons.html): the quick status menu (each status is one
 	 * post; Edit details opens the track dialog), "+" (custom lists) and ⋯
-	 * (links, tags, collection data, activity history, sync, Fix match).
+	 * (links, tags, collection data, activity history, sync, Fix match, and
+	 * an artist's or album's Delete all plays).
 	 */
 	let {
 		tracking,
@@ -36,7 +46,8 @@
 		middle
 	}: {
 		tracking: Tracking;
-		target: TrackTarget;
+		/** Absent: no Edit details (a podcast show with no uuid). */
+		target?: TrackTarget;
 		hasLinks: boolean;
 		fixMatchUrl: string;
 		onlinks: () => void;
@@ -48,11 +59,15 @@
 	let busy = $state(false);
 	let listsUrl = $state<string | null>(null);
 	let tagsUrl = $state<string | null>(null);
-	const current = $derived(tracking.statuses.find((entry) => entry.value === tracking.status));
+	// The status on screen: the picked one until the page's data catches up.
+	let picked = $state<{ from: string | null; value: string } | null>(null);
+	const status = $derived(picked && picked.from === tracking.status ? picked.value : tracking.status);
+	const current = $derived(tracking.statuses.find((entry) => entry.value === status));
 
 	async function setStatus(value: string) {
-		if (busy || value === tracking.status) return;
+		if (busy || value === status) return;
 		busy = true;
+		picked = { from: tracking.status, value };
 		try {
 			const response = await djangoForm(
 				tracking.status_url,
@@ -64,6 +79,7 @@
 			notify(body.message ?? '');
 			onchanged();
 		} catch (error) {
+			picked = null;
 			notify((error instanceof Error && error.message) || dt.actionFailed);
 		} finally {
 			busy = false;
@@ -75,11 +91,27 @@
 		busy = true;
 		notify(dt.syncingMetadata);
 		try {
-			const response = await djangoForm(
-				tracking.sync_url,
-				{ ...tracking.sync_fields, next: location.pathname },
-				{ json: true }
-			);
+			// Music syncs through the API, titles and shows through the page's form.
+			const response = tracking.sync_url.startsWith('/api/')
+				? await djangoWrite(tracking.sync_url, 'POST')
+				: await djangoForm(tracking.sync_url, { ...tracking.sync_fields, next: location.pathname }, { json: true });
+			const body = await response.json().catch(() => ({}));
+			if (!response.ok || body.saved === false) throw new Error(body.error ?? '');
+			await invalidateAll();
+			notify(body.message || dt.synced);
+		} catch (error) {
+			notify((error instanceof Error && error.message) || dt.actionFailed);
+		} finally {
+			busy = false;
+		}
+	}
+
+	async function deletePlays() {
+		const plays = tracking.delete_plays;
+		if (!plays || busy || !confirm(plays.confirm)) return;
+		busy = true;
+		try {
+			const response = await djangoForm(plays.url, {}, { json: true });
 			const body = await response.json().catch(() => ({}));
 			if (!response.ok || body.saved === false) throw new Error(body.error ?? '');
 			await invalidateAll();
@@ -119,14 +151,16 @@
 			sideOffset={8}
 			class="ct-menu z-50 min-w-[220px] p-1.5 outline-none"
 		>
-			{#each tracking.statuses as status (status.value)}
-				<DropdownMenu.Item class={item} onSelect={() => setStatus(status.value)}>
-					<span class="flex-1">{status.label}</span>
-					{#if status.value === tracking.status}<Check class="size-4 text-accent" aria-hidden="true" />{/if}
+			{#each tracking.statuses as choice (choice.value)}
+				<DropdownMenu.Item class={item} onSelect={() => setStatus(choice.value)}>
+					<span class="flex-1">{choice.label}</span>
+					{#if choice.value === status}<Check class="size-4 text-accent" aria-hidden="true" />{/if}
 				</DropdownMenu.Item>
 			{/each}
-			<DropdownMenu.Separator class="my-1 h-px bg-white/8" />
-			<DropdownMenu.Item class={item} onSelect={() => openTrack(target)}>{dt.editDetails}</DropdownMenu.Item>
+			{#if target}
+				<DropdownMenu.Separator class="my-1 h-px bg-white/8" />
+				<DropdownMenu.Item class={item} onSelect={() => openTrack(target)}>{dt.editDetails}</DropdownMenu.Item>
+			{/if}
 		</DropdownMenu.Content>
 	</DropdownMenu.Portal>
 </DropdownMenu.Root>
@@ -166,14 +200,24 @@
 					<Tag class="size-4 text-muted" aria-hidden="true" />{dt.manageTags}
 				</DropdownMenu.Item>
 			{/if}
-			{#if tracking.collection}
-				<DropdownMenu.Item class={item} onSelect={() => openTrack({ ...target, tab: 'collection' })}>
+			{#if tracking.collection && target}
+				<DropdownMenu.Item class={item} onSelect={() => openCollection(target)}>
 					<Box class="size-4 text-muted" aria-hidden="true" />{dt.addCollection}
 				</DropdownMenu.Item>
 			{/if}
-			<DropdownMenu.Item class={item} onSelect={() => openActivity(target)}>
-				<History class="size-4 text-muted" aria-hidden="true" />{dt.activityHistory}
-			</DropdownMenu.Item>
+			{#if tracking.history_url}
+				<DropdownMenu.Item>
+					{#snippet child({ props })}
+						<a {...props} {...detailLink(tracking.history_url)} class={item}>
+							<History class="size-4 text-muted" aria-hidden="true" />{dt.activityHistory}
+						</a>
+					{/snippet}
+				</DropdownMenu.Item>
+			{:else if target}
+				<DropdownMenu.Item class={item} onSelect={() => openActivity(target)}>
+					<History class="size-4 text-muted" aria-hidden="true" />{dt.activityHistory}
+				</DropdownMenu.Item>
+			{/if}
 			{#if tracking.sync_url}
 				<DropdownMenu.Item class={item} disabled={busy} onSelect={sync}>
 					<RefreshCw class={['size-4 text-muted', busy && 'animate-spin']} aria-hidden="true" />{dt.syncMetadata}
@@ -186,6 +230,12 @@
 							<PencilLine class="size-4 text-muted" aria-hidden="true" />{dt.fixMatch}
 						</a>
 					{/snippet}
+				</DropdownMenu.Item>
+			{/if}
+			{#if tracking.delete_plays}
+				<DropdownMenu.Separator class="my-1 h-px bg-white/8" />
+				<DropdownMenu.Item class={[item, 'text-error!']} disabled={busy} onSelect={deletePlays}>
+					<Trash class="size-4" aria-hidden="true" />{tracking.delete_plays.label}
 				</DropdownMenu.Item>
 			{/if}
 		</DropdownMenu.Content>

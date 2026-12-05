@@ -1,7 +1,9 @@
 <script lang="ts">
 	import './media.css';
 	import { djangoWrite } from '#lib/csrf.ts';
+	import { t } from '#lib/strings.ts';
 	import Dialog from '#lib/ui/Dialog.svelte';
+	import ArtBlank from './ArtBlank.svelte';
 	import { dt } from './strings.ts';
 	import { playTime, toIsoWithOffset, toLocalInput, type MediaPlay } from './media.ts';
 
@@ -15,6 +17,8 @@
 	let {
 		open = $bindable(false),
 		title,
+		image = '',
+		sub = '',
 		kind,
 		plays,
 		suggestion = null,
@@ -23,6 +27,10 @@
 	}: {
 		open?: boolean;
 		title: string;
+		/** The album's or show's art. */
+		image?: string;
+		/** The track's or episode's number and length. */
+		sub?: string;
 		kind: 'music' | 'podcast';
 		plays: MediaPlay[];
 		/** A "Release date" or "Published" shortcut: its label and the local date and time it fills. */
@@ -34,6 +42,7 @@
 
 	const addPath = $derived(kind === 'music' ? '/api/v1/music/songs/plays/' : '/api/v1/podcasts/episodes/plays/');
 
+	let broken = $state('');
 	let removed = $state<number[]>([]);
 	let local = $state(toLocalInput(new Date()));
 	let busy = $state(false);
@@ -88,8 +97,19 @@
 	}
 </script>
 
-<Dialog bind:open title={dt.playsOf(title)} sheet>
+<Dialog bind:open title={dt.playsTitle} closeLabel={t.close} sheet>
 	<div class="ct-plays-dialog">
+		<div class="ct-plays-dialog__head">
+			{#if image && image !== broken}
+				<img src={image} alt="" width="56" height="56" onerror={() => (broken = image)} />
+			{:else}
+				<ArtBlank type={kind} />
+			{/if}
+			<span class="min-w-0">
+				<span class="ct-plays-dialog__title">{title}</span>
+				{#if sub}<span class="ct-plays-dialog__sub">{sub}</span>{/if}
+			</span>
+		</div>
 		{#if shown.length}
 			<ul class="ct-plays-dialog__list">
 				{#each shown as play (play.history_id)}

@@ -12,13 +12,17 @@ export type TrackTarget = {
 	season?: number | null;
 	episode?: number | null;
 	instanceId?: number | null;
-	/** The tab to open on: the hero's "Add collection data" opens Collection. */
-	tab?: 'collection';
 };
 
-export const trackRequest = $state<{ target: TrackTarget | null; activity: TrackTarget | null; notice: string }>({
+export const trackRequest = $state<{
+	target: TrackTarget | null;
+	activity: TrackTarget | null;
+	collection: TrackTarget | null;
+	notice: string;
+}>({
 	target: null,
 	activity: null,
+	collection: null,
 	notice: ''
 });
 
@@ -72,6 +76,14 @@ export function openTrack(target: TrackTarget): void {
 export function openActivity(target: TrackTarget): void {
 	trackRequest.notice = '';
 	trackRequest.activity = target;
+	showPending();
+	mountHost();
+}
+
+/** A title's collection dialog: its owned copies and Add Copy. */
+export function openCollection(target: TrackTarget): void {
+	trackRequest.notice = '';
+	trackRequest.collection = target;
 	showPending();
 	mountHost();
 }

@@ -20,6 +20,12 @@ export const dt = {
 	sourceLinks: 'View source and external links',
 	manageTags: 'Manage tags',
 	addCollection: 'Add collection data',
+	collection: 'Collection',
+	synced: 'Metadata synced.',
+	moreFor: (title: string) => `More for ${title}`,
+	playsTitle: 'Plays',
+	trackLine: (disc: number | null, number: number) =>
+		disc && disc > 1 ? `Track ${number} (Disc ${disc})` : `Track ${number}`,
 	activityHistory: 'View your activity history',
 	syncMetadata: 'Sync metadata with provider',
 	syncingMetadata: 'Syncing metadata…',

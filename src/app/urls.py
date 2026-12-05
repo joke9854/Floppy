@@ -1,6 +1,6 @@
 from django.urls import path, register_converter
 
-from app import converters, episode_order_views, views
+from app import converters, episode_order_views, tracker_views, views
 from app.discover import feeds as discover_feeds
 
 register_converter(converters.MediaTypeChecker, "media_type")
@@ -201,6 +201,17 @@ urlpatterns = [
     ),
     path("media_save", views.media_save, name="media_save"),
     path("media_status", views.media_status, name="media_status"),
+    # The web detail pages' quick status and rating for a music or podcast tracker.
+    path(
+        "trackers/<str:kind>/<int:object_id>/status",
+        tracker_views.tracker_status,
+        name="tracker_status",
+    ),
+    path(
+        "trackers/podcast/<int:show_id>/score",
+        tracker_views.update_podcast_show_score,
+        name="update_podcast_show_score",
+    ),
     path("media_delete", views.media_delete, name="media_delete"),
     path("media_rewatch", views.media_rewatch, name="media_rewatch"),
     path("retry", views.retry_startup_check, name="retry_startup_check"),

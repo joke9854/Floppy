@@ -128,6 +128,30 @@ class MusicArtistScreenTests(_Patched):
         self.assertEqual(
             data["tracker"], {"status": Status.IN_PROGRESS.value, "score": 8.5}
         )
+        # No art: blank, and the web draws a music note.
+        self.assertEqual(data["artist"]["image"], "")
+        self.assertEqual(data["scores"][0]["rating"], "4.2")
+        self.assertEqual(data["scores"][0]["count"], 12)
+        tracking = data["tracking"]
+        self.assertEqual(tracking["status"], Status.IN_PROGRESS.value)
+        self.assertEqual(
+            tracking["status_url"],
+            reverse("tracker_status", args=["artist", self.artist.id]),
+        )
+        self.assertEqual(tracking["score"], 8.5)
+        self.assertEqual(
+            tracking["score_url"], reverse("update_artist_score", args=[self.artist.id])
+        )
+        self.assertEqual(tracking["lists_url"], "")
+        self.assertEqual(
+            tracking["delete_plays"]["url"],
+            reverse("delete_all_artist_plays", args=[self.artist.id]),
+        )
+        self.assertTrue(tracking["delete_plays"]["confirm"])
+        self.assertEqual(
+            data["collection"]["stats"][0],
+            {"label": "Collected albums", "value": "0/1 • 0%"},
+        )
         self.assertEqual(data["genres"], [{"name": "Shoegaze", "url": ""}])
         details = {row["label"]: row["value"] for row in data["details"]}
         self.assertEqual(details["Type"], "Group")
@@ -260,12 +284,37 @@ class MusicAlbumScreenTests(_Patched):
             ],
         )
         self.assertEqual(first["last_played"], SECOND.isoformat())
+        song = Music.objects.get(track=self.track1)
+        self.assertEqual(
+            first["score_url"], reverse("update_track_score", args=[song.id])
+        )
+        self.assertIsNone(first["score"])
+        self.assertTrue(first["lists_url"].startswith("/lists_modal/"))
+        activity = self.client.get(
+            reverse("api_activity_screen", args=list(first["history"].values()))
+        )
+        self.assertEqual(activity.status_code, 200)
+        self.assertEqual(len(activity.json()["entries"]), 2)
+        # Songs keep their own dialog: nothing to edit in the track dialog.
+        self.assertIsNone(activity.json()["entries"][0]["instance_id"])
+        # Untracked album: a status adds it, the rating waits for it.
+        self.assertIsNone(data["tracking"]["status"])
+        self.assertIsNone(data["tracking"]["score_url"])
+        self.assertTrue(data["tracking"]["tags_url"].startswith("/tags_modal/"))
+        self.assertIsNone(data["collection"])
         history_ids = [play["history_id"] for play in first["plays"]]
         self.assertEqual(len(set(history_ids)), 2)
         self.assertEqual(second["play_count"], 1)
         self.assertEqual(
             second["plays"][0]["end_date"], (FIRST + timedelta(hours=1)).isoformat()
         )
+
+    def test_a_song_never_played_has_no_row_menu(self):
+        Track.objects.create(album=self.album, title="Souvlaki Space", track_number=3)
+        third = self.client.get(self._url()).json()["tracks"][2]
+        self.assertIsNone(third["score_url"])
+        self.assertIsNone(third["history"])
+        self.assertEqual(third["lists_url"], "")
 
     def test_activity_carries_the_sessions_query(self):
         data = self.client.get(self._url()).json()

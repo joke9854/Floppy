@@ -334,8 +334,54 @@ class DetailScreenApiTests(TestCase):
             self.assertIn(f"<dt>{label}</dt>", page)
         self.assertEqual(
             sections["sections"],
-            ["history", "related", "cast", "recommendations", "details"],
+            [
+                "history",
+                "related",
+                "cast",
+                "recommendations",
+                "details",
+                "collection",
+            ],
         )
+        self.assertIsNone(sections["collection"])
+
+    def test_owned_copies_are_listed_and_the_form_adds_one(self, _metadata_mock):
+        movie = self._movie(Status.COMPLETED.value, end_date=timezone.now())
+        form = self._api("api_collection_form", "movie", "tmdb", "238")
+        self.assertEqual(form["item_id"], movie.item_id)
+        self.assertEqual(form["entries"], [])
+
+        saved = self.client.post(
+            form["save_url"],
+            {
+                "item_id": form["item_id"],
+                "media_type": "bluray",
+                "resolution": "2160p",
+                "hdr": "HDR10",
+            },
+            headers={"accept": "application/json"},
+        )
+        self.assertTrue(saved.json()["saved"], saved.content)
+
+        owned = self._api("api_detail_sections", "movie", "tmdb", "238")["collection"]
+        self.assertEqual(owned["stats"], [])
+        (entry,) = owned["entries"]
+        self.assertTrue(entry["lines"][0].startswith("Format: "))
+        self.assertEqual(entry["lines"][1], "2160p • HDR10")
+        self.assertTrue(entry["date"])
+        form = self._api("api_collection_form", "movie", "tmdb", "238")
+        self.assertEqual(len(form["entries"]), 1)
+        removed = self.client.post(
+            form["entries"][0]["remove_url"], headers={"accept": "application/json"}
+        )
+        self.assertEqual(removed.status_code, 200)
+        self.assertIsNone(
+            self._api("api_detail_sections", "movie", "tmdb", "238")["collection"]
+        )
+        refused = self.client.get(
+            reverse("api_collection_form", args=["podcast", "pocketcasts", "x"])
+        )
+        self.assertEqual(refused.status_code, 400)
 
     def test_sections_the_layout_hides_are_left_out(self, _metadata_mock):
         self.user.detail_page_layouts = {

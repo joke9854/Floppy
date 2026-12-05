@@ -1,4 +1,5 @@
 <script lang="ts">
+	import './rating.css';
 	import Star from '@lucide/svelte/icons/star';
 	import { DropdownMenu } from 'bits-ui';
 	import { djangoForm } from '#lib/csrf.ts';

@@ -89,13 +89,16 @@ from .statistics_talent_screen import StatisticsTalentSerializer, build_talent_s
 from .studio_screen import StudioScreenSerializer, build_studio_screen
 from .tags_screen import TagsScreenSerializer, build_tags_screen
 from .track_screen import (
+    ACTIVITY_ONLY_TYPES,
     TRACK_SCREEN_TYPES,
     TRACKER_SCREEN_TYPES,
     ActivityScreenSerializer,
+    TrackCollectionSerializer,
     TrackScreenSerializer,
     build_activity_screen,
     build_track_screen,
     build_tracker_screen,
+    collection_form,
     tracker_context,
 )
 
@@ -893,7 +896,7 @@ class ActivityScreenView(drf_views.APIView):
     )
     def get(self, request, media_type, source, media_id):
         """Return the activity history."""
-        if media_type not in TRACK_SCREEN_TYPES:
+        if media_type not in (*TRACK_SCREEN_TYPES, *ACTIVITY_ONLY_TYPES):
             return Response(
                 {"detail": "This media type has no web activity history yet."},
                 status=HTTP.BAD_REQUEST,
@@ -907,6 +910,49 @@ class ActivityScreenView(drf_views.APIView):
                 numbers[name] = int(value)
         data = build_activity_screen(request._request, media_type, source, media_id, **numbers)
         return Response(ActivityScreenSerializer(data).data, status=HTTP.OK)
+
+
+class CollectionFormView(drf_views.APIView):
+    """A title's collection dialog for the web app (the Django collection modal)."""
+
+    @extend_schema(
+        operation_id="getCollectionForm",
+        description=(
+            "The Django collection dialog for a title: its owned copies (a show "
+            "lists them by season), the Add Copy form's fields and the custom "
+            "fields. POST the fields with `item_id` to `save_url` as a form with "
+            "`Accept: application/json`; POST to an entry's `remove_url` to remove "
+            "it. A whole show or season adds every episode not collected yet."
+            + _NOTE
+        ),
+        responses={
+            200: TrackCollectionSerializer,
+            400: DetailErrorSerializer,
+            503: DetailErrorSerializer,
+        },
+    )
+    def get(self, request, media_type, source, media_id):
+        """Return the collection dialog."""
+        from app.collection_views import build_collection_modal_context
+        from app.providers import services
+
+        if media_type not in DETAIL_SCREEN_TYPES:
+            return Response(
+                {"detail": "This media type takes no collection data here."},
+                status=HTTP.BAD_REQUEST,
+            )
+        try:
+            context = build_collection_modal_context(
+                request._request, source, media_type, media_id
+            )
+        except services.ProviderAPIError:
+            return Response(
+                {"detail": "The provider did not answer. Try again later."},
+                status=HTTP.SERVICE_UNAVAILABLE,
+            )
+        return Response(
+            TrackCollectionSerializer(collection_form(context)).data, status=HTTP.OK
+        )
 
 
 class TrackScreenView(drf_views.APIView):

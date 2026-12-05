@@ -66,12 +66,12 @@
 	display: none;
 }
 
-.ct-row.is-dragging {
+:is(.ct-row, .ct-detail-rail).is-dragging {
 	cursor: grabbing;
 	user-select: none;
 }
 
-.ct-row.is-dragging a {
+:is(.ct-row, .ct-detail-rail).is-dragging :is(a, button) {
 	pointer-events: none;
 }
 

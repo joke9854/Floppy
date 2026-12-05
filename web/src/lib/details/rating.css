@@ -1,0 +1,44 @@
+/* The 1 to 5 or 10 picker (RatingChip.svelte, and inline in RowMenu.svelte). */
+.ct-rating-menu {
+	display: flex;
+	gap: 2px;
+	padding: 8px;
+}
+
+.ct-rating-menu__item {
+	display: flex;
+	width: 36px;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+	padding: 6px 0 4px;
+	border-radius: 8px;
+	color: rgb(255 255 255 / 30%);
+	cursor: pointer;
+	font-size: 11px;
+	outline: none;
+}
+
+.ct-rating-menu__item span {
+	color: var(--color-muted);
+}
+
+.ct-rating-menu__item.is-on {
+	color: rgb(250 204 21);
+}
+
+.ct-rating-menu__item.is-on svg {
+	fill: currentColor;
+}
+
+.ct-rating-menu__item[data-highlighted] {
+	background-color: rgb(255 255 255 / 8%);
+}
+
+.ct-rating-menu.is-inline {
+	padding: 4px 2px 2px;
+}
+
+.ct-rating-menu.is-inline .ct-rating-menu__item {
+	width: 28px;
+}

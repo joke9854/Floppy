@@ -1,4 +1,5 @@
 <script lang="ts">
+	import './sections.css';
 	import X from '@lucide/svelte/icons/x';
 	import { Dialog } from 'bits-ui';
 	import { t } from '#lib/strings.ts';

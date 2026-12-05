@@ -6,6 +6,8 @@
 
 .ct-detail {
 	position: relative;
+	/* Keeps the back button's margin inside: the backdrop starts at the very top. */
+	display: flow-root;
 	isolation: isolate;
 	min-height: 100dvh;
 	background-image: linear-gradient(
@@ -241,18 +243,17 @@ button.ct-score {
 }
 
 .ct-detail-synopsis {
+	white-space: pre-line;
 	color: var(--color-text-secondary);
 	text-wrap: pretty;
 }
 
-/* Phones clamp it to 3 lines; desktop shows it in full, as the Django page. */
-@media (width < 48rem) {
-	.ct-detail-synopsis.is-clamped {
-		display: -webkit-box;
-		overflow: hidden;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 3;
-	}
+/* 3 lines, then Read more, as the Django page at every width. */
+.ct-detail-synopsis.is-clamped {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
 }
 
 .ct-detail-more {
@@ -329,143 +330,6 @@ button.ct-score {
 	margin-top: 48px;
 }
 
-.ct-season-picker {
-	display: flex;
-	gap: 12px;
-	margin-bottom: 20px;
-	overflow-x: auto;
-	scrollbar-width: none;
-}
-
-.ct-season-cover {
-	display: flex;
-	flex: none;
-	flex-direction: column;
-	align-items: center;
-	gap: 8px;
-	color: var(--color-muted);
-	font-size: 13px;
-	cursor: pointer;
-}
-
-.ct-season-cover__art {
-	display: block;
-	width: 92px;
-	overflow: hidden;
-	border: 2px solid transparent;
-	border-radius: 12px;
-	aspect-ratio: 2 / 3;
-	background-color: var(--color-surface);
-}
-
-.ct-season-cover__art img {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-}
-
-.ct-season-cover:hover .ct-season-cover__art {
-	border-color: rgb(255 255 255 / 25%);
-}
-
-.ct-season-cover[aria-selected='true'] {
-	color: var(--color-text);
-	font-weight: 700;
-}
-
-.ct-season-cover[aria-selected='true'] .ct-season-cover__art {
-	border-color: var(--poster-accent, var(--color-accent));
-	box-shadow: 0 0 0 3px color-mix(in srgb, var(--poster-accent, var(--color-accent)) 25%, transparent);
-}
-
-.ct-season-cover__short {
-	display: none;
-}
-
-/* Text pills (the Covers/Text switch; the default on phones), as the Django page. */
-.ct-season-picker.is-text {
-	gap: 8px;
-}
-
-.ct-season-picker.is-text .ct-season-cover {
-	height: 38px;
-	justify-content: center;
-	padding: 0 18px;
-	border: 0.9px solid rgb(255 255 255 / 14%);
-	border-radius: 999px;
-	color: var(--color-text);
-	font-size: 14px;
-}
-
-.ct-season-picker.is-text .ct-season-cover[aria-selected='true'] {
-	border-color: transparent;
-	background-color: var(--poster-accent, var(--color-accent));
-	color: var(--color-accent-contrast);
-}
-
-.ct-season-picker.is-text .ct-season-cover :is(.ct-season-cover__art, .ct-season-cover__label) {
-	display: none;
-}
-
-.ct-season-picker.is-text .ct-season-cover__short {
-	display: inline;
-}
-
-.ct-style-toggle {
-	height: 28px;
-	padding: 0 12px;
-	border: 0.9px solid rgb(255 255 255 / 14%);
-	border-radius: 999px;
-	color: var(--color-text);
-	font-size: 13px;
-	cursor: pointer;
-}
-
-.ct-style-toggle:hover {
-	background-color: rgb(255 255 255 / 6%);
-}
-
-.ct-season-progress {
-	padding: 14px 16px 12px;
-}
-
-.ct-season-progress__count {
-	color: var(--color-text);
-	font-size: 14px;
-	font-weight: 700;
-}
-
-.ct-season-progress__count > span {
-	margin-left: 12px;
-	color: var(--color-muted);
-	font-weight: 500;
-}
-
-.ct-season-dashes {
-	display: flex;
-	gap: 4px;
-	margin-top: 10px;
-}
-
-.ct-season-dash {
-	flex: 1;
-	height: 4px;
-	overflow: hidden;
-	border-radius: 999px;
-	background-color: var(--color-ct-progress-track);
-}
-
-.ct-season-dash > span {
-	display: block;
-	height: 100%;
-	background-color: var(--poster-accent, var(--color-accent));
-	opacity: 0.7;
-}
-
-.ct-season-dash.is-done > span {
-	opacity: 1;
-}
-
 /* The episode list: one grouped surface with hairlines between rows. */
 .ct-episode-list {
 	overflow: hidden;
@@ -477,181 +341,6 @@ button.ct-score {
 	opacity: 0.6;
 }
 
-.ct-ep-row {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 0 16px;
-	padding: 12px 16px;
-}
-
-.ct-ep-row + .ct-ep-row,
-.ct-season-progress + .ct-ep-row {
-	box-shadow: inset 0 0.9px 0 rgb(255 255 255 / 7%);
-}
-
-.ct-ep-row.is-next {
-	background-color: rgb(255 255 255 / 4%);
-}
-
-.ct-ep-still {
-	position: relative;
-	flex: none;
-	width: 112px;
-	overflow: hidden;
-	border-radius: 8px;
-	aspect-ratio: 16 / 9;
-	background-color: var(--color-surface);
-}
-
-.ct-ep-still img {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-}
-
-.ct-ep-still img.is-blurred {
-	filter: blur(8px);
-}
-
-.ct-ep-reveal {
-	position: absolute;
-	inset: 50% auto auto 50%;
-	display: grid;
-	place-items: center;
-	color: rgb(255 255 255 / 85%);
-	cursor: pointer;
-	transform: translate(-50%, -50%);
-}
-
-.ct-ep-body {
-	display: flex;
-	flex: 1;
-	flex-direction: column;
-	min-width: 0;
-}
-
-.ct-ep-heading {
-	display: flex;
-	align-items: baseline;
-	gap: 12px;
-	min-width: 0;
-}
-
-.ct-ep-number {
-	flex: none;
-	min-width: 14px;
-	color: var(--color-muted);
-	font-size: 14px;
-	font-variant-numeric: tabular-nums;
-}
-
-.ct-ep-title {
-	overflow: hidden;
-	color: var(--color-text);
-	font-size: 15px;
-	font-weight: 700;
-	line-height: 1.3;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-a.ct-ep-title:hover {
-	text-decoration: underline;
-}
-
-.ct-ep-sub {
-	padding-left: 26px;
-	color: var(--color-muted);
-	font-size: 12px;
-}
-
-.ct-ep-sub.is-watched {
-	color: var(--color-text-secondary);
-}
-
-.ct-ep-next {
-	color: var(--color-link);
-}
-
-.ct-ep-info {
-	display: grid;
-	flex: none;
-	width: 36px;
-	height: 36px;
-	place-items: center;
-	border-radius: 999px;
-	color: var(--color-muted);
-	cursor: pointer;
-}
-
-.ct-ep-info:hover,
-.ct-ep-info[aria-expanded='true'] {
-	color: var(--color-link);
-}
-
-.ct-ep-check {
-	display: grid;
-	flex: none;
-	width: 44px;
-	height: 44px;
-	place-items: center;
-	border: 1.5px solid rgb(255 255 255 / 24%);
-	border-radius: 999px;
-	color: var(--color-text);
-	cursor: pointer;
-	transition:
-		transform var(--motion-short) var(--ease-standard),
-		background-color var(--motion-medium) var(--ease-standard);
-}
-
-.ct-ep-check > svg {
-	opacity: 0;
-}
-
-.ct-ep-row.is-next .ct-ep-check {
-	border-color: var(--poster-accent, var(--color-accent));
-	color: var(--poster-accent, var(--color-accent));
-}
-
-.ct-ep-row:is(.is-next, :hover) .ct-ep-check > svg,
-.ct-ep-check.is-done > svg {
-	opacity: 1;
-}
-
-.ct-ep-check.is-done {
-	border-color: transparent;
-	background-color: var(--color-ct-completed);
-	color: #fff;
-	cursor: default;
-}
-
-.ct-ep-check:active:not(:disabled) {
-	transform: scale(0.92);
-}
-
-.ct-ep-check:disabled:not(.is-done) {
-	opacity: 0.6;
-}
-
-.ct-ep-overview {
-	flex: 0 0 100%;
-	padding: 12px max(0px, calc(100% - 914px)) 4px 154px;
-	color: var(--color-text-secondary);
-	font-size: 14px;
-	line-height: 1.5;
-}
-
-.ct-ep-skeleton {
-	height: 88px;
-	background-color: rgb(255 255 255 / 3%);
-	animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-.ct-ep-skeleton + .ct-ep-skeleton {
-	box-shadow: inset 0 0.9px 0 rgb(255 255 255 / 7%);
-}
-
 .ct-ep-more {
 	display: flex;
 	justify-content: center;
@@ -659,32 +348,6 @@ a.ct-ep-title:hover {
 }
 
 /* Phones: one line per episode, the still narrower, the check in reach. */
-@media (max-width: 639px) {
-	.ct-ep-row {
-		gap: 0 12px;
-		padding: 10px 12px;
-	}
-
-	.ct-ep-still {
-		width: 80px;
-	}
-
-	.ct-ep-sub {
-		padding-left: 0;
-	}
-
-	.ct-ep-heading {
-		gap: 8px;
-	}
-
-	.ct-ep-info {
-		width: 32px;
-	}
-
-	.ct-ep-overview {
-		padding-left: 0;
-	}
-}
 
 /* Rails: posters and people in one scrolling line. */
 .ct-detail-rail {
@@ -758,55 +421,6 @@ a.ct-person-link:hover .ct-person-primary {
 	font-size: 13px;
 	-webkit-box-orient: vertical;
 	-webkit-line-clamp: 1;
-}
-
-.ct-plays {
-	overflow: hidden;
-	border-radius: var(--radius-ct-md);
-	background-color: rgb(180 195 210 / 5%);
-}
-
-.ct-play {
-	display: flex;
-	align-items: center;
-	gap: 16px;
-	padding: 14px 16px;
-}
-
-.ct-play + .ct-play {
-	box-shadow: inset 0 0.9px 0 rgb(255 255 255 / 7%);
-}
-
-.ct-play__icon {
-	display: grid;
-	flex: none;
-	width: 36px;
-	height: 36px;
-	place-items: center;
-	border-radius: 999px;
-	background-color: var(--color-ct-watching);
-	color: #fff;
-}
-
-.ct-play__icon.is-done {
-	background-color: var(--color-ct-completed);
-}
-
-.ct-play__text {
-	display: flex;
-	flex-direction: column;
-	min-width: 0;
-}
-
-.ct-play__title {
-	color: var(--color-text);
-	font-size: 15px;
-	font-weight: 600;
-}
-
-.ct-play__sub {
-	color: var(--color-muted);
-	font-size: 13px;
 }
 
 .ct-info-grid {
@@ -901,169 +515,9 @@ a.ct-person-link:hover .ct-person-primary {
 	color: var(--color-text-secondary);
 }
 
-.ct-trailer-card {
-	display: flex;
-	flex: none;
-	flex-direction: column;
-	gap: 2px;
-	width: 260px;
-	text-align: left;
-	cursor: pointer;
-}
-
-.ct-trailer-card__still {
-	position: relative;
-	display: grid;
-	margin-bottom: 8px;
-	overflow: hidden;
-	place-items: center;
-	border-radius: 12px;
-	aspect-ratio: 16 / 9;
-	background-color: var(--color-surface);
-}
-
-.ct-trailer-card__still img {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-}
-
-.ct-trailer-card__play {
-	position: relative;
-	display: grid;
-	width: 48px;
-	height: 48px;
-	place-items: center;
-	border-radius: 999px;
-	background-color: rgb(0 0 0 / 55%);
-	color: #fff;
-}
-
-.ct-trailer-card:hover .ct-trailer-card__play {
-	background-color: rgb(0 0 0 / 75%);
-}
-
-.ct-trailer-card__title {
-	overflow: hidden;
-	color: var(--color-text);
-	font-size: 14px;
-	font-weight: 600;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-.ct-trailer-card__sub {
-	color: var(--color-muted);
-	font-size: 12px;
-}
-
-.ct-trailer-player {
-	position: fixed;
-	z-index: 50;
-	top: 50%;
-	left: 50%;
-	width: min(calc(100vw - 32px), 1100px);
-	aspect-ratio: 16 / 9;
-	transform: translate(-50%, -50%);
-}
-
-.ct-trailer-player iframe {
-	width: 100%;
-	height: 100%;
-	border: 0;
-	border-radius: 12px;
-}
-
-.ct-trailer-player__close {
-	position: absolute;
-	top: -44px;
-	right: 0;
-	display: grid;
-	width: 36px;
-	height: 36px;
-	place-items: center;
-	border-radius: 999px;
-	color: var(--color-text);
-}
-
-.ct-season-item {
-	position: relative;
-	display: flex;
-	flex: none;
-	align-items: center;
-	gap: 2px;
-}
-
-.ct-season-info-btn {
-	position: absolute;
-	top: 6px;
-	right: 6px;
-	display: grid;
-	width: 28px;
-	height: 28px;
-	place-items: center;
-	border-radius: 999px;
-	background-color: rgb(0 0 0 / 55%);
-	color: #fff;
-	cursor: pointer;
-}
-
-.ct-season-info-btn:hover {
-	color: var(--color-link);
-}
-
-.ct-season-picker.is-text .ct-season-info-btn {
-	position: static;
-	background: none;
-	color: var(--color-muted);
-}
-
-.ct-season-info__head {
-	display: flex;
-	align-items: flex-end;
-	gap: 16px;
-	padding-right: 40px;
-}
-
-.ct-season-info__title {
-	color: var(--color-text);
-	font-size: 22px;
-	font-weight: 800;
-}
-
-.ct-season-info__poster {
-	width: 92px;
-	border-radius: 12px;
-	aspect-ratio: 2 / 3;
-	object-fit: cover;
-}
-
 .ct-season-info .ct-detail-meta {
 	margin-top: 4px;
 	font-size: 14px;
-}
-
-.ct-season-info__score {
-	margin-top: 8px;
-	color: var(--color-ct-gold, var(--color-text));
-	font-size: 15px;
-	font-weight: 700;
-}
-
-.ct-season-info__source {
-	margin-left: 4px;
-	color: var(--color-muted);
-	font-size: 12px;
-	font-weight: 600;
-}
-
-.ct-season-info__synopsis {
-	margin: 16px 0 20px;
-	color: var(--color-text-secondary);
-	font-size: 14px;
-	line-height: 1.5;
 }
 
 .ct-season-info .ct-person-card {
@@ -1133,76 +587,6 @@ a.ct-person-link:hover .ct-person-primary {
 	padding: 0;
 }
 
-/* Books, manga, games, comics and board games (P4-L1). */
-.ct-issue-cover {
-	position: relative;
-	flex: none;
-	width: 56px;
-	overflow: hidden;
-	border-radius: 6px;
-	aspect-ratio: 2 / 3;
-	background-color: var(--color-surface);
-}
-
-.ct-issue-cover img {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-}
-
-.ct-issue-sub {
-	padding-left: 0;
-}
-
-.ct-issue-read {
-	display: inline-flex;
-	align-items: center;
-	gap: 4px;
-	padding-left: 0;
-	color: var(--color-ct-completed);
-}
-
-.ct-source-pill {
-	padding: 4px 12px;
-	border-radius: 999px;
-	background-color: rgb(255 255 255 / 6%);
-	color: var(--color-link);
-	font-size: 12px;
-	font-weight: 600;
-}
-
-a.ct-source-pill:hover {
-	text-decoration: underline;
-}
-
-.ct-lengths {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-	gap: 12px;
-}
-
-.ct-length {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
-	padding: 16px;
-	border-radius: var(--radius-ct-md);
-	background-color: rgb(180 195 210 / 5%);
-}
-
-.ct-length__label,
-.ct-length__count {
-	color: var(--color-muted);
-	font-size: 13px;
-}
-
-.ct-length__value {
-	color: var(--color-text);
-	font-size: 22px;
-	font-weight: 700;
-	font-variant-numeric: tabular-nums;
-}
-
 .ct-detail-note {
 	padding: 16px;
 	border-radius: var(--radius-ct-md);
@@ -1241,14 +625,6 @@ a.ct-genre-chip:hover {
 	background-color: rgb(255 255 255 / 10%);
 }
 
-.ct-link-list {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-	color: var(--color-text-secondary);
-	font-size: 15px;
-}
-
 /* The score chips' source logos (detail_score_chips.html). */
 .ct-score__badge img {
 	width: 14px;
@@ -1282,42 +658,6 @@ a.ct-genre-chip:hover {
 
 .ct-rating-chip:hover .ct-score__count {
 	color: var(--color-text);
-}
-
-.ct-rating-menu {
-	display: flex;
-	gap: 2px;
-	padding: 8px;
-}
-
-.ct-rating-menu__item {
-	display: flex;
-	width: 36px;
-	flex-direction: column;
-	align-items: center;
-	gap: 2px;
-	padding: 6px 0 4px;
-	border-radius: 8px;
-	color: rgb(255 255 255 / 30%);
-	cursor: pointer;
-	font-size: 11px;
-	outline: none;
-}
-
-.ct-rating-menu__item span {
-	color: var(--color-muted);
-}
-
-.ct-rating-menu__item.is-on {
-	color: rgb(250 204 21);
-}
-
-.ct-rating-menu__item.is-on svg {
-	fill: currentColor;
-}
-
-.ct-rating-menu__item[data-highlighted] {
-	background-color: rgb(255 255 255 / 8%);
 }
 
 /* The quick status menu's button (HeroActions.svelte). */
@@ -1370,24 +710,6 @@ a.ct-genre-chip:hover {
 	}
 }
 
-/* An episode's "Watched …" line opens its history; on phones it replaces the row's button. */
-.ct-ep-sub-link {
-	cursor: pointer;
-	text-align: start;
-}
-
-.ct-ep-sub-link:hover {
-	color: var(--color-text);
-	text-decoration: underline dotted;
-	text-underline-offset: 3px;
-}
-
-@media (width < 48rem) {
-	.ct-ep-history {
-		display: none;
-	}
-}
-
 /* Phones: the main button and the status menu take a row each, the rest share
    the next, as the Django page's action bar (w-full, then its more row). */
 @media (width < 40rem) {
@@ -1397,7 +719,7 @@ a.ct-genre-chip:hover {
 		justify-content: center;
 	}
 
-	.ct-detail-actions > .ct-btn-quiet:not(.ct-status-trigger) {
+	.ct-detail-actions:has(.ct-btn-primary, .ct-status-trigger) > .ct-btn-quiet:not(.ct-status-trigger) {
 		flex: 1 1 0;
 		justify-content: center;
 	}

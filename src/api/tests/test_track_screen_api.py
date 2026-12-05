@@ -1719,8 +1719,8 @@ class ActivityScreenTests(TestCase):
             reverse("api_activity_screen", args=["episode", "tmdb", "ep-1"]), {"season_number": "x"}
         )
         self.assertEqual(bad.status_code, 400)
-        song = self.client.get(reverse("api_activity_screen", args=["music", "musicbrainz", "1"]))
-        self.assertEqual(song.status_code, 400)
+        studio = self.client.get(reverse("api_activity_screen", args=["studio", "tmdb", "1"]))
+        self.assertEqual(studio.status_code, 400)
 
     def test_integration_tokens_cannot_call_it(self):
         from integrations.models import IntegrationToken

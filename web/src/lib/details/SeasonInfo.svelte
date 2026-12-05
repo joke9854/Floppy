@@ -1,4 +1,5 @@
 <script lang="ts">
+	import './sections.css';
 	import type { components } from '#lib/api/client.ts';
 	import { dt } from '#lib/details/strings.ts';
 	import PeopleRail from './PeopleRail.svelte';

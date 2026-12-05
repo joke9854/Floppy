@@ -1,4 +1,5 @@
 <script lang="ts">
+	import './sections.css';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Star from '@lucide/svelte/icons/star';
 	import type { components } from '#lib/api/client.ts';

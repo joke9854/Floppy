@@ -9,7 +9,9 @@
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import History from '@lucide/svelte/icons/history';
 	import { detailLink } from '#lib/details/link.ts';
+	import Row from '#lib/home/Row.svelte';
 	import { fadeIn } from '#lib/media/fade.ts';
+	import { lazyAccent } from '#lib/media/lazyAccent.ts';
 	import { BASE } from '#lib/paths.ts';
 	import { t } from '#lib/strings.ts';
 	import { dt } from '#lib/details/strings.ts';
@@ -72,8 +74,8 @@
 	</article>
 {/snippet}
 
-<main class="ct-detail">
-	<div class="mx-auto max-w-[1536px] px-5 md:px-8">
+<main class="ct-detail" use:lazyAccent={person.image}>
+	<div class="mx-auto max-w-[1536px] px-4 md:px-8">
 		<a class="ct-detail-back ct-glass-control" href="{BASE}/" onclick={back} aria-label={t.back}>
 			<ChevronLeft class="size-5" aria-hidden="true" />
 		</a>
@@ -143,9 +145,9 @@
 							{person.is_author ? dt.youveRead : dt.youveWatched}
 						</h2>
 					</div>
-					<div class="ct-detail-rail">
+					<Row rowClass="ct-detail-rail" labelledby="ct-watched-title">
 						{#each person.watched as entry, index (index)}{@render card(entry)}{/each}
-					</div>
+					</Row>
 				</section>
 			{/if}
 
@@ -154,9 +156,9 @@
 					<div class="ct-row-head">
 						<h2 class="ct-row-title" id="ct-known-title">{dt.knownFor}</h2>
 					</div>
-					<div class="ct-detail-rail">
+					<Row rowClass="ct-detail-rail" labelledby="ct-known-title">
 						{#each person.known_for as entry, index (index)}{@render card(entry)}{/each}
-					</div>
+					</Row>
 				</section>
 			{/if}
 

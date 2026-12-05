@@ -352,7 +352,7 @@ def podcast_episodes_api(request, show_id):
 def podcast_show_save(request):
     """Save a podcast show tracker - mirrors artist_save."""
     from app.forms import PodcastShowTrackerForm
-    from app.models import Podcast, PodcastShow, PodcastShowTracker
+    from app.models import PodcastShow, PodcastShowTracker
 
     show_id = request.POST.get("show_id")
     show = get_object_or_404(PodcastShow, id=show_id)
@@ -377,16 +377,9 @@ def podcast_show_save(request):
             )
 
         if old_status != tracker.status:
-            # Home/medialist read episode-level Podcast.status, not the
-            # show tracker, so keep existing listens in sync with it.
-            updated = Podcast.objects.filter(user=request.user, show=show).update(
-                status=tracker.status,
-            )
-            if updated:
-                from app import cache_utils
+            from app.tracker_views import sync_podcast_statuses
 
-                cache_utils.clear_media_list_cache_for_user(request.user.id)
-                cache_utils.clear_home_row_cache_for_user(request.user.id)
+            sync_podcast_statuses(request.user, show, tracker.status)
 
         if as_json:
             return JsonResponse(

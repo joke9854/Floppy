@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { detailLink, genreLink } from '#lib/details/link.ts';
+	import ArtBlank from '#lib/details/ArtBlank.svelte';
 	import MediaHero from '#lib/details/MediaHero.svelte';
+	import Owned from '#lib/details/Owned.svelte';
 	import type { ArtistScreen } from '#lib/details/media.ts';
 	import { fadeIn } from '#lib/media/fade.ts';
 	import { dt } from '#lib/details/strings.ts';
@@ -12,7 +14,8 @@
 	let bioOpen = $state(false);
 	const longBio = $derived(screen.artist.bio.length > 280);
 	const kind = $derived(screen.details.find((row) => row.label === 'Type')?.value ?? 'Artist');
-	const rating = $derived(screen.rating.rating === null ? '' : `MusicBrainz ${screen.rating.rating.toFixed(1)}`);
+	// Covers that would not load: a music note takes their place.
+	let broken = $state<Record<string, true>>({});
 </script>
 
 <svelte:head>
@@ -20,18 +23,16 @@
 </svelte:head>
 
 <main class="ct-detail">
-	<div class="mx-auto max-w-[1536px] px-5 md:px-8">
+	<div class="mx-auto max-w-[1536px] px-4 md:px-8">
 		<MediaHero
 			title={screen.artist.name}
 			image={screen.artist.image}
 			{kind}
 			backType="music"
-			meta={rating ? [rating] : []}
 			activity={screen.activity}
-			status={screen.tracker?.status}
+			scores={screen.scores}
+			tracking={screen.tracking}
 			track={{ mediaType: 'artist', source: 'music', mediaId: String(screen.artist.id) }}
-			historyUrl={screen.history_url}
-			syncUrl={screen.sync_url}
 			links={screen.links}
 		>
 			{#if screen.artist.bio}
@@ -81,7 +82,11 @@
 						<div class="ct-media-people">
 							{#each group.rows as person (person.id)}
 								<a class="ct-media-person" {...detailLink(person.url)}>
-									<img src={person.image} alt="" width="40" height="40" loading="lazy" decoding="async" />
+									{#if person.image}
+										<img src={person.image} alt="" width="40" height="40" loading="lazy" decoding="async" />
+									{:else}
+										<span class="ct-media-person__blank"><ArtBlank type="music" /></span>
+									{/if}
 									<span class="min-w-0">
 										<span class="block truncate">{person.name}</span>
 										{#if person.role || person.is_current}
@@ -110,22 +115,28 @@
 					</div>
 				</section>
 			{/each}
+
+			{#if screen.collection}<Owned collection={screen.collection} />{/if}
 		</div>
 	</div>
 </main>
 
 {#snippet cover(album: ArtistScreen['discography'][number]['albums'][number])}
 	<a class="ct-media-card" {...detailLink(album.url)}>
-		<img
-			alt=""
-			class="ct-fade-img"
-			src={album.image}
-			width="300"
-			height="300"
-			loading="lazy"
-			decoding="async"
-			use:fadeIn
-		/>
+		{#if album.image && !broken[album.image]}
+			<img
+				alt=""
+				class="ct-fade-img"
+				src={album.image}
+				width="300"
+				height="300"
+				loading="lazy"
+				decoding="async"
+				use:fadeIn={() => (broken[album.image] = true)}
+			/>
+		{:else}
+			<span class="ct-media-card__blank"><ArtBlank type="music" /></span>
+		{/if}
 		<span class="ct-media-card__title">{album.title}</span>
 		<span class="ct-media-card__sub">
 			{[

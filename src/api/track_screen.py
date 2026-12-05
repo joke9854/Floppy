@@ -240,22 +240,25 @@ def _collection_field(bound) -> dict:
     }
 
 
-def _collection_entry_lines(entry) -> list[str]:
-    """Return an existing copy's summary lines, as the dialog's copies list.
+def collection_entry_lines(entry, *, game=False) -> list[str]:
+    """Return a copy's summary lines (collection_entry_summary.html).
 
-    collection_entry_summary.html writes them there without the date, the
-    source labels or the game layout.
+    `game`: the detail page's game layout, whose resolution is the platform
+    and whose HDR is the edition.
     """
     lines = [
         _("Format: %(value_1)s") % {"value_1": app_tags.title_preserve_acronyms(entry.media_type)}
         if entry.media_type
         else str(_("Collected"))
     ]
+    edition = entry.hdr
+    if game and edition and "edition" not in edition.lower():
+        edition = f"{edition} {_('Edition')}"
     quality = [
         part
         for part in (
             entry.resolution,
-            entry.hdr,
+            edition,
             entry.audio_codec,
             entry.audio_channels,
             (_("%(value_1)s kbps") % {"value_1": entry.bitrate}) if entry.bitrate else "",
@@ -550,12 +553,27 @@ def _selected_release(release) -> dict:
 def _collection(context) -> dict | None:
     """Return the Collection tab (collection_modal.html), or None.
 
-    The dialog has it for a single episode only, so the season and episode
-    audit lists the show and season modals carry are always empty here.
+    The dialog has it for a single episode only.
     """
     collection = context.get("collection_context")
     if not context.get("collection_tab_available") or collection is None:
         return None
+    return collection_form(collection)
+
+
+def _audit_lines(title, audit) -> list[str]:
+    """Return a collected season's or episode's lines in a show's dialog."""
+    labels = [str(label) for label in audit.get("source_labels") or []]
+    quality = str(audit.get("quality_label") or "")
+    return [line for line in (title, " • ".join([*labels, quality] if quality else labels)) if line]
+
+
+def collection_form(collection) -> dict:
+    """Return the collection dialog (collection_modal.html) for the web.
+
+    `collection` is `build_collection_modal_context`'s. A show lists what is
+    collected by season and a season by episode, beside its own copies.
+    """
     form = collection["form"]
     item = collection["item"]
     configured = collection.get("collection_fields") or []
@@ -567,9 +585,33 @@ def _collection(context) -> dict | None:
     stored = collection.get("entry_custom_field_values") or {}
     return_url = collection.get("return_url") or ""
     next_query = f"?next={quote(return_url, safe='')}" if return_url else ""
-    entries = collection.get("visible_existing_entries") or []
+    entries = [
+        {
+            "id": entry.id,
+            "lines": collection_entry_lines(entry),
+            "remove_url": reverse("collection_remove", args=[entry.id]),
+        }
+        for entry in collection.get("visible_existing_entries") or []
+    ]
+    entries += [
+        {
+            "id": audit["season_item_id"],
+            "lines": _audit_lines(str(audit.get("display_title") or ""), audit),
+            "remove_url": reverse("collection_remove_season", args=[audit["season_item_id"]]),
+        }
+        for audit in collection.get("season_audit_entries") or []
+    ]
+    entries += [
+        {
+            "id": audit["entry"].id,
+            "lines": _audit_lines(str(audit.get("title") or ""), audit),
+            "remove_url": reverse("collection_remove", args=[audit["entry"].id]),
+        }
+        for audit in collection.get("episode_audit_entries") or []
+    ]
     return {
         "item_id": item.id,
+        "item_title": str(item.title or ""),
         "item_media_type": item.media_type,
         "schema": {
             "save_url": str(collection.get("collection_fields_save_url") or reverse("collection_fields_save")),
@@ -587,14 +629,7 @@ def _collection(context) -> dict | None:
             }
             for group in collection.get("custom_field_groups") or []
         ],
-        "entries": [
-            {
-                "id": entry.id,
-                "lines": _collection_entry_lines(entry),
-                "remove_url": reverse("collection_remove", args=[entry.id]),
-            }
-            for entry in entries
-        ],
+        "entries": entries,
     }
 
 
@@ -935,6 +970,7 @@ class TrackCollectionSerializer(serializers.Serializer):
     """The Collection tab: the episode's owned copies and the Add Copy form."""
 
     item_id = serializers.IntegerField(help_text="Post as item_id with the form.")
+    item_title = serializers.CharField(allow_blank=True)
     item_media_type = serializers.CharField(help_text="Custom fields apply per media type.")
     schema = TrackCollectionSchemaSerializer()
     save_url = serializers.CharField(
@@ -1062,6 +1098,11 @@ class TrackMetadataSerializer(serializers.Serializer):
     grouped = TrackGroupedSerializer(allow_null=True, help_text="Flat MAL anime shown from TMDB or TVDB.")
 
 
+# The Activity History dialog also has songs and podcast episodes (their page
+# rows' history button); the track dialog does not edit those.
+ACTIVITY_ONLY_TYPES = (MediaTypes.MUSIC.value, MediaTypes.PODCAST.value)
+
+
 def build_activity_screen(request, media_type, source, media_id, season_number=None, episode_number=None):
     """Return the Activity History dialog (fill_history.html) for the web."""
     from app.views import build_history_context
@@ -1078,7 +1119,9 @@ def build_activity_screen(request, media_type, source, media_id, season_number=N
                 "id": entry["id"],
                 "date": str(user_datetime_format(entry["date"], request.user)),
                 "instance": entry.get("media_entry_number") if several else None,
-                "instance_id": entry.get("instance_id"),
+                "instance_id": None
+                if media_type in ACTIVITY_ONLY_TYPES
+                else entry.get("instance_id"),
                 "changes": [str(change.get("description") or "") for change in entry.get("changes") or []],
                 "delete_url": reverse("delete_history_record", args=[media_type, entry["id"]]),
             }
