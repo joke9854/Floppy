@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 
 test('the sign-in page opens even when Django is not answering', async ({ page }) => {
 	await page.goto('/next/login');
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sign in');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sign in to Floppy');
 });
 
 test('the health route answers ok', async ({ request }) => {

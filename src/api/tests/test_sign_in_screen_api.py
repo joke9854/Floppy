@@ -10,10 +10,12 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from api.tests.test_session_bridge import PASSWORD, _csrf_client
+from app import login_wall
 
 SIGNUP_URL = "/_allauth/browser/v1/auth/signup"
 LOGIN_URL = "/_allauth/browser/v1/auth/login"
@@ -25,6 +27,10 @@ def _post(client, url, body):
 
 class SignInScreenTests(TestCase):
     """GET /api/v1/auth/sign-in/screen/ answers signed out with login.html's switches."""
+
+    def setUp(self):
+        cache.set(login_wall.CACHE_KEY, ["https://image.tmdb.org/t/p/w342/wall.jpg"], 60)
+        self.addCleanup(cache.delete, login_wall.CACHE_KEY)
 
     def _screen(self):
         response = _csrf_client().get(reverse("api_sign_in_screen"))
@@ -41,6 +47,15 @@ class SignInScreenTests(TestCase):
         self.assertEqual(screen["providers"], [])
         self.assertFalse(screen["social_only"])
         self.assertFalse(screen["redirect_to_sso"])
+
+    def test_the_poster_wall_comes_from_the_cache_alone(self):
+        self.assertEqual(self._screen()["posters"], ["https://image.tmdb.org/t/p/w342/wall.jpg"])
+
+        cache.delete(login_wall.CACHE_KEY)
+        self.addCleanup(cache.delete, login_wall.LOCK_KEY)
+        with patch("app.tasks.refresh_login_wall_posters.delay") as delay:
+            self.assertEqual(self._screen()["posters"], [])
+        delay.assert_called_once_with()
 
     def test_sign_up_closes_once_an_account_exists(self):
         get_user_model().objects.create_user(username="owner", password=PASSWORD)
@@ -106,6 +121,20 @@ class HeadlessAccountFlowTests(TestCase):
 
         self.assertEqual(response.status_code, HTTP.BAD_REQUEST)
         self.assertEqual(response.json()["errors"][0]["code"], "username_taken")
+
+    @override_settings(ACCOUNT_RATE_LIMITS={"login_failed": "1/m/ip"})
+    def test_a_locked_sign_in_has_its_own_code(self):
+        """The web tells "too many attempts" from a wrong password by this code."""
+        cache.clear()
+        self.addCleanup(cache.clear)
+        get_user_model().objects.create_user(username="owner", password=PASSWORD)
+        body = {"username": "owner", "password": "not-the-password-1"}
+
+        _post(_csrf_client(), LOGIN_URL, body)
+        locked = _post(_csrf_client(), LOGIN_URL, {**body, "password": PASSWORD})
+
+        self.assertEqual(locked.status_code, HTTP.BAD_REQUEST)
+        self.assertEqual(locked.json()["errors"][0]["code"], "too_many_login_attempts")
 
     def test_an_inactive_account_answers_401_not_a_wrong_password(self):
         """The web says the account is inactive (Django's account_inactive page)."""

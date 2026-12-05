@@ -33,6 +33,12 @@ export function headlessErrors(body: unknown): Record<string, string> {
 	return errors;
 }
 
+/** allauth headless's answer holds this error code (`errors[].code`). */
+export function hasHeadlessCode(body: unknown, code: string): boolean {
+	const list = (body as { errors?: { code?: string }[] } | null)?.errors ?? [];
+	return list.some((error) => error.code === code);
+}
+
 /** The recovery API's form errors (`errors.<field>[]`, `__all__` for the form), first message each. */
 export function formErrors(body: unknown): Record<string, string> {
 	const errors: Record<string, string> = {};

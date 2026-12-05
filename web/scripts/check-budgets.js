@@ -28,18 +28,19 @@ const PAGES = [
 	{
 		name: 'Sign-in',
 		routes: ['src/routes/+layout.svelte', 'src/routes/login/+page.svelte'],
-		budgetKb: 60
+		budgetKb: 66
 	},
-	// The other signed-out account pages (P4-P5), on the sign-in budget.
+	// The other signed-out account pages (P4-P5), on the sign-in budget. 66 since
+	// they show Django's poster wall and feature panel.
 	{
 		name: 'Sign-up',
 		routes: ['src/routes/+layout.svelte', 'src/routes/signup/+page.svelte'],
-		budgetKb: 60
+		budgetKb: 66
 	},
 	{
 		name: 'Password recovery',
 		routes: ['src/routes/+layout.svelte', 'src/routes/recover/+page.svelte'],
-		budgetKb: 60
+		budgetKb: 66
 	},
 	{
 		name: 'Start page with the shell',

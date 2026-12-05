@@ -107,7 +107,15 @@
 	</form>
 </section>
 
-<section class="ct-settings-section">
+<!-- Sign-up's "set up authenticator" button lands here. This page's code loads
+     after the navigation, too late for the router's own scroll to the hash. -->
+<section
+	class="ct-settings-section scroll-mt-4"
+	id="authenticator"
+	{@attach (node) => {
+		if (location.hash === '#authenticator') node.scrollIntoView();
+	}}
+>
 	<h2>{st.recovery}</h2>
 	<p class="ct-settings-note">{st.recoveryNote}</p>
 	<p class="ct-settings-status">

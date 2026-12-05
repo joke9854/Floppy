@@ -9,6 +9,7 @@ const screen = (overrides: object = {}) => ({
 	social_only: false,
 	redirect_to_sso: false,
 	providers: [],
+	posters: [],
 	...overrides
 });
 
@@ -32,11 +33,33 @@ describe('/next/signup (P4-P5)', () => {
 
 		await page.getByLabelText('Username').fill('first');
 		await page.getByLabelText('Password', { exact: true }).fill('a-long-password-1');
-		await page.getByLabelText('Confirm password').fill('a-long-password-2');
-		await page.getByRole('button', { name: 'Create account' }).click();
+		await page.getByLabelText('Confirm password', { exact: true }).fill('a-long-password-2');
+		await page.getByRole('button', { name: 'Create account', exact: true }).click();
 
 		await expect.element(page.getByText('The two passwords are not the same.')).toBeVisible();
 		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it('offers the sign-in services, and only them when social-only', async () => {
+		const providers = [{ id: 'authelia', name: 'Authelia', login_url: '/accounts/oidc/authelia/login/' }];
+		const { rerender } = renderSignup({ first_run: false, providers });
+		await expect.element(page.getByRole('button', { name: 'Continue with Authelia' })).toBeVisible();
+		await expect.element(page.getByLabelText('Username')).toBeVisible();
+
+		await rerender({
+			data: { next: '/next/', screen: screen({ first_run: false, social_only: true, providers }) }
+		} as never);
+		await expect.element(page.getByRole('button', { name: 'Continue with Authelia' })).toBeVisible();
+		await expect.element(page.getByLabelText('Username')).not.toBeInTheDocument();
+		await expect.element(page.getByRole('alert')).not.toBeInTheDocument();
+	});
+
+	it('greets the first account and warns about recovery', async () => {
+		renderSignup();
+
+		await expect.element(page.getByRole('heading', { level: 1 })).toHaveTextContent('Welcome to Floppy');
+		await expect.element(page.getByText('Set up an authenticator app right after signing up.')).toBeVisible();
+		await expect.element(page.getByRole('button', { name: 'Create account + set up authenticator' })).toBeVisible();
 	});
 
 	it("shows allauth's field errors beside their fields", async () => {
@@ -60,8 +83,8 @@ describe('/next/signup (P4-P5)', () => {
 
 		await page.getByLabelText('Username').fill('taken');
 		await page.getByLabelText('Password', { exact: true }).fill('a-long-password-1');
-		await page.getByLabelText('Confirm password').fill('a-long-password-1');
-		await page.getByRole('button', { name: 'Create account' }).click();
+		await page.getByLabelText('Confirm password', { exact: true }).fill('a-long-password-1');
+		await page.getByRole('button', { name: 'Create account', exact: true }).click();
 
 		await expect.element(page.getByText('A user with that username already exists.')).toBeVisible();
 	});

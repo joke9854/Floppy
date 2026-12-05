@@ -10739,6 +10739,8 @@ export interface components {
             /** @description REDIRECT_LOGIN_TO_SSO: with one provider, go straight to it (not after signing out). */
             redirect_to_sso: boolean;
             providers: components["schemas"]["SignInProvider"][];
+            /** @description TMDB's trending posters for the wall behind the form; empty until they are cached. */
+            posters: string[];
         };
         /**
          * @description * `tmdb` - The Movie Database

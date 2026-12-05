@@ -130,6 +130,16 @@ class PasswordRecoverTests(TestCase):
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password(PASSWORD))
 
+    def test_two_different_new_passwords_are_a_field_error_not_a_crash(self):
+        response = self._recover(new_password2="another-long-password-3")
+
+        self.assertEqual(response.status_code, HTTP.BAD_REQUEST)
+        self.assertIn("new_password2", response.json()["errors"])
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password(PASSWORD))
+        # The recovery code is still good.
+        self.assertEqual(self._recover().status_code, HTTP.NO_CONTENT)
+
     def test_tries_per_username_are_limited(self):
         statuses = [self._recover(recovery_code="DEADBEEF").status_code for _ in range(4)]
 

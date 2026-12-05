@@ -205,7 +205,9 @@ class PasswordRecoveryForm(SetPasswordForm):
     recovery_code = forms.CharField(label=_("Recovery code"), max_length=32, required=False)
     authenticator_code = forms.CharField(label=_("Authenticator code"), required=False, max_length=6)
 
+    # The parent's messages too: it reads "password_mismatch" from here.
     error_messages = {
+        **SetPasswordForm.error_messages,
         "invalid_recovery": _("Unable to verify recovery details."),
     }
 

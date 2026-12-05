@@ -520,6 +520,10 @@ class SignInScreenSerializer(serializers.Serializer):
         help_text="REDIRECT_LOGIN_TO_SSO: with one provider, go straight to it (not after signing out)."
     )
     providers = SignInProviderSerializer(many=True)
+    posters = serializers.ListField(
+        child=serializers.CharField(),
+        help_text="TMDB's trending posters for the wall behind the form; empty until they are cached.",
+    )
 
 
 def build_sign_in_screen(request) -> dict:
@@ -528,6 +532,8 @@ def build_sign_in_screen(request) -> dict:
     from allauth.socialaccount.adapter import get_adapter as get_social_adapter
     from django.conf import settings
     from django.contrib.auth import get_user_model
+
+    from app.login_wall import cached_posters
 
     providers = [
         {
@@ -544,11 +550,12 @@ def build_sign_in_screen(request) -> dict:
         "social_only": bool(settings.SOCIALACCOUNT_ONLY),
         "redirect_to_sso": bool(settings.REDIRECT_LOGIN_TO_SSO),
         "providers": providers,
+        "posters": cached_posters(),
     }
 
 
 class SignInScreenView(drf_views.APIView):
-    """The web sign-in page's switches (v2 P4-P5): first run, sign-up, SSO.
+    """The web sign-in page's switches (v2 P4-P5): first run, sign-up, SSO, poster wall.
 
     Signed out, like the page: no credentials are read. The web signs in and
     signs up through allauth's headless routes; SSO buttons post to Django's

@@ -1,0 +1,474 @@
+/*
+ * The signed-out account pages (src/static/css/areas/login.css, A15): the
+ * form over a dimmed, tilted wall of posters, and the feature panel.
+ */
+.ct-entrance {
+	position: relative;
+	min-height: 100dvh;
+	overflow-x: clip;
+}
+
+/* Fixed, so a page longer than the screen (sign-up on a phone) keeps its wall. */
+.ct-entrance-wall {
+	position: fixed;
+	inset: 0;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.ct-entrance-wall > div {
+	/* The Django wall's 150px tiles, growing on a very wide or tall screen so
+	   12 columns by 6 rows always cover it, tilt included. */
+	--tile: max(150px, calc(6.9vw + 1.5vh), calc(2.1vw + 9.7vh));
+
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	display: grid;
+	grid-template-columns: repeat(12, var(--tile));
+	gap: calc(var(--tile) * 0.187);
+	transform: translate(-50%, -50%) rotate(-12deg);
+}
+
+.ct-entrance-wall span {
+	aspect-ratio: 2 / 3;
+	border-radius: 12px;
+	background: linear-gradient(160deg, #3a6ea5, #0e1b33) center / cover;
+}
+
+.ct-entrance-wall span:nth-child(6n + 2) {
+	background-image: linear-gradient(160deg, #8e3b46, #200a10);
+}
+
+.ct-entrance-wall span:nth-child(6n + 3) {
+	background-image: linear-gradient(160deg, #506ac4, #0e1430);
+}
+
+.ct-entrance-wall span:nth-child(6n + 4) {
+	background-image: linear-gradient(160deg, #4e6378, #11171e);
+}
+
+.ct-entrance-wall span:nth-child(6n + 5) {
+	background-image: linear-gradient(160deg, #c7743a, #2b1408);
+}
+
+.ct-entrance-wall span:nth-child(6n + 6) {
+	background-image: linear-gradient(160deg, #2e8c99, #071e24);
+}
+
+/* Under a poster while it loads. */
+.ct-entrance-wall span[style] {
+	background-color: #2a2932;
+}
+
+.ct-entrance-wall::after {
+	position: absolute;
+	inset: 0;
+	background:
+		linear-gradient(180deg, rgb(28 27 34 / 60%), rgb(28 27 34 / 0%) 30%, rgb(28 27 34 / 0%) 70%, rgb(28 27 34 / 70%)),
+		linear-gradient(90deg, rgb(28 27 34 / 95%), rgb(28 27 34 / 75%) 45%, rgb(28 27 34 / 40%)), rgb(14 13 18 / 70%);
+	content: '';
+}
+
+.ct-entrance-main {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 64px;
+	max-width: 1160px;
+	min-height: 100dvh;
+	margin: 0 auto;
+	padding: 48px 40px 88px;
+}
+
+.ct-entrance-form {
+	width: 100%;
+	max-width: 420px;
+}
+
+.ct-entrance-mark {
+	width: 64px;
+	height: 64px;
+	margin-bottom: 24px;
+	border-radius: 16px;
+}
+
+.ct-entrance h1,
+.ct-entrance h2 {
+	font-size: 28px;
+	font-weight: 800;
+	letter-spacing: -0.6px;
+	line-height: 1.2;
+}
+
+.ct-entrance-sub {
+	margin-top: 6px;
+	color: var(--color-muted);
+	font-size: 15px;
+	font-weight: 500;
+}
+
+/* Everything under the heading is one 320px column. */
+.ct-entrance-form > form,
+.ct-entrance-notice,
+.ct-entrance-providers,
+.ct-entrance-links {
+	max-width: 320px;
+}
+
+.ct-entrance-form > form {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	margin-top: 40px;
+}
+
+.ct-entrance-notice {
+	margin-top: 24px;
+	padding: 12px;
+	border: 1px solid;
+	border-radius: 12px;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 1.4;
+}
+
+.ct-entrance-notice + form {
+	margin-top: 20px;
+}
+
+form > .ct-entrance-notice {
+	margin-top: 0;
+}
+
+.ct-entrance-notice[data-tone='error'] {
+	border-color: rgb(239 68 68 / 30%);
+	background-color: rgb(239 68 68 / 10%);
+	color: var(--color-error);
+}
+
+.ct-entrance-notice[data-tone='success'] {
+	border-color: rgb(16 185 129 / 30%);
+	background-color: rgb(16 185 129 / 10%);
+	color: #6ee7b7;
+}
+
+.ct-entrance-notice[data-tone='warning'] {
+	border-color: rgb(245 158 11 / 30%);
+	background-color: rgb(245 158 11 / 10%);
+	color: var(--color-warning);
+}
+
+.ct-entrance-notice[data-tone='info'] {
+	border-color: rgb(255 255 255 / 10%);
+	background-color: rgb(42 41 50 / 80%);
+	color: var(--color-text-secondary);
+}
+
+.ct-entrance-fields {
+	border-radius: 14px;
+	background-color: rgb(42 41 50 / 80%);
+}
+
+.ct-entrance-fields:focus-within {
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+
+.ct-entrance-field {
+	position: relative;
+	padding: 9px 16px;
+}
+
+.ct-entrance-field + .ct-entrance-field::before {
+	position: absolute;
+	top: 0;
+	right: 0;
+	left: 16px;
+	height: 1px;
+	background-color: rgb(255 255 255 / 7%);
+	content: '';
+}
+
+.ct-entrance-field label {
+	display: block;
+	margin-bottom: 2px;
+	color: var(--color-muted);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 15px;
+}
+
+/* The whole row is the target, its label included. */
+.ct-entrance-field label::after {
+	position: absolute;
+	inset: 0;
+	content: '';
+}
+
+.ct-entrance-field input {
+	position: relative;
+	/* A little side padding, given back by the margin, so a glyph that starts
+	   left of its origin (the hook of a "j") is not clipped. */
+	display: block;
+	width: calc(100% + 6px);
+	height: 22px;
+	margin: 0 -3px;
+	padding: 0 3px;
+	border: 0;
+	background: transparent;
+	color: var(--color-text);
+	font-size: 15px;
+	font-weight: 600;
+	outline: none;
+}
+
+.ct-entrance-field.is-password input {
+	padding-right: 36px;
+}
+
+.ct-entrance-field input::placeholder {
+	color: var(--color-muted);
+	font-weight: 500;
+	opacity: 0.75;
+}
+
+/* A saved password keeps the row's own colours. */
+.ct-entrance-field input:-webkit-autofill {
+	-webkit-text-fill-color: var(--color-text);
+	caret-color: var(--color-text);
+	transition: background-color 100000s;
+}
+
+.ct-entrance-field button {
+	position: absolute;
+	top: 7px;
+	right: 4px;
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 12px;
+	color: var(--color-muted);
+	cursor: pointer;
+}
+
+.ct-entrance-field button:hover {
+	color: var(--color-text);
+}
+
+.ct-entrance-field-error {
+	position: relative;
+	margin: 4px 0 2px;
+	color: var(--color-error);
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.35;
+}
+
+.ct-entrance-buttons {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.ct-entrance-submit {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: 100%;
+	height: 48px;
+	border-radius: 24px;
+	background-color: var(--color-accent);
+	color: var(--color-accent-contrast);
+	font-size: 15px;
+	font-weight: 700;
+	cursor: pointer;
+	transition:
+		background-color var(--motion-short) var(--ease-standard),
+		filter var(--motion-short) var(--ease-standard);
+}
+
+.ct-entrance-submit:hover {
+	filter: brightness(1.08);
+}
+
+.ct-entrance-submit.is-quiet {
+	height: 44px;
+	border-radius: 22px;
+	background-color: rgb(255 255 255 / 16%);
+	color: var(--color-text);
+	font-size: 14px;
+}
+
+.ct-entrance-submit.is-quiet:hover {
+	background-color: rgb(255 255 255 / 20%);
+}
+
+.ct-entrance-submit:disabled {
+	filter: none;
+	cursor: default;
+	opacity: 0.5;
+}
+
+.ct-entrance-submit.is-busy:disabled {
+	opacity: 0.85;
+}
+
+.ct-entrance-providers {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin-top: 24px;
+}
+
+.ct-entrance-providers > p {
+	color: var(--color-muted);
+	font-size: 13px;
+	font-weight: 500;
+	text-align: center;
+}
+
+.ct-entrance-links {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin-top: 28px;
+	color: var(--color-muted);
+	font-size: 14px;
+	text-align: center;
+}
+
+.ct-entrance-links :is(a, button) {
+	/* A taller target for a finger, without moving the text. */
+	margin: -6px -4px;
+	padding: 6px 4px;
+	border-radius: 8px;
+	color: var(--color-accent);
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.ct-entrance-links :is(a, button):hover {
+	color: var(--color-link-hover);
+}
+
+.ct-entrance-panel {
+	flex: none;
+	width: 560px;
+	padding: 44px 40px 40px;
+	border: 1px solid rgb(255 255 255 / 8%);
+	border-radius: 28px;
+	background-color: rgb(23 22 28 / 75%);
+	-webkit-backdrop-filter: blur(20px);
+	backdrop-filter: blur(20px);
+}
+
+.ct-entrance-panel ul {
+	display: flex;
+	flex-direction: column;
+	gap: 32px;
+	margin-top: 36px;
+}
+
+.ct-entrance-panel li {
+	display: flex;
+	gap: 16px;
+	color: var(--color-text-secondary);
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.ct-entrance-panel strong {
+	display: block;
+	margin-bottom: 4px;
+	color: var(--color-text);
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.ct-entrance-feature {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	background-color: color-mix(in srgb, var(--color-accent) 16%, transparent);
+	color: var(--color-accent);
+}
+
+.ct-entrance-works {
+	display: flex;
+	align-items: center;
+	gap: 24px;
+	margin-top: 44px;
+	padding-top: 20px;
+	border-top: 1px solid rgb(255 255 255 / 7%);
+	color: var(--color-muted);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.ct-entrance-brands {
+	display: flex;
+	gap: 8px;
+}
+
+.ct-entrance-brands > span {
+	display: grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	background-color: rgb(255 255 255 / 8%);
+	box-shadow: inset 0 0 0 1px rgb(255 255 255 / 6%);
+}
+
+.ct-entrance-brands img {
+	display: block;
+	width: 20px;
+	height: 20px;
+	object-fit: contain;
+}
+
+.ct-entrance-foot {
+	position: absolute;
+	right: 0;
+	bottom: 36px;
+	left: 0;
+	color: rgb(162 174 184 / 70%);
+	font-size: 12px;
+	font-weight: 500;
+	text-align: center;
+}
+
+@media (max-width: 1023px) {
+	.ct-entrance-main {
+		justify-content: center;
+		padding: 48px 24px 88px;
+	}
+
+	.ct-entrance-panel {
+		display: none;
+	}
+
+	.ct-entrance-form {
+		max-width: 342px;
+	}
+
+	.ct-entrance-form > form,
+	.ct-entrance-notice,
+	.ct-entrance-providers,
+	.ct-entrance-links {
+		max-width: none;
+	}
+}
+
+/* Under 16px, iOS zooms the page into a focused field. */
+@media (pointer: coarse) {
+	.ct-entrance-field input {
+		font-size: 16px;
+	}
+}

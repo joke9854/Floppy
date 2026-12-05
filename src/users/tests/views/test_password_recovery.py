@@ -35,6 +35,23 @@ class PasswordRecoveryViewTests(TestCase):
         self.assertTrue(self.user.check_password("new-secure-pass-123"))
         self.assertContains(response, "Password updated")
 
+    def test_two_different_new_passwords_are_explained(self):
+        """A mismatch is said on the page (it was a 500), and the code stays unused."""
+        response = self.client.post(
+            reverse("password_recover"),
+            {
+                "username": self.user.username,
+                "recovery_code": self.recovery_code,
+                "new_password1": "new-secure-pass-123",
+                "new_password2": "another-pass-456",
+            },
+        )
+
+        self.assertContains(response, "New password confirmation: ")
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("old-pass-123"))
+        self.assertTrue(self.user.recovery_codes.filter(used_at__isnull=True).exists())
+
     def test_recover_password_with_authenticator_code_when_enabled(self):
         """Authenticator code alone should allow password reset when authenticator is enabled."""
         secret = self.user.get_or_create_authenticator_secret()

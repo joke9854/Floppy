@@ -1,12 +1,14 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import AuthCard from '#lib/auth/AuthCard.svelte';
+	import Entrance from '#lib/auth/Entrance.svelte';
+	import Field from '#lib/auth/Field.svelte';
+	import Notice from '#lib/auth/Notice.svelte';
+	import Providers from '#lib/auth/Providers.svelte';
 	import { headlessErrors } from '#lib/auth/screen.ts';
 	import { at } from '#lib/auth/strings.ts';
+	import Submit from '#lib/auth/Submit.svelte';
 	import { djangoWrite } from '#lib/csrf.ts';
 	import { BASE } from '#lib/paths.ts';
-	import Button from '#lib/ui/Button.svelte';
-	import TextField from '#lib/ui/TextField.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -14,30 +16,40 @@
 	let password = $state('');
 	let password2 = $state('');
 	let errors = $state<Record<string, string>>({});
-	let busy = $state(false);
+	// The button that was pressed, while its request runs.
+	let busy = $state<'' | 'account' | 'authenticator'>('');
 	let ready = $state(false);
 	let closed = $state(false);
 	$effect(() => {
 		ready = true;
 	});
 
+	const screen = $derived(data.screen);
+	const providers = $derived(screen?.providers ?? []);
+	const socialOnly = $derived(!!screen?.social_only);
 	// Sign-up is closed unless REGISTRATION or the first account (the adapter); unknown: try.
-	const open = $derived(!closed && data.screen?.signup_open !== false && !data.screen?.social_only);
+	const open = $derived(!closed && screen?.signup_open !== false && (!socialOnly || providers.length > 0));
+	const sub = $derived(
+		!open ? '' : socialOnly ? at.socialSignUpSub : screen?.first_run ? at.firstAccountSub : at.signUpSub
+	);
 
 	/** allauth headless sign-up (Django's CustomSignupForm rules); the new account is signed in. */
 	async function signUp(event: SubmitEvent) {
 		event.preventDefault();
+		if (busy) return;
 		errors = {};
 		if (password !== password2) {
 			errors = { password2: at.passwordsDiffer };
 			return;
 		}
-		busy = true;
+		const authenticator = (event.submitter as HTMLButtonElement | null)?.value === 'authenticator';
+		busy = authenticator ? 'authenticator' : 'account';
 		try {
 			const response = await djangoWrite('/_allauth/browser/v1/auth/signup', 'POST', { username, password });
 			if (response.ok) {
-				// A new account starts in guided setup, as Django's sign-up does (P4-P6).
-				await goto(`${BASE}/setup`, { invalidateAll: true });
+				// A new account starts in guided setup, or where the authenticator
+				// is set up, as Django's two sign-up buttons do (P4-P6).
+				await goto(`${BASE}${authenticator ? '/settings/account#authenticator' : '/setup'}`, { invalidateAll: true });
 				return;
 			}
 			if (response.status === 403) {
@@ -49,7 +61,7 @@
 		} catch {
 			errors = { '': at.noServer };
 		} finally {
-			busy = false;
+			busy = '';
 		}
 	}
 </script>
@@ -58,50 +70,66 @@
 	<title>Create your account · Floppy</title>
 </svelte:head>
 
-<AuthCard title={at.signUpTitle} sub={open ? at.signUpSub : ''}>
-	{#if open}
-		<form class="mt-6 flex flex-col gap-4" method="post" onsubmit={signUp}>
-			<TextField
-				label={at.username}
-				name="username"
-				autocomplete="username"
-				required
-				error={errors.username}
-				bind:value={username}
-			/>
-			<TextField
-				label={at.password}
-				name="password"
-				type="password"
-				autocomplete="new-password"
-				required
-				error={errors.password}
-				bind:value={password}
-			/>
-			<TextField
-				label={at.confirmPassword}
-				name="password2"
-				type="password"
-				autocomplete="new-password"
-				required
-				error={errors.password2}
-				bind:value={password2}
-			/>
-			{#if errors['']}
-				<p role="alert" class="text-sm text-error">{errors['']}</p>
-			{/if}
-			<Button variant="primary" type="submit" disabled={busy || !ready} class="mt-2 w-full">{at.signUp}</Button>
-		</form>
-	{:else}
-		<p role="alert" class="mt-6 text-sm text-muted">{at.signUpClosed}</p>
+<Entrance title={screen?.first_run && open ? at.welcomeTitle : at.signUpTitle} {sub} posters={screen?.posters}>
+	{#if !open}
+		<Notice tone="error">{at.signUpClosed}</Notice>
+	{:else if errors['']}
+		<Notice tone="error">{errors['']}</Notice>
 	{/if}
-	<p class="mt-6 text-sm text-muted">
-		{at.haveAccount}
-		<a
-			class="text-link underline-offset-2 hover:text-link-hover hover:underline"
-			href="{BASE}/login?next={encodeURIComponent(data.next)}"
-		>
-			{at.signInTitle}
-		</a>
-	</p>
-</AuthCard>
+	{#if open && !socialOnly}
+		<form method="post" onsubmit={signUp}>
+			<div class="ct-entrance-fields">
+				<Field
+					label={at.username}
+					placeholder={at.newUsernameHint}
+					name="username"
+					autocomplete="username"
+					required
+					error={errors.username}
+					bind:value={username}
+				/>
+				<Field
+					label={at.password}
+					placeholder={at.newPasswordHint}
+					name="password"
+					type="password"
+					autocomplete="new-password"
+					required
+					error={errors.password}
+					bind:value={password}
+				/>
+				<Field
+					label={at.confirmPassword}
+					placeholder={at.confirmPasswordHint}
+					name="password2"
+					type="password"
+					autocomplete="new-password"
+					required
+					error={errors.password2}
+					bind:value={password2}
+				/>
+			</div>
+			<Notice tone="warning">{at.authenticatorWarning}</Notice>
+			<div class="ct-entrance-buttons">
+				<Submit label={at.signUp} busyLabel={at.signingUp} busy={busy === 'account'} disabled={!!busy || !ready} />
+				<Submit
+					quiet
+					value="authenticator"
+					label={at.signUpWithAuthenticator}
+					busyLabel={at.signingUp}
+					busy={busy === 'authenticator'}
+					disabled={!!busy || !ready}
+				/>
+			</div>
+		</form>
+	{/if}
+	{#if open}
+		<Providers {providers} next={data.next} divider={!socialOnly} />
+	{/if}
+	<div class="ct-entrance-links">
+		<p>
+			{at.haveAccount}
+			<a class="ct-focus" href="{BASE}/login?next={encodeURIComponent(data.next)}">{at.signIn}</a>
+		</p>
+	</div>
+</Entrance>

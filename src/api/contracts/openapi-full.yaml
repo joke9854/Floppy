@@ -34117,8 +34117,15 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SignInProvider'
+        posters:
+          type: array
+          items:
+            type: string
+          description: TMDB's trending posters for the wall behind the form; empty
+            until they are cached.
       required:
       - first_run
+      - posters
       - providers
       - redirect_to_sso
       - signup_open
