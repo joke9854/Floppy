@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { consumptionTiles, ratingBars, rhythmTiers, statusSlices } from './charts.ts';
+import { consumptionTiles, durationLabel, niceScale, ratingBars, rhythmTiers, statusSlices } from './charts.ts';
 
 const status = {
 	labels: ['TV Show', 'Movie'],
@@ -48,12 +48,35 @@ describe('consumptionTiles', () => {
 	it('writes per year, month and day with the secondary metric and bonuses', () => {
 		const tiles = consumptionTiles({
 			has_data: true,
-			primary: { label: 'Hours Played', unit: 'Hours', per_year: 120, per_month: 10, per_day: 0.33 },
-			secondary: { label: 'Sessions', unit: 'Sessions', per_year: 50, per_month: 4.2, per_day: 0.1 },
-			bonuses: [{ kind: 'playtime', label: '', unit: '', value: 0.5 }]
+			primary: { label: 'Hours Played', unit: 'Hours', icon: 'clock', per_year: 120, per_month: 10, per_day: 0.33 },
+			secondary: { label: 'Sessions', unit: 'Sessions', icon: 'repeat', per_year: 50, per_month: 4.2, per_day: 0.1 },
+			bonuses: [{ kind: 'playtime', icon: 'gamepad', label: '', unit: '', value: 0.5 }]
 		});
 		expect(tiles.map((tile) => tile.value)).toEqual(['120.0 hrs', '10.0 hrs', '0.3 hrs', '30 min']);
 		expect(tiles[0].caption).toBe('50.0 Sessions');
 		expect(tiles[3].label).toBe('Average Playtime');
+		expect(tiles.map((tile) => tile.icon)).toEqual(['clock', 'clock', 'clock', 'gamepad']);
+	});
+});
+
+describe('niceScale', () => {
+	it('steps by 1, 2 or 5 × 10ⁿ up to the first step over the data', () => {
+		expect(niceScale(26, true)).toEqual({ max: 30, ticks: [0, 5, 10, 15, 20, 25, 30] });
+		expect(niceScale(3, true)).toEqual({ max: 3, ticks: [0, 1, 2, 3] });
+		expect(niceScale(1, true)).toEqual({ max: 1, ticks: [0, 1] });
+		expect(niceScale(0)).toEqual({ max: 1, ticks: [0, 1] });
+		expect(niceScale(46.95).ticks).toEqual([0, 10, 20, 30, 40, 50]);
+		expect(niceScale(0.5).ticks).toEqual([0, 0.1, 0.2, 0.3, 0.4, 0.5]);
+	});
+});
+
+describe('durationLabel', () => {
+	it('writes hours as the page does, in either format', () => {
+		expect(durationLabel(46.95)).toBe('46h 57min');
+		expect(durationLabel(67.65)).toBe('67h 39min');
+		expect(durationLabel(0)).toBe('0h 0min');
+		expect(durationLabel(0.5, 'long_units')).toBe('30min');
+		expect(durationLabel(46.95, 'long_units')).toBe('1d 22h 57min');
+		expect(durationLabel(48, 'long_units')).toBe('2d');
 	});
 });

@@ -291,8 +291,9 @@ def build_list_detail_screen(request, reference: str) -> dict:
         if is_smart
         else [{"value": str(value), "label": str(label)} for value, label in context["status_choices"]],
         "current_statuses": [] if is_smart else [str(value) for value in context["current_statuses"]],
+        # Plural, as the page's type filter ("Movies", "TV Shows").
         "media_types": [
-            {"value": value, "label": str(app_tags.media_type_readable(value))}
+            {"value": value, "label": str(app_tags.media_type_readable_plural(value))}
             for value in context.get("media_types") or []
         ],
         "current_media_types": [] if is_smart else list(context["current_media_types"]),

@@ -91,6 +91,10 @@ class StatisticsScreenTests(TestCase):
             [dataset["label"] for dataset in page.context["score_distribution"]["datasets"]],
         )
         self.assertTrue(charts["consumption"]["movie"]["has_data"])
+        self.assertEqual(
+            charts["consumption"]["movie"]["primary"]["icon"],
+            page.context["consumption_stats_by_type"]["movie"]["primary"]["icon"],
+        )
         self.assertIn("all", charts["combined"]["by_month"])
 
     def test_overviews_follow_the_page(self, _metadata):
@@ -170,7 +174,7 @@ class StatisticsOverviewShapeTests(TestCase):
         return {"labels": ["2025", "2026"], "datasets": [{"label": "x", "data": [1, 2], "background_color": "#fff"}]}
 
     def test_every_branch_builds(self):
-        from api.statistics_overviews import build_board_games, build_overviews
+        from api.statistics_overviews import _top, build_board_games, build_overviews
 
         dot = chr(0xB7)
         reading = {
@@ -270,6 +274,9 @@ class StatisticsOverviewShapeTests(TestCase):
             ["Game Hours by Month", "Average Daily Playtime"],
         )
         self.assertEqual(by_type["game"]["lists"][1]["items"][0]["caption"], f"3h 30min {dot} 2 games")
+        self.assertTrue(by_type["game"]["charts"][-1]["hint"].startswith("Play time per day"))
+        self.assertEqual([bool(entry["hint"]) for entry in by_type["game"]["lists"]], [True, True])
+        self.assertEqual(by_type["music"]["lists"][0]["hint"], "")
         self.assertEqual(by_type["music"]["lists"][0]["title"], "Top 1 Artists")
         self.assertTrue(by_type["music"]["lists"][2]["items"][0]["href"])
         self.assertIn("/details/pocketcasts/podcast/abc", by_type["podcast"]["lists"][0]["items"][0]["href"])
@@ -280,3 +287,6 @@ class StatisticsOverviewShapeTests(TestCase):
         self.assertIn("start-date=2026-01-01", genre_href)
         self.assertEqual(book_lists["Most Read"]["items"][0]["image"], "")
         self.assertEqual(build_board_games(context)[0]["title"], "Seed Game")
+        # No authors: "Top Authors", not "Top 0 Authors".
+        self.assertEqual(_top(0, "Top %(value_1)s Authors", "Top Authors"), "Top Authors")
+        self.assertEqual(_top(3, "Top %(value_1)s Authors", "Top Authors"), "Top 3 Authors")

@@ -1,4 +1,10 @@
 <script lang="ts">
+	import Bug from '@lucide/svelte/icons/bug';
+	import Image from '@lucide/svelte/icons/image';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
+	import Globe from '@lucide/svelte/icons/globe';
+	import Server from '@lucide/svelte/icons/server';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import { invalidate } from '$app/navigation';
 	import { djangoForm } from '#lib/csrf.ts';
@@ -61,6 +67,50 @@
 		metadataNote:
 			'Metadata deletion also removes any custom list entries, collections, or calendar events still pointing at that now-untracked media.',
 		cannotUndo: 'This action cannot be undone.',
+		chooseType: 'Choose a media type…',
+		keptDays: (days: number) => `kept ${days} days`,
+		port: 'Server port',
+		portNoteAdmin:
+			'Change the public HTTP port only when another process in the same network namespace already uses port 8000. A normal Docker host-port change does not need this.',
+		portNoteUser: 'This status is read-only for your account. An instance administrator can change the saved listener.',
+		running: 'Running listener',
+		notReported: 'Not reported',
+		runningNote: 'Listener reported by the current packaged launcher.',
+		configuredPort: 'Configured port',
+		unavailable: 'Unavailable',
+		source: (value: string) => `Source: ${value}`,
+		fixConfig: 'Correct the active configuration before restart.',
+		savedFallback: 'Saved fallback',
+		unreadable: 'Unreadable',
+		notEvaluated: 'Not evaluated',
+		savedHere: 'Stored under the Floppy data directory.',
+		noOverride: (port: number) => `No saved override. The default is ${port}.`,
+		envActive: 'Environment override is active',
+		envNote:
+			'controls this instance. This form cannot replace it. Change or remove the environment variable, then restart Floppy.',
+		portError: 'Server port configuration needs administrator attention',
+		portErrorNote: 'Detailed configuration errors and recovery controls are hidden for this account.',
+		listener: 'Internal listener',
+		listenerNote:
+			'Use an integer from 1 through 65535. Saving changes the next listener value. It does not restart Floppy.',
+		portLabel: 'Port',
+		priority: (env: string, port: number) => `Priority: ${env}, then the saved value, then ${port}.`,
+		savePort: 'Save port',
+		resetPort: 'Reset saved value',
+		portSaved: (port: number) => `Server port ${port} saved. Restart Floppy to apply it.`,
+		portReset: 'Saved server port removed. Restart Floppy to apply the current environment or default value.',
+		askAdmin:
+			'Need to change the internal listener? Ask an instance administrator, or use the documented environment or CLI configuration for the host.',
+		deployNotes: 'Deployment notes',
+		deploy: [
+			['For a normal host-port change, keep Floppy on 8000 and map another host port, for example', '9000:8000'],
+			['If the internal listener must move, use the same target in the container mapping, for example', '9000:9000'],
+			[
+				"If Floppy shares another container's network namespace, publish the selected port on the container that owns that namespace.",
+				''
+			],
+			['The private application hop remains internal and is not changed by this setting.', '']
+		],
 		typeDelete: 'Type DELETE to confirm.',
 		deleteForever: 'Permanently Delete',
 		proxy: 'TMDB Proxy',
@@ -154,6 +204,45 @@
 		}
 	}
 
+	// The server port (server_port.html): superusers save or reset it.
+	const port = $derived(advanced.server_port);
+	// svelte-ignore state_referenced_locally
+	let portValue = $state(
+		String(
+			screen.advanced!.server_port.saved_port ??
+				screen.advanced!.server_port.effective_port ??
+				screen.advanced!.server_port.default_port
+		)
+	);
+
+	async function postPort(action: 'save' | 'reset') {
+		busy = 'port';
+		notice = null;
+		try {
+			const response = await djangoForm(port.url, { action, port: portValue }, { json: true });
+			const body = (await response.json().catch(() => ({}))) as {
+				saved?: boolean;
+				port?: number;
+				errors?: Record<string, string[]>;
+			};
+			const saved = response.ok && body.saved !== false;
+			notice = {
+				key: 'port',
+				text: saved
+					? action === 'save'
+						? local.portSaved(body.port ?? Number(portValue))
+						: local.portReset
+					: (body.errors?.port?.[0] ?? body.errors?.__all__?.[0] ?? st.failed),
+				failed: !saved
+			};
+			if (saved) await invalidate('floppy:settings');
+		} catch {
+			notice = { key: 'port', text: st.failed, failed: true };
+		} finally {
+			busy = '';
+		}
+	}
+
 	function ask(next: Confirm) {
 		confirm = next;
 		dialog?.showModal();
@@ -194,7 +283,7 @@
 {/snippet}
 
 <section class="ct-settings-section">
-	<h2>{local.logs}</h2>
+	<h2><Bug class="ct-settings-icon" aria-hidden="true" />{local.logs}</h2>
 	<p class="ct-settings-note">{local.logsNote}</p>
 	{#if !advanced.is_superuser}<p class="ct-settings-note">{local.logsAdminOnly}</p>{/if}
 	<div class="ct-settings-actions" style="justify-content: flex-start">
@@ -209,20 +298,24 @@
 </section>
 
 <section class="ct-settings-section">
-	<h2>{local.images}</h2>
+	<h2><Image class="ct-settings-icon" aria-hidden="true" />{local.images}</h2>
 	<p class="ct-settings-note">{local.imagesNote(advanced.image_cache.days)}</p>
-	<div class="ct-settings-actions" style="justify-content: flex-start">
-		<span class="ct-settings-badge">{local.cachedImages}: {advanced.image_cache.count}</span>
-		<span class="ct-settings-badge">{local.diskUsage}: {advanced.image_cache.size}</span>
-		<span class={['ct-settings-badge', advanced.image_cache.enabled && 'is-on']}>
-			{local.status}: {advanced.image_cache.enabled ? local.enabled : local.disabled}
-		</span>
+	<div class="ct-settings-stats">
+		<div><small>{local.cachedImages}</small><b>{advanced.image_cache.count}</b></div>
+		<div><small>{local.diskUsage}</small><b>{advanced.image_cache.size}</b></div>
 	</div>
 	<p class="ct-settings-note">{local.imagesHosts}</p>
+	<p class="ct-settings-field">
+		{local.status}: {advanced.image_cache.enabled ? local.enabled : local.disabled} · {local.keptDays(
+			advanced.image_cache.days
+		)}
+	</p>
 	{#if advanced.is_superuser}
 		<div class="ct-settings-pref">
 			<label class="ct-settings-check">
-				<input type="checkbox" bind:checked={imagesOn} /><span>{local.enableImages}</span>
+				<input type="checkbox" role="switch" class="ct-switch" bind:checked={imagesOn} /><span>
+					{local.enableImages}
+				</span>
 			</label>
 			<label class="ct-settings-weeks">
 				{local.keepFor}
@@ -270,26 +363,27 @@
 
 <section class="ct-settings-section">
 	<div>
-		<h2>{local.caches}</h2>
+		<h2><Trash2 class="ct-settings-icon" aria-hidden="true" />{local.caches}</h2>
 		<p class="ct-settings-note">{local.cachesNote}</p>
 	</div>
-	<ul class="ct-settings-rows">
+	<ul class="ct-settings-caches">
 		{#each advanced.caches as cache (cache.key)}
-			<li class="ct-settings-row">
+			<li>
 				<span>{cache.label}<small>{cache.note}</small></span>
 				<button
 					type="button"
-					class="ct-settings-button"
+					aria-label="{local.clear} {cache.label}"
+					title="{local.clear} {cache.label}"
 					disabled={busy !== ''}
 					onclick={() =>
 						ask({ key: 'caches', ...cacheText[cache.key], action: `${local.clear} ${cache.label}`, url: cache.url })}
 				>
-					{local.clear}
+					<Trash2 class="size-4" aria-hidden="true" />
 				</button>
 			</li>
 		{/each}
 	</ul>
-	<div class="ct-settings-actions">
+	<div class="ct-settings-actions is-start ct-settings-divided">
 		{@render status('caches')}
 		<button
 			type="button"
@@ -298,39 +392,39 @@
 			onclick={() =>
 				ask({ key: 'caches', ...clearAllText, action: local.clearAll, url: advanced.urls.clear_all, danger: true })}
 		>
-			{local.clearAll}
+			<TriangleAlert class="size-4" aria-hidden="true" />{local.clearAll}
 		</button>
 	</div>
 </section>
 
-<section class="ct-settings-section">
+<section class="ct-settings-section is-danger">
 	<div>
-		<h2>{local.danger}</h2>
+		<h2><TriangleAlert class="ct-settings-icon" aria-hidden="true" />{local.danger}</h2>
 		<p class="ct-settings-note">{local.dangerNote}</p>
 	</div>
-	<label class="ct-settings-field">
-		{local.typeToDelete}
-		<select bind:value={deleteType}>
-			<option value="" disabled>—</option>
-			{#each advanced.media_types as type (type.value)}<option value={type.value}>{type.label}</option>{/each}
-		</select>
-	</label>
-	<div class="ct-settings-actions">
+	<div class="ct-settings-field">
+		<label for="ct-delete-type">{local.typeToDelete}</label>
+		<div class="ct-settings-inline">
+			<select id="ct-delete-type" bind:value={deleteType}>
+				<option value="" disabled>{local.chooseType}</option>
+				{#each advanced.media_types as type (type.value)}<option value={type.value}>{type.label}</option>{/each}
+			</select>
+			<button
+				type="button"
+				class="ct-settings-button is-danger"
+				disabled={busy !== '' || !deleteType || advanced.is_demo}
+				onclick={askDelete}
+			>
+				<Trash2 class="size-4" aria-hidden="true" />{local.deleteType}
+			</button>
+		</div>
 		{@render status('delete')}
-		<button
-			type="button"
-			class="ct-settings-button is-danger"
-			disabled={busy !== '' || !deleteType || advanced.is_demo}
-			onclick={askDelete}
-		>
-			{local.deleteType}
-		</button>
 	</div>
 </section>
 
 <section class="ct-settings-section">
 	<div class="ct-settings-actions is-split">
-		<h2>{local.proxy}</h2>
+		<h2><Globe class="ct-settings-icon" aria-hidden="true" />{local.proxy}</h2>
 		<span class={['ct-settings-badge', advanced.tmdb_proxy_configured && 'is-on']}>
 			{advanced.tmdb_proxy_configured ? local.configured : local.notConfigured}
 		</span>
@@ -369,6 +463,96 @@
 	</div>
 </section>
 
+<section class="ct-settings-section">
+	<div>
+		<h2><Server class="ct-settings-icon" aria-hidden="true" />{local.port}</h2>
+		<p class="ct-settings-note">{port.can_manage ? local.portNoteAdmin : local.portNoteUser}</p>
+	</div>
+	<div class={['ct-settings-stats', port.can_manage && 'is-three']}>
+		<div>
+			<small>{local.running}</small>
+			<b>{port.running_port ?? local.notReported}</b>
+			<small>{local.runningNote}</small>
+		</div>
+		<div>
+			<small>{local.configuredPort}</small>
+			<b>{port.effective_port ?? local.unavailable}</b>
+			<small>{port.effective_port !== null ? local.source(port.source) : local.fixConfig}</small>
+		</div>
+		{#if port.can_manage}
+			<div>
+				<small>{local.savedFallback}</small>
+				<b>
+					{port.error_source === 'saved'
+						? local.unreadable
+						: port.error_source === 'environment'
+							? local.notEvaluated
+							: (port.saved_port ?? port.default_port)}
+				</b>
+				<small>{port.saved_port ? local.savedHere : local.noOverride(port.default_port)}</small>
+			</div>
+		{/if}
+	</div>
+	{#if port.can_manage && port.environment_override}
+		<p class="ct-settings-warning" role="status">
+			<b>{local.envActive}</b><br /><code>{port.environment_name}</code>
+			{local.envNote}
+		</p>
+	{/if}
+	{#if port.has_error}
+		<p class="ct-settings-status is-error" role="alert">
+			{#if port.can_manage}{port.error}{:else}<b>{local.portError}</b><br />{local.portErrorNote}{/if}
+		</p>
+	{/if}
+	{#if port.can_manage}
+		<div class="ct-settings-inset">
+			<h3>{local.listener}</h3>
+			<p class="ct-settings-note">{local.listenerNote}</p>
+			<label class="ct-settings-field">
+				{local.portLabel}
+				<input
+					type="number"
+					min="1"
+					max="65535"
+					step="1"
+					inputmode="numeric"
+					disabled={port.environment_override}
+					bind:value={portValue}
+				/>
+			</label>
+			<p class="ct-settings-note">{local.priority(port.environment_name, port.default_port)}</p>
+			<div class="ct-settings-actions">
+				{@render status('port')}
+				{#if port.show_reset}
+					<button type="button" class="ct-settings-button" disabled={busy !== ''} onclick={() => postPort('reset')}>
+						{local.resetPort}
+					</button>
+				{/if}
+				<button
+					type="button"
+					class="ct-settings-button is-primary"
+					disabled={busy !== '' || port.environment_override}
+					onclick={() => postPort('save')}
+				>
+					{local.savePort}
+				</button>
+			</div>
+		</div>
+	{:else}
+		<p class="ct-settings-empty">{local.askAdmin}</p>
+	{/if}
+	<div class="ct-settings-rows">
+		<h3>{local.deployNotes}</h3>
+		<ul class="ct-settings-list">
+			{#each local.deploy as [text, code] (text)}
+				<li>
+					{text}{#if code}&nbsp;<code class="ct-settings-code">{code}</code>.{/if}
+				</li>
+			{/each}
+		</ul>
+	</div>
+</section>
+
 <dialog
 	class="ct-settings-dialog"
 	bind:this={dialog}
@@ -391,13 +575,17 @@
 
 <dialog class="ct-settings-dialog" bind:this={deleteDialog} aria-labelledby="ct-delete-title">
 	<form onsubmit={confirmedDelete}>
-		<h2 id="ct-delete-title">{local.sure}</h2>
+		<h2 id="ct-delete-title" class="is-danger">
+			<TriangleAlert class="ct-settings-icon" aria-hidden="true" />{local.sure}
+		</h2>
 		<p class="ct-settings-note">{local.sureBody(deleteLabel)}</p>
 		{#if deleteType === 'music'}<p class="ct-settings-note">{local.music}</p>{/if}
-		<label class="ct-settings-check">
-			<input type="checkbox" bind:checked={deleteMetadata} />
-			<span>{local.alsoMetadata}<small>{local.metadataNote}</small></span>
-		</label>
+		<div class="ct-settings-toggles">
+			<label class="ct-settings-toggle">
+				<span>{local.alsoMetadata}<small>{local.metadataNote}</small></span>
+				<input type="checkbox" role="switch" class="ct-switch" bind:checked={deleteMetadata} />
+			</label>
+		</div>
 		<p class="ct-settings-status is-error">{local.cannotUndo}</p>
 		<label class="ct-settings-field">
 			{local.typeDelete}

@@ -3,7 +3,8 @@
 
 	/**
 	 * A doughnut in plain SVG with a centre total and a legend sorted by
-	 * size (the page's Hours by Media Type and Status Composition).
+	 * size, each row with its share as a bar (the page's Hours by Media Type
+	 * and Status Composition).
 	 */
 	let {
 		slices,
@@ -58,6 +59,9 @@
 				<span class="ct-donut__name">{slice.label}</span>
 				<span class="ct-donut__value">{format(slice.value)}</span>
 				<span class="ct-donut__pct">{percent(slice.value)}</span>
+				<span class="ct-donut__bar" aria-hidden="true">
+					<i style:width={percent(slice.value)} style:background-color={slice.color}></i>
+				</span>
 			</li>
 		{/each}
 	</ul>

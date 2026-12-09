@@ -27,6 +27,13 @@ PROVIDER_DEFAULT_MEDIA_TYPES = (
 )
 
 
+def _logo_url(slug: str) -> str:
+    """Return a provider's logo (the Django row's source_display), or ""."""
+    from users.templatetags.user_tags import SOURCES_CONFIG
+
+    return (SOURCES_CONFIG.get(slug) or {}).get("logo", "")
+
+
 def _provider_default_field(media_type):
     """Return the User field name storing the default provider for a media type."""
     return f"{media_type}_metadata_source_default"
@@ -128,6 +135,7 @@ def _provider_view(spec, user):
         "slug": spec.slug,
         "label": spec.label,
         "logo_slug": spec.logo_slug or spec.slug,
+        "logo": _logo_url(spec.logo_slug or spec.slug),
         "description": spec.description,
         "docs_url": spec.docs_url,
         "user_scope": spec.user_scope,

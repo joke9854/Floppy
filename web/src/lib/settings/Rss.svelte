@@ -1,4 +1,5 @@
 <script lang="ts">
+	import RssIcon from '@lucide/svelte/icons/rss';
 	import { BASE } from '#lib/paths.ts';
 	import CopyField from './integrations/CopyField.svelte';
 	import type { SettingsScreen } from './types.ts';
@@ -95,25 +96,34 @@
 </script>
 
 <section class="ct-settings-section">
-	<p class="ct-settings-note">{local.intro}</p>
-	<label class="ct-settings-field">
-		{local.mediaType}
-		<select bind:value={mediaType} onchange={changeType}>
-			{#each rss.media_types as type (type.value)}<option value={type.value}>{type.label}</option>{/each}
-		</select>
-	</label>
-	<label class="ct-settings-field">
-		{local.row}
-		<select bind:value={rowKey}>
-			{#each rows as row (row.key)}<option value={row.key}>{row.title}</option>{/each}
-		</select>
-	</label>
-	<label class="ct-settings-check">
-		<input type="checkbox" bind:checked={skipPlanning} /><span>{local.skipPlanning}</span>
-	</label>
-	<label class="ct-settings-check">
-		<input type="checkbox" bind:checked={skipCollected} /><span>{local.skipCollected}</span>
-	</label>
+	<div>
+		<h2><RssIcon class="ct-settings-icon" aria-hidden="true" />RSS</h2>
+		<p class="ct-settings-note">{local.intro}</p>
+	</div>
+	<div class="ct-settings-inset">
+		<div class="ct-settings-pair">
+			<label class="ct-settings-field">
+				{local.mediaType}
+				<select bind:value={mediaType} onchange={changeType}>
+					{#each rss.media_types as type (type.value)}<option value={type.value}>{type.label}</option>{/each}
+				</select>
+			</label>
+			<label class="ct-settings-field">
+				{local.row}
+				<select bind:value={rowKey}>
+					{#each rows as row (row.key)}<option value={row.key}>{row.title}</option>{/each}
+				</select>
+			</label>
+		</div>
+		<div class="ct-settings-actions is-start">
+			<label class="ct-settings-check">
+				<input type="checkbox" bind:checked={skipPlanning} /><span>{local.skipPlanning}</span>
+			</label>
+			<label class="ct-settings-check">
+				<input type="checkbox" bind:checked={skipCollected} /><span>{local.skipCollected}</span>
+			</label>
+		</div>
+	</div>
 	<CopyField value={feedUrl} label={local.feedUrl} />
 	<div aria-busy={loading}>
 		{#if items === null}
@@ -134,7 +144,7 @@
 				{/each}
 			</ul>
 		{:else}
-			<p class="ct-settings-note">{local.empty}</p>
+			<p class="ct-settings-empty">{local.empty}</p>
 		{/if}
 	</div>
 	<p class="ct-settings-note">

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import './list-extras.css';
 	import './lists.css';
+	import './list-form.css';
 	import { djangoForm } from '#lib/csrf.ts';
 	import { detailLink } from '#lib/details/link.ts';
 	import Dialog from '#lib/ui/Dialog.svelte';

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import './lists.css';
+	import './list-form.css';
 	import { csrfToken, djangoWrite } from '#lib/csrf.ts';
 	import Dialog from '#lib/ui/Dialog.svelte';
 	import { im, lf, ls } from './strings.ts';
@@ -133,7 +134,11 @@
 		setTimeout(() => (copied = false), 1500);
 	}
 
-	const title = $derived(kind === 'csv' ? im.csvTitle : kind === 'mdblist' ? im.mdbTitle : im.traktTitle);
+	const title = $derived(kind === 'csv' ? im.csvTitle : kind === 'mdblist' ? im.mdbTitle : im.traktSetup);
+
+	function close() {
+		kind = null;
+	}
 </script>
 
 <Dialog
@@ -144,7 +149,9 @@
 		}
 	}
 	{title}
+	closeLabel={lf.close}
 	sheet
+	medium
 >
 	<div class="ct-import">
 		{#if kind === 'csv'}
@@ -154,16 +161,16 @@
 					uploadCsv();
 				}}
 			>
-				<label>
-					<span>{im.csvFile}</span>
-					<input
-						type="file"
-						accept=".csv,text/csv"
-						required
-						onchange={(event) => (file = event.currentTarget.files?.[0] ?? null)}
-					/>
-				</label>
-				<div class="ct-list-form__actions">
+				<p>{im.csvIntro}</p>
+				<input
+					type="file"
+					accept=".csv,text/csv"
+					required
+					aria-label={im.csvFile}
+					onchange={(event) => (file = event.currentTarget.files?.[0] ?? null)}
+				/>
+				<div class="ct-import__buttons">
+					<button type="button" class="ct-lists-button" onclick={close}>{lf.cancel}</button>
 					<button type="submit" class="ct-lists-button is-primary" disabled={busy || !file}>{im.import}</button>
 				</div>
 			</form>
@@ -179,8 +186,25 @@
 						);
 					}}
 				>
+					<p>
+						{im.mdbIntro}
+						<a
+							class="ct-import__link"
+							href="https://mdblist.com/preferences/"
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							{im.mdbPreferences}
+						</a>.
+					</p>
 					<label>
-						<span>{im.apiKey}</span><input type="password" bind:value={apiKey} required autocomplete="off" />
+						<span>{im.apiKey}</span><input
+							type="password"
+							bind:value={apiKey}
+							required
+							autocomplete="off"
+							placeholder={im.apiKeyPlaceholder}
+						/>
 					</label>
 					<label>
 						<span>{im.syncFrequency}</span>
@@ -188,13 +212,16 @@
 							{#each Object.entries(im.frequencies) as [value, label] (value)}<option {value}>{label}</option>{/each}
 						</select>
 					</label>
-					<div class="ct-list-form__actions">
+					<div class="ct-import__buttons">
+						<button type="button" class="ct-lists-button" onclick={close}>{lf.cancel}</button>
 						<button type="submit" class="ct-lists-button is-primary" disabled={busy}>{im.connect}</button>
 					</div>
 				</form>
 			{:else}
 				{#if status.mdblist.connection_broken}
 					<p class="ct-list-form__error">{im.problem} {status.mdblist.last_error_message}</p>
+				{:else}
+					<p>{im.mdbConnected(im.frequencies[status.mdblist.sync_frequency ?? '24h'] ?? '')}</p>
 				{/if}
 				<form
 					onsubmit={(event) => {
@@ -233,25 +260,27 @@
 			{/if}
 		{:else if kind === 'trakt' && status}
 			{#if traktStep === 'setup'}
-				<h3>{im.traktSetup}</h3>
 				<p>{im.traktSetupBody}</p>
 				<p class="ct-import__label">{im.redirectUri}</p>
 				<div class="ct-import__copy">
 					<code>{screen.trakt_redirect_uri}</code>
 					<button type="button" class="ct-lists-button" onclick={copyUri}>{copied ? im.copied : im.copy}</button>
 				</div>
-				<div class="ct-list-form__actions">
+				<div class="ct-import__note">
+					<p><b>{im.note}</b> {im.traktNote}</p>
+					<p>{im.traktSaveNote}</p>
+				</div>
+				<div class="ct-import__buttons">
+					<button type="button" class="ct-lists-button" onclick={close}>{lf.cancel}</button>
 					<a
-						class="ct-lists-link"
+						class="ct-lists-button is-primary"
 						href="https://trakt.tv/oauth/applications/new"
 						target="_blank"
 						rel="noopener noreferrer"
+						onclick={() => (traktStep = 'credentials')}
 					>
 						{im.createApp}
 					</a>
-					<button type="button" class="ct-lists-button is-primary" onclick={() => (traktStep = 'credentials')}>
-						{im.next}
-					</button>
 				</div>
 			{:else if traktStep === 'credentials'}
 				<form
@@ -268,33 +297,44 @@
 						if (!failed) traktStep = 'login';
 					}}
 				>
-					<label><span>{im.clientId}</span><input bind:value={clientId} required autocomplete="off" /></label>
+					<p>{im.credentialsIntro}</p>
+					<label>
+						<span>{im.clientId}</span><input
+							bind:value={clientId}
+							required
+							autocomplete="off"
+							placeholder={im.clientIdPlaceholder}
+						/>
+					</label>
 					<label>
 						<span>{im.clientSecret}</span><input
 							type="password"
 							bind:value={clientSecret}
 							required
 							autocomplete="off"
+							placeholder={im.clientSecretPlaceholder}
 						/>
 					</label>
-					<div class="ct-list-form__actions">
+					<div class="ct-import__buttons">
 						<button type="button" class="ct-lists-button" onclick={() => (traktStep = 'setup')}>{im.back}</button>
 						<button type="submit" class="ct-lists-button is-primary" disabled={busy}>{im.saveCredentials}</button>
 					</div>
 				</form>
 			{:else if traktStep === 'login'}
-				<div class="ct-list-form__actions is-start">
-					<button type="button" class="ct-lists-button is-primary" disabled={busy} onclick={startDevice}>
-						{im.login}
-					</button>
+				<p>{im.credentialsSaved}</p>
+				<button type="button" class="ct-lists-button is-primary" disabled={busy} onclick={startDevice}>
+					{im.login}
+				</button>
+				<div class="ct-import__buttons">
 					<button type="button" class="ct-lists-button" onclick={() => (traktStep = 'credentials')}>
 						{im.updateCredentials}
 					</button>
+					<button type="button" class="ct-lists-button" onclick={close}>{lf.cancel}</button>
 				</div>
 			{:else if device}
 				<p>{im.deviceStep(device.verification_url)}</p>
 				<p class="ct-import__code">{device.user_code}</p>
-				<a class="ct-lists-link" href={device.verification_url} target="_blank" rel="noopener noreferrer">
+				<a class="ct-import__link" href={device.verification_url} target="_blank" rel="noopener noreferrer">
 					{device.verification_url}
 				</a>
 				{#if !message && !failed}<p class="ct-list-form__note">{im.waiting}</p>{/if}

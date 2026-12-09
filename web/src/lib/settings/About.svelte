@@ -1,5 +1,15 @@
 <script lang="ts">
+	import Info from '@lucide/svelte/icons/info';
+	import Download from '@lucide/svelte/icons/download';
+	import FileText from '@lucide/svelte/icons/file-text';
+	import Database from '@lucide/svelte/icons/database';
+	import Scale from '@lucide/svelte/icons/scale';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
+	import Globe from '@lucide/svelte/icons/globe';
+	import Code from '@lucide/svelte/icons/code';
+	import BookOpen from '@lucide/svelte/icons/book-open';
+	import Bug from '@lucide/svelte/icons/bug';
+	import Users from '@lucide/svelte/icons/users';
 	import { ABOUT_RESOURCES, st } from './strings.ts';
 	import type { SettingsScreen } from './types.ts';
 
@@ -110,29 +120,54 @@
 	}
 </script>
 
+{#snippet link(href: string, text: string)}
+	<a class="ct-settings-link is-underlined" {href} target="_blank" rel="noopener noreferrer">
+		{text}<span class="sr-only">{st.newTab}</span>
+	</a>
+{/snippet}
+
 <section class="ct-settings-section">
-	<h2>{st.about}</h2>
+	<h2><Info class="ct-settings-icon" aria-hidden="true" />{st.about}</h2>
 	<h3>{st.description}</h3>
-	<p class="ct-settings-note">{st.descriptionBody}</p>
-	<p class="ct-settings-note">{st.forkNote}</p>
-	<p class="ct-settings-note">{st.editionNote}</p>
+	<p class="ct-settings-lead">{st.descriptionBody}</p>
+	<p class="ct-settings-note">
+		Floppy began as a fork of
+		{@render link('https://github.com/FuzzyGrim/Yamtrack', 'Yamtrack')}
+		and has diverged substantially since. Yamtrack CSV exports import directly.
+	</p>
+	<p class="ct-settings-note">
+		This server runs the CineTrack edition of Floppy, maintained at
+		{@render link('https://github.com/joke9854/Floppy', 'joke9854/Floppy')}. It adds the sync API used by CineTrack and
+		Nuvio, built on Floppy by {@render link('https://github.com/dannyvfilms', 'dannyvfilms')}.
+	</p>
 </section>
 
 <section class="ct-settings-section">
-	<h2>{st.install}</h2>
-	<p class="ct-settings-note">{st.installNote}</p>
+	<h2><Download class="ct-settings-icon" aria-hidden="true" />{st.install}</h2>
+	<p class="ct-settings-lead">{st.installNote}</p>
 	{#if canInstall}<div>
 			<button type="button" class="ct-settings-button is-primary" onclick={install}>{st.install}</button>
 		</div>{/if}
 	{#if installStatus}<p class="ct-settings-status" role="status">{installStatus}</p>{/if}
 	<p class="ct-settings-note">{st.installSteps}</p>
+	<p class="ct-settings-note">
+		{st.installPhone}
+		{@render link(st.installGuideUrl, st.installGuide)}
+		{st.installPhoneEnd}
+	</p>
+	<p class="ct-settings-note">
+		{st.installNoControl}
+		{@render link(st.installGuideUrl, st.installGuide)}
+	</p>
 </section>
 
 <section class="ct-settings-section">
-	<h2>{st.resources}</h2>
+	<h2><ExternalLink class="ct-settings-icon" aria-hidden="true" />{st.resources}</h2>
 	<ul class="ct-settings-rows">
-		{#each ABOUT_RESOURCES as resource (resource.name)}
+		{#each ABOUT_RESOURCES as resource, index (resource.name)}
+			{@const Icon = [Globe, Code, BookOpen, Bug, Users][index] ?? Globe}
 			<li class="ct-settings-row">
+				<Icon class="ct-settings-row__icon" aria-hidden="true" />
 				<span>{resource.name}<small>{resource.purpose}</small></span>
 				<a class="ct-settings-link" href={resource.href} target="_blank" rel="noopener noreferrer">
 					{resource.action}
@@ -144,22 +179,31 @@
 </section>
 
 <section class="ct-settings-section">
-	<h2>{st.specs}</h2>
+	<h2><FileText class="ct-settings-icon" aria-hidden="true" />{st.specs}</h2>
 	<ul class="ct-settings-rows">
 		{#each specs as spec (spec.name)}
-			<li class="ct-settings-row">
-				<span>{spec.name}<small>{spec.purpose} · {spec.format}</small></span>
+			<li class="ct-settings-row is-spec">
+				{#if spec.download}<FileText class="ct-settings-row__icon" aria-hidden="true" />{:else}<BookOpen
+						class="ct-settings-row__icon"
+						aria-hidden="true"
+					/>{/if}
+				<span>
+					{spec.name}<small>{spec.purpose}</small>
+					<code class="ct-settings-format">{spec.format}</code>
+				</span>
 				<a class="ct-settings-link" href={spec.href} target="_blank" rel="noopener noreferrer">
 					{st.open}<span class="sr-only">{st.newTab}</span>
 				</a>
-				{#if spec.download}<a class="ct-settings-link" href={spec.href} download={spec.download}>{st.download}</a>{/if}
+				{#if spec.download}<a class="ct-settings-link" href={spec.href} download={spec.download}>
+						<Download class="inline size-3.5" aria-hidden="true" />{st.download}
+					</a>{/if}
 			</li>
 		{/each}
 	</ul>
 </section>
 
 <section class="ct-settings-section">
-	<h2>Metadata & Attributions</h2>
+	<h2><Database class="ct-settings-icon" aria-hidden="true" />Metadata & Attributions</h2>
 	<ul class="ct-settings-rows">
 		{#each providers as provider (provider.name)}
 			<li class="ct-settings-row">
@@ -173,7 +217,7 @@
 </section>
 
 <section class="ct-settings-section">
-	<h2>{st.license}</h2>
+	<h2><Scale class="ct-settings-icon" aria-hidden="true" />{st.license}</h2>
 	<ul class="ct-settings-rows">
 		<li class="ct-settings-row">
 			<span>Floppy Application<small>GNU Affero General Public License v3.0 (AGPL-3.0)</small></span>
@@ -198,8 +242,8 @@
 			</a>
 		</li>
 	</ul>
-	<p class="ct-settings-status">
-		{st.version} <b>{about.version}</b>{#if about.commit}
-			({about.commit}){/if}
+	<p class="ct-settings-version">
+		{st.version}
+		{about.version}{#if about.commit}&nbsp;| {st.commit} {about.commit}{/if}
 	</p>
 </section>

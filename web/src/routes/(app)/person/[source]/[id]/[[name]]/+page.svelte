@@ -114,7 +114,7 @@
 				{/if}
 				<div class="ct-detail-actions">
 					{#if person.history_url}
-						<a class="ct-btn-quiet" href={person.history_url} data-sveltekit-reload>
+						<a class="ct-btn-quiet" {...detailLink(person.history_url)}>
 							<History class="size-4" aria-hidden="true" />
 							<span>{dt.viewInHistory}</span>
 						</a>

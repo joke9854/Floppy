@@ -8,9 +8,11 @@ from pathlib import Path
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.http import JsonResponse
 from django.shortcuts import redirect
 from django.views.decorators.http import require_POST
 
+from app import helpers as app_helpers
 from config.server_port import (
     DEFAULT_SERVER_PORT,
     SERVER_PORT_ENV,
@@ -67,6 +69,44 @@ def server_port_context() -> dict[str, object]:
     }
 
 
+def _json_update(request, action: str) -> JsonResponse:
+    """Save or reset for the web page (v2 P4-J) and answer with JSON."""
+    if action == "reset":
+        try:
+            removed = clear_saved_port()
+        except ServerPortError as exc:
+            return JsonResponse(
+                {"saved": False, "errors": {"port": [str(exc)]}}, status=400
+            )
+        return JsonResponse({"saved": True, "removed": bool(removed)})
+    if action == "save":
+        if _environment_override_active():
+            message = (
+                f"{SERVER_PORT_ENV} controls the server port for this instance. "
+                "Change or remove that environment variable, then restart Floppy."
+            )
+            return JsonResponse(
+                {"saved": False, "errors": {"port": [message]}}, status=400
+            )
+        try:
+            saved_port = save_server_port(request.POST.get("port", ""))
+        except ServerPortError as exc:
+            return JsonResponse(
+                {"saved": False, "errors": {"port": [str(exc)]}}, status=400
+            )
+        return JsonResponse(
+            {
+                "saved": True,
+                "port": saved_port,
+                "running": _runtime_port() == saved_port,
+            }
+        )
+    return JsonResponse(
+        {"saved": False, "errors": {"__all__": ["Unknown server port action."]}},
+        status=400,
+    )
+
+
 @login_required
 @require_POST
 def update_server_port(request):
@@ -75,6 +115,8 @@ def update_server_port(request):
         raise PermissionDenied
 
     action = request.POST.get("action", "")
+    if app_helpers.wants_json(request):
+        return _json_update(request, action)
 
     if action == "reset":
         try:

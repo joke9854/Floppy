@@ -170,6 +170,13 @@ def _card(request, entry, current_sort, table=None, kind="item") -> dict:
     return card
 
 
+def _card_rating(score, user) -> str:
+    """Return the user's rating as the page's card shows it (media_card_rating.html), or ""."""
+    if not app_tags.show_media_score(score, user):
+        return ""
+    return str(app_tags.score_display(score, user))
+
+
 def _tracker_card(request, tracker, target, current_sort) -> dict:
     """Return an artist or album card (artist_grid_items.html, album_list_grid_items.html)."""
     from django.urls import reverse
@@ -216,6 +223,7 @@ def _tracker_card(request, tracker, target, current_sort) -> dict:
         "progress": None,
         "subtitle": subtitle,
         "detail": str(detail),
+        "rating": _card_rating(tracker.score, user),
         "history_url": history,
         "next_episode_url": "",
         # The page's card opens the tracker's own dialog (v2 P4-D2b).
@@ -251,7 +259,14 @@ def _grid_card(request, entry, current_sort) -> dict:
         "progress": card_progress(item, entry, request.user),
         "subtitle": str(app_tags.ct_library_subtitle(entry) or ""),
         "detail": _sort_detail(request, entry, current_sort) if current_sort else "",
+        "rating": _card_rating(_entry_score(entry), request.user),
     }
+
+
+def _entry_score(entry):
+    """Return the score the page's card shows: a show's latest rating, else the entry's own."""
+    aggregated = getattr(entry, "aggregated_score", None)
+    return aggregated if aggregated is not None else getattr(entry, "formatted_score", None)
 
 
 # Table cells the web draws from the card (image, title) or as lists (genres,
@@ -580,6 +595,32 @@ def _build_library_screen(request, media_type) -> dict:
         "bulk": _bulk(context),
         "entry_grouping": _entry_grouping(user, media_type),
         "results": [_card(request, entry, current_sort, table, kind) for entry in entries],
+        "empty": None if entries else _empty(context, user, media_type),
+    }
+
+
+def _empty(context, user, media_type) -> dict:
+    """Return the page's empty list (media_list.html #empty_list) and whether anything is tracked.
+
+    With nothing of the type tracked the web shows the page's own "No Anime
+    Tracked Yet" and its Browse button; otherwise a status, search or filter
+    hid everything, and it says so instead.
+    """
+    from django.apps import apps
+
+    try:
+        tracked = apps.get_model("app", media_type).objects.filter(user=user).exists()
+    except (LookupError, AttributeError, TypeError):
+        tracked = False
+    readable = app_tags.media_type_readable_plural(media_type)
+    plural = context.get("media_type_plural") or str(readable).lower()
+    return {
+        "tracked": tracked,
+        "title": _("No %(value_1)s Tracked Yet") % {"value_1": readable},
+        "text": _("Start tracking your %(value_1)s to keep a record of what you've %(value_2)s.")
+        % {"value_1": plural, "value_2": app_tags.media_past_verb(media_type)},
+        "browse_label": _("Browse %(value_1)s") % {"value_1": readable},
+        "browse_url": app_tags.browse_url(media_type),
     }
 
 
@@ -655,6 +696,10 @@ class LibraryCardSerializer(serializers.Serializer):
     )
     shape = serializers.ChoiceField(
         choices=["poster", "square"], help_text="Music and podcasts draw square art."
+    )
+    rating = serializers.CharField(
+        allow_blank=True,
+        help_text="The user's rating in their scale (\"8\"), blank when unrated or hidden.",
     )
     history_url = serializers.CharField(
         allow_blank=True, help_text="The card menu's History link (Django)."
@@ -762,6 +807,18 @@ class LibraryEntryGroupingSerializer(serializers.Serializer):
     enabled = serializers.BooleanField()
 
 
+class LibraryEmptySerializer(serializers.Serializer):
+    """The empty list: the page's "No Anime Tracked Yet", and whether anything is tracked."""
+
+    tracked = serializers.BooleanField(
+        help_text="Something of the type is tracked, so a status, search or filter hid it."
+    )
+    title = serializers.CharField()
+    text = serializers.CharField()
+    browse_label = serializers.CharField()
+    browse_url = serializers.CharField(help_text="Discover for the type (Django path).")
+
+
 class LibraryScreenSerializer(serializers.Serializer):
     """One page of the Library for a media type, with its menus' state."""
 
@@ -803,3 +860,6 @@ class LibraryScreenSerializer(serializers.Serializer):
         allow_null=True, help_text="Null for types without the setting."
     )
     results = LibraryCardSerializer(many=True)
+    empty = LibraryEmptySerializer(
+        allow_null=True, help_text="Set only when the page lists nothing."
+    )

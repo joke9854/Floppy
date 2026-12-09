@@ -300,6 +300,15 @@ def _json_form_errors(form) -> dict:
     return {field: [str(error) for error in errors] for field, errors in form.errors.items()}
 
 
+def _authenticator_setup_payload(user) -> dict:
+    """Return the pending authenticator secret and its QR code for the web page."""
+    secret = user.get_or_create_authenticator_secret()
+    return {
+        "authenticator_secret": secret,
+        "authenticator_qr": _build_qr_data_uri(user.build_totp_uri()),
+    }
+
+
 def _json_saved(form=None, **extra):
     """Answer the web's settings form (v2 P4-J): saved, or the errors."""
     if form is not None and form.errors:
@@ -380,10 +389,22 @@ def account(request):
                 )
                 fresh_recovery_codes = request.user.generate_recovery_codes()
                 show_authenticator_setup = False
+                if app_helpers.wants_json(request):
+                    return _json_saved(recovery_codes=fresh_recovery_codes)
                 messages.success(
                     request,
                     "Authenticator app enabled. Save your recovery codes now—if you lose both, you cannot self-recover.",
                 )
+
+            elif app_helpers.wants_json(request):
+                return _json_saved(authenticator_form)
+
+        elif action == "authenticator_secret" and app_helpers.wants_json(request):
+            # The web page's setup step: the pending secret, made once and
+            # kept until it is verified, as this page's GET does.
+            if request.user.has_authenticator_configured:
+                return _json_saved()
+            return _json_saved(**_authenticator_setup_payload(request.user))
 
         elif action == "start_authenticator_setup":
             request.user.authenticator_enabled = False
@@ -397,6 +418,8 @@ def account(request):
                 ],
             )
             show_authenticator_setup = True
+            if app_helpers.wants_json(request):
+                return _json_saved(**_authenticator_setup_payload(request.user))
             messages.info(
                 request,
                 "Scan and verify a code from your new authenticator app to finish setup.",
@@ -414,6 +437,8 @@ def account(request):
                 ],
             )
             show_authenticator_setup = True
+            if app_helpers.wants_json(request):
+                return _json_saved(**_authenticator_setup_payload(request.user))
             messages.warning(request, "Authenticator app deactivated.")
 
         elif action == "regenerate_recovery_codes":
@@ -422,10 +447,14 @@ def account(request):
             )
             if recovery_codes_form.is_valid():
                 fresh_recovery_codes = request.user.generate_recovery_codes()
+                if app_helpers.wants_json(request):
+                    return _json_saved(recovery_codes=fresh_recovery_codes)
                 messages.success(
                     request,
                     "Recovery codes regenerated. Store them securely now.",
                 )
+            elif app_helpers.wants_json(request):
+                return _json_saved(recovery_codes_form)
 
     authenticator_secret = ""
     authenticator_uri = ""

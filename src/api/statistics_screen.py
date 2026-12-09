@@ -255,6 +255,7 @@ def _consumption_metric(metric) -> dict | None:
     return {
         "label": str(metric.get("label") or ""),
         "unit": str(metric.get("unit") or ""),
+        "icon": str(metric.get("icon") or ""),
         "per_year": float(metric.get("per_year") or 0),
         "per_month": float(metric.get("per_month") or 0),
         "per_day": float(metric.get("per_day") or 0),
@@ -298,6 +299,7 @@ def _charts(context) -> dict:
                 "bonuses": [
                     {
                         "kind": str(bonus.get("kind") or ""),
+                        "icon": str(bonus.get("icon") or ""),
                         "label": str(bonus.get("label") or ""),
                         "unit": str(bonus.get("unit") or ""),
                         "value": float(bonus.get("value") or 0),
@@ -560,6 +562,7 @@ class StatisticsScreenMetricSerializer(serializers.Serializer):
 
     label = serializers.CharField(allow_blank=True)
     unit = serializers.CharField(allow_blank=True)
+    icon = serializers.CharField(allow_blank=True, help_text="The tile icon: clock, gamepad, book-open, repeat, checkmark.")
     per_year = serializers.FloatField()
     per_month = serializers.FloatField()
     per_day = serializers.FloatField()
@@ -569,6 +572,7 @@ class StatisticsScreenBonusSerializer(serializers.Serializer):
     """A consumption bonus tile (playtime, length, ...)."""
 
     kind = serializers.CharField(allow_blank=True)
+    icon = serializers.CharField(allow_blank=True, help_text="The tile icon, as the metric's.")
     label = serializers.CharField(allow_blank=True)
     unit = serializers.CharField(allow_blank=True)
     value = serializers.FloatField()
@@ -623,6 +627,7 @@ class StatisticsScreenOverviewChartSerializer(serializers.Serializer):
     values = serializers.ListField(child=serializers.FloatField())
     color = serializers.CharField(allow_blank=True)
     empty = serializers.CharField(allow_blank=True)
+    hint = serializers.CharField(allow_blank=True, help_text="The page's info note, or empty.")
 
 
 class StatisticsScreenOverviewListSerializer(serializers.Serializer):
@@ -631,6 +636,7 @@ class StatisticsScreenOverviewListSerializer(serializers.Serializer):
     title = serializers.CharField()
     items = StatisticsScreenEntrySerializer(many=True)
     empty = serializers.CharField(allow_blank=True)
+    hint = serializers.CharField(allow_blank=True, help_text="The page's info note, or empty.")
 
 
 class StatisticsScreenOverviewSerializer(serializers.Serializer):

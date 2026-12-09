@@ -21,13 +21,16 @@
 	 * search, types, statuses, the Library's filter menu, and the ranges and
 	 * linked lists. Every change saves the whole rule set (a key left out
 	 * would be cleared) one save at a time, then `onsaved` reloads the items.
+	 * `compact` is the page's toolbar outside edit mode: search, types and
+	 * statuses only, which still save the rules, as on the Django page.
 	 */
 	let {
 		smart,
 		sort,
 		direction,
-		onsaved
-	}: { smart: ListPageSmart; sort: string; direction: string; onsaved: () => void } = $props();
+		onsaved,
+		compact = false
+	}: { smart: ListPageSmart; sort: string; direction: string; onsaved: () => void; compact?: boolean } = $props();
 
 	// The builder edits its own copy; the page's data follows the saves.
 	// svelte-ignore state_referenced_locally
@@ -49,8 +52,14 @@
 	const typesLabel = $derived.by(() => {
 		if (allPicked && !picked.some((value) => smart.granular_media_types.includes(value))) return ld.allTypes2;
 		if (picked.length === 0) return ld.noTypes;
-		if (picked.length === 1) return smart.media_types.find((option) => option.value === picked[0])?.label ?? picked[0];
-		return ld.typesCount(picked.length);
+		const first = smart.media_types.find((option) => option.value === picked[0])?.label ?? picked[0];
+		// The Django toolbar's "Movie +1".
+		return picked.length === 1 ? first : `${first} +${picked.length - 1}`;
+	});
+	const statusLabel = $derived.by(() => {
+		if (!rules.status.length) return ld.status;
+		const first = smart.statuses.find((option) => option.value === rules.status[0])?.label ?? rules.status[0];
+		return rules.status.length === 1 ? first : `${first} +${rules.status.length - 1}`;
 	});
 
 	const save = saveQueue(
@@ -81,7 +90,7 @@
 	let lastSort = `${sort}|${direction}`;
 	$effect(() => {
 		const current = `${sort}|${direction}`;
-		if (current === lastSort) return;
+		if (current === lastSort || compact) return;
 		lastSort = current;
 		change({ ...rules, sort, sort_direction: direction }, 0);
 	});
@@ -119,168 +128,175 @@
 	];
 </script>
 
-<section class="ct-smart" aria-label={ld.smartRules}>
-	<div class="ct-smart__head">
-		<h2>{ld.smartRules}</h2>
-		<span
-			class={['ct-smart__state', saveState === 'saving' && 'is-saving', saveState === 'error' && 'is-error']}
-			aria-live="polite"
-		>
-			{ld.editActive}{#if saveState === 'saving'}{ld.saving}{:else if saveState === 'error'}{ld.saveFailed}{/if}
-		</span>
-	</div>
-	<div class="ct-lists-toolbar">
-		<label class="ct-lists-search">
-			<input
-				type="search"
-				placeholder={ld.searchRules}
-				aria-label={ld.searchRules}
-				value={rules.search}
-				oninput={(event) => change({ ...rules, search: event.currentTarget.value })}
-			/>
-		</label>
-		<details class="ct-lists-menu">
-			<summary class="ct-lists-button">{typesLabel}</summary>
-			<div class="ct-lists-menu__panel is-left">
-				<button
-					type="button"
-					aria-current={allPicked ? 'true' : undefined}
-					onclick={() => setTypes(toggleAllTypes(picked, available, smart.granular_media_types))}
-				>
-					{ld.allTypes2}
-				</button>
-				{#each smart.media_types as option (option.value)}
-					<button
-						type="button"
-						aria-current={picked.includes(option.value) ? 'true' : undefined}
-						onclick={() => setTypes(toggleValue(picked, option.value, ''))}
-					>
-						{option.label}
-					</button>
-				{/each}
-			</div>
-		</details>
-		<details class="ct-lists-menu">
-			<summary class="ct-lists-button">
-				{ld.status}{#if rules.status.length}
-					({rules.status.length}){/if}
-			</summary>
-			<div class="ct-lists-menu__panel is-left">
-				<button
-					type="button"
-					aria-current={rules.status.length === 0 ? 'true' : undefined}
-					onclick={() => change({ ...rules, status: [] }, 0)}
-				>
-					{ld.allTypes}
-				</button>
-				{#each smart.statuses as option (option.value)}
-					<button
-						type="button"
-						aria-current={rules.status.includes(option.value) ? 'true' : undefined}
-						onclick={() => change({ ...rules, status: toggleValue(rules.status, option.value, '') }, 0)}
-					>
-						{option.label}
-					</button>
-				{/each}
-			</div>
-		</details>
-		<FilterMenu
-			filters={rulesFilters(rules)}
-			options={smart.filter_options}
-			onapply={(changes: ParamChanges) => change(applyRuleChanges(rules, changes), 0)}
+{#snippet controls()}
+	<label class="ct-lists-search">
+		<input
+			type="search"
+			placeholder={ld.searchRules}
+			aria-label={ld.searchRules}
+			value={rules.search}
+			oninput={(event) => change({ ...rules, search: event.currentTarget.value })}
 		/>
-		<details class="ct-lists-menu">
-			<summary class="ct-lists-button">
-				{ld.ranges}{#if ranges}
-					({ranges}){/if}
-			</summary>
-			<div class="ct-lists-menu__panel is-left ct-smart__ranges">
-				<fieldset>
-					<legend>{ld.rating}</legend>
-					<input
-						type="number"
-						min="0"
-						max="10"
-						step="0.1"
-						placeholder={ld.min}
-						aria-label="{ld.rating} {ld.min}"
-						value={rules.rating_min}
-						onchange={(event) => change({ ...rules, rating_min: event.currentTarget.value }, 0)}
-					/>
-					<input
-						type="number"
-						min="0"
-						max="10"
-						step="0.1"
-						placeholder={ld.max}
-						aria-label="{ld.rating} {ld.max}"
-						value={rules.rating_max}
-						onchange={(event) => change({ ...rules, rating_max: event.currentTarget.value }, 0)}
-					/>
-				</fieldset>
-				{#each dateRules as rule (rule.key)}
+	</label>
+	<details class="ct-lists-menu">
+		<summary class="ct-lists-button">{typesLabel}</summary>
+		<div class="ct-lists-menu__panel is-left">
+			<button
+				type="button"
+				aria-current={allPicked ? 'true' : undefined}
+				onclick={() => setTypes(toggleAllTypes(picked, available, smart.granular_media_types))}
+			>
+				{ld.allTypes2}
+			</button>
+			{#each smart.media_types as option (option.value)}
+				<button
+					type="button"
+					aria-current={picked.includes(option.value) ? 'true' : undefined}
+					onclick={() => setTypes(toggleValue(picked, option.value, ''))}
+				>
+					{option.label}
+				</button>
+			{/each}
+		</div>
+	</details>
+	<details class="ct-lists-menu">
+		<summary class="ct-lists-button">{statusLabel}</summary>
+		<div class="ct-lists-menu__panel is-left">
+			<button
+				type="button"
+				aria-current={rules.status.length === 0 ? 'true' : undefined}
+				onclick={() => change({ ...rules, status: [] }, 0)}
+			>
+				{ld.allTypes}
+			</button>
+			{#each smart.statuses as option (option.value)}
+				<button
+					type="button"
+					aria-current={rules.status.includes(option.value) ? 'true' : undefined}
+					onclick={() => change({ ...rules, status: toggleValue(rules.status, option.value, '') }, 0)}
+				>
+					{option.label}
+				</button>
+			{/each}
+		</div>
+	</details>
+{/snippet}
+
+{#if compact}
+	{@render controls()}
+{:else}
+	<section class="ct-smart" aria-label={ld.smartRules}>
+		<div class="ct-smart__head">
+			<h2>{ld.smartRules}</h2>
+			<span
+				class={['ct-smart__state', saveState === 'saving' && 'is-saving', saveState === 'error' && 'is-error']}
+				aria-live="polite"
+			>
+				{ld.editActive}{#if saveState === 'saving'}{ld.saving}{:else if saveState === 'error'}{ld.saveFailed}{/if}
+			</span>
+		</div>
+		<div class="ct-lists-toolbar">
+			{@render controls()}
+			<FilterMenu
+				filters={rulesFilters(rules)}
+				options={smart.filter_options}
+				onapply={(changes: ParamChanges) => change(applyRuleChanges(rules, changes), 0)}
+			/>
+			<details class="ct-lists-menu">
+				<summary class="ct-lists-button">
+					{ld.ranges}{#if ranges}
+						({ranges}){/if}
+				</summary>
+				<div class="ct-lists-menu__panel is-left ct-smart__ranges">
 					<fieldset>
-						<legend>{rule.label}</legend>
+						<legend>{ld.rating}</legend>
 						<input
-							type="date"
-							aria-label="{rule.label} {ld.from}"
-							value={rules[`${rule.key}_from`]}
-							onchange={(event) => change({ ...rules, [`${rule.key}_from`]: event.currentTarget.value }, 0)}
+							type="number"
+							min="0"
+							max="10"
+							step="0.1"
+							placeholder={ld.min}
+							aria-label="{ld.rating} {ld.min}"
+							value={rules.rating_min}
+							onchange={(event) => change({ ...rules, rating_min: event.currentTarget.value }, 0)}
 						/>
 						<input
-							type="date"
-							aria-label="{rule.label} {ld.to}"
-							value={rules[`${rule.key}_to`]}
-							onchange={(event) => change({ ...rules, [`${rule.key}_to`]: event.currentTarget.value }, 0)}
+							type="number"
+							min="0"
+							max="10"
+							step="0.1"
+							placeholder={ld.max}
+							aria-label="{ld.rating} {ld.max}"
+							value={rules.rating_max}
+							onchange={(event) => change({ ...rules, rating_max: event.currentTarget.value }, 0)}
 						/>
-						<span class="ct-smart__within">
-							{ld.within}
+					</fieldset>
+					{#each dateRules as rule (rule.key)}
+						<fieldset>
+							<legend>{rule.label}</legend>
 							<input
-								type="number"
-								min="1"
-								max="999"
-								aria-label="{rule.label} {ld.within}"
-								value={rules[`${rule.key}_within`]}
-								onchange={(event) => change({ ...rules, [`${rule.key}_within`]: event.currentTarget.value }, 0)}
+								type="date"
+								aria-label="{rule.label} {ld.from}"
+								value={rules[`${rule.key}_from`]}
+								onchange={(event) => change({ ...rules, [`${rule.key}_from`]: event.currentTarget.value }, 0)}
 							/>
-							<select
-								aria-label="{rule.label} {ld.within}"
-								value={rules[`${rule.key}_within_unit`]}
-								onchange={(event) => change({ ...rules, [`${rule.key}_within_unit`]: event.currentTarget.value }, 0)}
-							>
-								{#each units as unit (unit.value)}<option value={unit.value}>{unit.label}</option>{/each}
-							</select>
-						</span>
-					</fieldset>
-				{/each}
-				{#if smart.lists.length}
-					<fieldset>
-						<legend>{ld.linkedLists}</legend>
-						<div class="ct-smart__lists">
-							{#each smart.lists as option (option.value)}
-								{@const id = Number(option.value)}
-								<button
-									type="button"
-									aria-pressed={rules.list.includes(id)}
-									onclick={() =>
-										change(
-											{
-												...rules,
-												list: rules.list.includes(id) ? rules.list.filter((entry) => entry !== id) : [...rules.list, id]
-											},
-											0
-										)}
+							<input
+								type="date"
+								aria-label="{rule.label} {ld.to}"
+								value={rules[`${rule.key}_to`]}
+								onchange={(event) => change({ ...rules, [`${rule.key}_to`]: event.currentTarget.value }, 0)}
+							/>
+							<span class="ct-smart__within">
+								{ld.within}
+								<input
+									type="number"
+									min="1"
+									max="999"
+									aria-label="{rule.label} {ld.within}"
+									value={rules[`${rule.key}_within`]}
+									onchange={(event) => change({ ...rules, [`${rule.key}_within`]: event.currentTarget.value }, 0)}
+								/>
+								<select
+									aria-label="{rule.label} {ld.within}"
+									value={rules[`${rule.key}_within_unit`]}
+									onchange={(event) => change({ ...rules, [`${rule.key}_within_unit`]: event.currentTarget.value }, 0)}
 								>
-									{option.label}
-								</button>
-							{/each}
-						</div>
-					</fieldset>
-				{/if}
-				{#if ranges}<button type="button" class="ct-lists-button" onclick={() => change(clearedRanges, 0)}>
-						{ld.clear}
-					</button>{/if}
-			</div>
-		</details>
-	</div>
-</section>
+									{#each units as unit (unit.value)}<option value={unit.value}>{unit.label}</option>{/each}
+								</select>
+							</span>
+						</fieldset>
+					{/each}
+					{#if smart.lists.length}
+						<fieldset>
+							<legend>{ld.linkedLists}</legend>
+							<div class="ct-smart__lists">
+								{#each smart.lists as option (option.value)}
+									{@const id = Number(option.value)}
+									<button
+										type="button"
+										aria-pressed={rules.list.includes(id)}
+										onclick={() =>
+											change(
+												{
+													...rules,
+													list: rules.list.includes(id)
+														? rules.list.filter((entry) => entry !== id)
+														: [...rules.list, id]
+												},
+												0
+											)}
+									>
+										{option.label}
+									</button>
+								{/each}
+							</div>
+						</fieldset>
+					{/if}
+					{#if ranges}<button type="button" class="ct-lists-button" onclick={() => change(clearedRanges, 0)}>
+							{ld.clear}
+						</button>{/if}
+				</div>
+			</details>
+		</div>
+	</section>
+{/if}

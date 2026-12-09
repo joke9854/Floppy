@@ -28,6 +28,12 @@
 	color: rgb(254 205 211);
 }
 
+/* Title row: the title, then the toolbar on the right (one row from tablets). */
+.ct-stats-head {
+	flex-wrap: wrap;
+	align-items: center;
+}
+
 /* Toolbar */
 .ct-stats-tools {
 	position: relative;
@@ -36,6 +42,52 @@
 	align-items: center;
 	justify-content: flex-end;
 	gap: 8px;
+}
+
+/* Phones: the range on its own row, then type, refresh and the recap. */
+@media (max-width: 639.98px) {
+	.ct-stats-head {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.ct-stats-tools {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto auto;
+	}
+
+	.ct-stats-menu.is-range,
+	.ct-stats-menu.is-compare {
+		grid-column: 1 / -1;
+	}
+
+	.ct-stats-menu.is-type {
+		position: static;
+	}
+
+	.ct-stats-tools > .ct-stats-menu {
+		min-width: 0;
+	}
+
+	.ct-stats-tools > .ct-stats-menu > .ct-stats-button {
+		width: 100%;
+	}
+
+	.ct-stats-tools > .ct-stats-menu > .ct-stats-button > span {
+		flex: 1;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.ct-stats-tools .ct-stats-menu__panel {
+		left: 0;
+		right: 0;
+		min-width: 0;
+	}
+
+	.ct-stats-recap {
+		justify-content: center;
+	}
 }
 
 .ct-stats-menu {
@@ -131,10 +183,9 @@ details[open] > summary .ct-stats-caret {
 
 .ct-stats-menu__item {
 	display: flex;
-	flex-direction: column;
-	align-items: flex-start;
-	gap: 2px;
-	padding: 8px 10px;
+	align-items: center;
+	gap: 10px;
+	padding: 9px 10px;
 	border-radius: 10px;
 	color: var(--color-text-secondary);
 	font-size: 14px;
@@ -142,14 +193,29 @@ details[open] > summary .ct-stats-caret {
 	cursor: pointer;
 }
 
+.ct-stats-menu__item > span {
+	flex: 1;
+}
+
 .ct-stats-menu__item small {
 	color: var(--color-text-muted);
 	font-size: 12px;
+	white-space: nowrap;
 }
 
-.ct-stats-menu__item:hover,
+.ct-stats-menu__item > svg {
+	flex: none;
+	color: var(--color-accent);
+}
+
+.ct-stats-menu__item:hover {
+	background-color: var(--color-surface-hover);
+	color: var(--color-text);
+}
+
+/* The picked one, as every menu on the new pages. */
 .ct-stats-menu__item[aria-current='true'] {
-	background-color: rgb(255 255 255 / 8%);
+	background-color: color-mix(in srgb, var(--color-accent) 22%, transparent);
 	color: var(--color-text);
 }
 
@@ -184,8 +250,13 @@ details[open] > summary .ct-stats-caret {
 	padding: 6px;
 }
 
-.ct-stats-custom label,
-.ct-stats-prefs label {
+.ct-stats-custom__dates {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 10px;
+}
+
+.ct-stats-custom label {
 	display: flex;
 	flex-direction: column;
 	gap: 6px;
@@ -194,8 +265,9 @@ details[open] > summary .ct-stats-caret {
 	font-weight: 500;
 }
 
-.ct-stats-custom input,
-.ct-stats-prefs select {
+.ct-stats-custom input {
+	width: 100%;
+	min-width: 0;
 	height: 38px;
 	padding-inline: 10px;
 	border: 1px solid rgb(255 255 255 / 12%);
@@ -205,11 +277,22 @@ details[open] > summary .ct-stats-caret {
 	color-scheme: dark;
 }
 
-.ct-stats-custom__actions,
-.ct-stats-prefs__actions {
+.ct-stats-custom__actions {
 	display: flex;
 	justify-content: flex-end;
 	gap: 8px;
+}
+
+/* Cancel and Save, equal, as the History filter's pair. */
+.ct-stats-prefs__actions {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 10px;
+	padding-top: 4px;
+}
+
+.ct-stats-prefs__actions > .ct-stats-button {
+	justify-content: center;
 }
 
 .ct-stats-spin {
@@ -241,18 +324,62 @@ details[open] > summary .ct-stats-caret {
 	}
 }
 
+.ct-stats-hero__copy {
+	container-type: inline-size;
+}
+
 .ct-stats-hero__lead {
+	display: flex;
+	flex-direction: column;
 	color: var(--color-text);
-	font-size: 26px;
+	font-size: 30px;
 	font-weight: 800;
 	letter-spacing: -0.5px;
-	line-height: 1.2;
+	line-height: 1.15;
+}
+
+.ct-stats-hero__lead b {
+	color: var(--color-link);
+	font-weight: 800;
+	font-variant-numeric: tabular-nums;
+}
+
+/* The page sizes the headline to its column, one line each. */
+@media (min-width: 1024px) {
+	.ct-stats-hero__lead {
+		font-size: clamp(1.5rem, 8cqi, 3.5rem);
+		line-height: 1.1;
+	}
+
+	.ct-stats-hero__lead > span {
+		overflow: hidden;
+		white-space: nowrap;
+	}
 }
 
 .ct-stats-hero__sub {
-	margin-top: 8px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 14px;
 	color: var(--color-text-muted);
-	font-size: 15px;
+	font-size: 14px;
+}
+
+.ct-stats-hero__spark {
+	display: grid;
+	width: 28px;
+	height: 28px;
+	flex: none;
+	place-items: center;
+	border-radius: 999px;
+	background-color: var(--color-surface);
+	color: var(--color-link);
+}
+
+.ct-stats-hero__spark svg {
+	width: 14px;
+	height: 14px;
 }
 
 .ct-highlights__track {
@@ -261,10 +388,12 @@ details[open] > summary .ct-stats-caret {
 	gap: 12px;
 }
 
+/* A 3:2 image with its label, title and date over the bottom fade. */
 .ct-highlight {
-	display: flex;
+	position: relative;
+	display: block;
 	min-width: 0;
-	flex-direction: column;
+	aspect-ratio: 3 / 2;
 	overflow: hidden;
 	border-radius: 12px;
 	background-color: var(--color-surface);
@@ -277,23 +406,30 @@ a.ct-highlight:hover {
 
 .ct-highlight img,
 .ct-highlight__blank {
+	position: absolute;
+	inset: 0;
 	display: block;
 	width: 100%;
-	aspect-ratio: 3 / 2;
+	height: 100%;
 	background-color: var(--color-surface-alt, var(--color-surface-hover));
 	object-fit: cover;
 }
 
 .ct-highlight__body {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	left: 0;
 	display: flex;
 	min-width: 0;
 	flex-direction: column;
 	gap: 2px;
-	padding: 10px 12px;
+	padding: 36px 12px 10px;
+	background: linear-gradient(to top, rgb(0 0 0 / 85%), rgb(0 0 0 / 55%) 55%, transparent);
 }
 
 .ct-highlight__label {
-	color: var(--color-text-muted);
+	color: rgb(255 255 255 / 70%);
 	font-size: 11px;
 	letter-spacing: 0.04em;
 	text-transform: uppercase;
@@ -309,7 +445,7 @@ a.ct-highlight:hover {
 
 .ct-highlight__title.is-empty,
 .ct-highlight__caption {
-	color: var(--color-text-muted);
+	color: rgb(255 255 255 / 70%);
 	font-size: 12px;
 }
 
@@ -376,7 +512,7 @@ a.ct-highlight:hover {
 
 .ct-stat-card {
 	display: flex;
-	align-items: flex-start;
+	align-items: center;
 	gap: 12px;
 	padding: 14px 16px;
 	border-radius: 12px;
@@ -389,24 +525,48 @@ a.ct-highlight:hover {
 	font-weight: 500;
 }
 
+/* Round tinted icons in the page's colours; Activity is grey unless it moved. */
 .ct-stat-card__icon {
 	display: grid;
-	width: 38px;
-	height: 38px;
+	width: 48px;
+	height: 48px;
 	flex: none;
 	place-items: center;
-	border-radius: 10px;
-	background-color: color-mix(in srgb, var(--color-accent) 18%, transparent);
+	border-radius: 999px;
+	background-color: rgb(75 85 99 / 20%);
+	color: var(--color-text-muted);
+}
+
+.ct-stat-card__icon > svg {
+	width: 24px;
+	height: 24px;
+}
+
+.ct-stat-card__icon.is-blue {
+	background-color: color-mix(in srgb, var(--color-accent) 20%, transparent);
 	color: var(--color-link);
+}
+
+.ct-stat-card__icon.is-gold {
+	background-color: rgb(202 138 4 / 20%);
+	color: rgb(250 204 21);
+}
+
+.ct-stat-card__icon.is-green {
+	background-color: rgb(5 150 105 / 20%);
+	color: rgb(52 211 153);
+}
+
+.ct-stat-card__icon.is-red,
+.ct-stat-card__icon.is-down {
+	background-color: rgb(220 38 38 / 20%);
+	color: rgb(248 113 113);
 }
 
 .ct-stat-card__icon.is-up,
 .ct-stat-card__icon.is-new {
+	background-color: rgb(22 163 74 / 20%);
 	color: rgb(74 222 128);
-}
-
-.ct-stat-card__icon.is-down {
-	color: rgb(248 113 113);
 }
 
 .ct-stat-card__value {
@@ -436,6 +596,9 @@ a.ct-highlight:hover {
 }
 
 .ct-stat-card__sub {
+	display: flex;
+	align-items: center;
+	gap: 4px;
 	color: var(--color-text-muted);
 	font-size: 12px;
 }
@@ -456,9 +619,10 @@ a.ct-highlight:hover {
 
 .ct-stats-card__head {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
-	gap: 12px;
+	gap: 8px 16px;
 	margin-bottom: 12px;
 }
 
@@ -565,28 +729,29 @@ a.ct-highlight:hover {
 	gap: 4px;
 }
 
+/* Dots in the accent's blues, as the page's skin draws its squares. */
 .ct-heat-cell {
 	display: block;
 	width: 100%;
 	aspect-ratio: 1;
-	border-radius: 3px;
-	background-color: var(--color-surface-muted, var(--color-surface-hover));
+	border-radius: 999px;
+	background-color: var(--color-surface-muted, #2f2e37);
 }
 
 .ct-heat-cell.is-1 {
-	background-color: #4338ca;
+	background-color: color-mix(in srgb, var(--color-accent) 45%, #2f2e37);
 }
 
 .ct-heat-cell.is-2 {
-	background-color: #4f46e5;
+	background-color: color-mix(in srgb, var(--color-accent) 62%, #2f2e37);
 }
 
 .ct-heat-cell.is-3 {
-	background-color: #6366f1;
+	background-color: var(--color-accent);
 }
 
 .ct-heat-cell.is-4 {
-	background-color: #818cf8;
+	background-color: var(--color-link);
 }
 
 .ct-heat-week .ct-heat-cell:not(.is-future):hover {
@@ -606,6 +771,12 @@ a.ct-highlight:hover {
 .ct-stats-tick {
 	fill: var(--color-text-muted);
 	font-size: 11px;
+}
+
+.ct-stats-count {
+	fill: var(--color-text-secondary);
+	font-size: 10px;
+	font-weight: 600;
 }
 
 .ct-stats-bar:hover rect[fill='transparent'] {
@@ -646,26 +817,37 @@ a.ct-highlight:hover {
 	font-size: 14px;
 }
 
+/* The round blue button, as History's filter. */
 .ct-stats-prefs-button {
 	position: fixed;
-	right: 20px;
+	right: 16px;
 	bottom: calc(104px + env(safe-area-inset-bottom));
 	z-index: 30;
 	display: grid;
-	width: 48px;
-	height: 48px;
+	width: 52px;
+	height: 52px;
 	place-items: center;
-	border: 1px solid rgb(255 255 255 / 12%);
 	border-radius: 999px;
-	background-color: var(--color-surface-strong);
-	box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
-	color: var(--color-text);
+	background-color: var(--color-accent);
+	box-shadow: 0 10px 28px rgb(0 0 0 / 38%);
+	color: var(--color-accent-contrast);
 	cursor: pointer;
+	transition: transform var(--motion-short) var(--ease-standard);
+}
+
+.ct-stats-prefs-button:hover {
+	transform: scale(1.06);
+}
+
+.ct-stats-prefs-button:focus-visible {
+	outline: 2px solid var(--color-text);
+	outline-offset: 3px;
 }
 
 @media (min-width: 768px) {
 	.ct-stats-prefs-button {
-		bottom: 24px;
+		right: 28px;
+		bottom: 28px;
 	}
 }
 
@@ -676,9 +858,13 @@ a.ct-highlight:hover {
 	}
 
 	.ct-stat-card__icon {
-		width: 30px;
-		height: 30px;
-		border-radius: 8px;
+		width: 32px;
+		height: 32px;
+	}
+
+	.ct-stat-card__icon > svg {
+		width: 16px;
+		height: 16px;
 	}
 
 	.ct-stat-card h3 {
@@ -690,6 +876,6 @@ a.ct-highlight:hover {
 	}
 
 	.ct-stats-hero__lead {
-		font-size: 24px;
+		font-size: 28px;
 	}
 }

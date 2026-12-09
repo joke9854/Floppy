@@ -1,5 +1,13 @@
 <script lang="ts">
+	import Bell from '@lucide/svelte/icons/bell';
+	import Funnel from '@lucide/svelte/icons/funnel';
 	import X from '@lucide/svelte/icons/x';
+	import AlarmClock from '@lucide/svelte/icons/alarm-clock';
+	import BellRing from '@lucide/svelte/icons/bell-ring';
+	import CalendarDays from '@lucide/svelte/icons/calendar-days';
+	import Search from '@lucide/svelte/icons/search';
+	import Save from '@lucide/svelte/icons/save';
+	import Hint from '#lib/ui/Hint.svelte';
 	import { invalidate } from '$app/navigation';
 	import { djangoForm, djangoWrite } from '#lib/csrf.ts';
 	import { BASE } from '#lib/paths.ts';
@@ -33,9 +41,9 @@
 	let changing = $state<number | null>(null);
 
 	const switches = [
-		{ key: 'daily_digest_enabled', label: st.dailyDigest, note: st.dailyDigestNote },
-		{ key: 'release_notifications_enabled', label: st.releases, note: st.releasesNote },
-		{ key: 'premiere_notifications_enabled', label: st.premieres, note: st.premieresNote }
+		{ key: 'daily_digest_enabled', label: st.dailyDigest, note: st.dailyDigestNote, icon: AlarmClock },
+		{ key: 'release_notifications_enabled', label: st.releases, note: st.releasesNote, icon: BellRing },
+		{ key: 'premiere_notifications_enabled', label: st.premieres, note: st.premieresNote, icon: CalendarDays }
 	] as const;
 
 	async function save(event: SubmitEvent) {
@@ -113,19 +121,27 @@
 <form class="ct-settings-rows" onsubmit={save}>
 	<section class="ct-settings-section">
 		<div>
-			<h2>{st.notifications}</h2>
+			<h2><Bell class="ct-settings-icon" aria-hidden="true" />{st.notifications}</h2>
 			<p class="ct-settings-note">{st.notificationsNote}</p>
 		</div>
-		<label class="ct-settings-field">
-			{st.appriseUrls}
-			<textarea rows="5" wrap="off" spellcheck="false" bind:value={values.notification_urls}></textarea>
+		<div class="ct-settings-field">
+			<span class="ct-settings-label-row">
+				<label for="ct-apprise">{st.appriseUrls}</label>
+				<Hint text="{st.appriseMore} {st.appriseHelp}" label={st.appriseUrls} end />
+			</span>
+			<textarea
+				id="ct-apprise"
+				rows="5"
+				wrap="off"
+				spellcheck="false"
+				placeholder={st.apprisePlaceholder}
+				bind:value={values.notification_urls}></textarea>
 			{#each errors.notification_urls ?? [] as message (message)}<small class="ct-settings-error">
 					{message}
 				</small>{/each}
-		</label>
+		</div>
 		<p class="ct-settings-note">
-			{st.appriseMore}
-			{st.appriseHelp}
+			{st.appriseEach}
 			<a
 				class="ct-settings-link"
 				href="https://github.com/caronc/apprise/wiki"
@@ -136,19 +152,25 @@
 			</a>
 		</p>
 		<h3>{st.notificationSettings}</h3>
-		{#each switches as option (option.key)}
-			<label class="ct-settings-check">
-				<input type="checkbox" bind:checked={values[option.key]} />
-				<span>{option.label}<small>{option.note}</small></span>
-			</label>
-		{/each}
+		<div class="ct-settings-toggles">
+			{#each switches as option (option.key)}
+				{@const Icon = option.icon}
+				<label class="ct-settings-toggle">
+					<Icon class="size-4" aria-hidden="true" />
+					<span>{option.label}<small>{option.note}</small></span>
+					<input type="checkbox" role="switch" class="ct-switch" bind:checked={values[option.key]} />
+				</label>
+			{/each}
+		</div>
 		<div class="ct-settings-actions is-split">
 			<button type="button" class="ct-settings-button" disabled={busy !== ''} onclick={test}>
-				{st.testNotifications}
+				<Bell class="size-4" aria-hidden="true" />{st.testNotifications}
 			</button>
 			<div class="ct-settings-actions">
 				{#if status}<span class={['ct-settings-status', failed && 'is-error']} role="status">{status}</span>{/if}
-				<button type="submit" class="ct-settings-button is-primary" disabled={busy !== ''}>{st.saveSettings}</button>
+				<button type="submit" class="ct-settings-button is-primary" disabled={busy !== ''}>
+					<Save class="size-4" aria-hidden="true" />{st.saveSettings}
+				</button>
 			</div>
 		</div>
 	</section>
@@ -156,10 +178,11 @@
 
 <section class="ct-settings-section">
 	<div>
-		<h2>{st.excluded}</h2>
+		<h2><Funnel class="ct-settings-icon" aria-hidden="true" />{st.excluded}</h2>
 		<p class="ct-settings-note">{st.excludedNote}</p>
 	</div>
 	<label class="ct-settings-search">
+		<Search class="size-4" aria-hidden="true" />
 		<input
 			type="search"
 			placeholder={st.searchExclude}
@@ -210,7 +233,7 @@
 			{/each}
 		</ul>
 	{:else}
-		<p class="ct-settings-note">{st.noneExcluded}</p>
+		<p class="ct-settings-empty">{st.noneExcluded}</p>
 	{/if}
 </section>
 

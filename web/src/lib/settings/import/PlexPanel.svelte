@@ -123,6 +123,7 @@
 </script>
 
 {#if !plex}
+	<p><span class="ct-settings-badge">{plexStatusLabel('disconnected')}</span></p>
 	<p class="ct-settings-note">Import watch and listening history from your Plex server.</p>
 	<OAuthForm
 		action={urls.plex_connect}

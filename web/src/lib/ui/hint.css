@@ -1,0 +1,54 @@
+/* The ⓘ notes (Hint.svelte): Stats, Settings. */
+.ct-hint {
+	position: relative;
+	display: inline-flex;
+	vertical-align: middle;
+}
+
+.ct-hint > button {
+	display: grid;
+	place-items: center;
+	color: var(--color-text-muted);
+	cursor: help;
+}
+
+.ct-hint > button:hover {
+	color: var(--color-text);
+}
+
+.ct-hint__note {
+	position: absolute;
+	bottom: calc(100% + 8px);
+	left: 50%;
+	z-index: 20;
+	width: max-content;
+	max-width: min(16rem, calc(100vw - 2rem));
+	padding: 8px 10px;
+	border-radius: 8px;
+	background-color: var(--color-surface-hover);
+	box-shadow: 0 8px 20px rgb(0 0 0 / 40%);
+	color: var(--color-text);
+	font-size: 12px;
+	font-weight: 500;
+	letter-spacing: normal;
+	line-height: 1.4;
+	text-transform: none;
+	white-space: pre-line;
+	opacity: 0;
+	pointer-events: none;
+	transform: translateX(-50%);
+	transition: opacity var(--motion-short) var(--ease-standard);
+}
+
+.ct-hint:hover > .ct-hint__note,
+.ct-hint > button:focus-visible + .ct-hint__note,
+.ct-hint.is-open > .ct-hint__note {
+	opacity: 1;
+}
+
+/* A hint at a row's end opens leftwards, inside the card. */
+.ct-hint.is-end > .ct-hint__note {
+	right: -4px;
+	left: auto;
+	transform: none;
+}

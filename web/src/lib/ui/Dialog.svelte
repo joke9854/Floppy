@@ -7,7 +7,8 @@
 	 * A centred dialog (bits-ui: focus trap, Escape, scroll lock). `sheet`
 	 * makes it a bottom sheet on phones, as CineTrack's sheets. `closeLabel`
 	 * adds the × button and the larger heading of Django's modals. `wide`:
-	 * 720px from md up (the season info modal); `hideTitle` keeps the title
+	 * 720px from md up (the season info modal), `medium` 600px (the Lists
+	 * page's forms); `hideTitle` keeps the title
 	 * for screen readers when the content shows its own heading.
 	 */
 	let {
@@ -17,6 +18,7 @@
 		sheet = false,
 		closeLabel = '',
 		wide = false,
+		medium = false,
 		hideTitle = false,
 		children
 	}: {
@@ -26,6 +28,7 @@
 		sheet?: boolean;
 		closeLabel?: string;
 		wide?: boolean;
+		medium?: boolean;
 		hideTitle?: boolean;
 		children: Snippet;
 	} = $props();
@@ -39,7 +42,9 @@
 				? 'inset-x-3 bottom-[calc(10px+env(safe-area-inset-bottom))] rounded-ct-lg md:inset-x-auto md:bottom-auto md:left-1/2 md:top-1/2 md:w-[420px] md:-translate-x-1/2 md:-translate-y-1/2'
 				: 'left-1/2 top-1/2 w-[min(92vw,440px)] -translate-x-1/2 -translate-y-1/2 rounded-ct-lg'} {wide
 				? 'md:w-[min(92vw,720px)] md:p-7'
-				: ''}"
+				: medium
+					? 'md:w-[min(92vw,600px)]'
+					: ''}"
 		>
 			{#if closeLabel}
 				<div

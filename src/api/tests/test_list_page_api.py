@@ -80,6 +80,8 @@ class ListPageTests(TestCase):
         # The Django page's bulk menus read the same dict (it was a 1-tuple).
         self.assertIsInstance(page.context["bulk_action_data"], dict)
         self.assertTrue(screen["bulk"]["statuses"])
+        # The type filter names types in the plural, as the page's menu.
+        self.assertIn({"value": MediaTypes.MOVIE.value, "label": "Movies"}, screen["media_types"])
 
     def test_recommendations_follow_the_list_settings(self):
         # A private list, or one without recommendations, offers none.
@@ -420,6 +422,8 @@ class ListPageTests(TestCase):
 
         activity = self.client.get(reverse("list_activity", args=[self.custom_list.id]), **json_headers)
         types = [row["type"] for row in activity.json()["activities"]]
+        # Each row says how long ago, as the page does.
+        self.assertTrue(all(row["ago"].endswith(" ago") for row in activity.json()["activities"]))
         self.assertIn(ListActivityType.RECOMMENDATION_APPROVED, types)
         self.assertIn(ListActivityType.RECOMMENDATION_DENIED, types)
         self.assertEqual(

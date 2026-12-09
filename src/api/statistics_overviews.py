@@ -47,7 +47,7 @@ _EMPTY = {
 }
 
 
-def _chart(title, chart, empty, color="#6366f1") -> dict:
+def _chart(title, chart, empty, color="#6366f1", hint="") -> dict:
     chart = chart or {}
     datasets = chart.get("datasets") or []
     values = [float(value or 0) for value in (datasets[0].get("data") if datasets else []) or []]
@@ -58,6 +58,7 @@ def _chart(title, chart, empty, color="#6366f1") -> dict:
         "values": values,
         "color": str(dataset_color) if isinstance(dataset_color, str) else color,
         "empty": empty,
+        "hint": hint,
     }
 
 
@@ -79,8 +80,13 @@ def _media_entry(media, caption: str) -> dict:
     }
 
 
-def _list(title, entries, empty) -> dict:
-    return {"title": title, "items": [entry for entry in entries if entry], "empty": empty}
+def _list(title, entries, empty, hint="") -> dict:
+    return {"title": title, "items": [entry for entry in entries if entry], "empty": empty, "hint": hint}
+
+
+def _top(count, numbered, plain) -> str:
+    """"Top 5 Authors", or "Top Authors" when there are none (not "Top 0")."""
+    return numbered % {"value_1": count} if count else plain
 
 
 def _top_rated(context, media_type) -> dict:
@@ -113,13 +119,13 @@ def _played_caption(entry, unit: str) -> str:
     return duration
 
 
-def _most_played(context, media_type, unit) -> dict:
+def _most_played(context, media_type, unit, hint="") -> dict:
     entries = [
         _media_entry(entry.get("media"), _played_caption(entry, unit))
         for entry in (context.get("top_played") or {}).get(media_type) or []
         if isinstance(entry, dict) and entry.get("media") is not None
     ]
-    return _list(_("Most Played"), entries, _EMPTY.get(media_type, ""))
+    return _list(_("Most Played"), entries, _EMPTY.get(media_type, ""), hint)
 
 
 def _safe_url(view_name, *args, **kwargs) -> str:
@@ -155,16 +161,16 @@ def _music(context, consumption) -> list[dict]:
     decades = consumption.get("top_decades") or []
     countries = consumption.get("top_countries") or []
     return [
-        _list(_("Top %(value_1)s Artists") % {"value_1": len(artists)},
+        _list(_top(len(artists), _("Top %(value_1)s Artists"), _("Top Artists")),
               named(artists, "name", lambda e: str(app_tags.music_artist_url(e) or "")), _("No artist data available.")),
-        _list(_("Top %(value_1)s Albums") % {"value_1": len(albums)},
+        _list(_top(len(albums), _("Top %(value_1)s Albums"), _("Top Albums")),
               named(albums, "title", lambda e: str(app_tags.music_album_url(e) or "")), _("No album data available.")),
-        _list(_("Top %(value_1)s Tracks") % {"value_1": len(tracks)},
+        _list(_top(len(tracks), _("Top %(value_1)s Tracks"), _("Top Tracks")),
               named(tracks, "title", lambda e: str(app_tags.music_album_url(e) or ""), "album_image"),
               _("No track data available.")),
-        _list(_("Top %(value_1)s Decades") % {"value_1": len(decades)},
+        _list(_top(len(decades), _("Top %(value_1)s Decades"), _("Top Decades")),
               named(decades, "label", lambda e: ""), _("No decade data available.")),
-        _list(_("Top %(value_1)s Countries") % {"value_1": len(countries)},
+        _list(_top(len(countries), _("Top %(value_1)s Countries"), _("Top Countries")),
               named(countries, "name", lambda e: ""), _("No country data available.")),
     ]
 
@@ -273,7 +279,7 @@ def _reading(context, media_type, consumption, media_name: str) -> tuple[list, l
     authors = consumption.get("top_authors") or []
     if media_type == "book":
         lists.append(_list(
-            _("Top %(value_1)s Authors") % {"value_1": len(authors)},
+            _top(len(authors), _("Top %(value_1)s Authors"), _("Top Authors")),
             [
                 {
                     "title": str(author.get("name") or ""),
@@ -355,7 +361,10 @@ def build_overviews(context, user) -> list[dict]:
                 charts.append(_chart(_("Game Hours by Year"), charts_data.get("by_year"), _EMPTY["game"]))
             charts.append(_chart(_("Game Hours by Month"), charts_data.get("by_month"), _("No monthly game hours recorded.")))
             charts.append(_chart(
-                _("Average Daily Playtime"), charts_data.get("by_daily_average"), _("No daily average data available.")
+                _("Average Daily Playtime"),
+                charts_data.get("by_daily_average"),
+                _("No daily average data available."),
+                hint=_("Play time per day (total hours ÷ days played) for games during the selected range."),
             ))
             platforms = []
             for platform in consumption.get("platform_breakdown") or []:
@@ -368,8 +377,22 @@ def build_overviews(context, user) -> list[dict]:
                     % {"value_1": platform.get("formatted_hours") or "", "value_2": games},
                 })
             lists = [
-                _most_played(context, "game", "duration"),
-                _list(_("Top Platforms"), platforms, _("No platform data available.")),
+                _most_played(
+                    context,
+                    "game",
+                    "duration",
+                    _("Highest total hours during the selected range (using average daily play time × days in period)."),  # noqa: RUF001 - the page's own msgid
+                ),
+                _list(
+                    _("Top Platforms"),
+                    platforms,
+                    _("No platform data available."),
+                    _(
+                        "Hours and unique games per platform during the selected range. Platform is determined from "
+                        "your collection data. For games with only one available platform, that platform is used "
+                        "automatically. Multi-platform games with no collection entry are not counted."
+                    ),
+                ),
             ]
         elif media_type == "music":
             if year_charts:

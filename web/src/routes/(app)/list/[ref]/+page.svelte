@@ -2,8 +2,13 @@
 	import '#lib/styles/screen.css';
 	import '#lib/library/library.css';
 	import '#lib/lists/lists.css';
+	import Check from '@lucide/svelte/icons/check';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import Funnel from '@lucide/svelte/icons/funnel';
 	import LayoutGrid from '@lucide/svelte/icons/layout-grid';
+	import ListChecks from '@lucide/svelte/icons/list-checks';
+	import ListPlus from '@lucide/svelte/icons/list-plus';
+	import Pencil from '@lucide/svelte/icons/pencil';
 	import TableIcon from '@lucide/svelte/icons/table-2';
 	import { goto, invalidate } from '$app/navigation';
 	import { page as appPage } from '$app/state';
@@ -198,6 +203,14 @@
 	const sortLabel = $derived(screen.sorts?.find((sort) => sort.value === screen.sort)?.label ?? '');
 	const statuses = $derived(screen.current_statuses ?? []);
 	const types = $derived(screen.current_media_types ?? []);
+	/** A filter button's words: all, the one picked, or the first and how many more (the Django page's "Movie +1"). */
+	function picked(values: string[], options: { value: string; label: string }[] | undefined, none: string): string {
+		if (!values.length) return none;
+		const first = options?.find((option) => option.value === values[0])?.label ?? values[0];
+		return values.length > 1 ? `${first} +${values.length - 1}` : first;
+	}
+	const typeLabel = $derived(picked(types, screen.media_types, ld.allTypes2));
+	const statusLabel = $derived(picked(statuses, screen.statuses, ld.status));
 	const filtering = $derived(Boolean(screen.q) || types.length > 0 || statuses.length > 0);
 </script>
 
@@ -210,9 +223,17 @@
 			<p class="ct-page-sub">
 				{ld.items(list.items_count)}
 				{#if list.completion_percent !== null && list.completion_percent !== undefined}
-					· <span title={ld.completedOf(list.completed_count, list.items_count)}>
+					· <button
+						type="button"
+						class="ct-tip"
+						data-tip={ld.completedOf(list.completed_count, list.items_count)}
+						aria-label="{ld.complete(list.completion_percent)}, {ld.completedOf(
+							list.completed_count,
+							list.items_count
+						)}"
+					>
 						{ld.complete(list.completion_percent)}
-					</span>
+					</button>
 				{/if}
 				{#if list.owner}· <a class="ct-list-page__owner" href={detailHref(list.owner_url)}>
 						{list.owner}
@@ -245,80 +266,99 @@
 					</details>
 				{/if}
 			</div>
-			{#if list.description}<p class="ct-list-page__description">{list.description}</p>{/if}
 		</div>
-		<div class="ct-lists-split">
-			{#if !list.can_edit}
-				<!-- Another user's list (P4-O4b): what Django offers a viewer. -->
-				{#if list.can_recommend}
-					<a
-						class="ct-lists-button is-primary"
-						href={detailHref(screen.urls!.recommend)}
-						data-sveltekit-reload={reloadFor(detailHref(screen.urls!.recommend))}
-					>
-						{ld.recommendItem}
-					</a>
-				{:else}
-					<a class="ct-lists-button is-primary" href={screen.urls!.export} data-sveltekit-reload>{ld.exportCsv}</a>
-				{/if}
-			{:else if screen.smart}
+		<div class="ct-list-page__actions">
+			{#if screen.bulk}
 				<button
 					type="button"
-					class="ct-lists-button is-primary"
-					aria-pressed={editingRules}
-					onclick={() => (editingRules = !editingRules)}
+					class="ct-lists-button"
+					aria-pressed={selecting}
+					onclick={() => {
+						selecting = !selecting;
+						selected = [];
+					}}
 				>
-					{editingRules ? ld.doneEditing : ld.editRules}
+					<ListChecks class="size-4" aria-hidden="true" />{selecting ? ld.cancelSelect : ld.select}
 				</button>
-			{:else}
-				<a
-					class="ct-lists-button is-primary"
-					href={detailHref(screen.urls!.add_item)}
-					data-sveltekit-reload={reloadFor(detailHref(screen.urls!.add_item))}
-				>
-					{ld.addItem}
-				</a>
 			{/if}
-			{#if list.can_edit || list.can_recommend}
-				<details class="ct-lists-menu" bind:this={actionsMenu}>
-					<summary class="ct-lists-button is-primary is-icon" aria-label={ld.moreActions} title={ld.moreActions}>
-						<ChevronDown class="size-4" aria-hidden="true" />
-					</summary>
-					<div class="ct-lists-menu__panel">
-						{#if list.can_edit && !screen.smart}<a
-								href={detailHref(screen.urls!.add_item)}
-								data-sveltekit-reload={reloadFor(detailHref(screen.urls!.add_item))}
-							>
-								{ld.addItem}
-							</a>{/if}
-						{#if list.can_recommend}<a
-								href={detailHref(screen.urls!.recommend)}
-								data-sveltekit-reload={reloadFor(detailHref(screen.urls!.recommend))}
-							>
-								{ld.addRecommendation}
-							</a>{/if}
-						{#if list.can_edit}
-							<button
-								type="button"
-								onclick={() => {
-									if (actionsMenu) actionsMenu.open = false;
-									formLoaded = true;
-									formOpen = true;
-								}}
-							>
-								{ld.editList}
-							</button>
-							<button type="button" onclick={() => openDialog('activity')}>{ld.activity}</button>
-							{#if list.can_recommend && list.recommendation_count > 0}
-								<button type="button" onclick={() => openDialog('recommendations')}>{ld.recommendations}</button>
+			<div class="ct-lists-split">
+				{#if !list.can_edit}
+					<!-- Another user's list (P4-O4b): what Django offers a viewer. -->
+					{#if list.can_recommend}
+						<a
+							class="ct-lists-button is-primary"
+							href={detailHref(screen.urls!.recommend)}
+							data-sveltekit-reload={reloadFor(detailHref(screen.urls!.recommend))}
+						>
+							{ld.recommendItem}
+						</a>
+					{:else}
+						<a class="ct-lists-button is-primary" href={screen.urls!.export} data-sveltekit-reload>{ld.exportCsv}</a>
+					{/if}
+				{:else if screen.smart}
+					<button
+						type="button"
+						class="ct-lists-button is-primary"
+						aria-pressed={editingRules}
+						onclick={() => (editingRules = !editingRules)}
+					>
+						{#if editingRules}<Check class="size-4" aria-hidden="true" />{:else}<Pencil
+								class="size-4"
+								aria-hidden="true"
+							/>{/if}{editingRules ? ld.doneEditing : ld.editRules}
+					</button>
+				{:else}
+					<a
+						class="ct-lists-button is-primary"
+						href={detailHref(screen.urls!.add_item)}
+						data-sveltekit-reload={reloadFor(detailHref(screen.urls!.add_item))}
+					>
+						<ListPlus class="size-4" aria-hidden="true" />{ld.addItem}
+					</a>
+				{/if}
+				{#if list.can_edit || list.can_recommend}
+					<details class="ct-lists-menu" bind:this={actionsMenu}>
+						<summary class="ct-lists-button is-primary is-icon" aria-label={ld.moreActions} title={ld.moreActions}>
+							<ChevronDown class="size-4" aria-hidden="true" />
+						</summary>
+						<div class="ct-lists-menu__panel">
+							{#if list.can_edit && !screen.smart}<a
+									href={detailHref(screen.urls!.add_item)}
+									data-sveltekit-reload={reloadFor(detailHref(screen.urls!.add_item))}
+								>
+									{ld.addItem}
+								</a>{/if}
+							{#if list.can_recommend}<a
+									href={detailHref(screen.urls!.recommend)}
+									data-sveltekit-reload={reloadFor(detailHref(screen.urls!.recommend))}
+								>
+									{ld.addRecommendation}
+								</a>{/if}
+							{#if list.can_edit}
+								<button
+									type="button"
+									onclick={() => {
+										if (actionsMenu) actionsMenu.open = false;
+										formLoaded = true;
+										formOpen = true;
+									}}
+								>
+									{ld.editList}
+								</button>
+								<button type="button" onclick={() => openDialog('activity')}>{ld.activity}</button>
+								{#if list.can_recommend && list.recommendation_count > 0}
+									<button type="button" onclick={() => openDialog('recommendations')}>{ld.recommendations}</button>
+								{/if}
 							{/if}
-						{/if}
-						<a href={screen.urls!.export} data-sveltekit-reload>{ld.exportCsv}</a>
-					</div>
-				</details>
-			{/if}
+							<a href={screen.urls!.export} data-sveltekit-reload>{ld.exportCsv}</a>
+						</div>
+					</details>
+				{/if}
+			</div>
 		</div>
 	</header>
+
+	{#if list.description}<p class="ct-list-page__description">{list.description}</p>{/if}
 
 	{#if screen.smart && editingRules}
 		{#await import('#lib/lists/SmartRules.svelte') then { default: SmartRules }}
@@ -332,7 +372,18 @@
 	{/if}
 
 	<div class="ct-lists-toolbar">
-		{#if !screen.smart}
+		{#if screen.smart && list.can_edit && !editingRules}
+			<!-- A smart list's search and filters are its rules, as on the Django page. -->
+			{#await import('#lib/lists/SmartRules.svelte') then { default: SmartRules }}
+				<SmartRules
+					smart={screen.smart}
+					sort={screen.sort ?? ''}
+					direction={screen.direction ?? ''}
+					onsaved={refresh}
+					compact
+				/>
+			{/await}
+		{:else if !screen.smart}
 			<label class="ct-lists-search">
 				<input
 					type="search"
@@ -343,9 +394,8 @@
 				/>
 			</label>
 			<details class="ct-lists-menu">
-				<summary class="ct-lists-button">
-					{ld.type}{#if types.length}
-						({types.length}){/if}
+				<summary class="ct-lists-button" aria-label="{ld.type}: {typeLabel}">
+					<Funnel class="size-4" aria-hidden="true" />{typeLabel}
 				</summary>
 				<div class="ct-lists-menu__panel is-left">
 					<button type="button" aria-current={types.length === 0 ? 'true' : undefined} onclick={() => go({ type: [] })}>
@@ -363,9 +413,8 @@
 				</div>
 			</details>
 			<details class="ct-lists-menu">
-				<summary class="ct-lists-button">
-					{ld.status}{#if statuses.length}
-						({statuses.length}){/if}
+				<summary class="ct-lists-button" aria-label="{ld.status}: {statusLabel}">
+					<Funnel class="size-4" aria-hidden="true" />{statusLabel}
 				</summary>
 				<div class="ct-lists-menu__panel is-left">
 					{#each screen.statuses ?? [] as option (option.value)}
@@ -402,51 +451,57 @@
 						{option.label}
 					</button>
 				{/each}
+				{#if screen.ordering}
+					<!-- In the sort menu, as the Django page's Custom sort options. -->
+					<hr />
+					<button
+						type="button"
+						onclick={() => {
+							if (sortMenu) sortMenu.open = false;
+							editingOrder = !editingOrder;
+						}}
+					>
+						{editingOrder ? ld.doneOrder : ld.editOrder}
+					</button>
+				{/if}
 			</div>
 		</details>
-		{#if screen.ordering}
-			<button
-				type="button"
-				class="ct-lists-button"
-				aria-pressed={editingOrder}
-				onclick={() => (editingOrder = !editingOrder)}
-			>
-				{editingOrder ? ld.doneOrder : ld.editOrder}
+		{#if editingOrder}
+			<button type="button" class="ct-lists-button is-primary" onclick={() => (editingOrder = false)}>
+				<Check class="size-4" aria-hidden="true" />{ld.doneOrder}
 			</button>
 		{/if}
-		<button
-			type="button"
-			class="ct-lists-button is-icon"
-			title={screen.layout === 'table' ? ld.grid : ld.table}
-			aria-label={screen.layout === 'table' ? ld.grid : ld.table}
-			onclick={() => go({ layout: screen.layout === 'table' ? 'grid' : 'table' })}
-		>
-			{#if screen.layout === 'table'}<LayoutGrid class="size-4" aria-hidden="true" />{:else}<TableIcon
-					class="size-4"
-					aria-hidden="true"
-				/>{/if}
-		</button>
-		{#if screen.layout === 'table' && screen.urls?.columns}
-			<ColumnMenu
-				mediaType={screen.column_media_type ?? 'all'}
-				sort={screen.sort ?? ''}
-				config={screen.column_config ?? []}
-				defaults={screen.default_column_config ?? []}
-				tableType="list"
-			/>
-		{/if}
-		{#if screen.bulk}
-			<button
-				type="button"
-				class="ct-lists-button"
-				onclick={() => {
-					selecting = !selecting;
-					selected = [];
-				}}
-			>
-				{selecting ? ld.cancelSelect : ld.select}
-			</button>
-		{/if}
+		<div class="ct-list-page__view">
+			{#if screen.layout === 'table' && screen.urls?.columns}
+				<ColumnMenu
+					mediaType={screen.column_media_type ?? 'all'}
+					sort={screen.sort ?? ''}
+					config={screen.column_config ?? []}
+					defaults={screen.default_column_config ?? []}
+					tableType="list"
+				/>
+			{/if}
+			<div class="ct-view-switch" role="group" aria-label={ld.layout}>
+				<button
+					type="button"
+					title={ld.grid}
+					aria-label={ld.grid}
+					aria-pressed={screen.layout !== 'table'}
+					onclick={() => go({ layout: 'grid' })}
+				>
+					<LayoutGrid class="size-4" aria-hidden="true" />
+				</button>
+				<button
+					type="button"
+					title={ld.table}
+					aria-label={ld.table}
+					aria-pressed={screen.layout === 'table'}
+					onclick={() => go({ layout: 'table' })}
+				>
+					<TableIcon class="size-4" aria-hidden="true" />
+				</button>
+			</div>
+		</div>
 	</div>
 
 	{#if filtering}<p class="ct-list-page__summary">{ld.results(list.filtered_count)}</p>{/if}

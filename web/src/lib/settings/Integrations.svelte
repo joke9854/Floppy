@@ -109,29 +109,37 @@
 {#snippet group(title: string, section: string)}
 	<section class="ct-settings-section">
 		<h2>{title}</h2>
-		<ul class="ct-settings-rows">
+		<!-- integrations.html's cards: the app, its method, then its state and action. -->
+		<ul class="ct-settings-cards">
 			{#each integrations.cards.filter((card) => card.section === section) as card (card.key)}
 				{@const action = actionText(card.state)}
-				<li class="ct-settings-row">
-					<img src={card.logo} alt="" width="28" height="28" class="size-7 shrink-0" />
-					<span>
-						{card.name}
-						<small>{card.method}{stateText(card) ? ` · ${stateText(card)}` : ''}</small>
-					</span>
-					{#if card.href}
-						<a class="ct-settings-button" href={card.href} data-sveltekit-reload aria-label="{action} {card.name}">
-							{action}
-						</a>
-					{:else}
-						<button
-							type="button"
-							class="ct-settings-button"
-							aria-label="{action} {card.name}"
-							onclick={() => openPanel(card.key)}
-						>
-							{action}
-						</button>
-					{/if}
+				<li class="ct-settings-card">
+					<div class="ct-settings-card__head">
+						<span class="ct-settings-card__logo"><img src={card.logo} alt="" width="22" height="22" /></span>
+						<span>{card.name}<small>{card.method}</small></span>
+					</div>
+					<div class="ct-settings-card__foot">
+						<small>{stateText(card)}</small>
+						{#if card.href}
+							<a
+								class="ct-settings-button is-accent"
+								href={card.href}
+								data-sveltekit-reload
+								aria-label="{action} {card.name}"
+							>
+								{action}
+							</a>
+						{:else}
+							<button
+								type="button"
+								class="ct-settings-button is-accent"
+								aria-label="{action} {card.name}"
+								onclick={() => openPanel(card.key)}
+							>
+								{action}
+							</button>
+						{/if}
+					</div>
 				</li>
 			{/each}
 		</ul>

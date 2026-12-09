@@ -157,6 +157,7 @@
 	display: flex;
 	flex-direction: column;
 	padding: 4px;
+	border: 1px solid rgb(255 255 255 / 7%);
 	border-radius: 16px;
 	background-color: var(--color-surface);
 }
@@ -267,13 +268,20 @@
 	height: 34px;
 	place-items: center;
 	border-radius: 999px;
-	color: var(--color-muted);
+	background-color: var(--color-surface-strong);
+	color: var(--color-text-secondary);
 	cursor: pointer;
+	transition: background-color var(--motion-short) var(--ease-standard);
 }
 
 .ct-history-action:hover {
-	background-color: rgb(255 255 255 / 8%);
+	background-color: var(--color-surface-hover);
 	color: var(--color-text);
+}
+
+.ct-history-action:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 2px;
 }
 
 .ct-history-more {
@@ -282,111 +290,117 @@
 	padding-top: 12px;
 }
 
+/* As the Library's empty card, with the Django page's clock. */
 .ct-history-empty {
-	padding: 56px 16px;
-	color: var(--color-muted);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 48px 24px;
+	border: 1px solid rgb(255 255 255 / 7%);
+	border-radius: 16px;
+	background-color: var(--color-surface);
 	text-align: center;
 }
 
-.ct-history-empty__title {
+.ct-history-empty__icon {
+	display: grid;
+	width: 56px;
+	height: 56px;
+	place-items: center;
+	margin-bottom: 14px;
+	border-radius: 999px;
+	background-color: var(--color-surface-strong);
+	color: var(--color-muted);
+}
+
+.ct-history-empty h2 {
 	margin-bottom: 6px;
-	color: var(--color-text);
-	font-size: 17px;
+	font-size: 18px;
 	font-weight: 700;
 }
 
+.ct-history-empty p {
+	max-width: 28rem;
+	color: var(--color-muted);
+	font-size: 14px;
+}
+
+/* The Django page's round Filter button, its count in a red badge; where
+   the Stats page keeps its round button. */
 .ct-history-filter {
 	position: fixed;
-	right: 20px;
-	bottom: calc(84px + env(safe-area-inset-bottom));
+	right: 16px;
+	bottom: calc(104px + env(safe-area-inset-bottom));
 	z-index: 30;
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	height: 42px;
-	padding-inline: 16px;
+	display: grid;
+	width: 52px;
+	height: 52px;
+	place-items: center;
 	border-radius: 999px;
-	background-color: var(--color-surface-hover);
+	background-color: var(--color-accent);
 	box-shadow: 0 10px 28px rgb(0 0 0 / 38%);
-	color: var(--color-text);
-	font-size: 14px;
-	font-weight: 700;
+	color: var(--color-accent-contrast);
 	cursor: pointer;
+	transition: transform var(--motion-short) var(--ease-standard);
+}
+
+.ct-history-filter:hover {
+	transform: scale(1.06);
+}
+
+.ct-history-filter:focus-visible {
+	outline: 2px solid var(--color-text);
+	outline-offset: 3px;
+}
+
+.ct-history-filter__count {
+	position: absolute;
+	top: -2px;
+	right: -2px;
+	display: grid;
+	min-width: 20px;
+	height: 20px;
+	place-items: center;
+	padding-inline: 5px;
+	border-radius: 999px;
+	background-color: #ef4444;
+	color: white;
+	font-size: 11px;
+	font-weight: 800;
 }
 
 @media (min-width: 768px) {
 	.ct-history-filter {
-		bottom: 24px;
+		right: 28px;
+		bottom: 28px;
 	}
 }
 
-.ct-history-lists {
-	width: 34px;
-	height: 34px;
-	padding: 0;
-	border-radius: 999px;
-	background: transparent
-		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Cpath d='M11 12H3M16 6H3M16 18H3M18 9v6M21 12h-6'/%3E%3C/svg%3E")
-		center / 16px no-repeat;
-	color: transparent;
-	cursor: pointer;
-	appearance: none;
-}
-
-.ct-history-lists:hover {
-	background-color: rgb(255 255 255 / 8%);
-}
-
-.ct-history-lists option {
-	color: var(--color-text);
-	background-color: var(--color-surface-strong);
-}
-
-/* The Filter History sheet. */
-.ct-history-sheet {
-	position: fixed;
-	right: 0;
-	bottom: 0;
-	left: 0;
-	z-index: 50;
+/* The Filter History dialog (the shared Dialog: a bottom sheet on phones). */
+.ct-history-form {
 	display: flex;
 	flex-direction: column;
-	gap: 14px;
-	max-height: 90vh;
-	padding: 18px 20px 24px;
-	overflow-y: auto;
-	border-radius: 22px 22px 0 0;
-	background-color: var(--color-surface);
-}
-
-@media (min-width: 640px) {
-	.ct-history-sheet {
-		top: 50%;
-		right: auto;
-		bottom: auto;
-		left: 50%;
-		width: min(92vw, 30rem);
-		border-radius: 22px;
-		transform: translate(-50%, -50%);
-	}
-}
-
-.ct-history-sheet__head {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-}
-
-.ct-history-sheet__title {
-	color: var(--color-text);
-	font-size: 18px;
-	font-weight: 800;
+	gap: 16px;
 }
 
 .ct-history-sheet__grid {
 	display: grid;
-	grid-template-columns: 1fr 1fr;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 	gap: 12px;
+}
+
+.ct-history-field legend {
+	margin-bottom: 6px;
+}
+
+.ct-history-date {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	color: var(--color-muted);
+	font-size: 12px;
+	font-weight: 500;
 }
 
 .ct-history-field {
@@ -398,8 +412,9 @@
 	font-weight: 600;
 }
 
-.ct-history-field input[type='date'],
-.ct-history-field select {
+.ct-history-field input[type='date'] {
+	width: 100%;
+	min-width: 0;
 	height: 40px;
 	padding-inline: 10px;
 	border-radius: 10px;
@@ -408,29 +423,20 @@
 	font-weight: 500;
 }
 
-.ct-history-checks {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
-	gap: 6px;
-	font-weight: 500;
-}
+/* A dropdown (PickMenu): its options open below the field. */
 
-.ct-history-checks label {
-	display: flex;
-	align-items: center;
-	gap: 6px;
-}
-
-.ct-history-hint {
-	color: var(--color-muted);
-	font-size: 12px;
-	font-weight: 500;
-}
-
+/* Clear filters and Apply, side by side as the Lists page's dialogs. */
 .ct-history-sheet__actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 8px;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 10px;
+	padding-top: 4px;
+}
+
+.ct-history-sheet__actions > .ct-history-btn {
+	justify-content: center;
+	height: 40px;
+	font-size: 14px;
 }
 
 .ct-history-notice {
@@ -447,8 +453,7 @@
 }
 
 .ct-history-page {
-	max-width: 900px;
-	padding-bottom: 96px;
+	padding-bottom: 120px;
 }
 
 .ct-history-score svg {
@@ -474,5 +479,38 @@
 	.ct-history-action {
 		width: 32px;
 		height: 32px;
+	}
+
+	/* As the Django page: Edit and Lists only, so the episode title fits. */
+	.ct-history-action.is-history {
+		display: none;
+	}
+
+	/* The month bar on one row, as the Django page's. */
+	.ct-history-months {
+		gap: 4px;
+	}
+
+	.ct-history-months__side {
+		gap: 4px;
+	}
+
+	.ct-history-months .ct-history-btn {
+		gap: 2px;
+		height: 32px;
+		padding-inline: 8px;
+		font-size: 12px;
+	}
+
+	.ct-history-months .ct-history-btn > svg {
+		width: 14px;
+		height: 14px;
+	}
+
+	.ct-history-months__name {
+		overflow: hidden;
+		font-size: 16px;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 }

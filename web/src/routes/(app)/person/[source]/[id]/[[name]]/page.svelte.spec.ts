@@ -55,6 +55,10 @@ describe('/next person page', () => {
 		await expect
 			.element(page.getByRole('link', { name: /Credit 1 / }).first())
 			.toHaveAttribute('href', '/details/tmdb/movie/1/credit-1');
+		// History is a web page: its link stays in the app, no Django reload.
+		const history = page.getByRole('link', { name: 'View in History' });
+		await expect.element(history).toHaveAttribute('href', '/history?person_source=tmdb&person_id=1');
+		await expect.element(history).toHaveAttribute('data-sveltekit-reload', 'false');
 	});
 
 	it('filters the filmography by type', async () => {

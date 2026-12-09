@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Settings2 from '@lucide/svelte/icons/settings-2';
+	import Database from '@lucide/svelte/icons/database';
 	import { setupHref } from '#lib/setup/href.ts';
 	import { page } from '$app/state';
 	import Download from '@lucide/svelte/icons/download';
@@ -81,38 +83,45 @@
 
 <section class="ct-settings-section">
 	<div>
-		<h2>Import Settings</h2>
+		<h2><Settings2 class="ct-settings-icon" aria-hidden="true" />Import Settings</h2>
 		<p class="ct-settings-note">Configure your import preferences.</p>
 	</div>
-	<label class="ct-settings-field">
-		Import Frequency
-		<select bind:value={frequency} disabled={data.is_demo || saving} onchange={save}>
-			{#each data.settings.frequency_choices as choice (choice.value)}<option value={choice.value} title={choice.hint}>
-					{choice.label}
-				</option>{/each}
-		</select>
-	</label>
-	{#if frequency !== 'once'}
-		<label class="ct-settings-field">
-			Import Time
-			<input type="time" bind:value={time} disabled={data.is_demo || saving} onchange={save} />
-		</label>
-	{/if}
-	<label class="ct-settings-field">
-		Import Mode
-		<select bind:value={mode} disabled={data.is_demo || saving} onchange={save}>
-			{#each data.settings.mode_choices as choice (choice.value)}<option value={choice.value} title={choice.hint}>
-					{choice.label}
-				</option>{/each}
-		</select>
+	<div class="ct-settings-inset">
+		<div class="ct-settings-pair">
+			<label class="ct-settings-field">
+				Import Frequency
+				<select bind:value={frequency} disabled={data.is_demo || saving} onchange={save}>
+					{#each data.settings.frequency_choices as choice (choice.value)}<option
+							value={choice.value}
+							title={choice.hint}
+						>
+							{choice.label}
+						</option>{/each}
+				</select>
+			</label>
+			<label class="ct-settings-field">
+				Import Mode
+				<select bind:value={mode} disabled={data.is_demo || saving} onchange={save}>
+					{#each data.settings.mode_choices as choice (choice.value)}<option value={choice.value} title={choice.hint}>
+							{choice.label}
+						</option>{/each}
+				</select>
+			</label>
+			{#if frequency !== 'once'}
+				<label class="ct-settings-field">
+					Import Time
+					<input type="time" bind:value={time} disabled={data.is_demo || saving} onchange={save} />
+				</label>
+			{/if}
+		</div>
 		{#if modeHint}<small class="ct-settings-note">{modeHint}</small>{/if}
-	</label>
+	</div>
 	{#if notice}<p class={['ct-settings-status', notice.failed && 'is-error']} role="status">{notice.text}</p>{/if}
 </section>
 
 <section class="ct-settings-section">
 	<div class="ct-settings-actions is-split">
-		<h2>Import Sources</h2>
+		<h2><Database class="ct-settings-icon" aria-hidden="true" />Import Sources</h2>
 		<a class="ct-settings-button" href={setupHref(urls.restart_setup)}>Run guided setup</a>
 	</div>
 	<p class="ct-settings-note">
@@ -123,18 +132,13 @@
 			</span>
 		</a>.
 	</p>
-	<div class="ct-import-filter">
+	<div class="ct-import-filter ct-settings-inset">
 		<span class="ct-settings-note" id="ct-import-filter-label">Browse by media type:</span>
-		<div
-			class="ct-settings-actions"
-			role="group"
-			aria-labelledby="ct-import-filter-label"
-			style="justify-content: flex-start"
-		>
+		<div class="ct-settings-chipset" role="group" aria-labelledby="ct-import-filter-label">
 			{#each data.media_tags as item (item.value)}
 				<button
 					type="button"
-					class={['ct-settings-button', tag === item.value && 'is-primary']}
+					class="ct-settings-chip"
 					aria-pressed={tag === item.value}
 					onclick={() => (tag = item.value)}
 				>
@@ -149,7 +153,7 @@
 			<li>
 				{#snippet body()}
 					<span class="ct-import-tile-logo">
-						{#if tile.logo}<img src={tile.logo} alt="" />{:else}<FileUp class="size-6" aria-hidden="true" />{/if}
+						{#if tile.logo}<img src={tile.logo} alt="" />{:else}<FileUp class="size-5" aria-hidden="true" />{/if}
 					</span>
 					<span class="ct-import-tile-name">
 						{tile.name}
@@ -169,7 +173,7 @@
 		{#if tag !== 'none'}
 			<li>
 				<a class="ct-import-tile" href={urls.template} download>
-					<span class="ct-import-tile-logo"><Download class="size-6" aria-hidden="true" /></span>
+					<span class="ct-import-tile-logo"><Download class="size-5" aria-hidden="true" /></span>
 					<span class="ct-import-tile-name">Import Template</span>
 					<small>Download a starter template, then re-upload it to your library.</small>
 				</a>

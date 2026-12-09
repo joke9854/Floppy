@@ -5,7 +5,8 @@
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import ChevronsLeft from '@lucide/svelte/icons/chevrons-left';
 	import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
-	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
+	import Clock from '@lucide/svelte/icons/clock';
+	import Funnel from '@lucide/svelte/icons/funnel';
 	import X from '@lucide/svelte/icons/x';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -29,6 +30,8 @@
 	let notice = $state('');
 	let dismissed = $state(false);
 	let filtering = $state(false);
+	// The row's Lists dialog (lists_modal), as Discover and the detail pages open it.
+	let listsUrl = $state<string | null>(null);
 	let noticeTimer: ReturnType<typeof setTimeout> | undefined;
 
 	const FILTER_KEYS = ['start-date', 'end-date', 'media_type', 'history_mode', 'genre', 'implied_genre'];
@@ -100,7 +103,7 @@
 	{/if}
 {/snippet}
 
-<main class="ct-history-page mx-auto px-5 pt-6 md:px-8 md:pt-8">
+<main class="ct-history-page mx-auto max-w-[1536px] px-4 pt-6 md:px-8 md:pt-8">
 	{#if screen.refreshing && !dismissed}
 		<div class="ct-history-banner" role="status">
 			<span>{ht.refreshing}</span>
@@ -172,7 +175,7 @@
 			</header>
 			<ol class="ct-history-list">
 				{#each day.entries as entry, i (entry.key || i)}
-					<HistoryRow {entry} lists={screen.lists} onnotice={say} />
+					<HistoryRow {entry} onlists={(url) => (listsUrl = url)} />
 				{/each}
 			</ol>
 			{#if day.more_url}
@@ -186,7 +189,8 @@
 	{:else}
 		{#if !screen.refreshing}
 			<div class="ct-history-empty">
-				<p class="ct-history-empty__title">{ht.emptyTitle}</p>
+				<span class="ct-history-empty__icon"><Clock class="size-7" aria-hidden="true" /></span>
+				<h2>{ht.emptyTitle}</h2>
 				<p>{ht.emptyBody}</p>
 			</div>
 		{/if}
@@ -195,9 +199,15 @@
 	{@render pager()}
 </main>
 
-<button type="button" class="ct-history-filter" onclick={() => (filtering = true)}>
-	<SlidersHorizontal class="size-4" aria-hidden="true" />
-	{filterCount ? ht.filterCount(filterCount) : ht.filters}
+<button
+	type="button"
+	class="ct-history-filter"
+	title={ht.filterHistory}
+	aria-label={filterCount ? ht.filterCount(filterCount) : ht.filterHistory}
+	onclick={() => (filtering = true)}
+>
+	<Funnel class="size-5" aria-hidden="true" />
+	{#if filterCount}<span class="ct-history-filter__count" aria-hidden="true">{filterCount}</span>{/if}
 </button>
 {#if filtering}
 	{#await import('#lib/history/FilterSheet.svelte') then { default: FilterSheet }}
@@ -207,6 +217,11 @@
 			onapply={apply}
 			onclose={() => (filtering = false)}
 		/>
+	{/await}
+{/if}
+{#if listsUrl !== null}
+	{#await import('#lib/discover/ListsDialog.svelte') then { default: ListsDialog }}
+		<ListsDialog bind:url={listsUrl} />
 	{/await}
 {/if}
 {#if notice}<p class="ct-history-notice" role="status">{notice}</p>{/if}

@@ -50,7 +50,9 @@ export const lf = {
 	notes: 'Include Notes',
 	notesHelp: "Show the owner's notes on public list pages",
 	slug: 'Custom URL',
-	slugHelp: 'Optional custom slug used for public list links.',
+	slugHelp: 'Optional custom slug used for public list links. Leave blank to keep the numeric URL.',
+	saveToGenerate: 'Save the list to generate its URL.',
+	close: 'Close',
 	slugPrivate: 'Make this list public to customize the share URL.',
 	currentUrl: 'Current URL:',
 	activity: 'Activity History',
@@ -68,11 +70,17 @@ export const lf = {
 export const im = {
 	csvTitle: 'Import from CSV',
 	csvFile: 'CSV file',
+	csvIntro: 'Add a single list from a CSV file, compatible with the file produced by a list\'s "Export as CSV" option.',
 	csvQueued: 'Import queued. The list appears here when it finishes.',
 	import: 'Import',
 	close: 'Close',
 	mdbTitle: 'Import from MDBList',
 	apiKey: 'API Key',
+	apiKeyPlaceholder: 'MDBList API Key',
+	mdbIntro: 'Import your MDBList lists as Floppy lists and keep them in sync. Get your API key from',
+	mdbPreferences: 'MDBList preferences',
+	mdbConnected: (frequency: string) =>
+		`MDBList is connected. Your lists sync automatically (${frequency.toLowerCase()}).`,
 	syncFrequency: 'Sync Frequency',
 	frequencies: { '6h': 'Every 6 hours', '12h': 'Every 12 hours', '24h': 'Every 24 hours', weekly: 'Weekly' } as Record<
 		string,
@@ -85,9 +93,15 @@ export const im = {
 	disconnect: 'Disconnect',
 	problem: 'Connection problem:',
 	queued: 'Queued. Your lists update in the background.',
-	traktTitle: 'Import from Trakt',
 	traktSetup: 'Setup Trakt Integration',
-	traktSetupBody: 'Create an application on Trakt with this redirect URI, then enter its Client ID and Client Secret.',
+	traktSetupBody: 'Before importing lists from Trakt, create a Trakt API application and add a redirect URI.',
+	note: 'Note:',
+	traktNote: "Each URI should be on a new line in Trakt's settings. No query strings, just the full URI path.",
+	traktSaveNote: 'After creating your application, click "Save" on Trakt to store your settings.',
+	credentialsIntro: 'Paste your Trakt client ID and client secret to store them securely for this account.',
+	credentialsSaved: 'Trakt credentials are saved. Authorize Floppy to import your lists.',
+	clientIdPlaceholder: 'Trakt Client ID',
+	clientSecretPlaceholder: 'Trakt Client Secret',
 	redirectUri: 'Redirect URI to add in Trakt:',
 	copy: 'Copy',
 	copied: 'Copied',
@@ -101,8 +115,7 @@ export const im = {
 	waiting: 'Waiting for you to approve on Trakt…',
 	importing: 'Authorized. Your Trakt lists are importing.',
 	expired: 'The code expired. Start again.',
-	back: 'Back',
-	next: 'Next'
+	back: 'Back'
 };
 
 /** A list's page (list_detail.html). */
@@ -131,6 +144,7 @@ export const ld = {
 	editOrder: 'Edit Item Order',
 	doneOrder: 'Done Editing Order',
 	grid: 'Grid View',
+	layout: 'Layout',
 	table: 'Table View',
 	results: (n: number) => `${n} result${n === 1 ? '' : 's'}`,
 	noResults: 'No results found',
@@ -152,7 +166,6 @@ export const ld = {
 	saveFailed: ' • Save failed',
 	allTypes2: 'All Types',
 	noTypes: 'No Types',
-	typesCount: (n: number) => `${n} Types`,
 	searchRules: 'Search this list or recommend something...',
 	ranges: 'Ranges & Lists',
 	rating: 'Rating',
@@ -174,6 +187,7 @@ export const ld = {
 	noRecommendations: 'No recommendations yet',
 	noRecommendationsHint: 'When someone recommends an item for this list, it will appear here.',
 	activityTitle: 'Activity History',
+	close: 'Close',
 	noActivity: 'No activity yet',
 	noActivityHint: 'Activity history will appear here as items are added or removed from the list.',
 	loading: 'Loading…'

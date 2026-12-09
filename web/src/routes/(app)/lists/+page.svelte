@@ -2,7 +2,12 @@
 	import '#lib/styles/screen.css';
 	import '#lib/lists/lists.css';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import FileInput from '@lucide/svelte/icons/file-input';
+	import Funnel from '@lucide/svelte/icons/funnel';
+	import Plus from '@lucide/svelte/icons/plus';
 	import Search from '@lucide/svelte/icons/search';
+	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
+	import User from '@lucide/svelte/icons/user';
 	import { goto, invalidate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { BASE } from '#lib/paths.ts';
@@ -35,6 +40,7 @@
 	let sentinel = $state<HTMLDivElement>();
 	let actionsMenu = $state<HTMLDetailsElement>();
 	let sortMenu = $state<HTMLDetailsElement>();
+	let typeMenu = $state<HTMLDetailsElement>();
 	let search = $derived(screen.q);
 	let searchTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -116,6 +122,7 @@
 		else await invalidate('floppy:lists');
 	}
 
+	const typeLabel = $derived(screen.media_types.find((option) => option.value === screen.media_type)?.label ?? '');
 	const sortLabel = $derived(screen.sorts.find((sort) => sort.value === screen.sort)?.label ?? '');
 	const total = $derived(screen.owned_count);
 </script>
@@ -132,18 +139,30 @@
 			</p>
 		</div>
 		<div class="ct-lists-split">
-			<button type="button" class="ct-lists-button is-primary" onclick={() => openForm(null)}>{ls.newList}</button>
+			<button type="button" class="ct-lists-button is-primary" onclick={() => openForm(null)}>
+				<Plus class="size-4" aria-hidden="true" />{ls.newList}
+			</button>
 			<details class="ct-lists-menu" bind:this={actionsMenu}>
 				<summary class="ct-lists-button is-primary is-icon" aria-label={ls.moreActions} title={ls.moreActions}>
 					<ChevronDown class="size-4" aria-hidden="true" />
 				</summary>
 				<div class="ct-lists-menu__panel">
-					<button type="button" onclick={() => openForm(null)}>{ls.newListItem}</button>
-					<button type="button" onclick={() => openForm(null, true)}>{ls.newSmartList}</button>
-					<button type="button" onclick={() => openImport('trakt')}>{ls.importTrakt}</button>
-					<button type="button" onclick={() => openImport('mdblist')}>{ls.importMdblist}</button>
-					<button type="button" onclick={() => openImport('csv')}>{ls.importCsv}</button>
-					<a href={detailHref(screen.urls.profile)}>{ls.publicProfile}</a>
+					<button type="button" onclick={() => openForm(null)}><Plus aria-hidden="true" />{ls.newListItem}</button>
+					<button type="button" onclick={() => openForm(null, true)}>
+						<SlidersHorizontal aria-hidden="true" />{ls.newSmartList}
+					</button>
+					<hr />
+					<button type="button" onclick={() => openImport('trakt')}>
+						<FileInput aria-hidden="true" />{ls.importTrakt}
+					</button>
+					<button type="button" onclick={() => openImport('mdblist')}>
+						<FileInput aria-hidden="true" />{ls.importMdblist}
+					</button>
+					<button type="button" onclick={() => openImport('csv')}>
+						<FileInput aria-hidden="true" />{ls.importCsv}
+					</button>
+					<hr />
+					<a href={detailHref(screen.urls.profile)}><User aria-hidden="true" />{ls.publicProfile}</a>
 				</div>
 			</details>
 		</div>
@@ -171,7 +190,7 @@
 	{/if}
 
 	{#if screen.show_toolbar}
-		<div class="ct-lists-toolbar">
+		<div class="ct-lists-toolbar is-index">
 			<label class="ct-lists-search">
 				<Search class="size-4" aria-hidden="true" />
 				<input
@@ -182,14 +201,26 @@
 					oninput={(event) => onSearch(event.currentTarget.value)}
 				/>
 			</label>
-			<select
-				class="ct-lists-select"
-				aria-label={ls.type}
-				value={screen.media_type}
-				onchange={(event) => go({ media_type: event.currentTarget.value === 'all' ? null : event.currentTarget.value })}
-			>
-				{#each screen.media_types as option (option.value)}<option value={option.value}>{option.label}</option>{/each}
-			</select>
+			<details class="ct-lists-menu" bind:this={typeMenu}>
+				<summary class="ct-lists-button" aria-label="{ls.type}: {typeLabel}">
+					<Funnel class="size-4" aria-hidden="true" />{typeLabel}
+					<ChevronDown class="size-4" aria-hidden="true" />
+				</summary>
+				<div class="ct-lists-menu__panel">
+					{#each screen.media_types as option (option.value)}
+						<button
+							type="button"
+							aria-current={screen.media_type === option.value ? 'true' : undefined}
+							onclick={() => {
+								if (typeMenu) typeMenu.open = false;
+								go({ media_type: option.value === 'all' ? null : option.value });
+							}}
+						>
+							{option.label}
+						</button>
+					{/each}
+				</div>
+			</details>
 			<details class="ct-lists-menu" bind:this={sortMenu}>
 				<summary class="ct-lists-button">
 					{sortLabel}

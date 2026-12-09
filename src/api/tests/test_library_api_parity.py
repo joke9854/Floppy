@@ -170,6 +170,33 @@ class LibraryScreenTests(LibraryFixtures):
         self.assertTrue(card["detail"], "the Last Watched date, as the page shows it")
         self.assertTrue(card["subtitle"], "the status, as the page's card says it")
 
+    def test_cards_show_the_rating_like_the_page(self):
+        body = self._screen(MediaTypes.MOVIE.value, {"sort": "title", "direction": "asc"})
+        ratings = {card["title"]: card["rating"] for card in body["results"]}
+
+        # media_card_rating.html: the score in the user's scale, nothing when unrated.
+        self.assertEqual(ratings["Alpha Movie"], "8")
+        self.assertEqual(ratings["andor Movie"], "7")
+        self.assertEqual(ratings["Breaking Bad Movie"], "")
+        shows = self._screen(MediaTypes.TV.value, {"sort": "title", "direction": "asc"})
+        self.assertEqual({c["title"]: c["rating"] for c in shows["results"]}["The Bear"], "6")
+
+    def test_empty_list_says_why(self):
+        self.assertIsNone(self._screen(MediaTypes.MOVIE.value)["empty"])
+
+        # Nothing tracked: the page's own empty list (media_list.html #empty_list).
+        empty = self._screen(MediaTypes.ANIME.value)["empty"]
+        self.assertFalse(empty["tracked"])
+        self.assertEqual(empty["title"], "No Anime Tracked Yet")
+        self.assertEqual(empty["browse_label"], "Browse Anime")
+        self.assertIn("anime", empty["browse_url"])
+        self.assertTrue(empty["text"].startswith("Start tracking your anime"))
+
+        # Tracked, but the search hides everything.
+        searched = self._screen(MediaTypes.MOVIE.value, {"search": "zzzz"})
+        self.assertEqual(searched["count"], 0)
+        self.assertTrue(searched["empty"]["tracked"])
+
     def test_filters_list_the_page_exactly(self):
         year = str((timezone.now() - timedelta(days=90)).year)
         for filters in (

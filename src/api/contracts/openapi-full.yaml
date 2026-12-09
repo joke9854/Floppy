@@ -24372,14 +24372,9 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/HistoryScreenDay'
-        lists:
-          type: array
-          items:
-            $ref: '#/components/schemas/HistoryScreenChoice'
       required:
       - days
       - filters
-      - lists
       - media_type
       - mode
       - month
@@ -24438,7 +24433,6 @@ components:
         item_id:
           type: integer
           nullable: true
-          description: For Add to List.
         time:
           type: string
         time_title:
@@ -24470,12 +24464,16 @@ components:
           type: string
           nullable: true
           description: The History query for this title.
+        lists_url:
+          type: string
+          description: The Lists dialog's JSON (lists_modal).
       required:
       - code
       - history_query
       - href
       - item_id
       - key
+      - lists_url
       - media_type
       - poster
       - runtime
@@ -26801,6 +26799,10 @@ components:
 
             * `poster` - poster
             * `square` - square
+        rating:
+          type: string
+          description: The user's rating in their scale ("8"), blank when unrated
+            or hidden.
         history_url:
           type: string
           description: The card menu's History link (Django).
@@ -26828,6 +26830,7 @@ components:
       - poster
       - poster_srcset
       - progress
+      - rating
       - repeats
       - shape
       - status
@@ -26922,6 +26925,30 @@ components:
       - key
       - label
       - visible
+    LibraryEmpty:
+      type: object
+      description: 'The empty list: the page''s "No Anime Tracked Yet", and whether
+        anything is tracked.'
+      properties:
+        tracked:
+          type: boolean
+          description: Something of the type is tracked, so a status, search or filter
+            hid it.
+        title:
+          type: string
+        text:
+          type: string
+        browse_label:
+          type: string
+        browse_url:
+          type: string
+          description: Discover for the type (Django path).
+      required:
+      - browse_label
+      - browse_url
+      - text
+      - title
+      - tracked
     LibraryEntryGrouping:
       type: object
       description: The View settings' "Show matching entries separately".
@@ -27210,6 +27237,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/LibraryCard'
+        empty:
+          allOf:
+          - $ref: '#/components/schemas/LibraryEmpty'
+          nullable: true
+          description: Set only when the page lists nothing.
       required:
       - bulk
       - column_config
@@ -27217,6 +27249,7 @@ components:
       - columns
       - count
       - direction
+      - empty
       - entry_grouping
       - filter_options
       - filters
@@ -32091,6 +32124,8 @@ components:
             $ref: '#/components/schemas/SettingsValueLabel'
         tmdb_proxy_configured:
           type: boolean
+        server_port:
+          $ref: '#/components/schemas/SettingsServerPort'
         urls:
           $ref: '#/components/schemas/SettingsAdvancedUrls'
       required:
@@ -32100,6 +32135,7 @@ components:
       - is_demo
       - is_superuser
       - media_types
+      - server_port
       - tmdb_proxy_configured
       - urls
     SettingsAdvancedUrls:
@@ -32452,10 +32488,13 @@ components:
           type: string
         letterboxd:
           type: string
+        letterboxd_logo:
+          type: string
       required:
       - delete_schedule
       - export
       - letterboxd
+      - letterboxd_logo
     SettingsImageCache:
       type: object
       description: Instance-wide image caching (superusers change it).
@@ -33610,6 +33649,9 @@ components:
           type: string
         logo_slug:
           type: string
+        logo:
+          type: string
+          description: Logo URL, or empty when the provider has none.
         description:
           type: string
         docs_url:
@@ -33643,6 +33685,7 @@ components:
       - has_instance_value
       - label
       - locked
+      - logo
       - logo_slug
       - settable_media_types
       - slug
@@ -33765,6 +33808,53 @@ components:
       - handled
       - nav
       - page
+    SettingsServerPort:
+      type: object
+      description: The server port (superusers change it; errors show only to them).
+      properties:
+        can_manage:
+          type: boolean
+        running_port:
+          type: integer
+          nullable: true
+        effective_port:
+          type: integer
+          nullable: true
+        source:
+          type: string
+        saved_port:
+          type: integer
+          nullable: true
+        default_port:
+          type: integer
+        environment_name:
+          type: string
+        environment_override:
+          type: boolean
+        has_error:
+          type: boolean
+        error:
+          type: string
+        error_source:
+          type: string
+        show_reset:
+          type: boolean
+        url:
+          type: string
+      required:
+      - can_manage
+      - default_port
+      - effective_port
+      - environment_name
+      - environment_override
+      - error
+      - error_source
+      - has_error
+      - running_port
+      - saved_port
+      - show_reset
+      - source
+      - url
     SettingsSettableType:
       type: object
       description: A library this provider can be the default for.
@@ -34399,6 +34489,9 @@ components:
       properties:
         kind:
           type: string
+        icon:
+          type: string
+          description: The tile icon, as the metric's.
         label:
           type: string
         unit:
@@ -34407,6 +34500,7 @@ components:
           type: number
           format: double
       required:
+      - icon
       - kind
       - label
       - unit
@@ -34659,6 +34753,9 @@ components:
           type: string
         unit:
           type: string
+        icon:
+          type: string
+          description: 'The tile icon: clock, gamepad, book-open, repeat, checkmark.'
         per_year:
           type: number
           format: double
@@ -34669,6 +34766,7 @@ components:
           type: number
           format: double
       required:
+      - icon
       - label
       - per_day
       - per_month
@@ -34725,9 +34823,13 @@ components:
           type: string
         empty:
           type: string
+        hint:
+          type: string
+          description: The page's info note, or empty.
       required:
       - color
       - empty
+      - hint
       - labels
       - title
       - values
@@ -34743,8 +34845,12 @@ components:
             $ref: '#/components/schemas/StatisticsScreenEntry'
         empty:
           type: string
+        hint:
+          type: string
+          description: The page's info note, or empty.
       required:
       - empty
+      - hint
       - items
       - title
     StatisticsScreenPlay:

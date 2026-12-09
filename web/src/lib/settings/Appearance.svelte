@@ -58,9 +58,23 @@
 		</div>
 		<div class="ct-settings-options" role="radiogroup" aria-label={st.sidebar}>
 			{#each appearance.sidebar_styles as option (option.value)}
-				<label class="ct-settings-option">
-					<input type="radio" name="sidebar_style" value={option.value} bind:group={style} />
-					<span class="ct-settings-check"><span>{option.label}<small>{option.hint}</small></span></span>
+				<label class="ct-settings-option is-preview">
+					<!-- The Django cards' sketch of the layout: the sidebar, then poster tiles. -->
+					<span class={['ct-appearance-preview', option.value === 'floating' && 'is-floating']} aria-hidden="true">
+						<span class="ct-appearance-preview__bar">
+							{#each { length: 7 }, index (index)}<i></i>{/each}
+						</span>
+						<span class="ct-appearance-preview__page">
+							<i class="is-title"></i>
+							{#each ['#c96a2e', '#4d9a53', '#a43c44', '#a8892f', '#8f3e7f', '#465a73', '#a8462b', '#2f7b60'] as color (color)}
+								<i style:background-color={color}></i>
+							{/each}
+						</span>
+					</span>
+					<span class="ct-settings-check">
+						<input type="radio" name="sidebar_style" value={option.value} bind:group={style} />
+						<span>{option.label}<small>{option.hint}</small></span>
+					</span>
 				</label>
 			{/each}
 		</div>

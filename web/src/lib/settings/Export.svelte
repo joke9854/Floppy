@@ -1,4 +1,12 @@
 <script lang="ts">
+	import List from '@lucide/svelte/icons/list';
+	import Box from '@lucide/svelte/icons/box';
+	import LayoutGrid from '@lucide/svelte/icons/layout-grid';
+	import { MEDIA_ICONS } from '#lib/shell/nav.ts';
+	import FileOutput from '@lucide/svelte/icons/file-output';
+	import ExternalLink from '@lucide/svelte/icons/external-link';
+	import Repeat from '@lucide/svelte/icons/repeat';
+	import History from '@lucide/svelte/icons/history';
 	import Trash from '@lucide/svelte/icons/trash-2';
 	import { invalidate } from '$app/navigation';
 	import { djangoForm } from '#lib/csrf.ts';
@@ -55,6 +63,7 @@
 		history: 'Export History',
 		historyNote: 'Showing export activity from the last 7 days.',
 		noHistory: 'No exports in the last 7 days',
+		noHistoryNote: 'Set up a schedule to see the history here',
 		csvExport: 'CSV Export'
 	};
 	const frequencies = [
@@ -145,7 +154,7 @@
 
 <form class="ct-settings-section" onsubmit={runExport}>
 	<div>
-		<h2>{local.title}</h2>
+		<h2><FileOutput class="ct-settings-icon" aria-hidden="true" />{local.title}</h2>
 		<p class="ct-settings-note">{local.intro}</p>
 	</div>
 	<p class="ct-settings-note">
@@ -160,30 +169,41 @@
 			{local.snapshotOff}
 		{/if}
 	</p>
-	<div class="ct-settings-actions" style="justify-content: flex-start">
-		<label class="ct-settings-field">
-			{local.frequency}
-			<select bind:value={frequency}>
-				{#each frequencies as option (option.value)}<option value={option.value}>{option.label}</option>{/each}
-			</select>
-		</label>
-		{#if frequency !== 'once'}
-			<label class="ct-settings-field">{local.time}<input type="time" bind:value={time} required /></label>
-		{/if}
+	<div class="ct-settings-inset">
+		<div class="ct-settings-pair">
+			<label class="ct-settings-field">
+				{local.frequency}
+				<select bind:value={frequency}>
+					{#each frequencies as option (option.value)}<option value={option.value}>{option.label}</option>{/each}
+				</select>
+			</label>
+			<label class="ct-settings-field">
+				{local.time}<input
+					type="time"
+					bind:value={time}
+					required={frequency !== 'once'}
+					disabled={frequency === 'once'}
+				/>
+			</label>
+		</div>
 	</div>
 	<h3>{local.content}</h3>
 	<p class="ct-settings-note">{local.contentNote}</p>
-	<div class="ct-settings-options">
+	<div class="ct-settings-switches">
 		{#each exportPage.media_types as type (type.value)}
-			<label class="ct-settings-check">
-				<input type="checkbox" value={type.value} bind:group={types} /><span>{type.label}</span>
+			{@const Icon = MEDIA_ICONS[type.value] ?? LayoutGrid}
+			<label class="ct-settings-switch-tile">
+				<Icon class="size-4" aria-hidden="true" /><span>{type.label}</span>
+				<input type="checkbox" role="switch" class="ct-switch" value={type.value} bind:group={types} />
 			</label>
 		{/each}
-		<label class="ct-settings-check">
-			<input type="checkbox" bind:checked={includeLists} /><span>{local.lists}</span>
+		<label class="ct-settings-switch-tile">
+			<List class="size-4" aria-hidden="true" /><span>{local.lists}</span>
+			<input type="checkbox" role="switch" class="ct-switch" bind:checked={includeLists} />
 		</label>
-		<label class="ct-settings-check">
-			<input type="checkbox" bind:checked={includeCollection} /><span>{local.collection}</span>
+		<label class="ct-settings-switch-tile">
+			<Box class="size-4" aria-hidden="true" /><span>{local.collection}</span>
+			<input type="checkbox" role="switch" class="ct-switch" bind:checked={includeCollection} />
 		</label>
 	</div>
 	<div class="ct-settings-actions">
@@ -196,17 +216,18 @@
 
 <section class="ct-settings-section">
 	<div>
-		<h2>{local.others}</h2>
+		<h2><ExternalLink class="ct-settings-icon" aria-hidden="true" />{local.others}</h2>
 		<p class="ct-settings-note">{local.othersNote}</p>
 	</div>
 	<div class="ct-settings-row">
+		<img src={exportPage.urls.letterboxd_logo} alt="" width="28" height="28" />
 		<span>Letterboxd<small>{local.letterboxd}</small></span>
 		<a class="ct-settings-button" href={exportPage.urls.letterboxd} download>{st.download}</a>
 	</div>
 </section>
 
 <section class="ct-settings-section">
-	<h2>{local.schedules}</h2>
+	<h2><Repeat class="ct-settings-icon" aria-hidden="true" />{local.schedules}</h2>
 	{@render status('schedules')}
 	{#if exportPage.schedules.length}
 		<ul class="ct-settings-rows">
@@ -245,13 +266,13 @@
 			{/each}
 		</ul>
 	{:else}
-		<p class="ct-settings-note">{local.noSchedules}. {local.noSchedulesNote}.</p>
+		<p class="ct-settings-empty">{local.noSchedules}<small>{local.noSchedulesNote}</small></p>
 	{/if}
 </section>
 
 <section class="ct-settings-section">
 	<div>
-		<h2>{local.history}</h2>
+		<h2><History class="ct-settings-icon" aria-hidden="true" />{local.history}</h2>
 		<p class="ct-settings-note">{local.historyNote}</p>
 	</div>
 	{#if exportPage.results.length}
@@ -272,6 +293,6 @@
 			{/each}
 		</div>
 	{:else}
-		<p class="ct-settings-note">{local.noHistory}</p>
+		<p class="ct-settings-empty">{local.noHistory}<small>{local.noHistoryNote}</small></p>
 	{/if}
 </section>

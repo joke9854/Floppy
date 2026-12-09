@@ -165,6 +165,7 @@ def history_entry(entry, user, mode) -> dict:
         else None,
         "track": _track(entry) if actions else None,
         "history_query": _history_link(entry) if actions else None,
+        "lists_url": str(app_tags.media_view_url("lists_modal", item) or "") if actions else "",
     }
 
 
@@ -194,19 +195,6 @@ def history_day(day, user, mode) -> dict:
         else "",
         "remaining": int(day.get("remaining_entry_count") or 0) if has_more else 0,
     }
-
-
-def _lists(user) -> list[dict]:
-    from lists.models import CustomList
-
-    return [
-        {"value": str(list_id), "label": str(name)}
-        for list_id, name in CustomList.objects.get_user_lists(user)
-        .filter(is_smart=False)
-        .prefetch_related(None)
-        .order_by("name")
-        .values_list("id", "name")
-    ]
 
 
 def build_history_screen(request) -> dict:
@@ -261,7 +249,6 @@ def build_history_screen(request) -> dict:
         "page": int(context.get("current_page") or 1),
         "pages": int(context.get("total_pages") or 1),
         "days": [history_day(day, user, mode) for day in context.get("history_days") or []],
-        "lists": _lists(user),
     }
 
 
@@ -307,7 +294,7 @@ class HistoryScreenEntrySerializer(serializers.Serializer):
 
     key = serializers.CharField()
     media_type = serializers.CharField()
-    item_id = serializers.IntegerField(allow_null=True, help_text="For Add to List.")
+    item_id = serializers.IntegerField(allow_null=True)
     time = serializers.CharField()
     time_title = serializers.CharField(allow_blank=True)
     href = serializers.CharField(allow_blank=True, help_text="The title's Django page.")
@@ -320,6 +307,7 @@ class HistoryScreenEntrySerializer(serializers.Serializer):
     score = serializers.CharField(allow_null=True)
     track = HistoryScreenTrackTargetSerializer(allow_null=True, help_text="Edit tracking in the web dialog.")
     history_query = serializers.CharField(allow_null=True, help_text="The History query for this title.")
+    lists_url = serializers.CharField(allow_blank=True, help_text="The Lists dialog's JSON (lists_modal).")
 
 
 class HistoryScreenDaySerializer(serializers.Serializer):
@@ -348,4 +336,3 @@ class HistoryScreenSerializer(serializers.Serializer):
     page = serializers.IntegerField()
     pages = serializers.IntegerField()
     days = HistoryScreenDaySerializer(many=True)
-    lists = HistoryScreenChoiceSerializer(many=True)

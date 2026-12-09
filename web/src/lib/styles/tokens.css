@@ -36,6 +36,10 @@
 	--color-text: #f8f9fb;
 	--color-text-secondary: #d7dee4;
 	--color-muted: #a2aeb8;
+	/* Django's names, which screen styles ported from its pages use. */
+	--color-text-muted: var(--color-muted);
+	--color-border: var(--color-line);
+	--color-warning-text: var(--color-warning);
 	--color-accent: #6aa8ff;
 	--color-accent-contrast: #0b1a22;
 	/* The account initials, as Django's .ct-avatar. */

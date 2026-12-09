@@ -16,6 +16,7 @@ const card = (key: number, title: string, status: string, extra: object = {}) =>
 	progress: null,
 	subtitle: status,
 	detail: '',
+	rating: '',
 	repeats: null,
 	cells: [],
 	shape: 'poster',
@@ -23,6 +24,14 @@ const card = (key: number, title: string, status: string, extra: object = {}) =>
 	next_episode_url: '',
 	...extra
 });
+
+const EMPTY = {
+	tracked: false,
+	title: 'No TV Shows Tracked Yet',
+	text: "Start tracking your tv shows to keep a record of what you've watched.",
+	browse_label: 'Browse TV Shows',
+	browse_url: '/discover?media_type=tv'
+};
 
 const screen = {
 	media_type: 'tv',
@@ -119,7 +128,8 @@ const screen = {
 			detail: '8.5/10'
 		}),
 		card(2, 'The Bear', 'Completed')
-	]
+	],
+	empty: null
 };
 
 const renderLibrary = (overrides: object = {}) =>
@@ -262,16 +272,27 @@ describe('/next Library', () => {
 		expect(String(init.body)).toBe('item_ids=1&status=Completed');
 	});
 
-	it('shows the card menu and the Next ep link', async () => {
+	it('shows the hover buttons, the card menu and the Next ep link', async () => {
 		renderLibrary({
 			results: [card(1, 'Severance', 'In progress', { next_episode_url: '/details/tmdb/tv/1/s/season/2/episode/4' })]
 		});
 
 		await expect.element(page.getByRole('link', { name: /Next ep/ })).toBeInTheDocument();
+		// With a mouse: the page's three hover buttons, fetched on the first hover.
+		await page.getByText('Severance', { exact: true }).hover();
+		await expect.element(page.getByRole('button', { name: 'Edit tracking: Severance' })).toBeVisible();
+		await expect.element(page.getByRole('button', { name: 'Add to custom lists: Severance' })).toBeVisible();
+		await expect
+			.element(page.getByRole('link', { name: 'View your activity history: Severance' }))
+			.toHaveAttribute('href', '/history?media_type=tv&media_id=1&source=tmdb');
+		// Touch screens get the "⋯" menu instead: shown here as a touch screen would.
+		const touch = document.head.appendChild(document.createElement('style'));
+		touch.textContent = '.ct-card-menu { display: inline-flex !important; opacity: 1 !important; }';
 		await page.getByRole('button', { name: 'Actions for Severance' }).click();
 		await expect.element(page.getByRole('menuitem', { name: 'Edit tracking' })).toBeVisible();
 		await expect.element(page.getByRole('menuitem', { name: 'View your activity history' })).toBeVisible();
 		await expect.element(page.getByRole('menuitem', { name: /Add to List/ })).toBeVisible();
+		touch.remove();
 	});
 
 	it('switches music views and draws square art', async () => {
@@ -293,9 +314,29 @@ describe('/next Library', () => {
 		expect(document.querySelector('[data-shape="square"]')).not.toBeNull();
 	});
 
-	it('says when nothing matches', async () => {
-		renderLibrary({ count: 0, in_progress: 0, results: [], search: 'zzz' });
+	it('says when nothing matches, leaving the in-progress count out of a search', async () => {
+		renderLibrary({ count: 0, in_progress: 1, results: [], search: 'zzz', empty: { ...EMPTY, tracked: true } });
 
 		await expect.element(page.getByText('No tv shows match.')).toBeVisible();
+		await expect.element(page.getByText('0 tv shows', { exact: true })).toBeVisible();
+	});
+
+	it("shows the page's empty list when nothing is tracked yet", async () => {
+		renderLibrary({ count: 0, in_progress: 0, results: [], empty: EMPTY });
+
+		await expect.element(page.getByRole('heading', { name: 'No TV Shows Tracked Yet' })).toBeVisible();
+		await expect
+			.element(page.getByRole('link', { name: 'Browse TV Shows' }))
+			.toHaveAttribute('href', '/discover?media_type=tv');
+	});
+
+	it('shows the rating beside the title, and the status line in Select mode', async () => {
+		renderLibrary({ results: [card(1, 'Severance', 'In progress', { rating: '8', subtitle: 'S2 E4 next' })] });
+
+		await expect.element(page.getByTitle('Rating', { exact: true })).toHaveTextContent('8');
+		await page.getByRole('button', { name: 'View settings' }).click();
+		await page.getByRole('menuitem', { name: 'Select Items' }).click();
+		await expect.element(page.getByRole('button', { name: /Severance/ })).toHaveAttribute('aria-pressed', 'false');
+		await expect.element(page.getByText('S2 E4 next')).toBeVisible();
 	});
 });

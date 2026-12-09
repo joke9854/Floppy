@@ -1,4 +1,5 @@
 <script lang="ts">
+	import FileButton from './FileButton.svelte';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import FileUp from '@lucide/svelte/icons/file-up';
 	import X from '@lucide/svelte/icons/x';
@@ -208,32 +209,25 @@
 				<form onsubmit={submit}>
 					{#if source.kind === 'file'}
 						{#each source.files ?? [] as field (field.name)}
-							<label class="ct-settings-field">
-								{field.label}
-								<input
-									type="file"
-									accept={field.accept}
-									disabled={uploadOff || busy}
-									onchange={(event) => pick(field.name, event)}
-								/>
-							</label>
+							<FileButton
+								label={field.label}
+								accept={field.accept}
+								disabled={uploadOff || busy}
+								onpick={(event) => pick(field.name, event)}
+							/>
 						{/each}
-						<div class="ct-settings-actions">
-							<button type="submit" class="ct-settings-button is-primary" disabled={uploadOff || busy || !hasFile}>
-								Import
-							</button>
-						</div>
 					{:else if source.kind === 'files'}
 						{#each source.files ?? [] as field (field.name)}
-							<label class="ct-settings-field">
-								{field.title ?? field.label}
-								<input
-									type="file"
+							<div class="ct-settings-field">
+								{#if field.title}<span>{field.title}</span>{/if}
+								<FileButton
+									label={field.label}
 									accept={field.accept}
 									disabled={uploadOff || busy}
-									onchange={(event) => pick(field.name, event)}
+									autosubmit={false}
+									onpick={(event) => pick(field.name, event)}
 								/>
-							</label>
+							</div>
 						{/each}
 						<div class="ct-settings-actions">
 							<button type="submit" class="ct-settings-button is-primary" disabled={uploadOff || busy || !hasFile}>
@@ -312,15 +306,13 @@
 							/>
 						</label>
 						{#each source.files ?? [] as field (field.name)}
-							<label class="ct-settings-field">
-								{field.label}
-								<input
-									type="file"
-									accept={field.accept}
-									disabled={uploadOff || busy}
-									onchange={(event) => pick(field.name, event)}
-								/>
-							</label>
+							<FileButton
+								label={field.label}
+								accept={field.accept}
+								disabled={uploadOff || busy}
+								autosubmit={false}
+								onpick={(event) => pick(field.name, event)}
+							/>
 						{/each}
 						<div class="ct-settings-actions">
 							<button

@@ -88,6 +88,12 @@
 		await load();
 	}
 
+	// The page shows the section only with a player, role leaders or studios.
+	const hasTalent = $derived(
+		!!talent &&
+			(!!talent.featured || talent.role_leaders.some((column) => column.people.length > 0) || talent.studios.length > 0)
+	);
+
 	const TALENT_SORTS = ['plays', 'time', 'titles'];
 	const BAR_SORTS = ['plays', 'time'];
 	const GENRE_SORTS = ['time', 'plays'];
@@ -119,7 +125,7 @@
 	</ol>
 {/snippet}
 
-{#if talent}
+{#if talent && hasTalent}
 	<div class="ct-stats-grid2 is-talent">
 		<section class="ct-stats-card">
 			<h2 class="ct-stats-card__title">{cs.featured}</h2>

@@ -230,7 +230,15 @@
 				{item.label}
 			</a>
 		{/each}
-		<button type="button" class={tab} onclick={() => (moreSheet = true)}>
+		<button
+			type="button"
+			class={tab}
+			aria-current={[...LIBRARY_MORE, ...YOU].some((item) => isCurrentHref(item.href, page.url.pathname)) ||
+			page.url.pathname.startsWith(`${BASE}/settings`)
+				? 'page'
+				: undefined}
+			onclick={() => (moreSheet = true)}
+		>
 			<span class={tabIcon}><Ellipsis class="size-5" aria-hidden="true" /></span>
 			{t.more}
 		</button>

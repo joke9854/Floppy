@@ -1,6 +1,15 @@
 <script lang="ts">
 	import './lists.css';
+	import './list-form.css';
+	import '#lib/ui/switch.css';
+	import Bell from '@lucide/svelte/icons/bell';
+	import Eye from '@lucide/svelte/icons/eye';
+	import Globe from '@lucide/svelte/icons/globe';
+	import LinkIcon from '@lucide/svelte/icons/link';
+	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
 	import X from '@lucide/svelte/icons/x';
+	import type { Component } from 'svelte';
+	import { detailHref } from '#lib/shell/nav.ts';
 	import { djangoForm } from '#lib/csrf.ts';
 	import Dialog from '#lib/ui/Dialog.svelte';
 	import { lf, ls } from './strings.ts';
@@ -191,10 +200,24 @@
 	}
 
 	const reference = $derived(values.list_id === null ? '' : String(values.list_id));
+	// The share URL's fixed part, shown before the slug as on the Django form.
+	const urlPrefix = $derived(screen.urls.url_template.split('__ref__')[0]);
+	const currentUrl = $derived(reference ? previewUrl(screen.urls.url_template, values.public_slug, reference) : '');
+
+	/** The web's address for a share URL (the list's page under the web's base). */
+	function pageHref(url: string): string {
+		try {
+			return detailHref(new URL(url, window.location.origin).pathname);
+		} catch {
+			return url;
+		}
+	}
+
+	type Flag = 'allow_recommendations' | 'is_smart' | 'is_public' | 'include_notes';
 	const tagOptions = $derived(screen.tag_options.filter((tag) => !values.tags.includes(tag)));
 </script>
 
-<Dialog bind:open title={listId === null ? lf.createTitle : lf.editTitle} sheet>
+<Dialog bind:open title={listId === null ? lf.createTitle : lf.editTitle} closeLabel={lf.close} sheet medium>
 	{#if loaded}
 		<form
 			class="ct-list-form"
@@ -213,109 +236,108 @@
 				<span>{lf.description}</span>
 				<textarea bind:value={values.description} rows="4"></textarea>
 			</label>
-			<div class="ct-list-form__field">
-				<span>{lf.tags}</span>
-				<div class="ct-chips">
-					{#each values.tags as tag (tag)}
-						<span class="ct-chip">
-							{tag}
-							<button
-								type="button"
-								aria-label={lf.remove(tag)}
-								onclick={() => (values.tags = values.tags.filter((t) => t !== tag))}
-							>
-								<X class="size-3" aria-hidden="true" />
-							</button>
-						</span>
-					{/each}
-					<input
-						bind:value={tagDraft}
-						list="ct-list-tag-options"
-						placeholder={lf.tagsPlaceholder}
-						onkeydown={(event) => keyAdd(event, 'tag')}
-						onblur={() => {
-							values.tags = addTag(values.tags, tagDraft);
-							tagDraft = '';
-						}}
-					/>
-					<datalist id="ct-list-tag-options">
-						{#each tagOptions as tag (tag)}<option value={tag}></option>{/each}
-					</datalist>
+			<div class="ct-list-form__pair">
+				<div class="ct-list-form__field">
+					<span>{lf.tags}</span>
+					<div class="ct-chips">
+						{#each values.tags as tag (tag)}
+							<span class="ct-chip">
+								{tag}
+								<button
+									type="button"
+									aria-label={lf.remove(tag)}
+									onclick={() => (values.tags = values.tags.filter((t) => t !== tag))}
+								>
+									<X class="size-3" aria-hidden="true" />
+								</button>
+							</span>
+						{/each}
+						<input
+							bind:value={tagDraft}
+							list="ct-list-tag-options"
+							placeholder={lf.tagsPlaceholder}
+							onkeydown={(event) => keyAdd(event, 'tag')}
+							onblur={() => {
+								values.tags = addTag(values.tags, tagDraft);
+								tagDraft = '';
+							}}
+						/>
+						<datalist id="ct-list-tag-options">
+							{#each tagOptions as tag (tag)}<option value={tag}></option>{/each}
+						</datalist>
+					</div>
+					<small>{lf.tagsHelp}</small>
 				</div>
-				<small>{lf.tagsHelp}</small>
-			</div>
-			<div class="ct-list-form__field">
-				<span>{lf.collaborators}</span>
-				<div class="ct-chips">
-					{#each values.collaborators as name (name)}
-						<span class="ct-chip">
-							{name}
-							<button
-								type="button"
-								aria-label={lf.remove(name)}
-								onclick={() => (values.collaborators = values.collaborators.filter((n) => n !== name))}
-							>
-								<X class="size-3" aria-hidden="true" />
-							</button>
-						</span>
-					{/each}
-					<input
-						bind:value={userDraft}
-						placeholder={lf.collaboratorsPlaceholder}
-						autocomplete="off"
-						list="ct-list-user-options"
-						oninput={(event) => typedUser(event)}
-						onkeydown={(event) => keyAdd(event, 'user')}
-						onblur={() => {
-							values.collaborators = addTag(values.collaborators, userDraft);
-							userDraft = '';
-						}}
-					/>
-					<datalist id="ct-list-user-options">
-						{#each userOptions as name (name)}<option value={name}></option>{/each}
-					</datalist>
+				<div class="ct-list-form__field">
+					<span>{lf.collaborators}</span>
+					<div class="ct-chips">
+						{#each values.collaborators as name (name)}
+							<span class="ct-chip">
+								{name}
+								<button
+									type="button"
+									aria-label={lf.remove(name)}
+									onclick={() => (values.collaborators = values.collaborators.filter((n) => n !== name))}
+								>
+									<X class="size-3" aria-hidden="true" />
+								</button>
+							</span>
+						{/each}
+						<input
+							bind:value={userDraft}
+							placeholder={lf.collaboratorsPlaceholder}
+							autocomplete="off"
+							list="ct-list-user-options"
+							oninput={(event) => typedUser(event)}
+							onkeydown={(event) => keyAdd(event, 'user')}
+							onblur={() => {
+								values.collaborators = addTag(values.collaborators, userDraft);
+								userDraft = '';
+							}}
+						/>
+						<datalist id="ct-list-user-options">
+							{#each userOptions as name (name)}<option value={name}></option>{/each}
+						</datalist>
+					</div>
+					{#if errors.collaborators}
+						<small class="ct-list-form__error">{errors.collaborators.join(' ')}</small>
+					{:else}
+						<small>{lf.collaboratorsHelp}</small>
+					{/if}
 				</div>
-				{#if errors.collaborators}
-					<small class="ct-list-form__error">{errors.collaborators.join(' ')}</small>
-				{:else}
-					<small>{lf.collaboratorsHelp}</small>
-				{/if}
 			</div>
-			<label class="ct-list-form__check">
-				<input type="checkbox" bind:checked={values.is_smart} />
-				<span>{lf.smart}<small>{lf.smartHelp}</small></span>
-			</label>
-			<label class="ct-list-form__check">
-				<input type="checkbox" bind:checked={values.is_public} />
-				<span>{lf.public}<small>{lf.publicHelp}</small></span>
-			</label>
-			<label class="ct-list-form__check">
-				<input type="checkbox" bind:checked={values.allow_recommendations} disabled={!values.is_public} />
-				<span>{lf.recommendations}<small>{lf.recommendationsHelp}</small></span>
-			</label>
-			<label class="ct-list-form__check">
-				<input type="checkbox" bind:checked={values.include_notes} disabled={!values.is_public} />
-				<span>{lf.notes}<small>{lf.notesHelp}</small></span>
-			</label>
-			{#if values.is_public}
-				<label>
-					<span>{lf.slug}</span>
-					<input bind:value={values.public_slug} maxlength="255" />
+			<div class="ct-list-form__toggles">
+				{@render toggle(Bell, 'allow_recommendations', lf.recommendations, lf.recommendationsHelp, !values.is_public)}
+				{@render toggle(SlidersHorizontal, 'is_smart', lf.smart, lf.smartHelp, false)}
+				{@render toggle(Globe, 'is_public', lf.public, lf.publicHelp, false)}
+				{@render toggle(Eye, 'include_notes', lf.notes, lf.notesHelp, !values.is_public)}
+			</div>
+			<div class="ct-list-form__url">
+				<div class="ct-list-form__url-head">
+					<span><LinkIcon class="size-4" aria-hidden="true" />{lf.slug}</span>
+					{#if currentUrl}
+						<small>{lf.currentUrl} <a href={pageHref(currentUrl)}>{currentUrl}</a></small>
+					{:else}
+						<small>{lf.saveToGenerate}</small>
+					{/if}
+				</div>
+				{#if values.is_public}
+					<label class="ct-list-form__slug">
+						<span>{urlPrefix}</span>
+						<input bind:value={values.public_slug} maxlength="255" aria-label={lf.slug} />
+					</label>
 					{#if errors.public_slug}
 						<small class="ct-list-form__error">{errors.public_slug.join(' ')}</small>
 					{:else}
 						<small>{lf.slugHelp}</small>
 					{/if}
-					{#if values.public_slug || reference}
-						<small>{lf.currentUrl} {previewUrl(screen.urls.url_template, values.public_slug, reference)}</small>
-					{/if}
-				</label>
-			{:else}
-				<small class="ct-list-form__note">{lf.slugPrivate}</small>
-			{/if}
+				{:else}
+					<small>{lf.slugPrivate}</small>
+				{/if}
+			</div>
 
 			{#if confirming}
-				<div class="ct-list-form__confirm" role="alertdialog">
+				<div class="ct-list-form__confirm is-footer" role="alertdialog">
 					<p>{lf.confirmDelete(values.name)}</p>
 					<div class="ct-list-form__actions">
 						<button type="button" class="ct-lists-button" onclick={() => (confirming = false)}>{lf.cancel}</button>
@@ -325,10 +347,12 @@
 					</div>
 				</div>
 			{:else}
-				<div class="ct-list-form__actions">
+				<div class="ct-list-form__actions is-footer">
 					{#if values.list_id !== null}
 						{#if values.activity_url}
-							<a class="ct-lists-link" href={values.activity_url} data-sveltekit-reload>{lf.activity}</a>
+							<a class="ct-lists-button ct-list-form__activity" href={values.activity_url} data-sveltekit-reload>
+								{lf.activity}
+							</a>
 						{/if}
 						<button
 							type="button"
@@ -351,3 +375,12 @@
 		<p class="ct-list-form__note">{lf.loading}</p>
 	{/if}
 </Dialog>
+
+<!-- A setting as the Django form's switch cards: icon, name and help, and the switch. -->
+{#snippet toggle(Icon: Component<{ class?: string }>, key: Flag, title: string, help: string, disabled: boolean)}
+	<label class={['ct-list-form__toggle', disabled && 'is-disabled']}>
+		<Icon class="ct-list-form__toggle-icon" />
+		<span class="ct-list-form__toggle-text">{title}<small>{help}</small></span>
+		<input type="checkbox" role="switch" class="ct-switch" bind:checked={values[key]} {disabled} />
+	</label>
+{/snippet}

@@ -6,7 +6,7 @@
 	import { t } from '#lib/strings.ts';
 	import { addToList } from './actions.ts';
 	import { lt } from './menu-strings.ts';
-	import { openTrack } from '#lib/track/open.svelte.ts';
+	import { editTracking } from './track.ts';
 	import type { components } from '#lib/api/client.ts';
 
 	type Choice = { value: string; label: string };
@@ -48,20 +48,6 @@
 		}
 	}
 
-	/** What the page's own track button opens, in the web dialog; else the Django page. */
-	function editTracking() {
-		if (!track) {
-			location.href = url;
-			return;
-		}
-		openTrack({
-			mediaType: track.media_type,
-			source: track.source,
-			mediaId: track.media_id,
-			season: track.season_number,
-			instanceId: track.instance_id
-		});
-	}
 	const item =
 		'flex h-10 cursor-pointer items-center gap-3 rounded-ct-xs px-3 text-[14px] font-semibold text-text-secondary outline-none data-highlighted:bg-white/8 data-highlighted:text-text';
 </script>
@@ -77,7 +63,7 @@
 			sideOffset={6}
 			class="ct-menu z-50 max-h-[min(70dvh,480px)] min-w-[220px] overflow-y-auto p-1.5 outline-none"
 		>
-			<DropdownMenu.Item class={item} onSelect={editTracking}>{lt.editTracking}</DropdownMenu.Item>
+			<DropdownMenu.Item class={item} onSelect={() => editTracking(track, url)}>{lt.editTracking}</DropdownMenu.Item>
 			{#if lists.length}
 				<DropdownMenu.Sub>
 					<DropdownMenu.SubTrigger class={item}>

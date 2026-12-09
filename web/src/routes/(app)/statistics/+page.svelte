@@ -2,7 +2,8 @@
 	import '#lib/styles/screen.css';
 	import '#lib/statistics/statistics.css';
 	import CalendarRange from '@lucide/svelte/icons/calendar-range';
-	import Layers from '@lucide/svelte/icons/layers';
+	import Check from '@lucide/svelte/icons/check';
+	import Funnel from '@lucide/svelte/icons/funnel';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import SlidersVertical from '@lucide/svelte/icons/sliders-vertical';
 	import { untrack } from 'svelte';
@@ -188,123 +189,135 @@
 
 <svelte:head><title>Statistics - Floppy</title></svelte:head>
 
-<main class="ct-stats mx-auto max-w-[1536px] px-5 pt-6 md:px-8 md:pt-8">
-	<header class="ct-page-head">
+<main class="ct-stats mx-auto max-w-[1536px] px-4 pt-6 md:px-8 md:pt-8">
+	<header class="ct-page-head ct-stats-head">
 		<h1 class="ct-page-title">{st.title}</h1>
+		<div class="ct-stats-tools">
+			<details
+				class="ct-stats-menu is-range"
+				bind:this={rangeMenu}
+				ontoggle={() => rangeMenu?.open && closeMenus(rangeMenu)}
+			>
+				<summary class="ct-stats-button">
+					<CalendarRange class="size-5 ct-stats-accent" aria-hidden="true" />
+					<span>{rangeLabel}</span>
+					<i class="ct-stats-caret" aria-hidden="true"></i>
+				</summary>
+				<div class="ct-stats-menu__panel is-wide">
+					<div class="ct-stats-tabs" role="tablist">
+						<button type="button" role="tab" aria-selected={!customTab} onclick={() => (customTab = false)}>
+							{st.predefined}
+						</button>
+						<button type="button" role="tab" aria-selected={customTab} onclick={() => (customTab = true)}>
+							{st.custom}
+						</button>
+					</div>
+					{#if !customTab}
+						{#each screen.ranges as preset (preset.name)}
+							<button
+								type="button"
+								class="ct-stats-menu__item"
+								aria-current={screen.range.name === preset.name ? 'true' : undefined}
+								onclick={() => goRange(preset.start, preset.end)}
+							>
+								<span>{st.rangeNames[preset.name] ?? preset.name}</span>
+								<small>{preset.dates}</small>
+								{#if screen.range.name === preset.name}<Check class="size-4" aria-hidden="true" />{/if}
+							</button>
+						{/each}
+					{:else}
+						<form
+							class="ct-stats-custom"
+							onsubmit={(event) => {
+								event.preventDefault();
+								if (customStart && customEnd) goRange(customStart, customEnd);
+							}}
+						>
+							<div class="ct-stats-custom__dates">
+								<label><span>{st.startDate}</span><input type="date" bind:value={customStart} required /></label>
+								<label>
+									<span>{st.endDate}</span><input type="date" bind:value={customEnd} min={customStart} required />
+								</label>
+							</div>
+							<div class="ct-stats-custom__actions">
+								<button type="button" class="ct-stats-button" onclick={() => closeMenus()}>{st.cancel}</button>
+								<button type="submit" class="ct-stats-button is-primary">{st.applyRange}</button>
+							</div>
+						</form>
+					{/if}
+				</div>
+			</details>
+
+			<details
+				class="ct-stats-menu is-type"
+				bind:this={typeMenu}
+				ontoggle={() => typeMenu?.open && closeMenus(typeMenu)}
+			>
+				<summary class="ct-stats-button">
+					<Funnel class="size-5 ct-stats-accent" aria-hidden="true" />
+					<span>{typeLabel}</span>
+					<i class="ct-stats-caret" aria-hidden="true"></i>
+				</summary>
+				<div class="ct-stats-menu__panel">
+					{#each screen.media_types as option (option.value)}
+						<button
+							type="button"
+							class="ct-stats-menu__item"
+							aria-current={mediaType === option.value ? 'true' : undefined}
+							onclick={() => pickType(option.value)}
+						>
+							<span>{option.label}</span>
+							{#if mediaType === option.value}<Check class="size-4" aria-hidden="true" />{/if}
+						</button>
+					{/each}
+				</div>
+			</details>
+
+			{#if screen.range.finite}
+				<details
+					class="ct-stats-menu is-compare"
+					bind:this={compareMenu}
+					ontoggle={() => compareMenu?.open && closeMenus(compareMenu)}
+				>
+					<summary class="ct-stats-button">
+						<span class="ct-stats-muted">{st.compareTo}</span>
+						<span>{compareLabel}</span>
+						<i class="ct-stats-caret" aria-hidden="true"></i>
+					</summary>
+					<div class="ct-stats-menu__panel">
+						{#each screen.compare.options as option (option.value)}
+							<button
+								type="button"
+								class="ct-stats-menu__item"
+								aria-current={screen.compare.mode === option.value ? 'true' : undefined}
+								onclick={() => pickCompare(option.value)}
+							>
+								<span>{option.label}</span>
+								{#if option.dates}<small>{option.dates}</small>{/if}
+								{#if screen.compare.mode === option.value}<Check class="size-4" aria-hidden="true" />{/if}
+							</button>
+						{/each}
+					</div>
+				</details>
+			{/if}
+
+			<button
+				type="button"
+				class="ct-stats-button is-icon"
+				aria-label={st.refresh}
+				title={st.refresh}
+				disabled={refreshing}
+				onclick={refresh}
+			>
+				<RefreshCw class={['size-5', refreshing && 'ct-stats-spin']} aria-hidden="true" />
+			</button>
+			<a class="ct-stats-button ct-stats-recap" {...detailLink(screen.urls.recap)}>{st.recap}</a>
+		</div>
 	</header>
 
 	{#if refreshing}<p class="ct-stats-banner">{st.refreshing}</p>{/if}
 	{#if refreshedNote}<p class="ct-stats-banner is-done" role="status">{st.refreshed}</p>{/if}
 	{#if failed}<p class="ct-stats-banner is-error" role="alert">{failed}</p>{/if}
-
-	<div class="ct-stats-tools">
-		<details class="ct-stats-menu" bind:this={rangeMenu} ontoggle={() => rangeMenu?.open && closeMenus(rangeMenu)}>
-			<summary class="ct-stats-button">
-				<CalendarRange class="size-5 ct-stats-accent" aria-hidden="true" />
-				<span>{rangeLabel}</span>
-				<i class="ct-stats-caret" aria-hidden="true"></i>
-			</summary>
-			<div class="ct-stats-menu__panel is-wide">
-				<div class="ct-stats-tabs" role="tablist">
-					<button type="button" role="tab" aria-selected={!customTab} onclick={() => (customTab = false)}>
-						{st.predefined}
-					</button>
-					<button type="button" role="tab" aria-selected={customTab} onclick={() => (customTab = true)}>
-						{st.custom}
-					</button>
-				</div>
-				{#if !customTab}
-					{#each screen.ranges as preset (preset.name)}
-						<button
-							type="button"
-							class="ct-stats-menu__item"
-							aria-current={screen.range.name === preset.name ? 'true' : undefined}
-							onclick={() => goRange(preset.start, preset.end)}
-						>
-							<span>{st.rangeNames[preset.name] ?? preset.name}</span>
-							<small>{preset.dates}</small>
-						</button>
-					{/each}
-				{:else}
-					<form
-						class="ct-stats-custom"
-						onsubmit={(event) => {
-							event.preventDefault();
-							if (customStart && customEnd) goRange(customStart, customEnd);
-						}}
-					>
-						<label><span>{st.startDate}</span><input type="date" bind:value={customStart} required /></label>
-						<label>
-							<span>{st.endDate}</span><input type="date" bind:value={customEnd} min={customStart} required />
-						</label>
-						<div class="ct-stats-custom__actions">
-							<button type="button" class="ct-stats-button" onclick={() => closeMenus()}>{st.cancel}</button>
-							<button type="submit" class="ct-stats-button is-primary">{st.applyRange}</button>
-						</div>
-					</form>
-				{/if}
-			</div>
-		</details>
-
-		<details class="ct-stats-menu" bind:this={typeMenu} ontoggle={() => typeMenu?.open && closeMenus(typeMenu)}>
-			<summary class="ct-stats-button">
-				<Layers class="size-5 ct-stats-accent" aria-hidden="true" />
-				<span>{typeLabel}</span>
-				<i class="ct-stats-caret" aria-hidden="true"></i>
-			</summary>
-			<div class="ct-stats-menu__panel">
-				{#each screen.media_types as option (option.value)}
-					<button
-						type="button"
-						class="ct-stats-menu__item"
-						aria-current={mediaType === option.value ? 'true' : undefined}
-						onclick={() => pickType(option.value)}
-					>
-						<span>{option.label}</span>
-					</button>
-				{/each}
-			</div>
-		</details>
-
-		{#if screen.range.finite}
-			<details
-				class="ct-stats-menu"
-				bind:this={compareMenu}
-				ontoggle={() => compareMenu?.open && closeMenus(compareMenu)}
-			>
-				<summary class="ct-stats-button">
-					<span class="ct-stats-muted">{st.compareTo}</span>
-					<span>{compareLabel}</span>
-					<i class="ct-stats-caret" aria-hidden="true"></i>
-				</summary>
-				<div class="ct-stats-menu__panel">
-					{#each screen.compare.options as option (option.value)}
-						<button
-							type="button"
-							class="ct-stats-menu__item"
-							aria-current={screen.compare.mode === option.value ? 'true' : undefined}
-							onclick={() => pickCompare(option.value)}
-						>
-							<span>{option.label}</span>
-							{#if option.dates}<small>{option.dates}</small>{/if}
-						</button>
-					{/each}
-				</div>
-			</details>
-		{/if}
-
-		<button
-			type="button"
-			class="ct-stats-button is-icon"
-			aria-label={st.refresh}
-			title={st.refresh}
-			disabled={refreshing}
-			onclick={refresh}
-		>
-			<RefreshCw class={['size-5', refreshing && 'ct-stats-spin']} aria-hidden="true" />
-		</button>
-		<a class="ct-stats-button" {...detailLink(screen.urls.recap)}>{st.recap}</a>
-	</div>
 
 	{#if screen.database_error}
 		<p class="ct-stats-banner is-error" role="alert">{st.databaseError}</p>
@@ -312,11 +325,15 @@
 		<section class="ct-stats-hero">
 			<div class="ct-stats-hero__copy">
 				<p class="ct-stats-hero__lead">
-					{st.heroSpent(format(summary?.total_hours ?? 0))}
-					<br />
-					{st.heroWith(format(summary?.total ?? 0), TYPE_NOUN[mediaType] ?? 'titles')}
+					<span>{st.heroSpent} <b>{format(summary?.total_hours ?? 0)}</b> {st.heroHours}</span>
+					<span>{st.heroWith} <b>{format(summary?.total ?? 0)}</b> {TYPE_NOUN[mediaType] ?? 'titles'}.</span>
 				</p>
 				<p class="ct-stats-hero__sub">
+					<span class="ct-stats-hero__spark" aria-hidden="true">
+						<svg viewBox="0 0 20 20" fill="currentColor">
+							<path d="M10 2l1.8 5.4L17 10l-5.2 2.6L10 18l-1.8-5.4L3 10l5.2-2.6z" />
+						</svg>
+					</span>
 					{st.heroDays(format(summary?.total_days ?? 0), TYPE_FLAVOUR[mediaType] ?? TYPE_FLAVOUR.all)}
 				</p>
 			</div>

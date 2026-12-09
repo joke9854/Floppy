@@ -75,6 +75,7 @@ class HistoryScreenTests(TestCase):
             },
         )
         self.assertEqual(row["history_query"], "media_type=movie&media_id=238&source=tmdb")
+        self.assertEqual(row["lists_url"], "/lists_modal/tmdb/movie/238")
         self.assertEqual(screen["filters"]["media_id"], "238")
 
     def test_the_month_view_has_its_navigation(self):

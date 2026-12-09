@@ -1,4 +1,9 @@
 <script lang="ts">
+	import Tag from '@lucide/svelte/icons/tag';
+	import KeyRound from '@lucide/svelte/icons/key-round';
+	import Database from '@lucide/svelte/icons/database';
+	import LayoutGrid from '@lucide/svelte/icons/layout-grid';
+	import { MEDIA_ICONS } from '#lib/shell/nav.ts';
 	import { invalidate } from '$app/navigation';
 	import { djangoForm } from '#lib/csrf.ts';
 	import { st } from './strings.ts';
@@ -169,15 +174,17 @@
 {#if metadata.libraries.length}
 	<section class="ct-settings-section">
 		<div>
-			<h2>{local.providers}</h2>
+			<h2><Tag class="ct-settings-icon" aria-hidden="true" />{local.providers}</h2>
 			<p class="ct-settings-note">{local.providersNote}</p>
 		</div>
 		<div class="ct-settings-rows">
 			{#each metadata.libraries as library (library.media_type)}
+				{@const Icon = MEDIA_ICONS[library.media_type] ?? LayoutGrid}
 				<details class="ct-settings-more">
 					<summary>
+						<Icon class="ct-settings-more__icon" aria-hidden="true" />
 						<span>{library.label}</span>
-						<span class="ct-settings-badge">{library.current_label}</span>
+						<span class="ct-settings-badge is-provider">{library.current_label}</span>
 					</summary>
 					<div>
 						{#if library.configurable}
@@ -239,7 +246,7 @@
 {#each metadata.groups as group (group.key)}
 	<section class="ct-settings-section">
 		<div>
-			<h2>{group.label}</h2>
+			<h2><KeyRound class="ct-settings-icon" aria-hidden="true" />{group.label}</h2>
 			<p class="ct-settings-note">{group.description}</p>
 		</div>
 		<div class="ct-settings-rows">
@@ -248,6 +255,11 @@
 				{@const personal = typed[`${provider.slug}:personal`]}
 				<details class="ct-settings-more">
 					<summary>
+						{#if provider.logo}
+							<img class="ct-settings-more__logo" src={provider.logo} alt="" width="24" height="24" loading="lazy" />
+						{:else}
+							<Database class="ct-settings-more__icon" aria-hidden="true" />
+						{/if}
 						<span>{provider.label}<small>{provider.description}</small></span>
 						<span class={['ct-settings-badge', provider.status && 'is-on']}>
 							{statusLabel[provider.status] ?? local.notConfigured}

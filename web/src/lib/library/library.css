@@ -72,8 +72,14 @@
 	color: var(--color-text);
 }
 
+/*
+ * The status tabs, then the toolbar: Search, Filter and Sort beside the tabs,
+ * Columns, Grid / Table and View settings at the far right. When both do not
+ * fit on one line the toolbar takes its own row under the tabs.
+ */
 .ct-library-bar {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: 12px;
 	margin: 20px 0 28px;
@@ -81,7 +87,7 @@
 
 .ct-library-bar .ct-status-tabs {
 	display: none;
-	flex: 0 1 auto;
+	flex: none;
 	gap: 2px;
 	margin-bottom: 0;
 	padding: 3px;
@@ -105,9 +111,16 @@
 	display: flex;
 	flex: 1 1 auto;
 	align-items: center;
-	justify-content: flex-end;
 	gap: 8px;
 	min-width: 0;
+}
+
+.ct-toolbar-end {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 8px;
+	margin-left: auto;
 }
 
 .ct-toolbar-button {
@@ -178,8 +191,23 @@
 }
 
 @media (max-width: 767.98px) {
-	.ct-toolbar {
-		justify-content: flex-start;
+	/* Shows / Seasons under the count, as the page's, so the count keeps one line. */
+	.ct-library-titlebar {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 12px;
+	}
+
+	/* Table view adds Columns: the far-right group wraps rather than runs off. */
+	.ct-toolbar,
+	.ct-toolbar-end {
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+
+	/* An icon-wide search that takes whatever room the row has left. */
+	.ct-search {
+		flex: 1 1 40px;
 	}
 
 	.ct-toolbar-button .ct-toolbar-label {
@@ -203,6 +231,15 @@
 
 	.ct-library-bar .ct-status-tabs {
 		display: flex;
+	}
+
+	/* Never squeezed below a usable search box: the toolbar wraps instead. */
+	.ct-toolbar {
+		min-width: auto;
+	}
+
+	.ct-search {
+		min-width: 180px;
 	}
 
 	.ct-status-menu {
@@ -248,7 +285,7 @@
 	transition: transform var(--motion-short) var(--ease-standard);
 }
 
-.ct-library-card > a:hover .ct-library-poster {
+.ct-library-card:not(.is-selecting):hover .ct-library-poster {
 	transform: translateY(-3px);
 }
 
@@ -262,9 +299,32 @@
 	object-fit: cover;
 }
 
+/* The title and the user's rating (media_card_rating.html), on one line. */
+.ct-library-heading {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	margin-top: 10px;
+}
+
+.ct-library-rating {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 3px;
+	color: var(--color-ct-gold);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.ct-library-rating svg {
+	fill: currentColor;
+}
+
 .ct-library-title {
 	display: block;
-	margin-top: 10px;
+	min-width: 0;
 	overflow: hidden;
 	color: var(--color-text);
 	font-size: 14px;
@@ -671,4 +731,150 @@
 	height: 60vh;
 	border-radius: var(--radius-ct-md);
 	background-color: var(--color-surface);
+}
+
+/*
+ * The hover buttons (media_card.html's overlay): Edit tracking, Add to custom
+ * lists and History over the darkened poster, with a mouse or keyboard focus.
+ * Touch screens keep the "⋯" menu instead. The scrim lets clicks through to
+ * the poster's link; only the buttons take them.
+ */
+.ct-card-actions {
+	position: absolute;
+	top: 0;
+	right: 0;
+	left: 0;
+	z-index: 1;
+	display: flex;
+	flex-wrap: wrap;
+	align-content: center;
+	justify-content: center;
+	gap: 10px;
+	aspect-ratio: 2 / 3;
+	padding-inline: 8px;
+	border-radius: var(--radius-ct-sm);
+	background-color: rgb(0 0 0 / 50%);
+	opacity: 0;
+	pointer-events: none;
+	transition:
+		opacity var(--motion-short) var(--ease-standard),
+		transform var(--motion-short) var(--ease-standard);
+}
+
+.ct-library-card[data-shape='square'] .ct-card-actions {
+	aspect-ratio: 1 / 1;
+}
+
+.ct-library-card:hover .ct-card-actions,
+.ct-library-card:focus-within .ct-card-actions,
+.ct-card-actions.is-open {
+	opacity: 1;
+}
+
+.ct-library-card:hover .ct-card-actions {
+	transform: translateY(-3px);
+}
+
+.ct-library-card:hover .ct-card-action,
+.ct-library-card:focus-within .ct-card-action,
+.ct-card-actions.is-open .ct-card-action {
+	pointer-events: auto;
+}
+
+.ct-card-action {
+	display: grid;
+	width: 38px;
+	height: 38px;
+	place-items: center;
+	border: 1px solid rgb(255 255 255 / 14%);
+	border-radius: 999px;
+	background-color: rgb(20 16 14 / 55%);
+	color: #fff;
+	cursor: pointer;
+	backdrop-filter: blur(12px) saturate(1.4);
+	transition:
+		background-color var(--motion-short) var(--ease-standard),
+		transform var(--motion-short) var(--ease-standard);
+}
+
+.ct-card-action:hover,
+.ct-card-action[data-state='open'] {
+	background-color: var(--color-accent);
+	transform: scale(1.08);
+}
+
+.ct-card-action:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 2px;
+}
+
+@media (hover: hover) {
+	.ct-card-menu {
+		display: none;
+	}
+
+	.ct-next-ep {
+		left: 8px;
+	}
+}
+
+@media (hover: none) {
+	.ct-card-actions {
+		display: none;
+	}
+}
+
+/* The empty list (media_list.html #empty_list): nothing of the type tracked yet. */
+.ct-library-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 64px 24px;
+	border-radius: var(--radius-ct-md);
+	background-color: var(--color-surface);
+	text-align: center;
+}
+
+.ct-library-empty__icon {
+	display: grid;
+	width: 64px;
+	height: 64px;
+	place-items: center;
+	margin-bottom: 16px;
+	border-radius: 999px;
+	background-color: var(--color-surface-strong);
+	color: var(--color-muted);
+}
+
+.ct-library-empty h2 {
+	margin-bottom: 8px;
+	font-size: 20px;
+	font-weight: 700;
+}
+
+.ct-library-empty p {
+	max-width: 28rem;
+	margin-bottom: 24px;
+	color: var(--color-muted);
+}
+
+.ct-library-empty a {
+	display: inline-flex;
+	align-items: center;
+	height: 40px;
+	padding-inline: 18px;
+	border-radius: 999px;
+	background-color: var(--color-accent);
+	color: #fff;
+	font-size: 14px;
+	font-weight: 700;
+}
+
+.ct-library-empty a:hover {
+	filter: brightness(1.1);
+}
+
+.ct-library-empty a:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 2px;
 }

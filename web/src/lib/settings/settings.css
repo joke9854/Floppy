@@ -37,7 +37,9 @@
 }
 
 .ct-settings-nav a {
-	display: block;
+	display: flex;
+	align-items: center;
+	gap: 10px;
 	padding: 7px 10px;
 	border-radius: 10px;
 	color: var(--color-text-secondary);
@@ -50,14 +52,51 @@
 	color: var(--color-text);
 }
 
-/* Phones: the nav is a select above the page. */
-.ct-settings-picker {
-	height: 42px;
-	padding-inline: 12px;
-	border: 1px solid rgb(255 255 255 / 10%);
-	border-radius: 10px;
+.ct-settings-nav a[aria-current='page'] {
+	font-weight: 600;
+}
+
+.ct-settings-nav a[aria-current='page'] svg {
+	color: var(--color-link);
+}
+
+/* Phones and tablets: the pages as scrolling chips (the type bar's look). */
+.ct-settings-chips {
+	display: flex;
+	min-width: 0;
+	gap: 2px;
+	padding: 3px;
+	overflow-x: auto;
+	border-radius: 999px;
 	background-color: var(--color-surface);
+	scrollbar-width: none;
+}
+
+.ct-settings-chips::-webkit-scrollbar {
+	display: none;
+}
+
+.ct-settings-chips a {
+	display: inline-flex;
+	height: 34px;
+	flex: none;
+	align-items: center;
+	gap: 6px;
+	padding-inline: 14px;
+	border-radius: 999px;
+	color: var(--color-text-muted);
+	font-size: 13px;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.ct-settings-chips a[aria-current='page'] {
+	background-color: var(--color-surface-hover);
 	color: var(--color-text);
+}
+
+.ct-settings-chips a[aria-current='page'] svg {
+	color: var(--color-link);
 }
 
 @media (max-width: 1023.98px) {
@@ -67,7 +106,7 @@
 }
 
 @media (min-width: 1024px) {
-	.ct-settings-picker {
+	.ct-settings-chips {
 		display: none;
 	}
 }
@@ -75,7 +114,6 @@
 .ct-settings-page {
 	display: flex;
 	min-width: 0;
-	max-width: 760px;
 	flex-direction: column;
 	gap: 20px;
 }
@@ -90,9 +128,48 @@
 }
 
 .ct-settings-section h2 {
+	display: flex;
+	align-items: center;
+	gap: 10px;
 	color: var(--color-text);
 	font-size: 17px;
 	font-weight: 700;
+}
+
+/* A card heading's icon (the Django cards' blue icon; red in a danger card). */
+.ct-settings-icon {
+	width: 20px;
+	height: 20px;
+	flex: none;
+	color: var(--color-link);
+}
+
+.ct-settings-section.is-danger h2,
+.ct-settings-dialog h2.is-danger {
+	color: var(--color-error);
+}
+
+.ct-settings-dialog h2.is-danger {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.ct-settings-section.is-danger .ct-settings-icon,
+.ct-settings-dialog h2.is-danger .ct-settings-icon {
+	color: inherit;
+}
+
+/* Two fields side by side from tablet width (the Django forms' md:grid-cols-2). */
+.ct-settings-pair {
+	display: grid;
+	gap: 14px;
+}
+
+@media (min-width: 768px) {
+	.ct-settings-pair {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
 }
 
 .ct-settings-section h3 {
@@ -225,6 +302,103 @@
 	color: rgb(254 205 211);
 }
 
+.ct-settings-status.is-on {
+	color: rgb(134 239 172);
+}
+
+.ct-settings-actions.is-start {
+	justify-content: flex-start;
+}
+
+/* A password field with its show/hide eye inside (account.html). */
+.ct-settings-secret {
+	position: relative;
+	display: flex;
+}
+
+.ct-settings-secret input {
+	width: 100%;
+	padding-right: 44px;
+}
+
+.ct-settings-secret button {
+	position: absolute;
+	top: 50%;
+	right: 6px;
+	display: grid;
+	width: 32px;
+	height: 32px;
+	place-items: center;
+	border-radius: 8px;
+	color: var(--color-text-muted);
+	cursor: pointer;
+	transform: translateY(-50%);
+}
+
+.ct-settings-secret button:hover {
+	color: var(--color-text);
+}
+
+/* Authenticator setup: the steps, the QR on the right from tablet width. */
+.ct-settings-totp {
+	display: flex;
+	flex-direction: column-reverse;
+	align-items: center;
+	gap: 16px;
+	color: var(--color-text-secondary);
+	font-size: 14px;
+}
+
+.ct-settings-totp img {
+	width: 168px;
+	height: 168px;
+	padding: 8px;
+	border-radius: 10px;
+	background-color: #fff;
+}
+
+@media (min-width: 768px) {
+	.ct-settings-totp {
+		flex-direction: row;
+		align-items: flex-start;
+		justify-content: space-between;
+	}
+
+	.ct-settings-totp img {
+		width: 176px;
+		height: 176px;
+		flex: none;
+	}
+}
+
+.ct-settings-divided {
+	padding-top: 16px;
+	border-top: 1px solid rgb(255 255 255 / 8%);
+}
+
+.ct-settings-warning {
+	padding: 10px 12px;
+	border: 1px solid rgb(245 158 11 / 30%);
+	border-radius: 10px;
+	background-color: rgb(245 158 11 / 10%);
+	color: rgb(253 230 138);
+	font-size: 13px;
+}
+
+.ct-settings-codes {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	font-family: ui-monospace, monospace;
+	font-size: 13px;
+}
+
+.ct-settings-codes li {
+	padding: 6px 10px;
+	border-radius: 8px;
+	background-color: var(--color-surface-strong);
+}
+
 /* Option cards (Appearance) and segmented choices */
 .ct-settings-options {
 	display: grid;
@@ -254,6 +428,73 @@
 .ct-settings-option input {
 	margin-top: 3px;
 	accent-color: var(--color-accent);
+}
+
+.ct-settings-option.is-preview {
+	flex-direction: column;
+	background-color: var(--color-surface-strong);
+}
+
+/* Appearance: a sketch of each sidebar layout (appearance.html). */
+.ct-appearance-preview {
+	display: flex;
+	height: 112px;
+	gap: 10px;
+	padding: 10px;
+	border-radius: 10px;
+	background-color: rgb(0 0 0 / 28%);
+}
+
+.ct-appearance-preview__bar {
+	display: flex;
+	width: 44px;
+	flex: none;
+	flex-direction: column;
+	justify-content: space-evenly;
+	padding-right: 8px;
+	border-right: 1px solid rgb(255 255 255 / 10%);
+}
+
+.ct-appearance-preview__bar i {
+	height: 3px;
+	border-radius: 2px;
+	background-color: rgb(255 255 255 / 28%);
+}
+
+.ct-appearance-preview.is-floating .ct-appearance-preview__bar {
+	width: 14px;
+	align-items: center;
+	padding: 6px 0;
+	border: 0;
+	border-radius: 6px;
+	background-color: rgb(255 255 255 / 6%);
+}
+
+.ct-appearance-preview.is-floating .ct-appearance-preview__bar i {
+	width: 5px;
+}
+
+.ct-appearance-preview__page {
+	display: grid;
+	min-width: 0;
+	flex: 1;
+	grid-template-columns: repeat(15, minmax(0, 1fr));
+	grid-template-rows: 3px 1fr 1fr;
+	gap: 6px;
+}
+
+.ct-appearance-preview__page i {
+	grid-column: span 5;
+	border-radius: 3px;
+}
+
+.ct-appearance-preview__page i:nth-child(n + 5) {
+	grid-column: span 3;
+}
+
+.ct-appearance-preview__page i.is-title {
+	grid-column: 1 / span 4;
+	background-color: rgb(255 255 255 / 25%);
 }
 
 .ct-settings-segments {
@@ -348,8 +589,98 @@
 	color: var(--color-text-muted);
 }
 
+.ct-settings-search {
+	position: relative;
+	display: block;
+}
+
+.ct-settings-search > svg {
+	position: absolute;
+	top: 50%;
+	left: 12px;
+	color: var(--color-text-muted);
+	pointer-events: none;
+	transform: translateY(-50%);
+}
+
 .ct-settings-search input {
 	width: 100%;
+	padding-left: 36px;
+}
+
+/* A label with its ⓘ at the row's end. */
+.ct-settings-label-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+/* Switch rows in an inset box (the Django pages' toggle lists). */
+.ct-settings-toggles {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	border-radius: 12px;
+	background-color: var(--color-surface-strong);
+}
+
+.ct-settings-toggle {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 12px 14px;
+	color: var(--color-text-muted);
+	cursor: pointer;
+}
+
+.ct-settings-toggle + .ct-settings-toggle {
+	border-top: 1px solid rgb(255 255 255 / 6%);
+}
+
+.ct-settings-toggle > svg {
+	flex: none;
+	margin-top: 2px;
+}
+
+.ct-settings-toggle > span {
+	display: flex;
+	min-width: 0;
+	flex: 1;
+	flex-direction: column;
+	gap: 2px;
+	color: var(--color-text);
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.ct-settings-toggle small {
+	color: var(--color-text-muted);
+	font-size: 12px;
+	font-weight: 400;
+}
+
+.ct-settings-toggle > .ct-switch {
+	margin-top: 1px;
+}
+
+/* An empty list: a centred inset box (the Django empty states). */
+.ct-settings-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+	padding: 14px 16px;
+	border-radius: 12px;
+	background-color: var(--color-surface-strong);
+	color: var(--color-text-secondary);
+	font-size: 13px;
+	text-align: center;
+}
+
+.ct-settings-empty small {
+	color: var(--color-text-muted);
+	font-size: 12px;
 }
 
 .ct-settings-code {
@@ -440,7 +771,35 @@
 
 .ct-settings-badge.is-on {
 	border-color: rgb(16 185 129 / 35%);
+	background-color: rgb(16 185 129 / 12%);
 	color: rgb(110 231 183);
+}
+
+/* A library's provider (metadata.html's amber pill). */
+.ct-settings-badge.is-provider {
+	border-color: rgb(245 158 11 / 35%);
+	background-color: rgb(245 158 11 / 12%);
+	color: rgb(252 211 77);
+}
+
+.ct-settings-more > summary > .ct-settings-badge {
+	flex: none;
+	flex-direction: row;
+}
+
+.ct-settings-more__icon {
+	width: 18px;
+	height: 18px;
+	flex: none;
+	color: var(--color-text-muted);
+}
+
+.ct-settings-more__logo {
+	width: 24px;
+	height: 24px;
+	flex: none;
+	border-radius: 6px;
+	object-fit: contain;
 }
 
 .ct-settings-button.is-danger {
@@ -633,12 +992,13 @@
 }
 
 .ct-import-tile {
-	display: flex;
+	display: grid;
 	height: 100%;
-	flex-direction: column;
-	align-items: flex-start;
-	gap: 6px;
-	padding: 12px;
+	align-content: start;
+	align-items: center;
+	gap: 4px 8px;
+	grid-template-columns: 22px minmax(0, 1fr);
+	padding: 10px 12px;
 	border: 1px solid rgb(255 255 255 / 8%);
 	border-radius: 12px;
 	background-color: rgb(255 255 255 / 4%);
@@ -654,16 +1014,22 @@
 }
 
 .ct-import-tile small {
+	display: -webkit-box;
+	overflow: hidden;
+	grid-column: 1 / -1;
+	-webkit-box-orient: vertical;
 	color: var(--color-text-muted);
 	font-size: 12px;
 	font-weight: 400;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
 	line-height: 1.4;
 }
 
 .ct-import-tile-logo {
 	display: grid;
-	width: 40px;
-	height: 40px;
+	width: 22px;
+	height: 22px;
 	place-items: center;
 	color: var(--color-text-muted);
 }
@@ -827,4 +1193,556 @@
 	letter-spacing: 0.15em;
 	text-align: center;
 	color: var(--color-text);
+}
+
+/* Media types: sortable tiles (sidebar.html's grid of cards). */
+.ct-settings-tiles {
+	display: grid;
+	gap: 8px;
+}
+
+@media (min-width: 640px) {
+	.ct-settings-tiles {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (min-width: 1024px) {
+	.ct-settings-tiles {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+.ct-settings-tile {
+	position: relative;
+	display: flex;
+	min-height: 44px;
+	align-items: center;
+	gap: 4px;
+	padding: 4px 10px 4px 4px;
+	border-radius: 12px;
+	background-color: var(--color-surface-strong);
+	transition: opacity var(--motion-short) var(--ease-standard);
+}
+
+.ct-settings-tile.is-off {
+	opacity: 0.55;
+}
+
+.ct-settings-tile.is-dragging {
+	outline: 1px dashed var(--color-accent);
+	opacity: 0.6;
+}
+
+.ct-settings-tile__grip {
+	display: grid;
+	width: 22px;
+	height: 32px;
+	flex: none;
+	place-items: center;
+	color: var(--color-text-muted);
+	cursor: grab;
+}
+
+.ct-settings-tile__label {
+	display: flex;
+	min-width: 0;
+	flex: 1;
+	align-items: center;
+	gap: 8px;
+	color: var(--color-text);
+	cursor: pointer;
+	font-size: 14px;
+}
+
+.ct-settings-tile__label > svg {
+	flex: none;
+	color: var(--color-text-muted);
+}
+
+.ct-settings-tile__label > span {
+	min-width: 0;
+	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* The arrows: always on touch screens; on hover or focus with a mouse. */
+.ct-settings-tile__move {
+	display: flex;
+	flex: none;
+	order: -1;
+}
+
+.ct-settings-tile__move button {
+	display: grid;
+	width: 24px;
+	height: 32px;
+	place-items: center;
+	border-radius: 6px;
+	color: var(--color-text-muted);
+	cursor: pointer;
+}
+
+.ct-settings-tile__move button:hover:not(:disabled) {
+	color: var(--color-text);
+}
+
+.ct-settings-tile__move button:disabled {
+	opacity: 0.3;
+	cursor: default;
+}
+
+@media (pointer: fine) {
+	.ct-settings-tile__move {
+		position: absolute;
+		top: 50%;
+		left: 26px;
+		padding: 0 2px;
+		border-radius: 8px;
+		background-color: var(--color-surface-hover);
+		opacity: 0;
+		pointer-events: none;
+		transform: translateY(-50%);
+		transition: opacity var(--motion-short) var(--ease-standard);
+	}
+
+	.ct-settings-tile:hover .ct-settings-tile__move,
+	.ct-settings-tile:focus-within .ct-settings-tile__move {
+		opacity: 1;
+		pointer-events: auto;
+	}
+}
+
+@media (pointer: coarse) {
+	.ct-settings-tile__grip {
+		display: none;
+	}
+}
+
+/* Preferences: field cards, two columns from tablet width (preferences.html). */
+.ct-settings-prefs {
+	display: grid;
+	gap: 10px;
+}
+
+@media (min-width: 768px) {
+	.ct-settings-prefs {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.ct-settings-prefs > :last-child:nth-child(odd) {
+		grid-column: 1 / -1;
+	}
+}
+
+.ct-settings-prefs .ct-settings-pref {
+	flex-direction: column;
+	align-items: stretch;
+	justify-content: flex-start;
+	padding: 12px;
+}
+
+.ct-settings-prefs .ct-settings-pref > span {
+	min-width: 0;
+	flex: none;
+}
+
+.ct-settings-prefs .ct-settings-pref .ct-settings-select {
+	width: 100%;
+	max-width: none;
+}
+
+.ct-settings-prefs .ct-settings-pref.is-switch {
+	flex-direction: row;
+	align-items: flex-start;
+}
+
+.ct-settings-prefs .ct-settings-pref.is-switch > span {
+	flex: 1;
+}
+
+/* The sticky save bar: above the phone tab bar, at the bottom from md. */
+.ct-settings-savebar {
+	position: sticky;
+	bottom: calc(96px + env(safe-area-inset-bottom));
+	z-index: 10;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 12px 10px 14px;
+	border: 1px solid rgb(255 255 255 / 10%);
+	border-radius: 14px;
+	background-color: color-mix(in srgb, var(--color-surface) 92%, transparent);
+	box-shadow: 0 10px 30px rgb(0 0 0 / 45%);
+	backdrop-filter: blur(12px);
+}
+
+@media (min-width: 768px) {
+	.ct-settings-savebar {
+		bottom: 16px;
+	}
+}
+
+.ct-settings-savebar__dot {
+	width: 8px;
+	height: 8px;
+	flex: none;
+	border-radius: 999px;
+	background-color: rgb(74 222 128);
+}
+
+.ct-settings-savebar.is-dirty .ct-settings-savebar__dot {
+	background-color: rgb(251 191 36);
+}
+
+.ct-settings-savebar p {
+	display: flex;
+	min-width: 0;
+	flex: 1;
+	flex-direction: column;
+	color: var(--color-text);
+	font-size: 13px;
+}
+
+.ct-settings-savebar small {
+	color: var(--color-text-muted);
+	font-size: 12px;
+}
+
+.ct-settings-savebar .is-error {
+	color: rgb(254 205 211);
+}
+
+/* A blue-tinted action (the Django pages' Connect / Set up buttons). */
+.ct-settings-button.is-accent {
+	border-color: transparent;
+	background-color: color-mix(in srgb, var(--color-accent) 22%, transparent);
+	color: var(--color-link);
+}
+
+.ct-settings-button.is-accent:hover {
+	background-color: color-mix(in srgb, var(--color-accent) 32%, transparent);
+}
+
+/* Integrations: two columns of app cards (integrations.html). */
+.ct-settings-cards {
+	display: grid;
+	gap: 10px;
+}
+
+@media (min-width: 640px) {
+	.ct-settings-cards {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+.ct-settings-card {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 14px;
+	padding: 14px;
+	border: 1px solid rgb(255 255 255 / 6%);
+	border-radius: 14px;
+	background-color: var(--color-surface-strong);
+}
+
+.ct-settings-card__head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.ct-settings-card__head > span:last-child {
+	display: flex;
+	min-width: 0;
+	flex-direction: column;
+	color: var(--color-text);
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.ct-settings-card__head small {
+	color: var(--color-text-muted);
+	font-size: 12px;
+	font-weight: 400;
+}
+
+.ct-settings-card__logo {
+	display: grid;
+	width: 40px;
+	height: 40px;
+	flex: none;
+	place-items: center;
+	border-radius: 999px;
+	background-color: rgb(255 255 255 / 6%);
+}
+
+.ct-settings-card__foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.ct-settings-card__foot small {
+	color: var(--color-text-muted);
+	font-size: 12px;
+}
+
+.ct-settings-card__foot .ct-settings-button {
+	height: 34px;
+	margin-left: auto;
+	border-radius: 999px;
+}
+
+/* An inset box inside a card (the Django forms' inner panels). */
+.ct-settings-inset {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 14px;
+	border-radius: 12px;
+	background-color: var(--color-surface-strong);
+}
+
+/* Small filter chips (import_data.html's media type filter). */
+.ct-settings-chipset {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.ct-settings-chip {
+	height: 28px;
+	padding-inline: 12px;
+	border-radius: 999px;
+	background-color: rgb(255 255 255 / 6%);
+	color: var(--color-text-secondary);
+	cursor: pointer;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.ct-settings-chip:hover {
+	color: var(--color-text);
+}
+
+.ct-settings-chip[aria-pressed='true'] {
+	background-color: var(--color-accent);
+	color: #fff;
+}
+
+/* FileButton: the picker as one full-width button. */
+.ct-file-button {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.ct-file-button > .ct-settings-button {
+	width: 100%;
+}
+
+/* A grid of switch tiles (export.html's content toggles). */
+.ct-settings-switches {
+	display: grid;
+	gap: 8px;
+}
+
+@media (min-width: 640px) {
+	.ct-settings-switches {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (min-width: 1024px) {
+	.ct-settings-switches {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+.ct-settings-switch-tile {
+	display: flex;
+	min-height: 44px;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 10px;
+	border-radius: 12px;
+	background-color: var(--color-surface-strong);
+	color: var(--color-text);
+	cursor: pointer;
+	font-size: 14px;
+}
+
+.ct-settings-switch-tile > svg {
+	flex: none;
+	color: var(--color-text-muted);
+}
+
+.ct-settings-switch-tile > span {
+	min-width: 0;
+	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Figures as tiles (advanced.html's image stats and server port). */
+.ct-settings-stats {
+	display: grid;
+	gap: 10px;
+}
+
+@media (min-width: 640px) {
+	.ct-settings-stats {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.ct-settings-stats.is-three {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+.ct-settings-stats > div {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 12px 14px;
+	border-radius: 12px;
+	background-color: var(--color-surface-strong);
+}
+
+.ct-settings-stats small {
+	color: var(--color-text-muted);
+	font-size: 12px;
+}
+
+.ct-settings-stats small:first-child {
+	font-size: 11px;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.ct-settings-stats b {
+	color: var(--color-text);
+	font-size: 18px;
+	font-weight: 700;
+}
+
+/* Cache Management: 2×2 cards with a trash button each. */
+.ct-settings-caches {
+	display: grid;
+	gap: 10px;
+}
+
+@media (min-width: 640px) {
+	.ct-settings-caches {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+.ct-settings-caches li {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	padding: 12px 14px;
+	border: 1px solid rgb(255 255 255 / 10%);
+	border-radius: 12px;
+}
+
+.ct-settings-caches li > span {
+	display: flex;
+	min-width: 0;
+	flex: 1;
+	flex-direction: column;
+	gap: 2px;
+	color: var(--color-text);
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.ct-settings-caches small {
+	color: var(--color-text-muted);
+	font-size: 12px;
+	font-weight: 400;
+}
+
+.ct-settings-caches button {
+	display: grid;
+	width: 30px;
+	height: 30px;
+	flex: none;
+	place-items: center;
+	border-radius: 8px;
+	color: var(--color-text-muted);
+	cursor: pointer;
+}
+
+.ct-settings-caches button:hover:not(:disabled) {
+	background-color: rgb(244 63 94 / 15%);
+	color: rgb(254 205 211);
+}
+
+/* A field and its button on one row (the danger zone's picker). */
+.ct-settings-inline {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.ct-settings-inline > select {
+	min-width: 12rem;
+	flex: 1;
+}
+
+.ct-settings-list {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding-left: 18px;
+	color: var(--color-text-muted);
+	font-size: 13px;
+	list-style: disc;
+}
+
+/* About (about.html): the lead paragraphs, links, row icons, format badges. */
+.ct-settings-lead {
+	color: var(--color-text);
+	font-size: 15px;
+	line-height: 1.55;
+}
+
+.ct-settings-link.is-underlined {
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.ct-settings-row__icon {
+	width: 18px;
+	height: 18px;
+	flex: none;
+	color: var(--color-text-muted);
+}
+
+.ct-settings-row.is-spec > span {
+	align-items: flex-start;
+}
+
+.ct-settings-format {
+	margin-top: 4px;
+	padding: 1px 6px;
+	border-radius: 6px;
+	background-color: rgb(255 255 255 / 6%);
+	color: var(--color-text-secondary);
+	font-family: ui-monospace, monospace;
+	font-size: 11px;
+}
+
+.ct-settings-version {
+	color: var(--color-text-muted);
+	font-family: ui-monospace, monospace;
+	font-size: 12px;
 }

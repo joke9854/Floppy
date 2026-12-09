@@ -15,6 +15,7 @@ from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.timesince import timesince
 from django.utils.translation import gettext
 from django.views.decorators.http import require_GET, require_POST
 
@@ -404,6 +405,9 @@ def list_activity(request, list_id):
                         "timestamp": user_tags.user_datetime_format(
                             activity.timestamp, request.user
                         ),
+                        # The page's "2 weeks, 1 day ago" beside the date.
+                        "ago": gettext("%(value_1)s ago")
+                        % {"value_1": timesince(activity.timestamp)},
                         "item": {
                             "title": activity.item.title,
                             "href": app_tags.media_url(activity.item),

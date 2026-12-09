@@ -1,19 +1,18 @@
 <script lang="ts">
-	import { rhythmTiers } from './charts.ts';
+	import { RHYTHM_CELL, RHYTHM_TIERS, rhythmFill as fill, rhythmRadius as radius, rhythmTiers } from './charts.ts';
 
 	/**
 	 * Activity Rhythm (drawRhythmChart): weekdays down, hours across, a dot
-	 * per hour sized and lit by its quantile tier, with a Low-High legend.
+	 * per hour sized and lit by its quantile tier (its Low-High legend sits
+	 * in the card's head: RhythmLegend).
 	 */
 	let { matrix }: { matrix: number[][] } = $props();
 
-	const CELL = 12;
+	const CELL = RHYTHM_CELL;
 	const GAP = 4;
 	const AREA = CELL + GAP;
-	const MAX_R = CELL / 2;
 	const LABEL_W = 30;
 	const LABEL_H = 14;
-	const TIERS = 6;
 	const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 	const HOURS = [
 		[0, '12 AM'],
@@ -22,10 +21,7 @@
 		[18, '6 PM']
 	] as const;
 
-	const tiers = $derived(rhythmTiers(matrix, TIERS));
-	const radius = (tier: number) => (tier === 0 ? 1.5 : 2 + (tier / TIERS) * (MAX_R - 2));
-	const fill = (tier: number) =>
-		tier === 0 ? 'rgba(255,255,255,0.05)' : `rgba(99,102,241,${(0.2 + 0.8 * (tier / TIERS)).toFixed(2)})`;
+	const tiers = $derived(rhythmTiers(matrix, RHYTHM_TIERS));
 	const hour = (h: number) => `${h % 12 === 0 ? 12 : h % 12} ${h < 12 ? 'AM' : 'PM'}`;
 </script>
 
@@ -56,10 +52,3 @@
 		{/each}
 	{/each}
 </svg>
-<div class="ct-rhythm__legend" aria-hidden="true">
-	<span>Low</span>
-	{#each [1, 2, 3, 4, 5, 6] as tier (tier)}
-		<i style:width="{radius(tier) * 2}px" style:height="{radius(tier) * 2}px" style:background={fill(tier)}></i>
-	{/each}
-	<span>High</span>
-</div>

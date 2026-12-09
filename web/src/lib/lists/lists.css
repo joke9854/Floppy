@@ -64,13 +64,6 @@
 	cursor: default;
 }
 
-.ct-lists-link {
-	align-self: center;
-	margin-right: auto;
-	color: var(--color-link);
-	font-size: 14px;
-}
-
 .ct-lists-split {
 	position: relative;
 	display: flex;
@@ -106,17 +99,40 @@
 
 .ct-lists-menu__panel > button,
 .ct-lists-menu__panel > a {
+	display: flex;
+	align-items: center;
+	gap: 10px;
 	padding: 9px 12px;
 	border-radius: 10px;
 	color: var(--color-text-secondary);
 	font-size: 14px;
 	text-align: left;
+	white-space: nowrap;
 	cursor: pointer;
 }
 
-.ct-lists-menu__panel > :hover,
-.ct-lists-menu__panel > [aria-current='true'] {
+/* A menu item's icon, as the Django menus (ct-menu-link). */
+.ct-lists-menu__panel > :is(button, a) > svg {
+	width: 16px;
+	height: 16px;
+	flex: none;
+	color: var(--color-muted);
+}
+
+.ct-lists-menu__panel > hr {
+	margin: 4px 6px;
+	border: 0;
+	border-top: 1px solid rgb(255 255 255 / 8%);
+}
+
+.ct-lists-menu__panel > :hover {
 	background-color: rgb(255 255 255 / 8%);
+	color: var(--color-text);
+}
+
+/* The picked option, in the accent as on the Django menus. */
+.ct-lists-menu__panel > [aria-current='true'] {
+	background-color: color-mix(in srgb, var(--color-accent) 22%, transparent);
 	color: var(--color-text);
 }
 
@@ -150,13 +166,25 @@
 	outline: none;
 }
 
-.ct-lists-select {
-	height: 40px;
-	padding-inline: 10px;
-	border: 1px solid rgb(255 255 255 / 8%);
-	border-radius: 10px;
-	background-color: var(--color-surface);
-	color: var(--color-text);
+@media (max-width: 767.98px) {
+	/* A list's search shares its row with the menus, as the Library's. */
+	.ct-lists-search {
+		min-width: 0;
+		flex: 1 1 40px;
+	}
+
+	/* The index's takes its own row over Type and Sort, as the Django page. */
+	.ct-lists-toolbar.is-index .ct-lists-search {
+		flex-basis: 100%;
+	}
+
+	.ct-lists-toolbar.is-index > .ct-lists-menu {
+		flex: 1;
+	}
+
+	.ct-lists-toolbar.is-index > .ct-lists-menu > summary {
+		width: 100%;
+	}
 }
 
 .ct-lists-grid {
@@ -216,13 +244,21 @@
 	color: #fff;
 	cursor: pointer;
 	backdrop-filter: blur(12px);
+	transition: opacity 0.15s;
+}
+
+/* With a mouse, Edit shows on hover, as the Django card's. */
+@media (hover: hover) {
+	.ct-list-card:not(:hover, :focus-within) .ct-list-card__edit {
+		opacity: 0;
+	}
 }
 
 .ct-list-card__title {
 	overflow: hidden;
 	margin-top: 6px;
 	color: var(--color-text);
-	font-size: 15px;
+	font-size: 16px;
 	font-weight: 700;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -264,96 +300,6 @@
 .ct-lists-empty p {
 	max-width: 28rem;
 	color: var(--color-text-muted);
-}
-
-/* Create / edit form and imports */
-.ct-list-form,
-.ct-import,
-.ct-import form {
-	display: flex;
-	flex-direction: column;
-	gap: 14px;
-}
-
-.ct-list-form label,
-.ct-list-form__field,
-.ct-import label {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-	color: var(--color-text-secondary);
-	font-size: 14px;
-	font-weight: 500;
-}
-
-.ct-list-form small,
-.ct-list-form__note {
-	color: var(--color-text-muted);
-	font-size: 12px;
-	font-weight: 400;
-}
-
-.ct-list-form input:not([type='checkbox']),
-.ct-list-form textarea,
-.ct-import input,
-.ct-import select {
-	min-height: 38px;
-	padding: 8px 10px;
-	border: 1px solid rgb(255 255 255 / 12%);
-	border-radius: 8px;
-	background-color: var(--color-surface);
-	color: var(--color-text);
-	color-scheme: dark;
-	font-weight: 400;
-}
-
-.ct-list-form__check {
-	flex-direction: row !important;
-	align-items: flex-start;
-	gap: 10px !important;
-}
-
-.ct-list-form__check input {
-	margin-top: 3px;
-}
-
-.ct-list-form__check span {
-	display: flex;
-	flex-direction: column;
-	color: var(--color-text);
-}
-
-.ct-list-form__check input:disabled + span {
-	opacity: 0.5;
-}
-
-.ct-list-form__error {
-	color: rgb(254 205 211) !important;
-	font-size: 13px;
-}
-
-.ct-list-form__actions {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: flex-end;
-	gap: 8px;
-}
-
-.ct-list-form__actions.is-start {
-	justify-content: flex-start;
-}
-
-.ct-list-form__confirm {
-	display: flex;
-	flex-direction: column;
-	gap: 10px;
-	padding: 12px;
-	border: 1px solid rgb(244 63 94 / 35%);
-	border-radius: 10px;
-	background-color: rgb(244 63 94 / 8%);
-	color: var(--color-text);
-	font-size: 14px;
 }
 
 .ct-chips {
@@ -398,58 +344,79 @@
 	cursor: pointer;
 }
 
-.ct-import h3 {
-	color: var(--color-text);
-	font-size: 15px;
-	font-weight: 600;
-}
-
-.ct-import p {
-	color: var(--color-text-secondary);
-	font-size: 14px;
-}
-
-.ct-import__label {
-	color: var(--color-text-muted) !important;
-	font-size: 12px !important;
-}
-
-.ct-import__copy {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-}
-
-.ct-import__copy code {
-	min-width: 0;
-	flex: 1;
-	overflow-x: auto;
-	padding: 8px 10px;
-	border-radius: 8px;
-	background-color: var(--color-surface);
-	font-size: 13px;
-	white-space: nowrap;
-}
-
-.ct-import__code {
-	color: var(--color-text) !important;
-	font-size: 28px !important;
-	font-weight: 800;
-	letter-spacing: 0.2em;
-	text-align: center;
-}
-
-.ct-import__done {
-	color: rgb(110 231 183) !important;
-}
-
 /* A list's page (P4-I2) */
 .ct-list-page__title {
 	display: flex;
 	min-width: 0;
-	flex: 1;
+	/* Under 240px beside the buttons, the buttons take the next row. */
+	flex: 1 1 240px;
 	flex-direction: column;
 	gap: 6px;
+}
+
+.ct-list-page__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+/* "16% complete": its count on hover or focus, as the Django page's tooltip. */
+.ct-tip {
+	position: relative;
+	cursor: help;
+}
+
+.ct-tip::after {
+	position: absolute;
+	bottom: calc(100% + 8px);
+	left: 50%;
+	z-index: 40;
+	padding: 6px 10px;
+	border-radius: 8px;
+	background-color: #000;
+	box-shadow: 0 4px 10px rgb(0 0 0 / 30%);
+	color: var(--color-text);
+	content: attr(data-tip);
+	font-size: 12px;
+	white-space: nowrap;
+	opacity: 0;
+	pointer-events: none;
+	transform: translateX(-50%);
+	transition: opacity 0.15s;
+}
+
+.ct-tip:is(:hover, :focus-visible)::after {
+	opacity: 1;
+}
+
+/* Columns and the grid / table switch, at the toolbar's end. */
+.ct-list-page__view {
+	display: flex;
+	gap: 8px;
+	margin-left: auto;
+}
+
+.ct-view-switch {
+	display: flex;
+	padding: 3px;
+	border: 1px solid rgb(255 255 255 / 8%);
+	border-radius: 10px;
+	background-color: var(--color-surface);
+}
+
+.ct-view-switch button {
+	display: grid;
+	width: 34px;
+	height: 32px;
+	place-items: center;
+	border-radius: 8px;
+	color: var(--color-muted);
+	cursor: pointer;
+}
+
+.ct-view-switch button[aria-pressed='true'] {
+	background-color: var(--color-accent);
+	color: var(--color-accent-contrast);
 }
 
 .ct-list-page__chips {

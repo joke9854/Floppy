@@ -1,7 +1,8 @@
 <script lang="ts">
 	import '#lib/styles/screen.css';
 	import '#lib/settings/settings.css';
-	import { goto } from '$app/navigation';
+	import '#lib/ui/switch.css';
+	import { SETTINGS_ICONS } from '#lib/settings/icons.ts';
 	import { BASE } from '#lib/paths.ts';
 	import { st } from '#lib/settings/strings.ts';
 	import type { Component } from 'svelte';
@@ -10,7 +11,7 @@
 
 	/**
 	 * Settings (P4-J), as the Django pages (users/*.html): the settings nav
-	 * (a select on phones) and one page, loaded on its own. Pages the web does
+	 * (scrolling chips on phones) and one page, loaded on its own. Pages the web does
 	 * not draw yet keep their Django links.
 	 */
 	let { data }: PageProps = $props();
@@ -55,18 +56,17 @@
 	const hrefFor = (item: { slug: string; href: string; web: boolean }) =>
 		item.web ? `${BASE}/settings/${item.slug}` : item.href;
 
-	function pick(event: Event) {
-		const slug = (event.currentTarget as HTMLSelectElement).value;
-		const item = screen.nav.flatMap((section) => section.items).find((entry) => entry.slug === slug);
-		if (!item) return;
-		if (item.web) void goto(hrefFor(item));
-		else window.location.href = item.href;
+	const items = $derived(screen.nav.flatMap((section) => section.items));
+
+	// The phone chips scroll the current page's chip into view.
+	function showCurrent(node: HTMLElement) {
+		node.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 	}
 </script>
 
 <svelte:head><title>{screen.title} - Floppy</title></svelte:head>
 
-<main class="mx-auto max-w-[1200px] px-5 pt-6 md:px-8 md:pt-8">
+<main class="mx-auto max-w-[1536px] px-4 pt-6 md:px-8 md:pt-8">
 	<h1 class="ct-page-title mb-5">{st.settings}</h1>
 	<div class="ct-settings">
 		<nav class="ct-settings-nav" aria-label={st.sections}>
@@ -74,24 +74,32 @@
 				<div>
 					<h2>{section.label}</h2>
 					{#each section.items as item (item.slug)}
+						{@const Icon = SETTINGS_ICONS[item.slug]}
 						<a
 							href={hrefFor(item)}
 							aria-current={item.slug === screen.page ? 'page' : undefined}
 							data-sveltekit-reload={item.web ? undefined : ''}
 						>
+							{#if Icon}<Icon class="size-4" aria-hidden="true" />{/if}
 							{item.label}
 						</a>
 					{/each}
 				</div>
 			{/each}
 		</nav>
-		<select class="ct-settings-picker" aria-label={st.sections} value={screen.page} onchange={pick}>
-			{#each screen.nav as section (section.label)}
-				<optgroup label={section.label}>
-					{#each section.items as item (item.slug)}<option value={item.slug}>{item.label}</option>{/each}
-				</optgroup>
+		<nav class="ct-settings-chips" aria-label={st.sections} {@attach showCurrent}>
+			{#each items as item (item.slug)}
+				{@const Icon = SETTINGS_ICONS[item.slug]}
+				<a
+					href={hrefFor(item)}
+					aria-current={item.slug === screen.page ? 'page' : undefined}
+					data-sveltekit-reload={item.web ? undefined : ''}
+				>
+					{#if Icon}<Icon class="size-4" aria-hidden="true" />{/if}
+					{item.label}
+				</a>
 			{/each}
-		</select>
+		</nav>
 		<div class="ct-settings-page">
 			{#if view}
 				<view.Page screen={view.screen} />

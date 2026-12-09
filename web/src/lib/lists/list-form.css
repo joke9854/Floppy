@@ -1,0 +1,280 @@
+/* The Lists dialogs: create / edit and the imports (they load with the dialogs). */
+
+.ct-list-form,
+.ct-import,
+.ct-import form {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.ct-list-form label,
+.ct-list-form__field,
+.ct-import label {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	color: var(--color-text-secondary);
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.ct-list-form small,
+.ct-list-form__note {
+	color: var(--color-text-muted);
+	font-size: 12px;
+	font-weight: 400;
+}
+
+.ct-list-form input:not([type='checkbox']),
+.ct-list-form textarea,
+.ct-import input,
+.ct-import select {
+	min-height: 38px;
+	padding: 8px 10px;
+	border: 1px solid rgb(255 255 255 / 12%);
+	border-radius: 8px;
+	background-color: var(--color-surface);
+	color: var(--color-text);
+	color-scheme: dark;
+	font-weight: 400;
+}
+
+.ct-list-form__pair,
+.ct-list-form__toggles {
+	display: grid;
+	gap: 14px;
+}
+
+@media (min-width: 640px) {
+	.ct-list-form__pair,
+	.ct-list-form__toggles {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+.ct-list-form__toggles {
+	gap: 10px;
+}
+
+/* A setting's switch card (list_form.html). */
+.ct-list-form .ct-list-form__toggle {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 10px;
+	padding: 12px;
+	border-radius: 12px;
+	background-color: rgb(255 255 255 / 4%);
+	color: var(--color-text);
+	cursor: pointer;
+}
+
+.ct-list-form__toggle.is-disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+.ct-list-form__toggle-icon {
+	width: 16px;
+	height: 16px;
+	align-self: start;
+	margin-top: 2px;
+	color: var(--color-muted);
+}
+
+.ct-list-form__toggle-text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+/* The share URL card: the fixed address, then the slug. */
+.ct-list-form__url {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px;
+	border-radius: 12px;
+	background-color: rgb(255 255 255 / 4%);
+}
+
+.ct-list-form__url-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px 12px;
+}
+
+.ct-list-form__url-head > span {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--color-text);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.ct-list-form__url-head > span svg {
+	color: var(--color-muted);
+}
+
+.ct-list-form__url-head a {
+	color: var(--color-link);
+	text-decoration: underline;
+	overflow-wrap: anywhere;
+}
+
+.ct-list-form .ct-list-form__slug {
+	flex-direction: row;
+	gap: 0;
+	overflow: hidden;
+	border: 1px solid rgb(255 255 255 / 12%);
+	border-radius: 8px;
+}
+
+.ct-list-form__slug > span {
+	display: flex;
+	max-width: 55%;
+	align-items: center;
+	overflow: hidden;
+	padding-inline: 10px;
+	border-right: 1px solid rgb(255 255 255 / 12%);
+	background-color: rgb(255 255 255 / 4%);
+	color: var(--color-muted);
+	font-size: 13px;
+	font-weight: 400;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.ct-list-form .ct-list-form__slug input {
+	min-width: 0;
+	flex: 1;
+	border: 0;
+	border-radius: 0;
+}
+
+.ct-list-form__error {
+	color: rgb(254 205 211) !important;
+	font-size: 13px;
+}
+
+.ct-list-form__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+}
+
+/* The form's buttons stay in view at the dialog's foot, as Django's modal footer. */
+.ct-list-form .is-footer {
+	position: sticky;
+	bottom: -24px;
+	z-index: 1;
+	margin: 0 -24px -24px;
+	padding: 14px 24px;
+	border-top: 1px solid rgb(255 255 255 / 8%);
+	border-radius: 0;
+	background-color: rgb(23 27 33 / 94%);
+}
+
+.ct-list-form__activity {
+	margin-right: auto;
+}
+
+.ct-list-form__actions.is-start {
+	justify-content: flex-start;
+}
+
+.ct-list-form__confirm {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 12px;
+	border: 1px solid rgb(244 63 94 / 35%);
+	border-radius: 10px;
+	background-color: rgb(244 63 94 / 8%);
+	color: var(--color-text);
+	font-size: 14px;
+}
+
+.ct-import h3 {
+	color: var(--color-text);
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.ct-import p {
+	color: var(--color-text-secondary);
+	font-size: 14px;
+}
+
+.ct-import__buttons {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+}
+
+.ct-import__note {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 12px 14px;
+	border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
+	border-radius: 10px;
+	background-color: color-mix(in srgb, var(--color-accent) 10%, transparent);
+}
+
+.ct-import .ct-import__note p {
+	color: var(--color-text);
+	font-size: 13px;
+}
+
+.ct-import__link {
+	color: var(--color-link);
+	text-decoration: underline;
+}
+
+.ct-list-form .ct-list-form__confirm.is-footer {
+	border-top-color: rgb(244 63 94 / 35%);
+	background-color: rgb(46 22 30 / 96%);
+}
+
+.ct-import__label {
+	color: var(--color-text-muted) !important;
+	font-size: 12px !important;
+}
+
+.ct-import__copy {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.ct-import__copy code {
+	min-width: 0;
+	flex: 1;
+	overflow-x: auto;
+	padding: 8px 10px;
+	border-radius: 8px;
+	background-color: var(--color-surface);
+	font-size: 13px;
+	white-space: nowrap;
+}
+
+.ct-import__code {
+	color: var(--color-text) !important;
+	font-size: 28px !important;
+	font-weight: 800;
+	letter-spacing: 0.2em;
+	text-align: center;
+}
+
+.ct-import__done {
+	color: rgb(110 231 183) !important;
+}

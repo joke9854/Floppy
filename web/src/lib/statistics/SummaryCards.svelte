@@ -1,10 +1,11 @@
 <script lang="ts">
-	import Activity from '@lucide/svelte/icons/activity';
-	import CalendarDays from '@lucide/svelte/icons/calendar-days';
-	import CircleCheck from '@lucide/svelte/icons/circle-check';
+	import Award from '@lucide/svelte/icons/award';
+	import Calendar from '@lucide/svelte/icons/calendar';
+	import Bars from '@lucide/svelte/icons/chart-no-axes-column-increasing';
+	import CircleCheck from '@lucide/svelte/icons/circle-check-big';
 	import Flame from '@lucide/svelte/icons/flame';
-	import Star from '@lucide/svelte/icons/star';
 	import type { components } from '#lib/api/client.ts';
+	import Hint from '#lib/ui/Hint.svelte';
 	import { st } from './strings.ts';
 
 	type Summary = components['schemas']['StatisticsScreenSummary'];
@@ -27,7 +28,7 @@
 
 <div class="ct-stat-cards">
 	<div class="ct-stat-card">
-		<span class="ct-stat-card__icon"><CircleCheck class="size-5" aria-hidden="true" /></span>
+		<span class="ct-stat-card__icon is-blue"><CircleCheck class="size-5" aria-hidden="true" /></span>
 		<div>
 			<h3>{st.completed}</h3>
 			{#if summary?.total}
@@ -36,7 +37,7 @@
 		</div>
 	</div>
 	<div class="ct-stat-card">
-		<span class="ct-stat-card__icon"><Star class="size-5" aria-hidden="true" /></span>
+		<span class="ct-stat-card__icon is-gold"><Award class="size-5" aria-hidden="true" /></span>
 		<div>
 			<h3>{st.averageRating}</h3>
 			{#if summary?.has_score}
@@ -45,7 +46,7 @@
 		</div>
 	</div>
 	<div class="ct-stat-card">
-		<span class="ct-stat-card__icon"><CalendarDays class="size-5" aria-hidden="true" /></span>
+		<span class="ct-stat-card__icon is-green"><Calendar class="size-5" aria-hidden="true" /></span>
 		<div>
 			<h3>{st.mostActiveDay}</h3>
 			{#if summary?.most_active_day}
@@ -55,32 +56,33 @@
 		</div>
 	</div>
 	<div class="ct-stat-card">
-		<span class="ct-stat-card__icon"><Flame class="size-5" aria-hidden="true" /></span>
+		<span class="ct-stat-card__icon is-red"><Flame class="size-5" aria-hidden="true" /></span>
 		<div>
 			<h3>{st.currentStreak}</h3>
 			{#if summary?.most_active_day}
 				<p class="ct-stat-card__value">{st.days(summary.current_streak)}</p>
-				<p class="ct-stat-card__sub" title={summary.longest_streak_dates || undefined}>
+				<p class="ct-stat-card__sub">
 					{st.longest(summary.longest_streak)}
+					{#if summary.longest_streak_dates}<Hint text={summary.longest_streak_dates} />{/if}
 				</p>
 			{:else}<p class="ct-stat-card__value is-empty">--</p>{/if}
 		</div>
 	</div>
 	<div class="ct-stat-card">
-		<span class={['ct-stat-card__icon', `is-${activity.state}`]}><Activity class="size-5" aria-hidden="true" /></span>
+		<span class={['ct-stat-card__icon', `is-${activity.state}`]}><Bars class="size-5" aria-hidden="true" /></span>
 		<div>
 			<h3>{st.activity}</h3>
 			<p class={['ct-stat-card__value', `is-${activity.state}`, !activity.badge && 'is-empty']}>
 				{activity.badge || '--'}
 			</p>
 			{#if activity.badge}
-				<p
-					class="ct-stat-card__sub"
-					title={activity.tooltip
-						? `${activity.tooltip.current_label}: ${activity.tooltip.current_total}\n${activity.tooltip.comparison_label}: ${activity.tooltip.comparison_total}`
-						: undefined}
-				>
+				<p class="ct-stat-card__sub">
 					{st.vs(activity.period_label)}
+					{#if activity.tooltip}
+						<Hint
+							text={`${activity.tooltip.current_label}: ${activity.tooltip.current_total}\n${activity.tooltip.comparison_label}: ${activity.tooltip.comparison_total}`}
+						/>
+					{/if}
 				</p>
 			{/if}
 		</div>

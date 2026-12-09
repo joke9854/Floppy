@@ -153,6 +153,7 @@ def build_export(request) -> dict:
             "export": reverse("create_export_schedule"),
             "delete_schedule": reverse("delete_export_schedule"),
             "letterboxd": reverse("export_csv_letterboxd"),
+            "letterboxd_logo": f"{settings.STATIC_URL}img/letterboxd-logo.png",
         },
     }
 
@@ -201,6 +202,7 @@ def build_advanced(request) -> dict:
         ],
         "media_types": [{"value": value, "label": _label(value)} for value in user_views.DELETABLE_MEDIA_TYPES],
         "tmdb_proxy_configured": bool(user.tmdb_proxy_url),
+        "server_port": _server_port(user),
         "urls": {
             "logs": reverse("export_logs"),
             "image_cache": reverse("update_image_cache"),
@@ -209,6 +211,30 @@ def build_advanced(request) -> dict:
             "delete_media_type": reverse("bulk_delete_by_media_type"),
             "tmdb_proxy": reverse("update_tmdb_proxy"),
         },
+    }
+
+
+def _server_port(user) -> dict:
+    """Build the Server port panel (server_port.html); errors only for superusers."""
+    from users.server_port_views import server_port_context
+
+    context = server_port_context()
+    status = context["server_port_status"]
+    manage = bool(user.is_superuser)
+    return {
+        "can_manage": manage,
+        "running_port": context["runtime_port"],
+        "effective_port": status.effective_port if status else None,
+        "source": str(status.source) if status else "",
+        "saved_port": status.saved_port if status else None,
+        "default_port": context["default_port"],
+        "environment_name": context["environment_name"],
+        "environment_override": bool(context["environment_override"]),
+        "has_error": bool(context["server_port_config_error"]),
+        "error": context["server_port_config_error"] if manage else "",
+        "error_source": context["server_port_config_error_source"] if manage else "",
+        "show_reset": bool(context["show_reset"]) and manage,
+        "url": reverse("update_server_port"),
     }
 
 
@@ -306,6 +332,7 @@ class SettingsProviderSerializer(serializers.Serializer):
     slug = serializers.CharField()
     label = serializers.CharField()
     logo_slug = serializers.CharField()
+    logo = serializers.CharField(allow_blank=True, help_text="Logo URL, or empty when the provider has none.")
     description = serializers.CharField(allow_blank=True)
     docs_url = serializers.CharField(allow_blank=True, allow_null=True)
     user_scope = serializers.BooleanField()
@@ -416,6 +443,7 @@ class SettingsExportUrlsSerializer(serializers.Serializer):
     export = serializers.CharField()
     delete_schedule = serializers.CharField()
     letterboxd = serializers.CharField()
+    letterboxd_logo = serializers.CharField()
 
 
 class SettingsExportSerializer(serializers.Serializer):
@@ -449,6 +477,24 @@ class SettingsCacheSerializer(serializers.Serializer):
     url = serializers.CharField()
 
 
+class SettingsServerPortSerializer(serializers.Serializer):
+    """The server port (superusers change it; errors show only to them)."""
+
+    can_manage = serializers.BooleanField()
+    running_port = serializers.IntegerField(allow_null=True)
+    effective_port = serializers.IntegerField(allow_null=True)
+    source = serializers.CharField(allow_blank=True)
+    saved_port = serializers.IntegerField(allow_null=True)
+    default_port = serializers.IntegerField()
+    environment_name = serializers.CharField()
+    environment_override = serializers.BooleanField()
+    has_error = serializers.BooleanField()
+    error = serializers.CharField(allow_blank=True)
+    error_source = serializers.CharField(allow_blank=True)
+    show_reset = serializers.BooleanField()
+    url = serializers.CharField()
+
+
 class SettingsAdvancedUrlsSerializer(serializers.Serializer):
     """Where the Advanced forms post."""
 
@@ -470,6 +516,7 @@ class SettingsAdvancedSerializer(serializers.Serializer):
     caches = SettingsCacheSerializer(many=True)
     media_types = SettingsValueLabelSerializer(many=True)
     tmdb_proxy_configured = serializers.BooleanField()
+    server_port = SettingsServerPortSerializer()
     urls = SettingsAdvancedUrlsSerializer()
 
 

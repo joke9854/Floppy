@@ -1,4 +1,9 @@
 <script lang="ts">
+	import Settings from '@lucide/svelte/icons/settings';
+	import Languages from '@lucide/svelte/icons/languages';
+	import Activity from '@lucide/svelte/icons/activity';
+	import ChartColumn from '@lucide/svelte/icons/chart-column';
+	import Save from '@lucide/svelte/icons/save';
 	import { invalidate } from '$app/navigation';
 	import { djangoForm } from '#lib/csrf.ts';
 	import { st } from './strings.ts';
@@ -24,6 +29,10 @@
 		weeks: 'weeks',
 		remove: 'Remove',
 		save: 'Save Preferences',
+		allSaved: 'All changes saved',
+		upToDate: 'Your preferences are up to date.',
+		unsaved: 'Unsaved changes',
+		saveToApply: 'Save to apply them.',
 		saved: 'Preferences updated successfully.',
 		tmdbDown: 'TMDB did not answer, so the region and language lists are incomplete; saving keeps your current ones.'
 	};
@@ -35,6 +44,13 @@
 	let status = $state('');
 	let failed = $state(false);
 	let busy = $state(false);
+
+	// The sticky bar says whether anything changed since the last save.
+	const snapshot = () => JSON.stringify([values, rules]);
+	// svelte-ignore state_referenced_locally
+	let savedSnapshot = $state(snapshot());
+	const dirty = $derived(snapshot() !== savedSnapshot);
+	const SECTION_ICONS = [Settings, Languages, Activity];
 
 	const usedLibraries = $derived(new Set(rules.map((rule) => rule.library)));
 
@@ -53,7 +69,10 @@
 			);
 			failed = !answer.saved;
 			status = answer.saved ? local.saved : (answer.message ?? st.failed);
-			if (answer.saved) await invalidate('floppy:settings');
+			if (answer.saved) {
+				savedSnapshot = snapshot();
+				await invalidate('floppy:settings');
+			}
 		} catch {
 			failed = true;
 			status = st.failed;
@@ -64,20 +83,21 @@
 </script>
 
 <form class="ct-settings-rows" onsubmit={save}>
-	{#each preferences.sections as section (section.title)}
+	{#each preferences.sections as section, sectionIndex (section.title)}
+		{@const Icon = SECTION_ICONS[sectionIndex] ?? Settings}
 		<section class="ct-settings-section">
 			<div>
-				<h2>{section.title}</h2>
+				<h2><Icon class="ct-settings-icon" aria-hidden="true" />{section.title}</h2>
 				<p class="ct-settings-note">{section.note}</p>
 			</div>
-			<div class="ct-settings-rows">
+			<div class="ct-settings-prefs">
 				{#each section.fields as field (field.name)}
-					<div class="ct-settings-pref">
+					<div class={['ct-settings-pref', field.kind === 'switch' && 'is-switch']}>
 						<span><label for="pref-{field.name}">{field.label}</label><small>{field.note}</small></span>
 						{#if field.kind === 'switch'}
 							<input
 								id="pref-{field.name}"
-								class="ct-settings-switch"
+								class="ct-switch"
 								type="checkbox"
 								role="switch"
 								checked={values[field.name] === '1'}
@@ -101,7 +121,7 @@
 
 	<section class="ct-settings-section">
 		<div>
-			<h2>{local.automation}</h2>
+			<h2><ChartColumn class="ct-settings-icon" aria-hidden="true" />{local.automation}</h2>
 			<p class="ct-settings-note">{local.automationNote}</p>
 		</div>
 		<div class="ct-settings-pref">
@@ -134,15 +154,22 @@
 		{/if}
 	</section>
 
-	<div class="ct-settings-section">
-		<div class="ct-settings-actions is-split">
-			<p class="ct-settings-note">{preferences.is_demo ? st.demo : st.changesAfterSaving}</p>
-			<div class="ct-settings-actions">
-				{#if status}<span class={['ct-settings-status', failed && 'is-error']} role="status">{status}</span>{/if}
-				<button type="submit" class="ct-settings-button is-primary" disabled={busy || preferences.is_demo}>
-					{local.save}
-				</button>
-			</div>
-		</div>
+	<!-- preferences.html's sticky save bar: what changed, and Save. -->
+	<div class={['ct-settings-savebar', dirty && 'is-dirty']}>
+		<span class="ct-settings-savebar__dot" aria-hidden="true"></span>
+		<p>
+			{#if preferences.is_demo}
+				<b>{st.demo}</b>
+			{:else if status && failed}
+				<b class="is-error" role="status">{status}</b>
+			{:else if dirty}
+				<b>{local.unsaved}</b><small>{local.saveToApply}</small>
+			{:else}
+				<b role="status">{status || local.allSaved}</b><small>{local.upToDate}</small>
+			{/if}
+		</p>
+		<button type="submit" class="ct-settings-button is-primary" disabled={busy || preferences.is_demo}>
+			<Save class="size-4" aria-hidden="true" />{local.save}
+		</button>
 	</div>
 </form>

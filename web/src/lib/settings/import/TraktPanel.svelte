@@ -1,4 +1,5 @@
 <script lang="ts">
+	import FileButton from './FileButton.svelte';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import { postForm } from '../integrations/actions.ts';
 	import CopyField from '../integrations/CopyField.svelte';
@@ -146,22 +147,13 @@
 	{#if exportOff}<p class="ct-settings-note">{PERIODIC_UPLOAD_NOTE}</p>{/if}
 	{#key nonce}
 		<form onsubmit={importExport}>
-			<label class="ct-settings-field">
-				Select Export File
-				<input
-					type="file"
-					name="trakt_export"
-					accept=".zip,.json,.csv"
-					multiple
-					disabled={exportOff || busy}
-					onchange={(event) => (picked = Array.from((event.currentTarget as HTMLInputElement).files ?? []))}
-				/>
-			</label>
-			<div class="ct-settings-actions">
-				<button type="submit" class="ct-settings-button is-primary" disabled={exportOff || busy || !picked.length}>
-					Import
-				</button>
-			</div>
+			<FileButton
+				label="Select Export File"
+				accept=".zip,.json,.csv"
+				multiple
+				disabled={exportOff || busy}
+				onpick={(event) => (picked = Array.from((event.currentTarget as HTMLInputElement).files ?? []))}
+			/>
 		</form>
 	{/key}
 {/if}

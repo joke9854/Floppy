@@ -166,3 +166,49 @@ class SettingsScreenTests(TestCase):
     def test_django_pages_still_answer_html(self):
         response = self.client.post(reverse("notifications"), {"notification_urls": ""})
         self.assertEqual(response.status_code, 302)
+
+    def test_authenticator_setup_verify_and_recovery_codes(self):
+        """The web page's authenticator actions answer with JSON (account.html's four)."""
+        import pyotp
+
+        url = reverse("account")
+        setup = self.client.post(url, {"action": "authenticator_secret"}, **JSON).json()
+        self.assertTrue(setup["saved"])
+        secret = setup["authenticator_secret"]
+        self.assertTrue(setup["authenticator_qr"].startswith("data:image/png;base64,"))
+        # The pending secret is kept until it is verified.
+        again = self.client.post(url, {"action": "authenticator_secret"}, **JSON).json()
+        self.assertEqual(again["authenticator_secret"], secret)
+
+        wrong = self.client.post(url, {"action": "enable_authenticator", "code": "000000"}, **JSON)
+        self.assertEqual(wrong.status_code, 400)
+        self.assertIn("code", wrong.json()["errors"])
+
+        code = pyotp.TOTP(secret).now()
+        enabled = self.client.post(url, {"action": "enable_authenticator", "code": code}, **JSON).json()
+        self.assertTrue(enabled["saved"])
+        self.assertEqual(len(enabled["recovery_codes"]), 8)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.has_authenticator_configured)
+        self.assertEqual(self._screen("account")["account"]["unused_recovery_codes"], 8)
+        # A configured authenticator never hands its secret out again.
+        self.assertNotIn(
+            "authenticator_secret", self.client.post(url, {"action": "authenticator_secret"}, **JSON).json()
+        )
+
+        refused = self.client.post(url, {"action": "regenerate_recovery_codes", "current_password": "nope"}, **JSON)
+        self.assertEqual(refused.status_code, 400)
+        self.assertIn("current_password", refused.json()["errors"])
+        fresh = self.client.post(
+            url,
+            {"action": "regenerate_recovery_codes", "current_password": self.credentials["password"]},
+            **JSON,
+        ).json()
+        self.assertEqual(len(fresh["recovery_codes"]), 8)
+        self.assertNotEqual(set(fresh["recovery_codes"]), set(enabled["recovery_codes"]))
+
+        disabled = self.client.post(url, {"action": "disable_authenticator"}, **JSON).json()
+        self.assertTrue(disabled["saved"])
+        self.assertNotEqual(disabled["authenticator_secret"], secret)
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.has_authenticator_configured)

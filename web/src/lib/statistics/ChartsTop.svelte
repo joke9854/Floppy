@@ -1,7 +1,9 @@
 <script lang="ts">
-	import { GENRE_PALETTE, GENRE_TYPES, hoursLabel, SLUG_LABEL } from './charts.ts';
+	import { durationLabel, GENRE_PALETTE, GENRE_TYPES, SLUG_LABEL } from './charts.ts';
 	import Donut from './Donut.svelte';
+	import Hint from '#lib/ui/Hint.svelte';
 	import Rhythm from './Rhythm.svelte';
+	import RhythmLegend from './RhythmLegend.svelte';
 	import './charts.css';
 	import { cs } from './chart-strings.ts';
 	import type { StatisticsScreen } from './types.ts';
@@ -34,6 +36,8 @@
 		byGenre ? (screen.summaries[mediaType]?.total_hours ?? 0) : slices.reduce((sum, slice) => sum + slice.value, 0)
 	);
 	const typeName = $derived((SLUG_LABEL[mediaType] ?? '').toLowerCase());
+	// Times in the user's duration format, as the page's legend and centre.
+	const duration = (hours: number) => durationLabel(hours, screen.preferences.duration_format);
 </script>
 
 <div class="ct-stats-grid2">
@@ -43,6 +47,7 @@
 				<h2 class="ct-stats-card__title">{cs.rhythm}</h2>
 				<p class="ct-stats-card__sub">{cs.rhythmSub}</p>
 			</div>
+			{#if matrix}<RhythmLegend />{/if}
 		</div>
 		{#if matrix}
 			<Rhythm {matrix} />
@@ -56,16 +61,14 @@
 				<h2 class="ct-stats-card__title">{byGenre ? cs.topGenres : cs.hoursByType}</h2>
 				<p class="ct-stats-card__sub">{byGenre ? cs.genresSub(typeName) : cs.hoursByTypeSub}</p>
 			</div>
-			{#if byGenre}
-				<span class="ct-stats-info" title={cs.genresOverlap}>i</span>
-			{/if}
+			{#if byGenre}<Hint text={cs.genresOverlap} />{/if}
 		</div>
 		{#if slices.some((slice) => slice.value > 0)}
 			<Donut
 				{slices}
-				total={hoursLabel(totalHours)}
+				total={duration(totalHours)}
 				caption={cs.total}
-				format={hoursLabel}
+				format={duration}
 				label={byGenre ? cs.topGenres : cs.hoursByType}
 			/>
 		{:else}

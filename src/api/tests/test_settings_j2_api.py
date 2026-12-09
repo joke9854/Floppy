@@ -188,6 +188,7 @@ class MetadataScreenTests(SettingsJ2Base):
         self.assertIsNotNone(metadata["promote"])
         providers = {p["slug"]: p for group in metadata["groups"] for p in group["providers"]}
         self.assertTrue(providers["tmdb"]["fields"][0]["has_personal_value"])
+        self.assertTrue(providers["tmdb"]["logo"].endswith("img/tmdb-logo.png"))
 
     def test_personal_key_save_and_remove(self):
         tmdb = {p["slug"]: p for g in self._screen("metadata")["metadata"]["groups"] for p in g["providers"]}["tmdb"]
@@ -339,6 +340,31 @@ class AdvancedScreenTests(SettingsJ2Base):
         self.assertIn("Permanently deleted 1", response.json()["message"])
         self.assertFalse(Movie.objects.filter(user=self.user).exists())
 
+
+    def test_server_port_is_read_only_for_a_user(self):
+        port = self._screen("advanced")["advanced"]["server_port"]
+        self.assertFalse(port["can_manage"])
+        self.assertEqual(port["default_port"], 8000)
+        self.assertEqual(port["error"], "")
+        self.assertFalse(port["show_reset"])
+        response = self.client.post(port["url"], {"action": "save", "port": "9000"}, **JSON)
+        self.assertEqual(response.status_code, 403)
+
+    def test_server_port_save_answers_json_for_a_superuser(self):
+        from config.server_port import ServerPortError
+
+        self.user.is_superuser = True
+        self.user.save(update_fields=["is_superuser"])
+        port = self._screen("advanced")["advanced"]["server_port"]
+        self.assertTrue(port["can_manage"])
+        with mock.patch("users.server_port_views.save_server_port", return_value=9000) as save:
+            saved = self.client.post(port["url"], {"action": "save", "port": "9000"}, **JSON)
+        save.assert_called_once_with("9000")
+        self.assertEqual(saved.json(), {"saved": True, "port": 9000, "running": False})
+        with mock.patch("users.server_port_views.save_server_port", side_effect=ServerPortError("bad port")):
+            refused = self.client.post(port["url"], {"action": "save", "port": "0"}, **JSON)
+        self.assertEqual(refused.status_code, 400)
+        self.assertEqual(refused.json()["errors"]["port"], ["bad port"])
 
 class ConnectedAppsScreenTests(SettingsJ2Base):
     def test_screen(self):

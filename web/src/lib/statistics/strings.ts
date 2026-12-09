@@ -26,8 +26,9 @@ export const st = {
 		'Last 12 Months': 'Last 12 months',
 		'All Time': 'All time'
 	} as Record<string, string>,
-	heroSpent: (hours: string) => `You've spent ${hours} hours`,
-	heroWith: (total: string, noun: string) => `with ${total} ${noun}.`,
+	heroSpent: "You've spent",
+	heroHours: 'hours',
+	heroWith: 'with',
 	heroDays: (days: string, flavour: string) => `That's ${days} days of ${flavour}. Keep exploring.`,
 	firstPlay: 'First Play',
 	lastPlay: 'Last Play',

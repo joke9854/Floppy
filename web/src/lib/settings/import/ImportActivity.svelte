@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Clock from '@lucide/svelte/icons/clock';
+	import History from '@lucide/svelte/icons/history';
 	import FileUp from '@lucide/svelte/icons/file-up';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { postForm } from '../integrations/actions.ts';
@@ -144,7 +146,7 @@
 
 <section class="ct-settings-section">
 	<div>
-		<h2>Active Periodic Imports</h2>
+		<h2><Clock class="ct-settings-icon" aria-hidden="true" />Active Periodic Imports</h2>
 		<p class="ct-settings-note">
 			Automated imports that run on a schedule. These will continue to sync your media until disabled.
 		</p>
@@ -176,9 +178,8 @@
 			{/each}
 		</ul>
 	{:else}
-		<p class="ct-settings-note">
-			<strong>No periodic imports configured</strong><br />Enable a recurring import or Plex watchlist sync to see it
-			here
+		<p class="ct-settings-empty">
+			No periodic imports configured<small>Enable a recurring import or Plex watchlist sync to see it here</small>
 		</p>
 	{/if}
 	{@render status('schedules')}
@@ -186,7 +187,7 @@
 
 <section class="ct-settings-section">
 	<div>
-		<h2>Import History</h2>
+		<h2><History class="ct-settings-icon" aria-hidden="true" />Import History</h2>
 		<p class="ct-settings-note">Showing import activity from the last 7 days.</p>
 	</div>
 	{#if activity.results.length}
@@ -254,8 +255,8 @@
 			{/each}
 		</ul>
 	{:else}
-		<p class="ct-settings-note">
-			<strong>No imports in the last 7 days</strong><br />Import your media from any source to see the history here
+		<p class="ct-settings-empty">
+			No imports in the last 7 days<small>Import your media from any source to see the history here</small>
 		</p>
 	{/if}
 </section>

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { djangoForm } from '#lib/csrf.ts';
 	import Dialog from '#lib/ui/Dialog.svelte';
+	import PickMenu from '#lib/ui/PickMenu.svelte';
 	import { st } from './strings.ts';
 	import type { StatisticsScreen } from './types.ts';
 
@@ -21,7 +22,14 @@
 		onsaved: () => void;
 	} = $props();
 
-	let values = $state({ history: '', duration: '', week: '', rating: '', anime: 'false' });
+	// One picked value each, as PickMenu holds them.
+	let values = $state<Record<'history' | 'duration' | 'week' | 'rating' | 'anime', string[]>>({
+		history: [],
+		duration: [],
+		week: [],
+		rating: [],
+		anime: ['false']
+	});
 	let saving = $state(false);
 	let failed = $state('');
 
@@ -29,11 +37,11 @@
 		// Each opening starts from the saved values.
 		if (open) {
 			values = {
-				history: preferences.activity_history_view,
-				duration: preferences.duration_format,
-				week: preferences.week_start_day,
-				rating: preferences.rating_scale,
-				anime: String(preferences.stats_split_tv_anime)
+				history: [preferences.activity_history_view],
+				duration: [preferences.duration_format],
+				week: [preferences.week_start_day],
+				rating: [preferences.rating_scale],
+				anime: [String(preferences.stats_split_tv_anime)]
 			};
 			failed = '';
 		}
@@ -44,12 +52,12 @@
 		failed = '';
 		try {
 			const fields: Record<string, string> = {
-				activity_history_view: values.history,
-				duration_format: values.duration,
-				week_start_day: values.week,
-				rating_scale: values.rating
+				activity_history_view: values.history[0],
+				duration_format: values.duration[0],
+				week_start_day: values.week[0],
+				rating_scale: values.rating[0]
 			};
-			if (preferences.show_anime_split) fields.stats_split_tv_anime = values.anime;
+			if (preferences.show_anime_split) fields.stats_split_tv_anime = values.anime[0];
 			const response = await djangoForm(url, fields, { json: true });
 			if (!response.ok) throw new Error(String(response.status));
 			open = false;
@@ -78,14 +86,14 @@
 		}}
 	>
 		{#each groups as group (group.id)}
-			<label>
-				<span>{group.label}</span>
-				<select bind:value={values[group.id]}>
-					{#each Object.entries(group.options) as [value, label] (value)}
-						<option {value}>{label}</option>
-					{/each}
-				</select>
-			</label>
+			{@const options = Object.entries(group.options).map(([value, label]) => ({ value, label }))}
+			<PickMenu
+				label={group.label}
+				{options}
+				bind:values={values[group.id]}
+				placeholder={options[0]?.label ?? ''}
+				required
+			/>
 		{/each}
 		{#if failed}<p class="ct-stats-prefs__error" role="alert">{failed}</p>{/if}
 		<div class="ct-stats-prefs__actions">

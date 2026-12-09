@@ -18,3 +18,9 @@ export function lazyComponent<P extends Record<string, any>>(
 	}
 	return promise as unknown as Promise<Component<P>>;
 }
+
+/** A Library card's hover buttons (B5): one module for every card, fetched on the first hover. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function cardActions<P extends Record<string, any>>(): Promise<Component<P>> {
+	return lazyComponent<P>('card-actions', () => import('./CardActions.svelte'));
+}

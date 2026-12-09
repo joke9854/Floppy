@@ -1,4 +1,7 @@
 <script lang="ts">
+	import Eye from '@lucide/svelte/icons/eye';
+	import Link from '@lucide/svelte/icons/link';
+	import ListChecks from '@lucide/svelte/icons/list-checks';
 	import Settings2 from '@lucide/svelte/icons/settings-2';
 	import { DropdownMenu } from 'bits-ui';
 	import { invalidateAll } from '$app/navigation';
@@ -10,7 +13,7 @@
 	/**
 	 * View settings (media_settings_menu.html): Show matching entries
 	 * separately, Share View, and Select Items / Cancel Select. The grid /
-	 * table choice is the switch beside it.
+	 * table choice is the switch beside it. Each item has the page's icon.
 	 */
 	let {
 		mediaType,
@@ -70,15 +73,18 @@
 		>
 			{#if grouping}
 				<DropdownMenu.Item class={item} onSelect={ongrouping}>
+					<Eye class="size-4 flex-none text-muted" aria-hidden="true" />
 					{lt.showEntriesSeparately}
 					<span class="ml-auto text-[12px] text-muted">{grouping.enabled ? lt.on : lt.off}</span>
 				</DropdownMenu.Item>
 			{/if}
 			<DropdownMenu.Item class={item} disabled={sharing} onSelect={onshare}>
+				<Link class="size-4 flex-none text-muted" aria-hidden="true" />
 				{sharing ? lt.sharing : lt.shareView}
 			</DropdownMenu.Item>
 			{#if canSelect}
 				<DropdownMenu.Item class={item} onSelect={onselect}>
+					<ListChecks class="size-4 flex-none text-muted" aria-hidden="true" />
 					{selecting ? lt.cancelSelect : lt.selectItems}
 				</DropdownMenu.Item>
 			{/if}

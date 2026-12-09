@@ -20,7 +20,8 @@
 	import LibraryCard from '#lib/library/LibraryCard.svelte';
 	import { libraryApiPath, withParams, type LibraryCard as Card, type LibraryScreen } from '#lib/library/query.ts';
 	import { BASE } from '#lib/paths.ts';
-	import { libraryHref } from '#lib/shell/nav.ts';
+	import { detailLink } from '#lib/details/link.ts';
+	import { libraryHref, MEDIA_ICONS } from '#lib/shell/nav.ts';
 	import { t } from '#lib/strings.ts';
 	import type { PageProps } from './$types';
 
@@ -153,7 +154,10 @@
 				<span class="ct-library-title--phone">{t.library}</span>
 				<span class="ct-library-title--wide">{screen.title}</span>
 			</h1>
-			<p class="ct-page-sub">{t.libraryCount(screen.count, screen.title, screen.in_progress)}</p>
+			<!-- The in-progress count is the whole type's, so a search leaves it out. -->
+			<p class="ct-page-sub">
+				{t.libraryCount(screen.count, screen.title, screen.search ? 0 : screen.in_progress)}
+			</p>
 		</div>
 		{#if screen.views.length}
 			<nav class="ct-segment" aria-label={t.libraryViews}>
@@ -268,62 +272,65 @@
 					</DropdownMenu.Item>
 				{/snippet}
 			</ChoiceMenu>
-			{#if screen.layout === 'table'}
-				<!-- Loads with the table layout only (bundle budget). -->
-				{#await import('#lib/library/LazyColumnMenu.svelte') then { default: ColumnMenu }}
-					<ColumnMenu
+			<!-- At the far right, as the page's: Columns, Grid / Table, View settings. -->
+			<div class="ct-toolbar-end">
+				{#if screen.layout === 'table'}
+					<!-- Loads with the table layout only (bundle budget). -->
+					{#await import('#lib/library/LazyColumnMenu.svelte') then { default: ColumnMenu }}
+						<ColumnMenu
+							mediaType={screen.media_type}
+							sort={screen.sort}
+							config={screen.column_config}
+							defaults={screen.column_defaults}
+						/>
+					{/await}
+				{/if}
+				<div class="ct-layout-switch" role="group" aria-label={t.layout}>
+					<button
+						type="button"
+						aria-label={t.grid}
+						title={t.grid}
+						aria-pressed={screen.layout === 'grid'}
+						onclick={() => change({ layout: 'grid' }, true)}
+					>
+						<LayoutGrid class="size-4" aria-hidden="true" />
+					</button>
+					<button
+						type="button"
+						aria-label={t.table}
+						title={t.table}
+						aria-pressed={screen.layout === 'table'}
+						onclick={() => change({ layout: 'table' }, true)}
+					>
+						<TableIcon class="size-4" aria-hidden="true" />
+					</button>
+				</div>
+				{#if ViewMenu}
+					<ViewMenu
 						mediaType={screen.media_type}
-						sort={screen.sort}
-						config={screen.column_config}
-						defaults={screen.column_defaults}
+						search={page.url.searchParams}
+						grouping={screen.entry_grouping}
+						canSelect={screen.bulk !== null}
+						{selecting}
+						onselect={() => (selecting ? endSelect() : (selectingFor = listKey))}
+						onnotice={(message) => (notice = message)}
+						initialOpen={viewMenuOpen}
 					/>
-				{/await}
-			{/if}
-			<div class="ct-layout-switch" role="group" aria-label={t.layout}>
-				<button
-					type="button"
-					aria-label={t.grid}
-					title={t.grid}
-					aria-pressed={screen.layout === 'grid'}
-					onclick={() => change({ layout: 'grid' }, true)}
-				>
-					<LayoutGrid class="size-4" aria-hidden="true" />
-				</button>
-				<button
-					type="button"
-					aria-label={t.table}
-					title={t.table}
-					aria-pressed={screen.layout === 'table'}
-					onclick={() => change({ layout: 'table' }, true)}
-				>
-					<TableIcon class="size-4" aria-hidden="true" />
-				</button>
+				{:else}
+					<button
+						type="button"
+						class="ct-toolbar-button ct-icon-button"
+						aria-label={t.viewSettings}
+						title={t.viewSettings}
+						aria-haspopup="menu"
+						onpointerenter={() => loadViewMenu()}
+						onfocus={() => loadViewMenu()}
+						onclick={() => loadViewMenu(true)}
+					>
+						<Settings2 class="size-4" aria-hidden="true" />
+					</button>
+				{/if}
 			</div>
-			{#if ViewMenu}
-				<ViewMenu
-					mediaType={screen.media_type}
-					search={page.url.searchParams}
-					grouping={screen.entry_grouping}
-					canSelect={screen.bulk !== null}
-					{selecting}
-					onselect={() => (selecting ? endSelect() : (selectingFor = listKey))}
-					onnotice={(message) => (notice = message)}
-					initialOpen={viewMenuOpen}
-				/>
-			{:else}
-				<button
-					type="button"
-					class="ct-toolbar-button ct-icon-button"
-					aria-label={t.viewSettings}
-					title={t.viewSettings}
-					aria-haspopup="menu"
-					onpointerenter={() => loadViewMenu()}
-					onfocus={() => loadViewMenu()}
-					onclick={() => loadViewMenu(true)}
-				>
-					<Settings2 class="size-4" aria-hidden="true" />
-				</button>
-			{/if}
 		</div>
 	</div>
 
@@ -373,6 +380,15 @@
 				/>
 			{/await}
 		{/if}
+	{:else if screen.empty && !screen.empty.tracked}
+		<!-- Nothing of the type tracked yet: the page's own empty list. -->
+		{@const TypeIcon = MEDIA_ICONS[screen.media_type] ?? MEDIA_ICONS.movie}
+		<div class="ct-library-empty">
+			<span class="ct-library-empty__icon"><TypeIcon class="size-8" aria-hidden="true" /></span>
+			<h2>{screen.empty.title}</h2>
+			<p>{screen.empty.text}</p>
+			<a {...detailLink(screen.empty.browse_url)}>{screen.empty.browse_label}</a>
+		</div>
 	{:else}
 		<p class="rounded-ct-md bg-surface px-4 py-16 text-center text-muted">
 			{t.libraryNoMatch(screen.title)}

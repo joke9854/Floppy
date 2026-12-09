@@ -1,0 +1,41 @@
+/* The on/off switch (a checkbox with role="switch"): Lists, Settings. */
+.ct-switch {
+	position: relative;
+	width: 36px;
+	height: 20px;
+	flex: none;
+	border-radius: 999px;
+	background-color: var(--color-surface-hover);
+	cursor: pointer;
+	appearance: none;
+	transition: background-color 0.15s;
+}
+
+.ct-switch::after {
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 16px;
+	height: 16px;
+	border-radius: 999px;
+	background-color: #fff;
+	content: '';
+	transition: transform 0.15s;
+}
+
+.ct-switch:checked {
+	background-color: var(--color-accent);
+}
+
+.ct-switch:checked::after {
+	transform: translateX(16px);
+}
+
+.ct-switch:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 2px;
+}
+
+.ct-switch:disabled {
+	cursor: default;
+}

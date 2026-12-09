@@ -6704,7 +6704,6 @@ export interface components {
             page: number;
             pages: number;
             days: components["schemas"]["HistoryScreenDay"][];
-            lists: components["schemas"]["HistoryScreenChoice"][];
         };
         /** @description A value and its label. */
         HistoryScreenChoice: {
@@ -6726,7 +6725,6 @@ export interface components {
         HistoryScreenEntry: {
             key: string;
             media_type: string;
-            /** @description For Add to List. */
             item_id: number | null;
             time: string;
             time_title: string;
@@ -6743,6 +6741,8 @@ export interface components {
             track: components["schemas"]["HistoryScreenTrackTarget"] | null;
             /** @description The History query for this title. */
             history_query: string | null;
+            /** @description The Lists dialog's JSON (lists_modal). */
+            lists_url: string;
         };
         /** @description The month view's navigation (history.html). */
         HistoryScreenMonth: {
@@ -7811,6 +7811,8 @@ export interface components {
              *     * `square` - square
              */
             shape: components["schemas"]["ShapeEnum"];
+            /** @description The user's rating in their scale ("8"), blank when unrated or hidden. */
+            rating: string;
             /** @description The card menu's History link (Django). */
             history_url: string;
             /** @description The Next ep link, with the user's quick update preference on. */
@@ -7862,6 +7864,16 @@ export interface components {
             key: string;
             label: string;
             visible: boolean;
+        };
+        /** @description The empty list: the page's "No Anime Tracked Yet", and whether anything is tracked. */
+        LibraryEmpty: {
+            /** @description Something of the type is tracked, so a status, search or filter hid it. */
+            tracked: boolean;
+            title: string;
+            text: string;
+            browse_label: string;
+            /** @description Discover for the type (Django path). */
+            browse_url: string;
         };
         /** @description The View settings' "Show matching entries separately". */
         LibraryEntryGrouping: {
@@ -7968,6 +7980,8 @@ export interface components {
             /** @description Null for types without the setting. */
             entry_grouping: components["schemas"]["LibraryEntryGrouping"] | null;
             results: components["schemas"]["LibraryCard"][];
+            /** @description Set only when the page lists nothing. */
+            empty: components["schemas"]["LibraryEmpty"] | null;
         };
         /**
          * @description * `planning` - planning
@@ -9976,6 +9990,7 @@ export interface components {
             caches: components["schemas"]["SettingsCache"][];
             media_types: components["schemas"]["SettingsValueLabel"][];
             tmdb_proxy_configured: boolean;
+            server_port: components["schemas"]["SettingsServerPort"];
             urls: components["schemas"]["SettingsAdvancedUrls"];
         };
         /** @description Where the Advanced forms post. */
@@ -10110,6 +10125,7 @@ export interface components {
             export: string;
             delete_schedule: string;
             letterboxd: string;
+            letterboxd_logo: string;
         };
         /** @description Instance-wide image caching (superusers change it). */
         SettingsImageCache: {
@@ -10523,6 +10539,8 @@ export interface components {
             slug: string;
             label: string;
             logo_slug: string;
+            /** @description Logo URL, or empty when the provider has none. */
+            logo: string;
             description: string;
             docs_url: string | null;
             user_scope: boolean;
@@ -10581,6 +10599,22 @@ export interface components {
             rss?: components["schemas"]["SettingsRss"];
             /** Import */
             import_?: components["schemas"]["SettingsImport"];
+        };
+        /** @description The server port (superusers change it; errors show only to them). */
+        SettingsServerPort: {
+            can_manage: boolean;
+            running_port: number | null;
+            effective_port: number | null;
+            source: string;
+            saved_port: number | null;
+            default_port: number;
+            environment_name: string;
+            environment_override: boolean;
+            has_error: boolean;
+            error: string;
+            error_source: string;
+            show_reset: boolean;
+            url: string;
         };
         /** @description A library this provider can be the default for. */
         SettingsSettableType: {
@@ -10858,6 +10892,8 @@ export interface components {
         /** @description A consumption bonus tile (playtime, length, ...). */
         StatisticsScreenBonus: {
             kind: string;
+            /** @description The tile icon, as the metric's. */
+            icon: string;
             label: string;
             unit: string;
             /** Format: double */
@@ -10960,6 +10996,8 @@ export interface components {
         StatisticsScreenMetric: {
             label: string;
             unit: string;
+            /** @description The tile icon: clock, gamepad, book-open, repeat, checkmark. */
+            icon: string;
             /** Format: double */
             per_year: number;
             /** Format: double */
@@ -10986,12 +11024,16 @@ export interface components {
             values: number[];
             color: string;
             empty: string;
+            /** @description The page's info note, or empty. */
+            hint: string;
         };
         /** @description An overview's ranked list (Most Played, Top Rated, Top Artists...). */
         StatisticsScreenOverviewList: {
             title: string;
             items: components["schemas"]["StatisticsScreenEntry"][];
             empty: string;
+            /** @description The page's info note, or empty. */
+            hint: string;
         };
         /** @description A highlight card: title, 3:2 image, its page, "Played …". */
         StatisticsScreenPlay: {

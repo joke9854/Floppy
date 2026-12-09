@@ -24,6 +24,24 @@ export const st = {
 	authenticatorOff: 'Authenticator app is not set up.',
 	unusedCodes: 'Unused recovery codes:',
 	manageAuthenticator: 'Manage authenticator and recovery codes',
+	scanStep:
+		'1) Scan this QR code with your authenticator app (recommended). If scanning is unavailable, enter the secret manually.',
+	manualSecret: 'Manual entry secret:',
+	verifyStep: '2) Verify with a 6-digit code to activate authenticator login recovery.',
+	qrAlt: 'Authenticator setup QR code',
+	authenticatorCode: 'Authenticator Code',
+	verifyAuthenticator: 'Verify Authenticator',
+	authenticatorManage:
+		'Manage your current authenticator setup here. Add a new authenticator app to replace the active one, or deactivate authenticator access for this account.',
+	addAuthenticator: 'Add New Authenticator App',
+	deactivateAuthenticator: 'Deactivate Authenticator',
+	authenticatorEnabled: 'Authenticator app enabled. Save your recovery codes now.',
+	authenticatorDeactivated: 'Authenticator app deactivated.',
+	saveCodes: 'Save these recovery codes now. They are shown only once.',
+	regenerateCodes: 'Regenerate Recovery Codes',
+	codesRegenerated: 'Recovery codes regenerated. Store them securely now.',
+	showPassword: 'Show password',
+	hidePassword: 'Hide password',
 	thirdParty: 'Third-Party Connections',
 	thirdPartyNote: 'Manage your connected third-party accounts for easier sign-in.',
 	manageConnections: 'Manage Account Connections',
@@ -44,6 +62,8 @@ export const st = {
 	appriseHelp: 'Enter one URL per line, for example discord://webhook_id/webhook_token or notifiarr://api_key.',
 	appriseMore:
 		'Apprise supports many platforms, including Discord, Notifiarr, Telegram, Slack, Email, Pushover and ntfy.',
+	appriseEach: 'Enter each Apprise URL on a separate line to send notifications to multiple services.',
+	apprisePlaceholder: 'discord://webhook_id/webhook_token\ntgram://bot_token/chat_id\nnotifiarr://api_key/#channel_id',
 	notificationSettings: 'Notification Settings',
 	dailyDigest: 'Enable Daily Digest',
 	dailyDigestNote: 'Receive a single notification each day with all media scheduled to release that day',
@@ -72,9 +92,12 @@ export const st = {
 		'Hide the media card hover overlay with action buttons on touch devices for a cleaner mobile experience. On desktop, the overlay will still appear when you hover your mouse over media cards.',
 	mediaTypes: 'Media Types',
 	mediaTypesHelp:
-		'Control which media types are visible throughout the app (sidebar, search, calendar, notifications). Use the arrows to set their sidebar order.',
+		'Control which media types are visible throughout the app (sidebar, search, calendar, notifications). Drag the tiles, or use their arrows, to set the sidebar order.',
 	moveUp: 'Move up',
 	moveDown: 'Move down',
+	moveEarlier: 'Move earlier',
+	moveLater: 'Move later',
+	dragToReorder: 'Drag to reorder',
 	savePreferences: 'Save Preferences',
 	mediaTypesSaved: 'Settings updated successfully.',
 	noChanges: 'No changes to save.',
@@ -84,15 +107,18 @@ export const st = {
 	description: 'Description',
 	descriptionBody:
 		'Floppy is an open-source, self-hosted media tracker and personal diary. Track, rate, and organize movies, shows, video games, books, music, podcasts, anime, comics, and more in one unified place.',
-	forkNote:
-		'Floppy began as a fork of Yamtrack and has diverged substantially since. Yamtrack CSV exports import directly.',
-	editionNote:
-		'This server runs the CineTrack edition of Floppy, maintained at joke9854/Floppy. It adds the sync API used by CineTrack and Nuvio, built on Floppy by dannyvfilms.',
 	install: 'Install Floppy',
 	installNote:
 		'Floppy is an installable PWA. Add it to your Home Screen to launch it like an app directly from your browser.',
 	installSteps:
 		'On iPhone and iPad: Share, then Add to Home Screen. On Android: the browser menu, then Install app. On a computer: the install icon in the address bar.',
+	installPhone: 'Installing on a phone instead? The',
+	installGuide: 'installation guide',
+	installPhoneEnd: 'has the iOS and Android steps.',
+	installNoControl:
+		'No install control anywhere? Serve the instance over HTTPS and open it in a full browser rather than an in-app one. Tracking still needs a connection to your Floppy server.',
+	installGuideUrl: 'https://github.com/dannyvfilms/Floppy/wiki/2.-User-Guide#installing-floppy-on-your-phone',
+	commit: 'Commit:',
 	resources: 'Project Resources',
 	specs: 'Developer & API Specifications',
 	open: 'Open',
