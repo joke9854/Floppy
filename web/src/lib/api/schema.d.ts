@@ -3321,6 +3321,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/footer/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Return the fork owner's name and link. */
+        get: operations["getPublicFooter"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/scrobble/": {
         parameters: {
             query?: never;
@@ -9626,6 +9643,13 @@ export interface components {
         ProviderPreferenceUpdate: {
             provider: string;
         };
+        /** @description The signed-out pages' footer credit (base_public.html). */
+        PublicFooter: {
+            /** @description FORK_OWNER_NAME; null shows "the fork owner". */
+            fork_owner_name: string | null;
+            /** @description FORK_OWNER_URL; null shows the name unlinked. */
+            fork_owner_url: string | null;
+        };
         /**
          * @description * `imdb` - imdb
          *     * `provider` - provider
@@ -9878,6 +9902,8 @@ export interface components {
         SearchResults: {
             page: number;
             total_pages: number;
+            /** @description Results across all pages, as the provider counts them. */
+            total_results: number;
             /** @description Page numbers to show; null is an ellipsis. */
             pages: (number | null)[];
             rows: components["schemas"]["SearchRow"][];
@@ -26657,6 +26683,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DetailError"];
+                };
+            };
+        };
+    };
+    getPublicFooter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicFooter"];
                 };
             };
         };

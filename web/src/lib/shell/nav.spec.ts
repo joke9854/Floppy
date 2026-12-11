@@ -201,4 +201,16 @@ describe('sectionHref', () => {
 		expect(isCurrentNav('/next/library/movie', '/next/details/tmdb/movie/1/x', '/next')).toBe(true);
 		expect(isCurrentNav('/next/library/tv', '/next/details/tmdb/movie/1/x', '/next')).toBe(false);
 	});
+
+	it('makes the searched type Library current on Search', () => {
+		expect(sectionHref('/next/search', '/next', { screen: { media_type: 'tv' } })).toBe('/next/library/tv');
+		expect(sectionHref('/next/search/', '/next', { screen: { media_type: 'music' } })).toBe('/next/library/music');
+		expect(sectionHref('/next/search', '/next', {})).toBeNull();
+		expect(isCurrentNav('/next/library/movie', '/next/search', '/next', { screen: { media_type: 'movie' } })).toBe(
+			true
+		);
+		expect(isCurrentNav('/next/library/movie', '/next/library/tv', '/next', { screen: { media_type: 'movie' } })).toBe(
+			false
+		);
+	});
 });

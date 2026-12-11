@@ -26,6 +26,8 @@ export const t = {
 	signIn: 'Sign in',
 	// The signed-out frame's footer (base_public.html).
 	publicFooter: 'Floppy is a self-hosted media tracker for books, games, movies, music, podcasts, tv shows, and more.',
+	maintainedBy: 'This fork is maintained by',
+	forkOwner: 'the fork owner',
 	libraryEmpty: 'No media types are turned on.',
 
 	// Home (P4-A), worded as the Django Home.

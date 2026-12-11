@@ -1,17 +1,19 @@
 <script lang="ts">
 	import '#lib/styles/cards.css';
 	import '#lib/styles/screen.css';
+	import '#lib/styles/toolbar.css';
 	import '#lib/collection/collection.css';
-	import ArrowDown from '@lucide/svelte/icons/arrow-down';
-	import ArrowUp from '@lucide/svelte/icons/arrow-up';
+	import ArrowDownWideNarrow from '@lucide/svelte/icons/arrow-down-wide-narrow';
+	import ArrowUpNarrowWide from '@lucide/svelte/icons/arrow-up-narrow-wide';
 	import Box from '@lucide/svelte/icons/box';
-	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import LayoutGrid from '@lucide/svelte/icons/layout-grid';
 	import SearchIcon from '@lucide/svelte/icons/search';
-	import Table from '@lucide/svelte/icons/table';
+	import TableIcon from '@lucide/svelte/icons/table-2';
+	import { DropdownMenu } from 'bits-ui';
 	import { goto } from '$app/navigation';
 	import { page as appPage } from '$app/state';
 	import CollectionCard from '#lib/collection/CollectionCard.svelte';
+	import FilterMenu, { type FilterPane } from '#lib/collection/FilterMenu.svelte';
 	import { clearFilters, collectionQuery, pickSort, type CollectionChanges } from '#lib/collection/query.ts';
 	import { co } from '#lib/collection/strings.ts';
 	import type { CollectionEntry, CollectionScreen } from '#lib/collection/types.ts';
@@ -89,7 +91,7 @@
 			choices.completeness && { key: 'completeness', label: co.completeness, options: completenessOptions }
 		].filter(Boolean) as Menu[]
 	);
-	const activeFilters = $derived(Object.values(filters).filter((value) => value !== 'all').length);
+	const panes = $derived<FilterPane[]>(menus.map((menu) => ({ ...menu, value: filters[menu.key] })));
 
 	function go(changes: CollectionChanges) {
 		goto(`${here}${collectionQuery(appPage.url.searchParams, changes)}`, { replace: true, reset: false });
@@ -103,11 +105,6 @@
 
 	function sortBy(value: string) {
 		go(pickSort(screen.sort, screen.direction, value));
-	}
-
-	function optionLabel(menu: Menu): string {
-		const value = filters[menu.key];
-		return menu.options.find((option) => option.value === value)?.label ?? value;
 	}
 
 	async function loadMore() {
@@ -146,15 +143,15 @@
 
 <svelte:head><title>{co.pageTitle}</title></svelte:head>
 
-<main class="mx-auto max-w-[1536px] px-5 pt-6 pb-28 md:px-8 md:pt-8">
+<main class="mx-auto max-w-[1536px] px-4 pt-6 pb-28 md:px-8 md:pt-8">
 	<div class="ct-page-head ct-collection-page__head">
 		<h1 class="ct-page-title">{co.title}</h1>
 	</div>
 
-	<div class="ct-collection-page__bar">
-		<label class="ct-collection-page__search">
+	<div class="ct-toolbar ct-collection-page__bar">
+		<label class="ct-search">
 			<span class="sr-only">{co.search}</span>
-			<SearchIcon aria-hidden="true" />
+			<SearchIcon class="size-4" aria-hidden="true" />
 			<input
 				type="search"
 				autocomplete="off"
@@ -163,73 +160,52 @@
 				oninput={(event) => onSearch(event.currentTarget.value)}
 			/>
 		</label>
-
-		<div class="ct-collection-page__menus">
-			{#each menus as menu (menu.key)}
-				<ChoiceMenu
-					label={menu.label}
-					options={menu.options}
-					value={filters[menu.key]}
-					triggerClass={['ct-collection-button', filters[menu.key] !== 'all' && 'is-active'].filter(Boolean).join(' ')}
-					onselect={(value) => go({ [menu.key]: value })}
+		<FilterMenu {panes} onpick={(key, value) => go({ [key]: value })} onclear={() => go(clearFilters())} />
+		<ChoiceMenu label={co.sort} options={choices.sorts} value={screen.sort} onselect={sortBy}>
+			{#snippet trigger()}
+				{#if screen.direction === 'asc'}
+					<ArrowUpNarrowWide class="size-4" aria-hidden="true" />
+				{:else}
+					<ArrowDownWideNarrow class="size-4" aria-hidden="true" />
+				{/if}
+				<span class="ct-toolbar-label">{sortLabel}</span>
+			{/snippet}
+			{#snippet footer()}
+				<DropdownMenu.Item
+					class="flex h-10 cursor-pointer items-center gap-3 rounded-ct-xs px-3 text-[14px] font-semibold text-text-secondary outline-none data-highlighted:bg-white/8 data-highlighted:text-text"
+					onSelect={() => sortBy(screen.sort)}
 				>
-					{#snippet trigger()}
-						<small>{menu.label}</small>
-						{optionLabel(menu)}
-						<ChevronDown class="size-4" aria-hidden="true" />
-					{/snippet}
-				</ChoiceMenu>
-			{/each}
-			{#if activeFilters}
-				<button type="button" class="ct-collection-page__clear" onclick={() => go(clearFilters())}>{co.clear}</button>
-			{/if}
-
-			<ChoiceMenu
-				label={co.sort}
-				options={choices.sorts}
-				value={screen.sort}
-				triggerClass="ct-collection-button"
-				onselect={sortBy}
-			>
-				{#snippet trigger()}
-					<small>{co.sort}</small>
-					{sortLabel}
-					<ChevronDown class="size-4" aria-hidden="true" />
-				{/snippet}
-			</ChoiceMenu>
-			<button
-				type="button"
-				class="ct-collection-button"
-				title={screen.direction === 'asc' ? co.ascending : co.descending}
-				aria-label={screen.direction === 'asc' ? co.ascending : co.descending}
-				onclick={() => sortBy(screen.sort)}
-			>
-				{#if screen.direction === 'asc'}<ArrowUp class="size-4" aria-hidden="true" />{:else}<ArrowDown
-						class="size-4"
-						aria-hidden="true"
-					/>{/if}
-			</button>
-		</div>
-
-		<div class="ct-collection-page__layout" role="group" aria-label={co.layout}>
-			<button
-				type="button"
-				title={co.grid}
-				aria-label={co.grid}
-				aria-pressed={screen.layout === 'grid'}
-				onclick={() => go({ layout: null })}
-			>
-				<LayoutGrid class="size-5" aria-hidden="true" />
-			</button>
-			<button
-				type="button"
-				title={co.table}
-				aria-label={co.table}
-				aria-pressed={screen.layout === 'table'}
-				onclick={() => go({ layout: 'table' })}
-			>
-				<Table class="size-5" aria-hidden="true" />
-			</button>
+					{#if screen.direction === 'asc'}
+						<ArrowDownWideNarrow class="size-4 text-muted" aria-hidden="true" />
+						{co.descending}
+					{:else}
+						<ArrowUpNarrowWide class="size-4 text-muted" aria-hidden="true" />
+						{co.ascending}
+					{/if}
+				</DropdownMenu.Item>
+			{/snippet}
+		</ChoiceMenu>
+		<div class="ct-toolbar-end">
+			<div class="ct-layout-switch" role="group" aria-label={co.layout}>
+				<button
+					type="button"
+					title={co.grid}
+					aria-label={co.grid}
+					aria-pressed={screen.layout === 'grid'}
+					onclick={() => go({ layout: null })}
+				>
+					<LayoutGrid class="size-4" aria-hidden="true" />
+				</button>
+				<button
+					type="button"
+					title={co.table}
+					aria-label={co.table}
+					aria-pressed={screen.layout === 'table'}
+					onclick={() => go({ layout: 'table' })}
+				>
+					<TableIcon class="size-4" aria-hidden="true" />
+				</button>
+			</div>
 		</div>
 	</div>
 

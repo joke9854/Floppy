@@ -5,124 +5,9 @@
 	margin-bottom: 20px;
 }
 
+/* The toolbar is the Library's (library.css .ct-toolbar). */
 .ct-collection-page__bar {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 8px;
 	margin-bottom: 24px;
-}
-
-.ct-collection-page__menus {
-	display: contents;
-}
-
-.ct-collection-page__search {
-	position: relative;
-	flex: 1 1 220px;
-	max-width: 320px;
-}
-
-.ct-collection-page__search input {
-	width: 100%;
-	height: 40px;
-	padding: 0 14px 0 38px;
-	border: 1px solid rgb(255 255 255 / 8%);
-	border-radius: 999px;
-	background-color: var(--color-surface);
-	color: var(--color-text);
-	font-size: 14px;
-	outline: none;
-}
-
-.ct-collection-page__search input::placeholder {
-	color: var(--color-muted);
-}
-
-.ct-collection-page__search svg {
-	position: absolute;
-	top: 50%;
-	left: 13px;
-	width: 16px;
-	height: 16px;
-	color: var(--color-muted);
-	pointer-events: none;
-	transform: translateY(-50%);
-}
-
-.ct-collection-button {
-	display: inline-flex;
-	flex: none;
-	align-items: center;
-	gap: 6px;
-	height: 40px;
-	padding-inline: 14px;
-	border: 1px solid rgb(255 255 255 / 8%);
-	border-radius: 999px;
-	background-color: var(--color-surface);
-	color: var(--color-text-secondary);
-	cursor: pointer;
-	font-size: 14px;
-	font-weight: 600;
-	white-space: nowrap;
-	transition: background-color var(--motion-short) var(--ease-standard);
-}
-
-.ct-collection-button:hover,
-.ct-collection-button[data-state='open'] {
-	background-color: var(--color-surface-hover);
-	color: var(--color-text);
-}
-
-.ct-collection-button.is-active {
-	border-color: rgb(129 140 248 / 45%);
-	color: var(--color-text);
-}
-
-.ct-collection-button:focus-visible,
-.ct-collection-page__search input:focus-visible,
-.ct-collection-page__layout button:focus-visible {
-	outline: 2px solid var(--color-accent);
-	outline-offset: 2px;
-}
-
-.ct-collection-button small {
-	color: var(--color-muted);
-	font-weight: 500;
-}
-
-.ct-collection-page__clear {
-	color: var(--color-muted);
-	cursor: pointer;
-	font-size: 13px;
-	font-weight: 600;
-}
-
-.ct-collection-page__clear:hover {
-	color: var(--color-text);
-}
-
-.ct-collection-page__layout {
-	display: flex;
-	overflow: hidden;
-	margin-left: auto;
-	border: 1px solid rgb(255 255 255 / 8%);
-	border-radius: 999px;
-}
-
-.ct-collection-page__layout button {
-	display: grid;
-	width: 40px;
-	height: 38px;
-	place-items: center;
-	background-color: var(--color-surface);
-	color: var(--color-text-secondary);
-	cursor: pointer;
-}
-
-.ct-collection-page__layout button[aria-pressed='true'] {
-	background-color: oklch(0.511 0.262 276.966);
-	color: #fff;
 }
 
 .ct-collection-page__grid {
@@ -153,50 +38,31 @@
 	backdrop-filter: blur(8px);
 }
 
-/* The card's actions sit over the poster's top-right corner: shown on
-   hover or keyboard focus with a mouse, always on touch screens. */
-.ct-collection-card__actions {
-	position: absolute;
-	top: 6px;
-	right: 6px;
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-	opacity: 0;
-	transition: opacity var(--motion-short) var(--ease-standard);
+/* The card's actions: the Library card's overlay (library.css .ct-card-actions)
+   on hover or keyboard focus with a mouse, its "⋯" menu on touch screens. */
+.ct-collection-card.is-square .ct-card-actions {
+	aspect-ratio: 1 / 1;
 }
 
-.ct-collection-card:hover .ct-collection-card__actions,
-.ct-collection-card:focus-within .ct-collection-card__actions {
+.ct-collection-card:hover .ct-card-actions,
+.ct-collection-card:focus-within .ct-card-actions {
 	opacity: 1;
 }
 
-@media (hover: none) {
-	.ct-collection-card__actions {
-		opacity: 1;
-	}
+.ct-collection-card:hover .ct-poster-frame,
+.ct-collection-card:hover .ct-card-actions {
+	transform: translateY(-3px);
 }
 
-.ct-collection-card__action {
-	display: grid;
-	width: 32px;
-	height: 32px;
-	place-items: center;
-	border: 1px solid rgb(255 255 255 / 14%);
-	border-radius: 999px;
-	background-color: rgb(20 16 14 / 55%);
-	color: #fff;
-	cursor: pointer;
-	backdrop-filter: blur(12px) saturate(1.4);
+.ct-collection-card:hover .ct-card-action,
+.ct-collection-card:focus-within .ct-card-action {
+	pointer-events: auto;
 }
 
-.ct-collection-card__action:hover {
-	background-color: rgb(20 16 14 / 75%);
-}
-
-.ct-collection-card__action:focus-visible {
-	outline: 2px solid var(--color-accent);
-	outline-offset: 2px;
+.ct-collection-card:hover .ct-card-menu,
+.ct-collection-card:focus-within .ct-card-menu,
+.ct-collection-card .ct-card-menu[data-state='open'] {
+	opacity: 1;
 }
 
 /* The table layout. */
@@ -300,25 +166,5 @@
 	.ct-collection-page__grid {
 		grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
 		gap: 18px 12px;
-	}
-
-	.ct-collection-page__search {
-		max-width: none;
-		flex-basis: 100%;
-	}
-
-	/* One row of menus that scrolls sideways, beside the layout switch. */
-	.ct-collection-page__menus {
-		display: flex;
-		flex: 1 1 0;
-		gap: 8px;
-		min-width: 0;
-		overflow-x: auto;
-		padding-block: 2px;
-		scrollbar-width: none;
-	}
-
-	.ct-collection-page__layout {
-		margin-left: 0;
 	}
 }

@@ -12,22 +12,30 @@
 	 */
 	let { data }: PageProps = $props();
 	const screen = $derived(data.screen);
+	// Untagged as the only group says nothing: its count joins the subtitle.
+	const untaggedOnly = $derived(screen.sections.length === 1 && screen.sections[0].tag === 'Untagged');
 </script>
 
 <svelte:head><title>{pf.pageTitle(screen.username)}</title></svelte:head>
 
-<main class="ct-profile mx-auto max-w-[1536px] px-5 pt-6 md:px-8 md:pt-8">
+<main class="ct-profile mx-auto max-w-[1536px] px-4 pt-6 md:px-8 md:pt-8">
 	<header class="ct-profile__head">
 		<h1 class="ct-page-title">{screen.username}</h1>
-		<p class="ct-page-sub">{pf.publicLists}</p>
+		<p class="ct-page-sub">
+			{pf.publicLists}{#if untaggedOnly}&nbsp;· {screen.sections[0].lists.length}{/if}
+		</p>
 	</header>
 
 	{#each screen.sections as section, index (section.tag)}
 		<section class="ct-profile__section" aria-labelledby="ct-profile-tag-{index}">
-			<div class="ct-profile__tag">
-				<h2 id="ct-profile-tag-{index}">{section.tag}</h2>
-				<span>{pf.listCount(section.lists.length)}</span>
-			</div>
+			{#if untaggedOnly}
+				<h2 id="ct-profile-tag-{index}" class="sr-only">{section.tag}</h2>
+			{:else}
+				<div class="ct-profile__tag">
+					<h2 id="ct-profile-tag-{index}">{section.tag}</h2>
+					<span>{pf.listCount(section.lists.length)}</span>
+				</div>
+			{/if}
 			<div class="ct-lists-grid">
 				{#each section.lists as card (card.id)}
 					<ListCard {card} />

@@ -4,7 +4,6 @@ export const co = {
 	title: 'Collection',
 	search: 'Search your collection',
 	searchPlaceholder: 'Search your collection...',
-	clear: 'Clear filters',
 	type: 'Type',
 	allTypes: 'All Types',
 	format: 'Format',

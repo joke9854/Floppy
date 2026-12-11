@@ -5,6 +5,9 @@
  * status badge and an inset progress line.
  */
 
+/* The toolbar and card actions, shared with Collection (inlined at build). */
+@import '../styles/toolbar.css';
+
 .ct-library-titlebar {
 	align-items: flex-end;
 	padding-top: 0;
@@ -107,83 +110,11 @@
 	color: var(--color-text);
 }
 
-.ct-toolbar {
-	display: flex;
-	flex: 1 1 auto;
-	align-items: center;
-	gap: 8px;
-	min-width: 0;
-}
-
-.ct-toolbar-end {
-	display: flex;
-	flex: none;
-	align-items: center;
-	gap: 8px;
-	margin-left: auto;
-}
-
-.ct-toolbar-button {
-	display: inline-flex;
-	flex: none;
-	align-items: center;
-	gap: 8px;
-	height: 40px;
-	padding-inline: 14px;
-	border: 1px solid rgb(255 255 255 / 8%);
-	border-radius: 999px;
-	background-color: var(--color-surface);
-	color: var(--color-text-secondary);
-	font-size: 14px;
-	font-weight: 600;
-	white-space: nowrap;
-	cursor: pointer;
-	transition: background-color var(--motion-short) var(--ease-standard);
-}
-
-.ct-toolbar-button:hover,
-.ct-toolbar-button[data-state='open'] {
-	background-color: var(--color-surface-hover);
-	color: var(--color-text);
-}
-
-.ct-toolbar-button:focus-visible,
-.ct-search input:focus-visible,
 .ct-type-pill:focus-visible,
 .ct-segment a:focus-visible,
 .ct-segment button:focus-visible {
 	outline: 2px solid var(--color-accent);
 	outline-offset: 2px;
-}
-
-.ct-search {
-	position: relative;
-	flex: 0 1 240px;
-	min-width: 0;
-}
-
-.ct-search input {
-	width: 100%;
-	height: 40px;
-	padding: 0 14px 0 38px;
-	border: 1px solid rgb(255 255 255 / 8%);
-	border-radius: 999px;
-	background-color: var(--color-surface);
-	color: var(--color-text);
-	font-size: 14px;
-}
-
-.ct-search input::placeholder {
-	color: var(--color-muted);
-}
-
-.ct-search svg {
-	position: absolute;
-	top: 50%;
-	left: 13px;
-	color: var(--color-muted);
-	transform: translateY(-50%);
-	pointer-events: none;
 }
 
 .ct-status-menu {
@@ -196,22 +127,6 @@
 		flex-direction: column;
 		align-items: flex-start;
 		gap: 12px;
-	}
-
-	/* Table view adds Columns: the far-right group wraps rather than runs off. */
-	.ct-toolbar,
-	.ct-toolbar-end {
-		flex-wrap: wrap;
-		gap: 6px;
-	}
-
-	/* An icon-wide search that takes whatever room the row has left. */
-	.ct-search {
-		flex: 1 1 40px;
-	}
-
-	.ct-toolbar-button .ct-toolbar-label {
-		display: none;
 	}
 
 	.ct-status-menu .ct-toolbar-label {
@@ -231,15 +146,6 @@
 
 	.ct-library-bar .ct-status-tabs {
 		display: flex;
-	}
-
-	/* Never squeezed below a usable search box: the toolbar wraps instead. */
-	.ct-toolbar {
-		min-width: auto;
-	}
-
-	.ct-search {
-		min-width: 180px;
 	}
 
 	.ct-status-menu {
@@ -427,287 +333,9 @@
 	font-size: 14px;
 }
 
-/* Filter menu (P4-B2): the Django menu's root list and panes. */
-.ct-toolbar-button[data-active='true'] {
-	border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
-	color: var(--color-text);
-}
-
-.ct-filter-row {
-	display: flex;
-	width: 100%;
-	min-height: 40px;
-	align-items: center;
-	gap: 10px;
-	padding: 0 12px;
-	border-radius: var(--radius-ct-xs);
-	color: var(--color-text-secondary);
-	font-size: 14px;
-	font-weight: 600;
-	text-align: left;
-	cursor: pointer;
-}
-
-.ct-filter-row:hover,
-.ct-filter-row:focus-visible {
-	outline: none;
-	background-color: rgb(255 255 255 / 8%);
-	color: var(--color-text);
-}
-
-.ct-filter-row > :first-child {
-	min-width: 0;
-	flex: 0 1 auto;
-}
-
-.ct-filter-value {
-	min-width: 0;
-	margin-left: auto;
-	overflow: hidden;
-	color: var(--color-muted);
-	font-size: 12px;
-	font-weight: 500;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-.ct-filter-row > svg:last-child {
-	margin-left: auto;
-}
-
-.ct-filter-value + svg {
-	margin-left: 0 !important;
-}
-
-.ct-filter-count {
-	margin-left: auto;
-	padding: 1px 7px;
-	border: 0.9px solid rgb(255 255 255 / 12%);
-	border-radius: 999px;
-	color: var(--color-muted);
-	font-size: 11px;
-}
-
-.ct-filter-count + svg {
-	margin-left: 0 !important;
-}
-
-.ct-filter-divider {
-	height: 1px;
-	margin: 4px 6px;
-	background-color: rgb(255 255 255 / 8%);
-}
-
-.ct-filter-head {
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	padding: 4px 4px 6px;
-}
-
-.ct-filter-back {
-	display: grid;
-	width: 30px;
-	height: 30px;
-	place-items: center;
-	border-radius: 999px;
-	color: var(--color-text-secondary);
-	cursor: pointer;
-}
-
-.ct-filter-back:hover {
-	background-color: rgb(255 255 255 / 8%);
-	color: var(--color-text);
-}
-
-.ct-filter-title,
-.ct-filter-section {
-	color: var(--color-text-secondary);
-	font-size: 11px;
-	font-weight: 700;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-}
-
-.ct-filter-section {
-	padding: 8px 12px 4px;
-	color: var(--color-muted);
-}
-
-.ct-filter-mode {
-	margin-left: auto;
-	padding: 2px 8px;
-	border: 0.9px solid rgb(255 255 255 / 14%);
-	border-radius: 999px;
-	color: var(--color-link);
-	font-size: 11px;
-	font-weight: 700;
-	cursor: pointer;
-}
-
-.ct-filter-mode:hover {
-	color: var(--color-text);
-}
-
-.ct-filter-search,
-.ct-filter-form input,
-.ct-filter-form select {
-	width: 100%;
-	height: 36px;
-	padding: 0 12px;
-	border: 0.9px solid rgb(255 255 255 / 10%);
-	border-radius: var(--radius-ct-xs);
-	background-color: var(--color-surface);
-	color: var(--color-text);
-	font-size: 14px;
-}
-
-.ct-filter-search {
-	margin: 2px 0 6px;
-}
-
-.ct-filter-form {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	align-items: end;
-	gap: 8px;
-	padding: 8px 6px 4px;
-}
-
-.ct-filter-form label {
-	display: flex;
-	min-width: 0;
-	flex-direction: column;
-	gap: 4px;
-	color: var(--color-muted);
-	font-size: 11px;
-}
-
-.ct-filter-form input,
-.ct-filter-form select {
-	padding: 0 8px;
-	font-size: 13px;
-}
-
-.ct-filter-apply {
-	grid-column: 1 / -1;
-	height: 36px;
-	padding: 0 12px;
-	border-radius: 999px;
-	background-color: var(--color-accent);
-	color: var(--color-accent-contrast);
-	font-size: 13px;
-	font-weight: 700;
-	cursor: pointer;
-}
-
-/* Grid or table (B3): saved as the user's layout for the type. */
-.ct-layout-switch {
-	display: inline-flex;
-	flex: none;
-	padding: 3px;
-	border: 1px solid rgb(255 255 255 / 8%);
-	border-radius: 999px;
-	background-color: var(--color-surface);
-}
-
-.ct-layout-switch button {
-	display: grid;
-	place-items: center;
-	width: 34px;
-	height: 32px;
-	border-radius: 999px;
-	color: var(--color-muted);
-	cursor: pointer;
-	transition: background-color var(--motion-short) var(--ease-standard);
-}
-
-.ct-layout-switch button:hover {
-	color: var(--color-text);
-}
-
-.ct-layout-switch button[aria-pressed='true'] {
-	background-color: var(--color-surface-hover);
-	color: var(--color-text);
-}
-
-.ct-layout-switch button:focus-visible {
-	outline: 2px solid var(--color-accent);
-	outline-offset: 2px;
-}
-
 /* Music and podcasts: square art (B6). */
 .ct-library-card[data-shape='square'] .ct-library-poster {
 	aspect-ratio: 1 / 1;
-}
-
-/* The card's menu and Next ep pill (B5): on hover or focus; always on touch. */
-.ct-card-menu,
-.ct-next-ep {
-	position: absolute;
-	top: 8px;
-	z-index: 2;
-	display: inline-flex;
-	align-items: center;
-	height: 26px;
-	border-radius: 999px;
-	background-color: rgb(16 16 20 / 82%);
-	color: var(--color-text);
-	box-shadow: 0 3px 8px rgb(0 0 0 / 35%);
-	opacity: 0;
-	transition: opacity var(--motion-short) var(--ease-standard);
-}
-
-.ct-card-menu {
-	left: 8px;
-	width: 26px;
-	justify-content: center;
-	cursor: pointer;
-}
-
-.ct-next-ep {
-	left: 40px;
-	gap: 2px;
-	padding: 0 9px 0 6px;
-	font-size: 11px;
-	font-weight: 600;
-	white-space: nowrap;
-}
-
-/* The chevron, drawn in CSS to keep an icon out of the Library's bundle. */
-.ct-next-ep::before {
-	content: '';
-	width: 5px;
-	height: 5px;
-	margin-right: 4px;
-	border-top: 1.5px solid currentColor;
-	border-right: 1.5px solid currentColor;
-	transform: rotate(45deg);
-}
-
-.ct-next-ep:hover {
-	background-color: var(--color-accent);
-}
-
-.ct-library-card:hover .ct-card-menu,
-.ct-library-card:hover .ct-next-ep,
-.ct-library-card:focus-within .ct-card-menu,
-.ct-library-card:focus-within .ct-next-ep,
-.ct-card-menu[data-state='open'] {
-	opacity: 1;
-}
-
-@media (hover: none) {
-	.ct-card-menu,
-	.ct-next-ep {
-		opacity: 1;
-	}
-}
-
-.ct-card-menu:focus-visible,
-.ct-next-ep:focus-visible {
-	outline: 2px solid var(--color-accent);
-	outline-offset: 2px;
 }
 
 /* Music and comics views (B6), as Shows / Seasons. */
@@ -721,107 +349,10 @@
 	font-size: 14px;
 }
 
-.ct-toolbar-button.ct-icon-button {
-	width: 40px;
-	justify-content: center;
-	padding-inline: 0;
-}
-
 .ct-library-table-pending {
 	height: 60vh;
 	border-radius: var(--radius-ct-md);
 	background-color: var(--color-surface);
-}
-
-/*
- * The hover buttons (media_card.html's overlay): Edit tracking, Add to custom
- * lists and History over the darkened poster, with a mouse or keyboard focus.
- * Touch screens keep the "⋯" menu instead. The scrim lets clicks through to
- * the poster's link; only the buttons take them.
- */
-.ct-card-actions {
-	position: absolute;
-	top: 0;
-	right: 0;
-	left: 0;
-	z-index: 1;
-	display: flex;
-	flex-wrap: wrap;
-	align-content: center;
-	justify-content: center;
-	gap: 10px;
-	aspect-ratio: 2 / 3;
-	padding-inline: 8px;
-	border-radius: var(--radius-ct-sm);
-	background-color: rgb(0 0 0 / 50%);
-	opacity: 0;
-	pointer-events: none;
-	transition:
-		opacity var(--motion-short) var(--ease-standard),
-		transform var(--motion-short) var(--ease-standard);
-}
-
-.ct-library-card[data-shape='square'] .ct-card-actions {
-	aspect-ratio: 1 / 1;
-}
-
-.ct-library-card:hover .ct-card-actions,
-.ct-library-card:focus-within .ct-card-actions,
-.ct-card-actions.is-open {
-	opacity: 1;
-}
-
-.ct-library-card:hover .ct-card-actions {
-	transform: translateY(-3px);
-}
-
-.ct-library-card:hover .ct-card-action,
-.ct-library-card:focus-within .ct-card-action,
-.ct-card-actions.is-open .ct-card-action {
-	pointer-events: auto;
-}
-
-.ct-card-action {
-	display: grid;
-	width: 38px;
-	height: 38px;
-	place-items: center;
-	border: 1px solid rgb(255 255 255 / 14%);
-	border-radius: 999px;
-	background-color: rgb(20 16 14 / 55%);
-	color: #fff;
-	cursor: pointer;
-	backdrop-filter: blur(12px) saturate(1.4);
-	transition:
-		background-color var(--motion-short) var(--ease-standard),
-		transform var(--motion-short) var(--ease-standard);
-}
-
-.ct-card-action:hover,
-.ct-card-action[data-state='open'] {
-	background-color: var(--color-accent);
-	transform: scale(1.08);
-}
-
-.ct-card-action:focus-visible {
-	outline: 2px solid var(--color-accent);
-	outline-offset: 2px;
-}
-
-@media (hover: hover) {
-	.ct-card-menu {
-		display: none;
-	}
-
-	.ct-next-ep {
-		left: 8px;
-	}
-}
-
-@media (hover: none) {
-	.ct-card-actions {
-		display: none;
-	}
 }
 
 /* The empty list (media_list.html #empty_list): nothing of the type tracked yet. */

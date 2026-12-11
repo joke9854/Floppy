@@ -53,7 +53,7 @@ export interface SearchScreen {
 	source_options: SearchOption[];
 	error: string | null;
 	local: { total: number; limit: number; rows: SearchRow[] };
-	results: { page: number; total_pages: number; pages: (number | null)[]; rows: SearchRow[] };
+	results: { page: number; total_pages: number; total_results: number; pages: (number | null)[]; rows: SearchRow[] };
 	music: SearchMusic | null;
 }
 

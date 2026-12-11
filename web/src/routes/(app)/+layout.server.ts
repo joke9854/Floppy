@@ -9,8 +9,18 @@ export const load: LayoutServerLoad = async ({ fetch, locals, url, depends }) =>
 	let library: { media_type: string; label: string }[] = [];
 	let sidebarStyle = 'attached';
 	let floatingSidebar = 'hover';
-	// A signed-out visitor (a profile, a public list: P4-P3, P4-P4) has no sidebar.
-	if (!locals.user) return { username: '', library, sidebarStyle, floatingSidebar };
+	// A signed-out visitor (a profile, a public list: P4-P3, P4-P4) has no
+	// sidebar; the footer names the fork's owner, as base_public.html does.
+	if (!locals.user) {
+		let owner = { name: '', url: '' };
+		try {
+			const { data } = await createApi(fetch, url.origin).GET('/api/v1/public/footer/');
+			owner = { name: data?.fork_owner_name ?? '', url: data?.fork_owner_url ?? '' };
+		} catch {
+			// Without it the footer says "the fork owner".
+		}
+		return { username: '', library, sidebarStyle, floatingSidebar, owner };
+	}
 	try {
 		const { data } = await createApi(fetch, url.origin).GET('/api/v1/user/sidebar/');
 		library = data?.library ?? [];
@@ -19,5 +29,5 @@ export const load: LayoutServerLoad = async ({ fetch, locals, url, depends }) =>
 	} catch {
 		library = [];
 	}
-	return { username: locals.user?.username ?? '', library, sidebarStyle, floatingSidebar };
+	return { username: locals.user?.username ?? '', library, sidebarStyle, floatingSidebar, owner: null };
 };

@@ -211,6 +211,7 @@ class SearchScreenTests(TestCase):
 
         self.assertEqual(screen["results"]["page"], 8)
         self.assertEqual(screen["results"]["total_pages"], 20)
+        self.assertEqual(screen["results"]["total_results"], 400)
         self.assertEqual(
             screen["results"]["pages"],
             [1, None, 6, 7, 8, 9, 10, None, 20],

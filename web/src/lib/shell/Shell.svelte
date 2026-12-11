@@ -210,7 +210,7 @@
 		<button
 			type="button"
 			class={tab}
-			aria-current={page.url.pathname.startsWith(`${BASE}/library/`) || sectionHref(page.url.pathname)
+			aria-current={page.url.pathname.startsWith(`${BASE}/library/`) || sectionHref(page.url.pathname, BASE, page.data)
 				? 'page'
 				: undefined}
 			onclick={() => (librarySheet = true)}

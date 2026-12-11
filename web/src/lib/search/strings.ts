@@ -15,7 +15,9 @@ export const sr = {
 	previous: 'Previous page',
 	next: 'Next page',
 	pages: 'Pages',
-	pageOf: (page: number, total: number) => `Page ${page} of ${total}`,
+	pageOf: (page: number, total: number, results: number) =>
+		results > 0 ? `Page ${page} of ${total} (${results} results)` : `Page ${page} of ${total}`,
+	retry: 'Try again',
 	count: (n: number) => `${n} ${n === 1 ? 'result' : 'results'}`,
 	showingFirst: (n: number) => `· Showing first ${n}`,
 	noResults: 'No results found',

@@ -15289,6 +15289,19 @@ paths:
                 $ref: '#/components/schemas/DetailError'
           description: The token does not hold the scope this operation requires.
       x-required-scope: podcasts:write
+  /api/v1/public/footer/:
+    get:
+      operationId: getPublicFooter
+      description: Return the fork owner's name and link.
+      tags:
+      - api
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicFooter'
+          description: ''
   /api/v1/scrobble/:
     post:
       operationId: api_v1_scrobble_create
@@ -31225,6 +31238,21 @@ components:
           type: string
       required:
       - provider
+    PublicFooter:
+      type: object
+      description: The signed-out pages' footer credit (base_public.html).
+      properties:
+        fork_owner_name:
+          type: string
+          nullable: true
+          description: FORK_OWNER_NAME; null shows "the fork owner".
+        fork_owner_url:
+          type: string
+          nullable: true
+          description: FORK_OWNER_URL; null shows the name unlinked.
+      required:
+      - fork_owner_name
+      - fork_owner_url
     RatingSourceEnum:
       enum:
       - imdb
@@ -31826,6 +31854,9 @@ components:
           type: integer
         total_pages:
           type: integer
+        total_results:
+          type: integer
+          description: Results across all pages, as the provider counts them.
         pages:
           type: array
           items:
@@ -31841,6 +31872,7 @@ components:
       - pages
       - rows
       - total_pages
+      - total_results
     SearchRow:
       type: object
       description: The Search screen's Row.

@@ -130,18 +130,22 @@ export function isCurrentHref(href: string, pathname: string, base: string = BAS
 /**
  * The Library a title's page belongs to, as the Django sidebar marks it: a
  * movie page marks Movies, a show or its episode TV Shows, an album Music
- * (/details/<source>/<type>/..., /details/music/...). Null elsewhere.
+ * (/details/<source>/<type>/..., /details/music/...). On Search it is the
+ * searched type's Library, from the page's data (`screen.media_type`). Null elsewhere.
  */
-export function sectionHref(pathname: string, base: string = BASE): string | null {
-	if (!pathname.startsWith(`${base}/details/`)) return null;
-	const [first, second] = pathname.slice(`${base}/details/`.length).split('/');
-	const type = first === 'music' ? 'music' : second === 'comicissue' ? 'comic' : second;
-	return type && type in MEDIA_ICONS ? libraryHref(type, base) : null;
+export function sectionHref(pathname: string, base: string = BASE, data?: unknown): string | null {
+	const details = `${base}/details/`;
+	const [first, second] = pathname.slice(details.length).split('/');
+	const type =
+		pathname.replace(/\/$/, '') === `${base}/search`
+			? (data as { screen?: { media_type?: unknown } } | undefined)?.screen?.media_type
+			: pathname.startsWith(details) && (first === 'music' ? 'music' : second === 'comicissue' ? 'comic' : second);
+	return typeof type === 'string' && type in MEDIA_ICONS ? libraryHref(type, base) : null;
 }
 
-/** Whether a sidebar link is the current page, or the Library of the title on screen. */
-export function isCurrentNav(href: string, pathname: string, base: string = BASE): boolean {
-	return isCurrentHref(href, pathname, base) || href === sectionHref(pathname, base);
+/** Whether a sidebar link is the current page, or the Library of the title or search on screen. */
+export function isCurrentNav(href: string, pathname: string, base: string = BASE, data?: unknown): boolean {
+	return isCurrentHref(href, pathname, base) || href === sectionHref(pathname, base, data);
 }
 
 /**

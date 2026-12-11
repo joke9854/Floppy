@@ -1,8 +1,12 @@
 <script lang="ts">
+	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import HistoryIcon from '@lucide/svelte/icons/history';
 	import ListPlus from '@lucide/svelte/icons/list-plus';
 	import Pencil from '@lucide/svelte/icons/pencil';
+	import { DropdownMenu } from 'bits-ui';
 	import { detailLink } from '#lib/details/link.ts';
+	import { detailHref } from '#lib/shell/nav.ts';
+	import { t } from '#lib/strings.ts';
 	import { fadeIn } from '#lib/media/fade.ts';
 	import { openTrack } from '#lib/track/open.svelte.ts';
 	import { co } from './strings.ts';
@@ -12,8 +16,8 @@
 	 * A Collection card, as the page's (media_card.html with no tracked
 	 * media): the poster with the partial-collection badge, the title and
 	 * year (an episode's number instead), and the card's actions over the poster (Add to tracker, Add to
-	 * custom lists, the history): on hover or focus with a
-	 * mouse, always on touch screens.
+	 * custom lists, the history): centred on the darkened poster on hover or
+	 * focus with a mouse, as the Library card; a "⋯" menu on touch screens.
 	 */
 	let { entry, onlists }: { entry: CollectionEntry; onlists: (url: string) => void } = $props();
 
@@ -21,6 +25,9 @@
 	// The page's card: Mark watched on an episode, Add to tracker otherwise.
 	const trackLabel = $derived(entry.media_type === 'episode' ? co.markWatched : co.track);
 	const partial = $derived(entry.completeness?.is_partial ? entry.completeness : null);
+	const hasActions = $derived(!!(entry.track || entry.lists_url || entry.history_url));
+	const menuItem =
+		'flex h-10 cursor-pointer items-center gap-3 rounded-ct-xs px-3 text-[14px] font-semibold text-text-secondary outline-none data-highlighted:bg-white/8 data-highlighted:text-text';
 
 	function track() {
 		const target = entry.track;
@@ -60,38 +67,65 @@
 		<span class="ct-poster-title">{entry.title}</span>
 		<span class="ct-poster-sub">{entry.subtitle}</span>
 	</a>
-	<div class="ct-collection-card__actions">
-		{#if entry.track}
-			<button
-				type="button"
-				class="ct-collection-card__action"
-				title={trackLabel}
-				aria-label="{trackLabel}: {entry.title}"
-				onclick={track}
-			>
-				<Pencil class="size-4" aria-hidden="true" />
-			</button>
-		{/if}
-		{#if entry.lists_url}
-			<button
-				type="button"
-				class="ct-collection-card__action"
-				title={co.lists}
-				aria-label="{co.lists}: {entry.title}"
-				onclick={() => onlists(entry.lists_url)}
-			>
-				<ListPlus class="size-4" aria-hidden="true" />
-			</button>
-		{/if}
-		{#if entry.history_url}
-			<a
-				{...detailLink(entry.history_url)}
-				class="ct-collection-card__action"
-				title={co.history}
-				aria-label="{co.history}: {entry.title}"
-			>
-				<HistoryIcon class="size-4" aria-hidden="true" />
-			</a>
-		{/if}
-	</div>
+	{#if hasActions}
+		<div class="ct-card-actions">
+			{#if entry.track}
+				<button
+					type="button"
+					class="ct-card-action"
+					title={trackLabel}
+					aria-label="{trackLabel}: {entry.title}"
+					onclick={track}
+				>
+					<Pencil class="size-4" aria-hidden="true" />
+				</button>
+			{/if}
+			{#if entry.lists_url}
+				<button
+					type="button"
+					class="ct-card-action"
+					title={co.lists}
+					aria-label="{co.lists}: {entry.title}"
+					onclick={() => onlists(entry.lists_url)}
+				>
+					<ListPlus class="size-4" aria-hidden="true" />
+				</button>
+			{/if}
+			{#if entry.history_url}
+				<a
+					{...detailLink(entry.history_url)}
+					class="ct-card-action"
+					title={co.history}
+					aria-label="{co.history}: {entry.title}"
+				>
+					<HistoryIcon class="size-4" aria-hidden="true" />
+				</a>
+			{/if}
+		</div>
+		<DropdownMenu.Root>
+			<DropdownMenu.Trigger class="ct-card-menu" aria-label={t.cardActions(entry.title)}>
+				<Ellipsis class="size-4" aria-hidden="true" />
+			</DropdownMenu.Trigger>
+			<DropdownMenu.Portal>
+				<DropdownMenu.Content
+					side="bottom"
+					align="start"
+					sideOffset={6}
+					class="ct-menu z-50 min-w-[220px] p-1.5 outline-none"
+				>
+					{#if entry.track}
+						<DropdownMenu.Item class={menuItem} onSelect={track}>{trackLabel}</DropdownMenu.Item>
+					{/if}
+					{#if entry.lists_url}
+						<DropdownMenu.Item class={menuItem} onSelect={() => onlists(entry.lists_url)}>{co.lists}</DropdownMenu.Item>
+					{/if}
+					{#if entry.history_url}
+						<DropdownMenu.Item class={menuItem} onSelect={() => (location.href = detailHref(entry.history_url))}>
+							{co.history}
+						</DropdownMenu.Item>
+					{/if}
+				</DropdownMenu.Content>
+			</DropdownMenu.Portal>
+		</DropdownMenu.Root>
+	{/if}
 </article>

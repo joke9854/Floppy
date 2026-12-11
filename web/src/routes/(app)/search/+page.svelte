@@ -9,6 +9,8 @@
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import User from '@lucide/svelte/icons/user';
 	import { BASE } from '#lib/paths.ts';
+	import { STATUS_LOOKS } from '#lib/media/status.ts';
+	import RotateCw from '@lucide/svelte/icons/rotate-cw';
 	import { detailHref, reloadFor } from '#lib/shell/nav.ts';
 	import { sr } from '#lib/search/strings.ts';
 	import { searchQuery, sourceLabel, type SearchRow } from '#lib/search/types.ts';
@@ -40,6 +42,12 @@
 	const href = (params: { media_type?: string; source?: string | null; page?: number }) =>
 		`${BASE}/search${searchQuery({ q: screen.query, ...params })}`;
 	const withSource = $derived(screen.source);
+
+	/** A music card's status (a slug, "in-progress") as the Library badge draws it. */
+	const statusLook = (slug: string | null | undefined) => {
+		const entry = slug ? Object.entries(STATUS_LOOKS).find(([, look]) => look.slug === slug) : undefined;
+		return entry ? { ...entry[1], label: entry[0] } : null;
+	};
 </script>
 
 <svelte:head><title>Search - Floppy</title></svelte:head>
@@ -103,6 +111,7 @@
 	local?: boolean;
 })}
 	{@const link = opts.url ? (opts.local ? detailHref(opts.url) : opts.url) : null}
+	{@const look = statusLook(opts.status)}
 	{#snippet body()}
 		<span class="ct-search-card__art" style:display="block">
 			{#if opts.image}
@@ -112,9 +121,10 @@
 				{@const Placeholder = opts.square ? Disc3 : User}
 				<Placeholder class="ct-search-card__placeholder" aria-hidden="true" />
 			{/if}
-			{#if opts.status}
-				<span class="ct-search-card__status" data-status={opts.status}>
-					<span class="ct-search-dot" aria-hidden="true"></span>
+			{#if look}
+				<span class="ct-search-badge" data-status={look.slug} title={look.label}>
+					<look.icon class="size-[13px]" strokeWidth={2.5} aria-hidden="true" />
+					<span class="sr-only">{look.label}</span>
 				</span>
 			{/if}
 		</span>
@@ -141,7 +151,7 @@
 	{/if}
 {/snippet}
 
-<main class="mx-auto max-w-[1536px] px-5 pt-6 pb-16 md:px-8 md:pt-8">
+<main class="mx-auto max-w-[1536px] px-4 pt-6 pb-16 md:px-8 md:pt-8">
 	<div class="ct-search-head">
 		<h1 class="ct-page-title">{sr.title}</h1>
 		<form method="get" action="{BASE}/search" class="ct-search-field" role="search">
@@ -189,7 +199,13 @@
 	</div>
 
 	{#if screen.error}
-		<p class="ct-search-notice" role="alert">{screen.error}</p>
+		<div class="ct-search-notice" role="alert">
+			<p>{screen.error}</p>
+			<a href={href({ media_type: screen.media_type, source: withSource, page })} data-sveltekit-reload>
+				<RotateCw class="size-4" aria-hidden="true" />
+				{sr.retry}
+			</a>
+		</div>
 	{/if}
 
 	{#if music}
@@ -341,7 +357,7 @@
 						<span aria-disabled="true"><ChevronRight class="size-5" aria-hidden="true" /></span>
 					{/if}
 				</nav>
-				<p class="ct-search-pageinfo">{sr.pageOf(page, total)}</p>
+				<p class="ct-search-pageinfo">{sr.pageOf(page, total, screen.results.total_results)}</p>
 			{/if}
 		{/if}
 	{/if}

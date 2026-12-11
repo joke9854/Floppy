@@ -629,6 +629,11 @@ urlpatterns = [
         name="api_sign_in_screen",
     ),
     re_path(
+        r"^public/footer/?$",
+        fork_views_account.PublicFooterView.as_view(),
+        name="api_public_footer",
+    ),
+    re_path(
         r"^auth/password/recover/?$",
         fork_views_account.PasswordRecoverView.as_view(),
         name="api_password_recover",

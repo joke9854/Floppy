@@ -25,6 +25,24 @@ def _post(client, url, body):
     return client.post(url, json.dumps(body), content_type="application/json", **client.csrf_header)
 
 
+class PublicFooterTests(TestCase):
+    """GET /api/v1/public/footer/ answers signed out with base_public.html's credit."""
+
+    @override_settings(FORK_OWNER_NAME="someone", FORK_OWNER_URL="https://github.com/someone")
+    def test_names_and_links_the_fork_owner(self):
+        response = self.client.get(reverse("api_public_footer"))
+        self.assertEqual(response.status_code, HTTP.OK)
+        self.assertEqual(
+            response.json(),
+            {"fork_owner_name": "someone", "fork_owner_url": "https://github.com/someone"},
+        )
+
+    @override_settings(FORK_OWNER_NAME=None, FORK_OWNER_URL="")
+    def test_sends_null_when_no_owner_is_configured(self):
+        response = self.client.get(reverse("api_public_footer"))
+        self.assertEqual(response.json(), {"fork_owner_name": None, "fork_owner_url": None})
+
+
 class SignInScreenTests(TestCase):
     """GET /api/v1/auth/sign-in/screen/ answers signed out with login.html's switches."""
 

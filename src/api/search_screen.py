@@ -223,6 +223,7 @@ def build_search_screen(request) -> dict:
 
     page = int(data.get("page") or 1)
     total_pages = int(data.get("total_pages") or 0)
+    total_results = int(data.get("total_results") or 0)
     pages = app_tags.get_pagination_range(page, total_pages, 2) if total_pages > 1 else []
 
     local_rows = []
@@ -253,6 +254,7 @@ def build_search_screen(request) -> dict:
         "results": {
             "page": page,
             "total_pages": total_pages,
+            "total_results": total_results,
             "pages": pages,
             "rows": result_rows,
         },
@@ -343,6 +345,9 @@ class SearchResultsSerializer(serializers.Serializer):
 
     page = serializers.IntegerField()
     total_pages = serializers.IntegerField()
+    total_results = serializers.IntegerField(
+        help_text="Results across all pages, as the provider counts them."
+    )
     pages = serializers.ListField(
         child=serializers.IntegerField(allow_null=True),
         help_text="Page numbers to show; null is an ellipsis.",

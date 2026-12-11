@@ -9,7 +9,7 @@
 	 */
 	let { item, current = false }: { item: NavItem; current?: boolean } = $props();
 	const Icon = $derived(item.icon);
-	const isCurrent = $derived(current || isCurrentNav(item.href, page.url.pathname));
+	const isCurrent = $derived(current || isCurrentNav(item.href, page.url.pathname, undefined, page.data));
 </script>
 
 <a

@@ -575,6 +575,43 @@ class SignInScreenView(drf_views.APIView):
         return Response(SignInScreenSerializer(build_sign_in_screen(request._request)).data)
 
 
+class PublicFooterSerializer(serializers.Serializer):
+    """The signed-out pages' footer credit (base_public.html)."""
+
+    fork_owner_name = serializers.CharField(
+        allow_null=True, help_text='FORK_OWNER_NAME; null shows "the fork owner".'
+    )
+    fork_owner_url = serializers.CharField(allow_null=True, help_text="FORK_OWNER_URL; null shows the name unlinked.")
+
+
+class PublicFooterView(drf_views.APIView):
+    """Who maintains this fork, for the footer of a signed-out profile or public list.
+
+    Signed out, like base_public.html: no credentials are read.
+    """
+
+    authentication_classes = []
+    permission_classes = []
+
+    @extend_schema(
+        operation_id="getPublicFooter",
+        responses={200: PublicFooterSerializer},
+        auth=[],
+    )
+    def get(self, request):
+        """Return the fork owner's name and link."""
+        from django.conf import settings
+
+        return Response(
+            PublicFooterSerializer(
+                {
+                    "fork_owner_name": settings.FORK_OWNER_NAME or None,
+                    "fork_owner_url": settings.FORK_OWNER_URL or None,
+                }
+            ).data
+        )
+
+
 class PasswordRecoverView(drf_views.APIView):
     """Set a new password with a recovery code (signed out).
 
