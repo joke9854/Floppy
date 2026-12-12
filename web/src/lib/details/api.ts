@@ -32,6 +32,7 @@ export function detailApiPath(
 export type PersonScreen = components['schemas']['PersonScreen'];
 export type StudioScreen = components['schemas']['StudioScreen'];
 export type EpisodeScreen = components['schemas']['EpisodeScreen'];
+export type IssueScreen = components['schemas']['IssueScreen'];
 
 /**
  * The query a public list card's link adds (P4-P8): `?public_view=1` with
@@ -60,6 +61,11 @@ export function personApiPath(source: string, id: string): string {
 /** A studio page's read (GET details/studio/...). */
 export function studioApiPath(source: string, id: string): string {
 	return `/api/v1/details/studio/${encodeURIComponent(source)}/${encodeURIComponent(id)}/`;
+}
+
+/** A comic issue page's read (GET details/comicissue/...). */
+export function issueApiPath(source: string, id: string): string {
+	return `/api/v1/details/comicissue/${encodeURIComponent(source)}/${encodeURIComponent(id)}/`;
 }
 
 /** An episode page's read (GET details/episode/...). */

@@ -348,6 +348,7 @@ VIEW_SCOPES: dict[str, dict[str, str]] = {
     "api.fork_views_details.SettingsScreenView": {"GET": NEVER},
     "api.fork_views_details.StatisticsTalentView": {"GET": NEVER},
     "api.fork_views_details.EpisodeScreenView": {"GET": NEVER},
+    "api.fork_views_details.IssueScreenView": {"GET": NEVER},
     "api.fork_views_admin.ServerPortView": {"GET": NEVER, "PUT": NEVER, "DELETE": NEVER},
     "api.fork_views_admin.LogsView": {"GET": NEVER},
     "api.fork_views_admin.TmdbProxyView": {"GET": NEVER, "PUT": NEVER, "DELETE": NEVER},

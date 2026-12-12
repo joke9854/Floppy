@@ -912,6 +912,11 @@ urlpatterns = [
         name="api_episode_screen",
     ),
     re_path(
+        r"^details/comicissue/(?P<source>[^/]+)/(?P<media_id>[^/]+)/?$",
+        fork_views_details.IssueScreenView.as_view(),
+        name="api_issue_screen",
+    ),
+    re_path(
         r"^details/music/artist/(?P<artist_id>\d+)/?$",
         fork_views_details.MusicArtistScreenView.as_view(),
         name="api_music_artist_screen",

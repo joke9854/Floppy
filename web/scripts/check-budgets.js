@@ -86,6 +86,15 @@ const PAGES = [
 		budgetKb: 121
 	},
 	{
+		name: 'Comic issue page with the shell',
+		routes: [
+			'src/routes/+layout.svelte',
+			'src/routes/(app)/+layout.svelte',
+			'src/routes/(app)/details/[source]/comicissue/[id]/[[title]]/+page.svelte'
+		],
+		budgetKb: 121
+	},
+	{
 		name: 'List page with the shell',
 		routes: [
 			'src/routes/+layout.svelte',

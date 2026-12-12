@@ -80,7 +80,7 @@ describe('detail links', () => {
 		expect(detailHref('/details/comicvine/comic/4050-1/saga', '/next')).toBe(
 			'/next/details/comicvine/comic/4050-1/saga'
 		);
-		// Anime opens the web page (P4-L3a), its episodes too; a comic issue keeps its Django page.
+		// Anime opens the web page (P4-L3a), its episodes too; so does a comic issue, and its public view.
 		expect(detailHref('/details/mal/anime/1/bebop', '/next')).toBe('/next/details/mal/anime/1/bebop');
 		expect(detailHref('/details/tmdb/anime/1429/aot/season/1/episode/2', '/next')).toBe(
 			'/next/details/tmdb/anime/1429/aot/season/1/episode/2'
@@ -89,7 +89,10 @@ describe('detail links', () => {
 			'/details/tmdb/movie/1/x/season/1/episode/2'
 		);
 		expect(detailHref('/details/comicvine/comicissue/4000-1/one', '/next')).toBe(
-			'/details/comicvine/comicissue/4000-1/one'
+			'/next/details/comicvine/comicissue/4000-1/one'
+		);
+		expect(detailHref('/details/comicvine/comicissue/4000-1/one?public_view=1&public_list=7', '/next')).toBe(
+			'/next/details/comicvine/comicissue/4000-1/one?public_view=1&public_list=7'
 		);
 		expect(detailHref('/details/tmdb/tv/1399/got?season=2', '/next')).toBe('/next/details/tmdb/tv/1399/got?season=2');
 		// First-run setup's steps (P4-P6), and Import opened from it.

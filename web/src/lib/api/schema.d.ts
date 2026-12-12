@@ -574,6 +574,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/details/comicissue/{source}/{media_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The comic issue page: the cover, the volume it belongs to, issue number, cover date and synopsis, how many times you read it, the Details and Authors rows and the Collection section. 400 when the page answers with a redirect; the web opens the Django page. Built by the Django page's own builder, so it shows what the page shows. Like the page, the read can store metadata it resolves, so integration tokens cannot call it. */
+        get: operations["getIssueScreen"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/details/episode/{source}/{media_id}/{season_number}/{episode_number}/": {
         parameters: {
             query?: never;
@@ -7485,6 +7502,34 @@ export interface components {
             expires_at: string | null;
             expired: boolean;
             revoke_url: string;
+        };
+        /** @description The web comic issue page. */
+        IssueScreen: {
+            /** @description comicissue, for the track dialog. */
+            media_type: string;
+            source: string;
+            media_id: string;
+            title: string;
+            volume_name: string;
+            /** @description The volume's page, the title's link. */
+            volume_url: string | null;
+            issue_number: string;
+            cover_date: string;
+            cover: string;
+            synopsis: string;
+            /** @description Tracked: the button says Read. */
+            read: boolean;
+            /** @description Read N times; 0 on a public view. */
+            read_count: number;
+            /** @description The rating, lists and history; None when public. */
+            tracking: components["schemas"]["DetailTracking"] | null;
+            /** @description details, authors and collection, as the user's layout shows them. */
+            sections: string[];
+            info: components["schemas"]["DetailInfo"][];
+            authors: components["schemas"]["DetailNamedLink"][];
+            /** @description Owned copies; None when public. */
+            collection: components["schemas"]["DetailCollection"] | null;
+            public: boolean;
         };
         /** @description Serializer used for item details. */
         Item: {
@@ -14466,6 +14511,61 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+        };
+    };
+    getIssueScreen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media_id: string;
+                source: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssueScreen"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            /** @description No token may call this operation. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -13,7 +13,7 @@
 	 * cover date, a Read mark and a history button that open its activity
 	 * history (on phones only the mark, like an episode's Watched line), and a
 	 * Track button (the Track dialog saves it and the page reloads its data).
-	 * The row opens the issue's Django page.
+	 * The row opens the issue's web page.
 	 */
 	// readonly: a public view (P4-P8), no Track button.
 	let { issue, readonly = false }: { issue: DetailIssue; readonly?: boolean } = $props();

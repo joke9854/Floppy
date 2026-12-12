@@ -1982,6 +1982,66 @@ paths:
                 $ref: '#/components/schemas/DetailError'
           description: No token may call this operation.
       x-required-scope: none (session or signed out; no token)
+  /api/v1/details/comicissue/{source}/{media_id}/:
+    get:
+      operationId: getIssueScreen
+      description: 'The comic issue page: the cover, the volume it belongs to, issue
+        number, cover date and synopsis, how many times you read it, the Details and
+        Authors rows and the Collection section. 400 when the page answers with a
+        redirect; the web opens the Django page. Built by the Django page''s own builder,
+        so it shows what the page shows. Like the page, the read can store metadata
+        it resolves, so integration tokens cannot call it.'
+      parameters:
+      - in: path
+        name: media_id
+        schema:
+          type: string
+          pattern: ^[^/]+$
+        required: true
+      - in: path
+        name: source
+        schema:
+          type: string
+          pattern: ^[^/]+$
+        required: true
+      tags:
+      - api
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueScreen'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: No token may call this operation.
+      x-required-scope: none (session or signed out; no token)
   /api/v1/details/episode/{source}/{media_id}/{season_number}/{episode_number}/:
     get:
       operationId: getEpisodeScreen
@@ -26265,6 +26325,84 @@ components:
       - prefix
       - revoke_url
       - scopes
+    IssueScreen:
+      type: object
+      description: The web comic issue page.
+      properties:
+        media_type:
+          type: string
+          description: comicissue, for the track dialog.
+        source:
+          type: string
+        media_id:
+          type: string
+        title:
+          type: string
+        volume_name:
+          type: string
+        volume_url:
+          type: string
+          nullable: true
+          description: The volume's page, the title's link.
+        issue_number:
+          type: string
+        cover_date:
+          type: string
+        cover:
+          type: string
+        synopsis:
+          type: string
+        read:
+          type: boolean
+          description: 'Tracked: the button says Read.'
+        read_count:
+          type: integer
+          description: Read N times; 0 on a public view.
+        tracking:
+          allOf:
+          - $ref: '#/components/schemas/DetailTracking'
+          nullable: true
+          description: The rating, lists and history; None when public.
+        sections:
+          type: array
+          items:
+            type: string
+          description: details, authors and collection, as the user's layout shows
+            them.
+        info:
+          type: array
+          items:
+            $ref: '#/components/schemas/DetailInfo'
+        authors:
+          type: array
+          items:
+            $ref: '#/components/schemas/DetailNamedLink'
+        collection:
+          allOf:
+          - $ref: '#/components/schemas/DetailCollection'
+          nullable: true
+          description: Owned copies; None when public.
+        public:
+          type: boolean
+      required:
+      - authors
+      - collection
+      - cover
+      - cover_date
+      - info
+      - issue_number
+      - media_id
+      - media_type
+      - public
+      - read
+      - read_count
+      - sections
+      - source
+      - synopsis
+      - title
+      - tracking
+      - volume_name
+      - volume_url
     Item:
       type: object
       description: Serializer used for item details.

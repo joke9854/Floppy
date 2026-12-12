@@ -63,6 +63,7 @@ from .episode_ordering_screen import (
 )
 from .episode_screen import EpisodeScreenSerializer, build_episode_screen
 from .history_screen import HistoryScreenSerializer, build_history_screen
+from .issue_screen import IssueScreenSerializer, build_issue_screen
 from .list_add_screen import MODES as LIST_SEARCH_MODES
 from .list_add_screen import (
     ListPreviewSerializer,
@@ -578,6 +579,43 @@ class EpisodeScreenView(_TitlePageRead):
         if data is None:
             return Response({"detail": "No such episode."}, status=HTTP.NOT_FOUND)
         return Response(EpisodeScreenSerializer(data).data, status=HTTP.OK)
+
+
+# /api/v1/details/comicissue/{source}/{media_id}/
+class IssueScreenView(_TitlePageRead):
+    """A comic issue page for the new web app."""
+
+    @extend_schema(
+        operation_id="getIssueScreen",
+        description=(
+            "The comic issue page: the cover, the volume it belongs to, issue "
+            "number, cover date and synopsis, how many times you read it, the "
+            "Details and Authors rows and the Collection section. 400 when the "
+            "page answers with a redirect; the web opens the Django page." + _NOTE
+        ),
+        responses={
+            200: IssueScreenSerializer,
+            400: DetailErrorSerializer,
+            404: DetailErrorSerializer,
+            503: DetailErrorSerializer,
+        },
+    )
+    def get(self, request, source, media_id):
+        """Return the issue page."""
+        from app.providers import services
+
+        admit_signed_out(request)
+        try:
+            with credentials.current_user_scope(request.user):
+                data = build_issue_screen(request._request, source, media_id)
+        except services.ProviderAPIError:
+            return Response(
+                {"detail": "The provider is not answering. Try again later."},
+                status=HTTP.SERVICE_UNAVAILABLE,
+            )
+        if isinstance(data, HttpResponse):
+            return Response(_REDIRECTED, status=HTTP.BAD_REQUEST)
+        return Response(IssueScreenSerializer(data).data, status=HTTP.OK)
 
 
 # /api/v1/track/{media_type}/{source}/{media_id}/

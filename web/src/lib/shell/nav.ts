@@ -149,8 +149,8 @@ export function isCurrentNav(href: string, pathname: string, base: string = BASE
 }
 
 /**
- * Django pages with a web screen: a movie, show, manga, game, book, comic or board game
- * (/details/<source>/<movie|tv|anime|...>/<id>/<title>[?season=N]), a show or
+ * Django pages with a web screen: a movie, show, manga, game, book, comic, comic issue
+ * or board game (/details/<source>/<movie|tv|anime|...>/<id>/<title>[?season=N]), a show or
  * anime episode (.../<tv|anime>/<id>/<title>/season/<n>/episode/<n>), a person
  * (/person/<source>/<id>/<name>), a music artist
  * (/details/music/artist/<id>/<slug>), an album (.../artist/<id>/<slug>/album/<id>/<slug>)
@@ -158,7 +158,7 @@ export function isCurrentNav(href: string, pathname: string, base: string = BASE
  */
 const WEB_DETAIL = [
 	// A title, maybe a season on screen, or a public list card's link (P4-P8).
-	/^\/details\/[^/?#]+\/(?:movie|tv|anime|manga|game|book|comic|boardgame)\/[^/?#]+\/[^/?#]+\/?(?:\?(?:season=\d+|public_view=1&public_list=[^&#]+))?$/,
+	/^\/details\/[^/?#]+\/(?:movie|tv|anime|manga|game|book|comic|comicissue|boardgame)\/[^/?#]+\/[^/?#]+\/?(?:\?(?:season=\d+|public_view=1&public_list=[^&#]+))?$/,
 	/^\/details\/[^/?#]+\/(?:tv|anime)\/[^/?#]+\/[^/?#]+\/season\/\d+\/episode\/\d+\/?$/,
 	/^\/person\/[^/?#]+\/[^/?#]+\/[^/?#]+\/?$/,
 	// A studio's page (P4-L3b).
