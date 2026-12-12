@@ -387,6 +387,8 @@ VIEW_SCOPES: dict[str, dict[str, str]] = {
     # Signed out, no credentials read at all (v2 P3-B).
     "api.fork_views_account.PasswordRecoverView": {"POST": NEVER},
     "api.fork_views_account.SignInScreenView": {"GET": NEVER},
+    # The signed-out shell's footer credit (fork owner name and link); no token reads it.
+    "api.fork_views_account.PublicFooterView": {"GET": NEVER},
     "api.fork_views_account.IntegrationTokensView": {"GET": NEVER, "POST": NEVER},
     "api.fork_views_account.IntegrationTokenDetailView": {"DELETE": NEVER},
     "api.fork_views_account.CatalogGrantsView": {"GET": NEVER, "POST": NEVER},

@@ -15302,6 +15302,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/PublicFooter'
           description: ''
+      x-required-scope: none (signed out, no credentials)
   /api/v1/scrobble/:
     post:
       operationId: api_v1_scrobble_create
