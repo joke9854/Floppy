@@ -119,7 +119,7 @@
 
 <svelte:head><title>{mf.pageTitle}</title></svelte:head>
 
-<main class="ct-match ct-settings-page px-5 pt-6 md:px-8 md:pt-8">
+<main class="ct-match ct-settings-page px-4 pt-6 md:px-8 md:pt-8">
 	<a class="ct-match__back" href={detailHref('/settings/integrations')}>← {mf.back}</a>
 	<div>
 		<h1 class="ct-page-title">{mf.title}</h1>

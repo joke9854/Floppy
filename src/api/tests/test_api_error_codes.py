@@ -39,6 +39,17 @@ class ExceptionHandlerTests(FloppyApiTestCase):
         self.assertEqual(response.status_code, HTTP.SERVICE_UNAVAILABLE)
         self.assertEqual(response.data["code"], "provider_unavailable")
         self.assertEqual(response["Retry-After"], "30")
+        self.assertNotIn("reason", response.data)
+
+    def test_unconfigured_provider_says_why(self):
+        """A provider with no credentials keeps 503 provider_unavailable and adds its advice."""
+        error = services.ProviderNotConfiguredError("igdb", "IGDB is not configured. Add it in Settings.")
+        response = api_exception_handler(error, {"view": None})
+        self.assertEqual(response.status_code, HTTP.SERVICE_UNAVAILABLE)
+        self.assertEqual(response.data["code"], "provider_unavailable")
+        self.assertEqual(response.data["reason"], "not_configured")
+        self.assertEqual(response.data["provider"], "Internet Game Database")
+        self.assertEqual(response.data["provider_message"], "IGDB is not configured. Add it in Settings.")
 
     def test_provider_not_found_is_404(self):
         response = api_exception_handler(_provider_error(404), {"view": None})

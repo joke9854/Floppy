@@ -125,7 +125,7 @@
 	</div>
 {/snippet}
 
-<main class="ct-create mx-auto max-w-4xl px-5 pt-6 pb-28 md:px-8 md:pt-8">
+<main class="ct-create mx-auto max-w-4xl px-4 pt-6 pb-28 md:px-8 md:pt-8">
 	<div class="ct-create__head">
 		<h1 class="ct-page-title">{cr.title}</h1>
 		<p class="ct-create__sub">{cr.sub}</p>

@@ -8,6 +8,8 @@ export const su = {
 		'Pick the kinds of media you want Floppy to track. This controls what shows up in your sidebar and search, and which services we’ll offer to connect next.',
 	mediaNote: 'You can change this anytime from Settings, and nothing you skip here is lost.',
 	chooseLater: 'I’ll choose later',
+	finishLater: 'Save & finish later',
+	dragToReorder: 'Drag to reorder',
 	moveUp: 'Move up',
 	moveDown: 'Move down',
 	servicesStep: (n: number, total: number) => `Step ${n} of ${total}`,

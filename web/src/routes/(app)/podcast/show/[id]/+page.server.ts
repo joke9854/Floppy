@@ -1,4 +1,4 @@
-import { error } from '@sveltejs/kit';
+import { loadFailed } from '#lib/loadFailed.ts';
 import { podcastShowApiPath, type PodcastScreen } from '#lib/details/media.ts';
 import type { PageServerLoad } from './$types';
 
@@ -6,7 +6,7 @@ import type { PageServerLoad } from './$types';
 export const load: PageServerLoad = async ({ fetch, url, params }) => {
 	const response = await fetch(`${url.origin}${podcastShowApiPath(params.id)}`);
 	if (!response.ok) {
-		error(response.status >= 500 ? 503 : response.status, 'This page could not load.');
+		await loadFailed(response);
 	}
 	return { screen: (await response.json()) as PodcastScreen, byId: true };
 };

@@ -6,6 +6,11 @@ declare global {
 	const __FLOPPY_BASE__: string;
 
 	namespace App {
+		interface Error {
+			message: string;
+			/** A Settings page that fixes it (a provider with no credentials: `metadata`). */
+			settings?: string;
+		}
 		interface Locals {
 			/** The signed-in user (allauth headless), or null. */
 			user: SessionUser | null;

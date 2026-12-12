@@ -105,16 +105,23 @@ function apply(scope: HTMLElement, value: string | null): void {
  */
 // TMDB's smallest poster, as the Django page samples: a URL of its own, so
 // the visible poster's cached (non-CORS) copy never answers the CORS load,
-// and the same cache key as the Django page.
+// and the same cache key as the Django page. Like the Django page, only TMDB
+// posters are sampled: other hosts (ComicVine) refuse the CORS load.
 function sampleUrl(src: string): string {
-	return src.replace(/(image\.tmdb\.org\/t\/p\/)([wh]\d+|original)\//, '$1w92/');
+	const tmdb = /(image\.tmdb\.org\/t\/p\/)([wh]\d+|original)\//;
+	return tmdb.test(src) ? src.replace(tmdb, '$1w92/') : '';
 }
 
 export function posterAccent(scope: HTMLElement, url: string | null | undefined) {
 	let current = '';
 	function resolve(poster: string | null | undefined) {
 		const src = poster ? sampleUrl(poster) : '';
-		if (!src || src === current) return;
+		if (!src) {
+			if (current) apply(scope, null);
+			current = '';
+			return;
+		}
+		if (src === current) return;
 		current = src;
 		const cached = readCache(src);
 		if (cached) {

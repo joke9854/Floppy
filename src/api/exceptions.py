@@ -7,7 +7,8 @@ looked like a server bug, and the body had no ``code``. This handler answers
 those inside DRF instead:
 
 - a metadata provider saying "not found": 404 ``not_found``;
-- any other provider failure: 503 ``provider_unavailable`` with Retry-After;
+- any other provider failure: 503 ``provider_unavailable`` with Retry-After
+  (a provider with no credentials also says ``reason`` and its advice);
 - a duplicate tracked-media create: 409, as the middleware did;
 - anything else: 500 ``server_error``, logged with its traceback (the error
   tracker picks up the log record). Never exception text.
@@ -49,7 +50,7 @@ def api_exception_handler(exc, context):
             type(exc).__name__,
             getattr(exc, "status_code", None),
         )
-        return provider_unavailable_response()
+        return provider_unavailable_response(exc)
 
     request = context.get("request")
     path = getattr(request, "path", "") or ""

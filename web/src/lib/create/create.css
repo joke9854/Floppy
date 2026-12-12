@@ -76,10 +76,10 @@
 }
 
 .ct-create-type[aria-pressed='true'] {
-	/* Django's indigo-600 / indigo-500 (the CineTrack theme keeps them). */
-	border-color: oklch(0.585 0.233 277.117);
-	background-color: oklch(0.511 0.262 276.966);
-	color: #fff;
+	/* The app accent, as every other selected control. */
+	border-color: var(--color-accent);
+	background-color: var(--color-accent);
+	color: var(--color-accent-contrast);
 }
 
 .ct-create-number,
@@ -231,8 +231,8 @@
 	gap: 8px;
 	padding: 8px 16px;
 	border-radius: 16px;
-	background-color: oklch(0.511 0.262 276.966);
-	color: #fff;
+	background-color: var(--color-accent);
+	color: var(--color-accent-contrast);
 	cursor: pointer;
 	font-size: 14px;
 	font-weight: 600;

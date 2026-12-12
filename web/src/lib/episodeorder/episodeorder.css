@@ -49,28 +49,27 @@
 	gap: 16px;
 }
 
+/* The site's buttons: a glass pill (ct-glass-control, in the markup), the accent for Apply. */
 .ct-order__button {
 	flex-shrink: 0;
 	padding: 8px 16px;
-	border: 1px solid var(--color-border);
-	border-radius: 12px;
+	border-radius: 9999px;
 	cursor: pointer;
-	font-weight: 500;
-}
-
-.ct-order__button:hover {
-	background-color: var(--color-surface-strong);
-}
-
-.ct-order__button--primary {
-	border-color: transparent;
-	background-color: oklch(0.511 0.262 276.966);
-	color: #fff;
 	font-weight: 600;
 }
 
+.ct-order__button:hover {
+	background-color: rgb(255 255 255 / 10%);
+}
+
+.ct-order__button--primary {
+	background-color: var(--color-accent);
+	color: var(--color-accent-contrast);
+}
+
 .ct-order__button--primary:hover {
-	background-color: oklch(0.457 0.24 277.023);
+	background-color: var(--color-accent);
+	filter: brightness(1.1);
 }
 
 .ct-order__button:disabled {

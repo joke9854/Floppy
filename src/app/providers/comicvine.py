@@ -197,8 +197,11 @@ def get_synopsis(response):
         return "No synopsis available"
 
     soup = BeautifulSoup(response["description"], "html.parser")
-    text = soup.get_text(separator=" ")
-    return " ".join(text.split())
+    text = " ".join(soup.get_text(separator=" ").split())
+    # ComicVine sends "." (or other punctuation) for a volume with no text.
+    if not any(char.isalnum() for char in text):
+        return "No synopsis available"
+    return text
 
 
 def get_genres(response):

@@ -12,13 +12,28 @@
 	<div class="ct-card w-full max-w-md rounded-ct-lg p-7 text-center">
 		<p class="text-sm font-bold text-muted">{page.status}</p>
 		<h1 class="mt-2 text-xl font-bold">
-			{page.status === 404 ? 'This page does not exist.' : 'Something went wrong.'}
+			{#if page.status === 404}
+				This page does not exist.
+			{:else if page.error?.settings}
+				Provider not configured
+			{:else}
+				Something went wrong.
+			{/if}
 		</h1>
 		{#if page.error?.message && page.status !== 404}
 			<p class="mt-3 text-muted">{page.error.message}</p>
 		{/if}
 		<div class="mt-6 flex justify-center gap-3">
-			<Button onclick={() => location.reload()}>Try again</Button>
+			{#if page.error?.settings}
+				<a
+					href="{BASE}/settings/{page.error.settings}"
+					class="ct-focus inline-flex h-11 items-center rounded-full bg-accent px-5 font-semibold text-accent-contrast hover:brightness-110"
+				>
+					Open Settings
+				</a>
+			{:else}
+				<Button onclick={() => location.reload()}>Try again</Button>
+			{/if}
 			<a
 				href="{BASE}/"
 				class="ct-focus inline-flex h-11 items-center rounded-full px-5 font-semibold text-muted hover:text-text"

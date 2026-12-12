@@ -35,7 +35,7 @@
 
 <svelte:head><title>{rc.pageTitle(recap.month_label)}</title></svelte:head>
 
-<main class="px-5 pt-6 pb-28 md:px-8 md:pt-8">
+<main class="px-4 pt-6 pb-28 md:px-8 md:pt-8">
 	<div class="ct-recap-page">
 		<nav class="ct-recap-nav" aria-label={rc.month}>
 			<a href="{here}?month={screen.previous_month}" class="ct-recap-step" aria-label={rc.previous}>

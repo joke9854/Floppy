@@ -1,4 +1,5 @@
 import { error } from '@sveltejs/kit';
+import { loadFailed } from '#lib/loadFailed.ts';
 import type { ListSearchMode, ListSearchScreen } from './types.ts';
 
 /** Load a list's Add New Item or Add Recommendation page (P4-M3b/c). */
@@ -13,6 +14,6 @@ export async function loadListSearch(
 	const query = new URLSearchParams(url.search);
 	query.set('mode', mode);
 	const response = await fetch(`${url.origin}/api/v1/lists/${ref}/search/?${query}`);
-	if (!response.ok) error(response.status >= 500 ? 503 : response.status, 'This page could not load.');
+	if (!response.ok) await loadFailed(response);
 	return { screen: (await response.json()) as ListSearchScreen };
 }

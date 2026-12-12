@@ -1,15 +1,18 @@
 <script lang="ts">
 	import '#lib/styles/screen.css';
 	import '#lib/settings/settings.css';
-	import ArrowDown from '@lucide/svelte/icons/arrow-down';
-	import ArrowUp from '@lucide/svelte/icons/arrow-up';
+	import '#lib/ui/switch.css';
 	import Check from '@lucide/svelte/icons/check';
+	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import GripVertical from '@lucide/svelte/icons/grip-vertical';
 	import { goto } from '$app/navigation';
 	import { djangoForm } from '#lib/csrf.ts';
 	import { moveEntry, readAnswer } from '#lib/settings/types.ts';
 	import { setupHref } from '#lib/setup/href.ts';
 	import { su } from '#lib/setup/strings.ts';
-	import { detailHref } from '#lib/shell/nav.ts';
+	import { BASE } from '#lib/paths.ts';
+	import { detailHref, MEDIA_ICONS } from '#lib/shell/nav.ts';
 	import type { PageProps } from './$types';
 
 	/**
@@ -27,6 +30,20 @@
 		types = (screen.media_types ?? []).map((type) => ({ ...type }));
 		picked = [...(screen.services?.selected ?? [])];
 	});
+
+	// Dragging a tile moves it as it passes over the others, as in Settings >
+	// Media types; the arrows do the same from the keyboard and on touch.
+	let dragging = $state<number | null>(null);
+	function dragOver(event: DragEvent, index: number) {
+		if (dragging === null) return;
+		event.preventDefault();
+		if (index === dragging) return;
+		const next = [...types];
+		const [moved] = next.splice(dragging, 1);
+		next.splice(index, 0, moved);
+		types = next;
+		dragging = index;
+	}
 
 	let busy = $state(false);
 	let problem = $state('');
@@ -72,59 +89,87 @@
 	<title>{su.title} · Floppy</title>
 </svelte:head>
 
-<div class="ct-screen mx-auto w-full max-w-2xl px-5 py-8">
+<div class="ct-screen mx-auto w-full max-w-2xl px-4 py-8">
 	{#if screen.steps?.length}
-		<ol class="mb-8 flex flex-wrap gap-x-4 gap-y-2 text-xs font-semibold" aria-label={su.title}>
-			{#each screen.steps as step (step.slug)}
-				<li
-					class={[
-						'flex items-center gap-1.5',
-						step.state === 'active' ? 'text-text' : step.state === 'done' ? 'text-text-secondary' : 'text-muted'
-					]}
-					aria-current={step.state === 'active' ? 'step' : undefined}
-				>
-					{#if step.state === 'done'}<Check class="size-3.5" aria-hidden="true" />{/if}
-					{step.label}
-				</li>
-			{/each}
-		</ol>
+		<div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+			<ol class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold" aria-label={su.title}>
+				{#each screen.steps as step, index (step.slug)}
+					<li class="flex items-center gap-2" aria-current={step.state === 'active' ? 'step' : undefined}>
+						<span
+							class={[
+								'flex items-center gap-1.5 rounded-md px-2 py-1 whitespace-nowrap',
+								step.state === 'active'
+									? 'bg-accent text-accent-contrast'
+									: step.state === 'done'
+										? 'bg-surface-strong text-text-secondary'
+										: 'text-muted'
+							]}
+						>
+							{#if step.state === 'done'}<Check class="size-3.5" aria-hidden="true" />{/if}
+							{step.label}
+						</span>
+						{#if index < screen.steps.length - 1}<span class="text-muted" aria-hidden="true">›</span>{/if}
+					</li>
+				{/each}
+			</ol>
+			<a href="{BASE}/" class="ct-focus ml-auto text-xs text-muted underline hover:text-text">{su.finishLater}</a>
+		</div>
 	{/if}
 
 	{#if screen.step === 'media_types'}
 		<h1 class="text-2xl font-bold tracking-tight">{su.mediaTitle}</h1>
 		<p class="mt-2 text-sm text-muted">{su.mediaIntro}</p>
-		<ul class="ct-settings-rows mt-6">
+		<!-- Settings > Media types' tiles: icon, switch, drag or arrows to reorder. -->
+		<ul class="ct-settings-tiles mt-6">
 			{#each types as type, index (type.value)}
-				<li class={['ct-settings-row', !type.enabled && 'is-off']}>
-					<label class="ct-settings-check" style="flex: 1">
+				{@const Icon = MEDIA_ICONS[type.value]}
+				<li
+					class={['ct-settings-tile', !type.enabled && 'is-off', dragging === index && 'is-dragging']}
+					draggable="true"
+					ondragstart={(event) => {
+						dragging = index;
+						event.dataTransfer?.setData('text/plain', type.value);
+						if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+					}}
+					ondragover={(event) => dragOver(event, index)}
+					ondrop={(event) => event.preventDefault()}
+					ondragend={() => (dragging = null)}
+				>
+					<span class="ct-settings-tile__grip" title={su.dragToReorder}>
+						<GripVertical class="size-4" aria-hidden="true" />
+					</span>
+					<label class="ct-settings-tile__label">
+						{#if Icon}<Icon class="size-4" aria-hidden="true" />{/if}
+						<span>{type.label}</span>
 						<input
 							type="checkbox"
+							role="switch"
+							class="ct-switch"
 							checked={type.enabled}
 							onchange={(event) =>
 								(types = types.map((entry) =>
 									entry.value === type.value ? { ...entry, enabled: event.currentTarget.checked } : entry
 								))}
 						/>
-						<span>{type.label}</span>
 					</label>
-					<button
-						type="button"
-						class="is-icon"
-						aria-label="{su.moveUp}: {type.label}"
-						disabled={index === 0}
-						onclick={() => (types = moveEntry(types, index, -1))}
-					>
-						<ArrowUp class="size-4" aria-hidden="true" />
-					</button>
-					<button
-						type="button"
-						class="is-icon"
-						aria-label="{su.moveDown}: {type.label}"
-						disabled={index === types.length - 1}
-						onclick={() => (types = moveEntry(types, index, 1))}
-					>
-						<ArrowDown class="size-4" aria-hidden="true" />
-					</button>
+					<span class="ct-settings-tile__move">
+						<button
+							type="button"
+							aria-label="{su.moveUp}: {type.label}"
+							disabled={index === 0}
+							onclick={() => (types = moveEntry(types, index, -1))}
+						>
+							<ChevronLeft class="size-4" aria-hidden="true" />
+						</button>
+						<button
+							type="button"
+							aria-label="{su.moveDown}: {type.label}"
+							disabled={index === types.length - 1}
+							onclick={() => (types = moveEntry(types, index, 1))}
+						>
+							<ChevronRight class="size-4" aria-hidden="true" />
+						</button>
+					</span>
 				</li>
 			{/each}
 		</ul>

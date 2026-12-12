@@ -4,7 +4,7 @@ export const mf = {
 	back: 'Integrations',
 	title: 'Fix match',
 	intro: (mediaType: string, title: string) =>
-		`Choose the correct TMDB ${mediaType} for “${title}”. Your tracking data stays private to your account.`,
+		`Choose the correct TMDB ${mediaType === 'tv' ? 'show' : mediaType} for “${title}”. Your tracking data stays private to your account.`,
 	searchLabel: 'Search titles',
 	search: 'Search',
 	preview: 'Preview',

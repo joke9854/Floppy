@@ -1,4 +1,5 @@
-import { error, redirect } from '@sveltejs/kit';
+import { redirect } from '@sveltejs/kit';
+import { loadFailed } from '#lib/loadFailed.ts';
 import { detailApiPath, publicQuery, withQuery, type DetailSections, type DetailShell } from '#lib/details/api.ts';
 import type { PageServerLoad } from './$types';
 
@@ -26,7 +27,7 @@ export const load: PageServerLoad = async ({ fetch, url, params }) => {
 	);
 	if (response.status === 400) redirect(307, django);
 	if (!response.ok) {
-		error(response.status >= 500 ? 503 : response.status, 'This page could not load.');
+		await loadFailed(response);
 	}
 	return { shell: (await response.json()) as DetailShell, sections };
 };

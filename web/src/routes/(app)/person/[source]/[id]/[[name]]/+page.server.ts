@@ -1,4 +1,5 @@
-import { error, redirect } from '@sveltejs/kit';
+import { redirect } from '@sveltejs/kit';
+import { loadFailed } from '#lib/loadFailed.ts';
 import { personApiPath, type PersonScreen } from '#lib/details/api.ts';
 import type { PageServerLoad } from './$types';
 
@@ -13,7 +14,7 @@ export const load: PageServerLoad = async ({ fetch, url, params }) => {
 		);
 	}
 	if (!response.ok) {
-		error(response.status >= 500 ? 503 : response.status, 'This page could not load.');
+		await loadFailed(response);
 	}
 	return { person: (await response.json()) as PersonScreen };
 };

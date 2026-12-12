@@ -12,7 +12,7 @@ from http import HTTPStatus as HTTP  # noqa: N814
 import requests
 from rest_framework.response import Response
 
-from app.providers.services import ProviderAPIError
+from app.providers.services import ProviderAPIError, ProviderNotConfiguredError
 from app.services.episode_coordinates import EpisodeMetadataUnavailableError
 
 PROVIDER_RETRY_AFTER_SECONDS = 30
@@ -40,10 +40,23 @@ def is_provider_not_found(error):
     return status == HTTP.NOT_FOUND
 
 
-def provider_unavailable_response():
-    """503 telling the client to retry after the provider recovers."""
+def provider_unavailable_response(error=None):
+    """503 telling the client to retry after the provider recovers.
+
+    A provider with no credentials yet (``ProviderNotConfiguredError``) keeps
+    the same status and code, and adds ``reason`` ("not_configured"),
+    ``provider`` and ``provider_message``, the error's own fixed advice (which
+    setting to fill in), so the web error page can say what to do.
+    """
+    body = {"detail": PROVIDER_UNAVAILABLE_DETAIL, "code": PROVIDER_UNAVAILABLE_CODE}
+    if isinstance(error, ProviderNotConfiguredError):
+        body.update(
+            reason="not_configured",
+            provider=error.provider_label,
+            provider_message=str(error),
+        )
     return Response(
-        {"detail": PROVIDER_UNAVAILABLE_DETAIL, "code": PROVIDER_UNAVAILABLE_CODE},
+        body,
         status=HTTP.SERVICE_UNAVAILABLE,
         headers={"Retry-After": str(PROVIDER_RETRY_AFTER_SECONDS)},
     )
