@@ -62,7 +62,10 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # v2 P3: the SvelteKit app (web/). Built with Alpine's own Node, the same
 # one the runtime image installs. The adapter-node output is self-contained
 # (no node_modules at runtime); package.json only says it is ES modules.
-FROM python:${PYTHON_VERSION}-alpine${ALPINE_VERSION} AS web_builder
+# That output is plain JavaScript, the same for every architecture, so it is
+# built once on the runner's own platform: building it under QEMU for arm64
+# hung in Vite's "rendering chunks" until the job's 60-minute timeout.
+FROM --platform=$BUILDPLATFORM python:${PYTHON_VERSION}-alpine${ALPINE_VERSION} AS web_builder
 
 RUN apk add --no-cache nodejs npm
 WORKDIR /web
