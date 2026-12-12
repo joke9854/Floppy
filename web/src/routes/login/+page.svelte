@@ -5,6 +5,7 @@
 	import Notice from '#lib/auth/Notice.svelte';
 	import Providers from '#lib/auth/Providers.svelte';
 	import { hasHeadlessCode } from '#lib/auth/screen.ts';
+	import { isDjangoReturn } from '#lib/auth/returns.ts';
 	import { at } from '#lib/auth/strings.ts';
 	import Submit from '#lib/auth/Submit.svelte';
 	import { djangoWrite } from '#lib/csrf.ts';
@@ -50,7 +51,9 @@
 				password
 			});
 			if (response.ok) {
-				await goto(data.next, { invalidateAll: true });
+				// An app's OAuth page is Django's: load it, the router has no such route.
+				if (isDjangoReturn(data.next)) location.assign(data.next);
+				else await goto(data.next, { invalidateAll: true });
 				return;
 			}
 			message = await problem(response);

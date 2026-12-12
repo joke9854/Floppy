@@ -21,6 +21,8 @@ export default defineConfig({
 				'/api',
 				'/_allauth',
 				'/accounts',
+				// OAuth authorize (an app's sign-in returns there from the web login).
+				'/o/',
 				'/static',
 				'/image-cache',
 				'/bulk',
