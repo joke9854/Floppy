@@ -16,6 +16,7 @@ describe('signed-out pages', () => {
 			'/details/tmdb/movie/238/the-godfather',
 			'/details/tmdb/movie/238',
 			'/details/openlibrary/book/OL1W/dune',
+			'/details/comicvine/comicissue/342434/tpb',
 			'/details/tmdb/tv/1399/got/season/1/episode/2',
 			'/details/mal/anime/1/bebop/season/1/episode/2'
 		]) {

@@ -10,8 +10,9 @@ const PUBLIC_PAGES = [
 	/^\/user\/[^/]+$/,
 	/^\/list\/(?!(?:bulk-add|create|delete|edit|import-csv|share-view)$)[^/]+$/,
 	// A title's page and a show's episode pages (P4-P8): Django's public view.
+	// A comic issue too (its Django page is the same view).
 	// Person and studio pages stay behind sign in, as on Django.
-	/^\/details\/[^/]+\/(?:movie|tv|anime|manga|game|book|comic|boardgame)\/[^/]+(?:\/[^/]+)?$/,
+	/^\/details\/[^/]+\/(?:movie|tv|anime|manga|game|book|comic|comicissue|boardgame)\/[^/]+(?:\/[^/]+)?$/,
 	/^\/details\/[^/]+\/(?:tv|anime)\/[^/]+\/[^/]+\/season\/\d+\/episode\/\d+$/
 ];
 

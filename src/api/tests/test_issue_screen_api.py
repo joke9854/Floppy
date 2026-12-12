@@ -114,6 +114,14 @@ class IssueScreenApiTests(TestCase):
             self.assertEqual(data["read_count"], 0)
             self.assertEqual(data["volume_name"], "Test Volume")
 
+    def test_collection_form_takes_an_issue(self, _metadata_mock):
+        response = self.client.get(
+            reverse("api_collection_form", args=["comicissue", "comicvine", "4000-7"])
+        )
+
+        self.assertEqual(response.status_code, 200, response.content[:300])
+        self.assertTrue(response.json()["save_url"])
+
     def test_integration_tokens_cannot_call_it(self, _metadata_mock):
         from integrations.models import IntegrationToken
 

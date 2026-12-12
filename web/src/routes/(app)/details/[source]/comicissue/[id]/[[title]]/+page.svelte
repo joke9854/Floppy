@@ -199,6 +199,13 @@
 {/if}
 
 <style>
+	/* No crumbs or backdrop above it on a phone: the episode page's top room. */
+	@media (max-width: 767px) {
+		.ct-issue-hero {
+			padding-top: 28px;
+		}
+	}
+
 	.ct-issue-hero .ct-detail-title a {
 		color: inherit;
 		text-decoration: none;

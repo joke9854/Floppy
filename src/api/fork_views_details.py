@@ -974,7 +974,8 @@ class CollectionFormView(drf_views.APIView):
         from app.collection_views import build_collection_modal_context
         from app.providers import services
 
-        if media_type not in DETAIL_SCREEN_TYPES:
+        # A comic issue's page has its Collection section too (the Django modal's).
+        if media_type not in (*DETAIL_SCREEN_TYPES, MediaTypes.COMIC_ISSUE.value):
             return Response(
                 {"detail": "This media type takes no collection data here."},
                 status=HTTP.BAD_REQUEST,
