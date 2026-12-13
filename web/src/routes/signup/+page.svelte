@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { isDjangoReturn } from '#lib/auth/returns.ts';
 	import Entrance from '#lib/auth/Entrance.svelte';
 	import Field from '#lib/auth/Field.svelte';
 	import Notice from '#lib/auth/Notice.svelte';
@@ -47,8 +48,13 @@
 		try {
 			const response = await djangoWrite('/_allauth/browser/v1/auth/signup', 'POST', { username, password });
 			if (response.ok) {
-				// A new account starts in guided setup, or where the authenticator
-				// is set up, as Django's two sign-up buttons do (P4-P6).
+				// Signing up from an app's sign-in (CineTrack's /o/authorize/) goes
+				// back there; otherwise a new account starts in guided setup, or where
+				// the authenticator is set up, as Django's two sign-up buttons do (P4-P6).
+				if (!authenticator && isDjangoReturn(data.next)) {
+					location.assign(data.next);
+					return;
+				}
 				await goto(`${BASE}${authenticator ? '/settings/account#authenticator' : '/setup'}`, { invalidateAll: true });
 				return;
 			}

@@ -10,8 +10,12 @@ export const load: PageServerLoad = async ({ locals, url, fetch }) => {
 };
 
 export const actions: Actions = {
-	/** Only reached without the page's script: Django's sign-up page takes over (the password is not read). */
-	default: () => {
-		redirect(303, '/accounts/signup/');
+	/**
+	 * Only reached without the page's script: Django's sign-up page takes over
+	 * (the password is not read), keeping where the sign-up started.
+	 */
+	default: ({ url }) => {
+		const next = safeNext(url.searchParams.get('next'));
+		redirect(303, `/accounts/signup/?next=${encodeURIComponent(next)}`);
 	}
 };

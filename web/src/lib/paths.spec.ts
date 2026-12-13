@@ -20,6 +20,19 @@ describe('safeNext', () => {
 		}
 	});
 
+	it('keeps the other Django pages a sign-in returns to', () => {
+		expect(safeNext('/accounts/3rdparty/', '/next')).toBe('/accounts/3rdparty/');
+		expect(safeNext('/discover?discover_debug=1', '/next')).toBe('/discover?discover_debug=1');
+		for (const next of [
+			'/discover',
+			'/discover?discover_debug=0',
+			'/discoverx?discover_debug=1',
+			'/accounts/logout/'
+		]) {
+			expect(isDjangoReturn(next)).toBe(false);
+		}
+	});
+
 	it('sends anything else to the start page', () => {
 		for (const next of [null, '', 'https://evil.example/', '//evil.example/next/', '/\evil', '/admin/', '/nextdoor']) {
 			expect(safeNext(next, '/next')).toBe('/next/');
