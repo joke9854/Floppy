@@ -28368,9 +28368,14 @@ components:
         url:
           type: string
           description: The list's Django page.
+        smart:
+          type: boolean
+          description: 'A smart list: Add New Item sends you back to the list, as
+            on Django.'
       required:
       - id
       - name
+      - smart
       - url
     ListSearchOption:
       type: object

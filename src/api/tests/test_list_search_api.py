@@ -83,7 +83,7 @@ class ListSearchTests(TestCase):
 
         self.assertEqual(response.status_code, 200, response.content[:300])
         screen = response.json()
-        self.assertEqual(screen["list"], {"id": self.mine.id, "name": "Mine", "url": f"/list/{self.mine.public_reference}"})
+        self.assertEqual(screen["list"], {"id": self.mine.id, "name": "Mine", "url": f"/list/{self.mine.public_reference}", "smart": False})
         self.assertEqual(screen["mode"], "add")
         self.assertEqual(screen["media_type"], "movie")
         self.assertEqual(screen["total_pages"], 3)
@@ -115,6 +115,7 @@ class ListSearchTests(TestCase):
         screen = self._search(self.mine.id, mode="add", q="matrix").json()
 
         self.assertIn("Smart lists", screen["error"])
+        self.assertTrue(screen["list"]["smart"])
 
     def test_who_may_use_each_mode(self):
         self.assertEqual(self._search(self.public.id, mode="add").status_code, 404)

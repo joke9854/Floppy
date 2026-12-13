@@ -19,7 +19,7 @@ export interface ListSearchResult {
 }
 
 export interface ListSearchScreen {
-	list: { id: number; name: string; url: string };
+	list: { id: number; name: string; url: string; smart: boolean };
 	mode: ListSearchMode;
 	media_types: { value: string; label: string }[];
 	media_type: string;

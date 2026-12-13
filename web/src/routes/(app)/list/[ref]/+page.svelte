@@ -10,7 +10,8 @@
 	import ListPlus from '@lucide/svelte/icons/list-plus';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import TableIcon from '@lucide/svelte/icons/table-2';
-	import { goto, invalidate } from '$app/navigation';
+	import { untrack } from 'svelte';
+	import { goto, invalidate, replaceState } from '$app/navigation';
 	import { page as appPage } from '$app/state';
 	import { djangoForm } from '#lib/csrf.ts';
 	import ColumnMenu from '#lib/library/LazyColumnMenu.svelte';
@@ -125,6 +126,21 @@
 		carry = lastPage > 1 && pages.length ? { cards: pages, next, last: lastPage } : null;
 		await invalidate('floppy:list');
 	}
+
+	// Here, not in the shared list strings, which the Album page also loads.
+	const SMART_NO_ADD = 'Smart lists update from their rules. Edit the rules to change items.';
+
+	// Add New Item on a smart list comes back here (?notice=smart) to say why,
+	// as Django's message after its redirect; the address loses the flag.
+	$effect(() => {
+		if (appPage.url.searchParams.get('notice') !== 'smart') return;
+		untrack(() => {
+			notice = SMART_NO_ADD;
+			const clean = new URL(appPage.url.href);
+			clean.searchParams.delete('notice');
+			replaceState(clean, appPage.state);
+		});
+	});
 
 	$effect(() => {
 		if (!sentinel || !nextPage) return;

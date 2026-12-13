@@ -8411,6 +8411,8 @@ export interface components {
             name: string;
             /** @description The list's Django page. */
             url: string;
+            /** @description A smart list: Add New Item sends you back to the list, as on Django. */
+            smart: boolean;
         };
         /** @description A media type choice. */
         ListSearchOption: {

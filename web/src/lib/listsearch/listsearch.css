@@ -129,10 +129,18 @@
 	font-size: 14px;
 }
 
+/* Three across on phones, as Search and the Library; 150 px columns above. */
 .ct-listsearch__grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-	gap: 16px;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 13px;
+}
+
+@media (min-width: 30rem) {
+	.ct-listsearch__grid {
+		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+		gap: 16px;
+	}
 }
 
 .ct-listsearch__pages {
@@ -274,12 +282,14 @@
 	gap: 4px;
 }
 
+/* The detail pages' genre chips (.ct-genre-chip), not Django's violet. */
 .ct-listsearch-preview__genres span {
-	padding: 2px 8px;
+	padding: 2px 10px;
 	border-radius: 999px;
-	background-color: oklch(0.541 0.281 293.009);
-	color: #fff;
+	background-color: rgb(255 255 255 / 6%);
+	color: var(--color-text-secondary);
 	font-size: 12px;
+	font-weight: 500;
 }
 
 .ct-listsearch-preview__label {

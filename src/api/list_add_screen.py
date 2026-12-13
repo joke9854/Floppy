@@ -115,6 +115,7 @@ def build_list_search(request, custom_list, mode: str) -> dict:
             "id": custom_list.id,
             "name": custom_list.name,
             "url": f"/list/{custom_list.public_reference}",
+            "smart": custom_list.is_smart,
         },
         "mode": mode,
         "media_types": [{"value": value, "label": _readable(value)} for value in enabled],
@@ -206,6 +207,9 @@ class ListSearchListSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     name = serializers.CharField()
     url = serializers.CharField(help_text="The list's Django page.")
+    smart = serializers.BooleanField(
+        help_text="A smart list: Add New Item sends you back to the list, as on Django."
+    )
 
 
 class ListSearchResultSerializer(serializers.Serializer):
