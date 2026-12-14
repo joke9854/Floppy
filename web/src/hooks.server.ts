@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import type { Handle, HandleFetch } from '@sveltejs/kit/hooks';
 import { callDjango, djangoCall, visitorCall } from '#lib/server/django.ts';
-import { djangoPath, passesToDjango } from '#lib/server/fallback.ts';
+import { djangoPath, passesToDjango, webDrawsNotFound } from '#lib/server/fallback.ts';
 import { sessionUser } from '#lib/server/session.ts';
 import { BASE } from '#lib/paths.ts';
 import { isPublicPath } from '#lib/server/public.ts';
@@ -46,7 +46,16 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	// P5-C: what no web page answers goes on to Django, before any sign-in
 	// check (Django answers for its own views). Off until the cutover (P5-D).
-	if (fallbackOn() && passesToDjango(arrivalOf(event))) return toDjango(event);
+	if (fallbackOn()) {
+		const arrival = arrivalOf(event);
+		if (passesToDjango(arrival)) {
+			const answer = await toDjango(event);
+			if (!webDrawsNotFound(arrival, answer.status, answer.headers.get('content-type'))) return answer;
+			// Neither app has this page: the web's own 404 (the root error page).
+			await answer.body?.cancel();
+			return resolve(event);
+		}
+	}
 
 	const isPublic = isPublicPath(path);
 	try {

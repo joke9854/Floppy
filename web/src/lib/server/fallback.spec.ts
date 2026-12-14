@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isHttpError, isRedirect } from '@sveltejs/kit';
-import { ACTION_ROUTES, djangoAnswers, djangoPath, passesToDjango, type Arrival } from './fallback';
+import { ACTION_ROUTES, djangoAnswers, djangoPath, passesToDjango, webDrawsNotFound, type Arrival } from './fallback';
 
 const page = (over: Partial<Arrival> = {}): Arrival => ({
 	method: 'GET',
@@ -105,5 +105,24 @@ describe('djangoAnswers', () => {
 		);
 		expect(isHttpError(signal, 409)).toBe(true);
 		expect(locals.djangoAnswers).toBe(true);
+	});
+});
+
+describe('webDrawsNotFound', () => {
+	const HTML = 'text/html; charset=utf-8';
+	const unknown = page({ routeId: null });
+
+	it("draws the web's 404 for a page neither app has", () => {
+		expect(webDrawsNotFound(unknown, 404, HTML)).toBe(true);
+		expect(webDrawsNotFound(page({ routeId: null, method: 'HEAD' }), 404, HTML)).toBe(true);
+	});
+
+	it("keeps Django's answer otherwise", () => {
+		expect(webDrawsNotFound(unknown, 200, HTML)).toBe(false);
+		expect(webDrawsNotFound(unknown, 404, 'application/json')).toBe(false);
+		expect(webDrawsNotFound(unknown, 404, null)).toBe(false);
+		expect(webDrawsNotFound(page({ routeId: null, method: 'POST' }), 404, HTML)).toBe(false);
+		// A Django-drawn page at a web route's address (djangoAnswers) is not this path.
+		expect(webDrawsNotFound(page(), 404, HTML)).toBe(false);
 	});
 });

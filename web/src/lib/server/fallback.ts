@@ -32,6 +32,17 @@ export function passesToDjango(arrival: Arrival): boolean {
 	return accept.includes('application/json') && !accept.includes('text/html');
 }
 
+/**
+ * True when Django's answer to a page no web route has is its "Page Not
+ * Found" page: the web draws its own 404 instead, so a mistyped address
+ * looks like the rest of the app (Django's 404 is the old design).
+ */
+export function webDrawsNotFound(arrival: Arrival, status: number, contentType: string | null): boolean {
+	if (status !== 404 || arrival.routeId !== null || arrival.isDataRequest) return false;
+	if (arrival.method !== 'GET' && arrival.method !== 'HEAD') return false;
+	return (contentType ?? '').includes('text/html');
+}
+
 /** The Django path for a web URL: the same path without the web's base. */
 export function djangoPath(pathname: string, base: string): string {
 	if (!base || !pathname.startsWith(base)) return pathname;
