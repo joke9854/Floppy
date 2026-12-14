@@ -1,5 +1,5 @@
 /**
- * The web app's service worker (v2 P3-D), scope `/next/`.
+ * The web app's service worker (v2 P3-D), scope `/` since the cutover (P5-D).
  *
  * - Precaches this build's files (hashed, immutable) and answers them from
  *   the cache, so a repeat visit loads the app without the network.
@@ -10,14 +10,16 @@
  * - A new version waits until the visitor reloads from the update prompt
  *   (UpdatePrompt.svelte), so an open tab never loses the files it still uses.
  *
- * Cache Storage is shared with the Django site's worker; this one keeps to
- * `floppy-web-*` caches and that one leaves them alone.
+ * It takes the root over from the Django site's worker (`/serviceworker.js`),
+ * whose caches it clears: Django pages no longer register that worker.
  */
 import { self } from '$app/service-worker';
 import { assets, immutable } from '$app/manifest';
 import { version } from '$app/env';
 
 const PREFIX = 'floppy-web-';
+/** The Django site's worker's caches (src/static/js/serviceworker.js). */
+const DJANGO_CACHES = new Set(['floppy-v3', 'floppy-pages-v1']);
 const CACHE = `${PREFIX}${version}`;
 const SCOPE = new URL(self.registration.scope);
 const PRECACHE = new Set([...immutable, ...assets].map(({ path }) => new URL(path, SCOPE).href));
@@ -32,7 +34,9 @@ self.addEventListener('activate', (event) => {
 			.keys()
 			.then((names) =>
 				Promise.all(
-					names.filter((name) => name.startsWith(PREFIX) && name !== CACHE).map((name) => caches.delete(name))
+					names
+						.filter((name) => (name.startsWith(PREFIX) && name !== CACHE) || DJANGO_CACHES.has(name))
+						.map((name) => caches.delete(name))
 				)
 			)
 			.then(() => self.clients.claim())

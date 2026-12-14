@@ -1,6 +1,6 @@
 import { isDjangoReturn } from '#lib/auth/returns.ts';
 
-/** The app's base path (`/next` until the cutover; empty in tests). */
+/** The app's base path: empty, the site's root, since the cutover (P5-D). */
 export const BASE: string = __FLOPPY_BASE__;
 
 /**

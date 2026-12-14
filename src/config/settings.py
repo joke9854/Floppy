@@ -897,7 +897,10 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Auth settings
 
-LOGIN_URL = "account_login"
+# The web app's sign-in page (v2 P5-D): Django's own pages and the OAuth
+# authorize page send visitors there with ?next=. Django's allauth login page
+# (/accounts/login/) stays as the no-script fallback, so the two cannot loop.
+LOGIN_URL = "/login"
 
 LOGIN_REDIRECT_URL = "home"
 
@@ -2137,7 +2140,7 @@ else:
 
 ACCOUNT_LOGOUT_REDIRECT_URL = config(
     "ACCOUNT_LOGOUT_REDIRECT_URL",
-    default="/accounts/login/?loggedout=1",
+    default="/login?loggedout=1",
 )
 ACCOUNT_SESSION_REMEMBER = True
 # v2 P3-B: allauth headless for the SvelteKit web's sign-in, next to the

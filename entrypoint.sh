@@ -389,16 +389,14 @@ export FLOPPY_CELERY_QUEUES="${FLOPPY_CELERY_QUEUES:-celery}"
 export FLOPPY_CELERY_ROLE="${FLOPPY_CELERY_ROLE:-background}"
 export FLOPPY_START_INTERACTIVE_WORKER="${FLOPPY_START_INTERACTIVE_WORKER:-true}"
 export FLOPPY_START_DISCOVER_WORKER="${FLOPPY_START_DISCOVER_WORKER:-true}"
-# v2 P3: the SvelteKit server (supervisord program web, nginx /next/). On for
-# beta servers, off elsewhere until it has screens; FLOPPY_START_WEB wins.
-case "${FLOPPY_BETA_MODE:-false}" in
-    1|[Tt]rue|[Yy]es|[Oo]n) web_default=true ;;
-    *) web_default=false ;;
+# v2 P5-D: the SvelteKit server (supervisord program web) serves the site
+# since the cutover, so it always starts; FLOPPY_START_WEB=false would leave
+# Floppy with no pages, and is ignored with a warning.
+case "${FLOPPY_START_WEB:-true}" in
+    1|[Tt]rue|[Yy]es|[Oo]n) ;;
+    *) echo "[entrypoint] WARNING: FLOPPY_START_WEB=${FLOPPY_START_WEB} ignored: the web app serves Floppy's pages since v2 P5" >&2 ;;
 esac
-case "${FLOPPY_START_WEB:-$web_default}" in
-    1|[Tt]rue|[Yy]es|[Oo]n) FLOPPY_START_WEB=true ;;
-    *) FLOPPY_START_WEB=false ;;
-esac
+FLOPPY_START_WEB=true
 export FLOPPY_START_WEB
 
 # Record what this boot decided. A later `docker exec ... floppy_preflight`
@@ -418,7 +416,7 @@ else
     discover_topology="off(merged)"
 fi
 echo "[entrypoint] celery workers background=on(${FLOPPY_CELERY_QUEUES}) interactive=${interactive_topology} discover=${discover_topology}" >&2
-echo "[entrypoint] web (SvelteKit, /next/) start=${FLOPPY_START_WEB}" >&2
+echo "[entrypoint] web (SvelteKit, the site) start=${FLOPPY_START_WEB}" >&2
 
 # Docker 25+ and recent containerd give a container an effectively unlimited
 # RLIMIT_NOFILE, so SC_OPEN_MAX inside it reads as 2147483584. Celery's

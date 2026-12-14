@@ -1,15 +1,15 @@
-import { redirect } from '@sveltejs/kit';
+import { djangoAnswers } from '#lib/server/fallback.ts';
 import { loadFailed } from '#lib/loadFailed.ts';
 import { podcastApiPath, type PodcastScreen } from '#lib/details/media.ts';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ fetch, url, params }) => {
+export const load: PageServerLoad = async ({ fetch, url, params, locals }) => {
 	// A redirect, a merge or a canonical move answers 400: the Django page follows it.
 	const django =
 		`/details/${encodeURIComponent(params.source)}/podcast/${encodeURIComponent(params.id)}/` +
 		`${encodeURIComponent(params.title ?? 'podcast')}${url.search}`;
 	const response = await fetch(`${url.origin}${podcastApiPath(params.source, params.id)}`);
-	if (response.status === 400) redirect(307, django);
+	if (response.status === 400) djangoAnswers(locals, url, django);
 	if (!response.ok) {
 		await loadFailed(response);
 	}

@@ -21,7 +21,7 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
-const CLIENT = join(ROOT, 'build/client/next');
+const CLIENT = join(ROOT, 'build/client');
 const VITE_MANIFEST = join(ROOT, '.svelte-kit/output/client/.vite/manifest.json');
 const NODES = '.svelte-kit/generated/build/client-optimized/nodes/';
 

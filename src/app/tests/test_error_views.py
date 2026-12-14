@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import Client, RequestFactory, TestCase, override_settings
 from django.urls import reverse
@@ -143,7 +144,7 @@ class ErrorPageTests(TestCase):
         response = self.csrf_client.post("/csrf-protected/")
 
         self.assertEqual(response.status_code, 302)
-        self.assertIn("/accounts/login/", response.headers["Location"])
+        self.assertIn(f"{settings.LOGIN_URL}?next=", response.headers["Location"])
 
     def test_csrf_failure_returns_authenticated_user_to_their_page(self):
         """A logged-in user keeps their session and retries with a fresh token."""
@@ -153,7 +154,7 @@ class ErrorPageTests(TestCase):
         response = self.csrf_client.post("/csrf-protected/", HTTP_REFERER="/")
 
         self.assertEqual(response.status_code, 302)
-        self.assertNotIn("/accounts/login/", response.headers["Location"])
+        self.assertNotIn(settings.LOGIN_URL, response.headers["Location"])
 
     def test_csrf_failure_on_login_page_does_not_loop(self):
         """A CSRF-rejected login POST must explain itself, not bounce to login.

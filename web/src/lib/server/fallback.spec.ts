@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ACTION_ROUTES, djangoPath, passesToDjango, type Arrival } from './fallback';
+import { isHttpError, isRedirect } from '@sveltejs/kit';
+import { ACTION_ROUTES, djangoAnswers, djangoPath, passesToDjango, type Arrival } from './fallback';
 
 const page = (over: Partial<Arrival> = {}): Arrival => ({
 	method: 'GET',
@@ -71,5 +72,38 @@ describe('djangoPath', () => {
 		expect(djangoPath('/next/tv/5/episode-ordering/', '/next')).toBe('/tv/5/episode-ordering/');
 		expect(djangoPath('/next', '/next')).toBe('/');
 		expect(djangoPath('/settings/preferences', '')).toBe('/settings/preferences');
+	});
+});
+
+describe('djangoAnswers', () => {
+	const thrown = (call: () => never): unknown => {
+		try {
+			call();
+		} catch (signal) {
+			return signal;
+		}
+		throw new Error('djangoAnswers returned');
+	};
+
+	it('redirects to a Django address that is not this page', () => {
+		const locals: App.Locals = { user: null };
+		const signal = thrown(() =>
+			djangoAnswers(
+				locals,
+				new URL('https://f.example/next/details/musicbrainz/music/1/x'),
+				'/details/musicbrainz/music/1/x'
+			)
+		);
+		expect(isRedirect(signal) && signal.location).toBe('/details/musicbrainz/music/1/x');
+		expect(locals.djangoAnswers).toBeUndefined();
+	});
+
+	it("marks the request when Django's address is this page's own", () => {
+		const locals: App.Locals = { user: null };
+		const signal = thrown(() =>
+			djangoAnswers(locals, new URL('https://f.example/settings/rss?a=1'), '/settings/rss?a=1', 302)
+		);
+		expect(isHttpError(signal, 409)).toBe(true);
+		expect(locals.djangoAnswers).toBe(true);
 	});
 });

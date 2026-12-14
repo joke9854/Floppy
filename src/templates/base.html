@@ -572,16 +572,7 @@
       }
     </script>
 
-    <script>
-      if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => {
-          navigator.serviceWorker
-            .register("/serviceworker.js")
-            .catch((registrationError) => {
-              console.warn("Service worker registration failed", registrationError);
-            });
-        });
-      }
-    </script>
+    {# v2 P5-D: the web app's worker owns the site's root; a Django page no #}
+    {# longer registers /serviceworker.js, which would take the root back. #}
   </body>
 </html>

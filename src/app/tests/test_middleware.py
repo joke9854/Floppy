@@ -104,7 +104,7 @@ class HtmxAuthRedirectMiddlewareTest(TestCase):
 
         self.assertEqual(response.status_code, 204)
         self.assertIn(
-            reverse("account_login"),
+            f"{django_settings.LOGIN_URL}?next=",
             response.headers["HX-Redirect"],
         )
         self.assertEqual(response.content, b"")
@@ -115,7 +115,7 @@ class HtmxAuthRedirectMiddlewareTest(TestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertNotIn("HX-Redirect", response.headers)
-        self.assertIn(reverse("account_login"), response.headers["Location"])
+        self.assertIn(f"{django_settings.LOGIN_URL}?next=", response.headers["Location"])
 
     def test_non_login_redirect_is_untouched(self):
         """Redirects that aren't to the login page pass through unchanged."""

@@ -1,16 +1,16 @@
-import { redirect } from '@sveltejs/kit';
+import { djangoAnswers } from '#lib/server/fallback.ts';
 import { loadFailed } from '#lib/loadFailed.ts';
 import { detailApiPath, publicQuery, withQuery, type DetailSections, type DetailShell } from '#lib/details/api.ts';
 import type { PageServerLoad } from './$types';
 
 const WEB_TYPES = new Set(['movie', 'tv', 'anime', 'manga', 'game', 'book', 'comic', 'boardgame']);
 
-export const load: PageServerLoad = async ({ fetch, url, params }) => {
+export const load: PageServerLoad = async ({ fetch, url, params, locals }) => {
 	const django =
 		`/details/${encodeURIComponent(params.source)}/${encodeURIComponent(params.type)}/` +
 		`${encodeURIComponent(params.id)}/${encodeURIComponent(params.title ?? 'title')}${url.search}`;
 	// Movies, shows, anime (P4-L3a) and the L1 types (P4-L1); the rest keep their Django page.
-	if (!WEB_TYPES.has(params.type)) redirect(307, django);
+	if (!WEB_TYPES.has(params.type)) djangoAnswers(locals, url, django);
 
 	// The page's two phases at once: the hero (caches only, awaited) and the
 	// sections, which may read the provider and stream in after first paint.
@@ -25,7 +25,7 @@ export const load: PageServerLoad = async ({ fetch, url, params }) => {
 	const response = await fetch(
 		`${url.origin}${withQuery(detailApiPath(params.type, params.source, params.id), shared)}`
 	);
-	if (response.status === 400) redirect(307, django);
+	if (response.status === 400) djangoAnswers(locals, url, django);
 	if (!response.ok) {
 		await loadFailed(response);
 	}

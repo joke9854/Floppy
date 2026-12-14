@@ -5,10 +5,34 @@ import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { appVersion } from './scripts/app-version.js';
 
-// Served beside the Django pages until the cutover (v2 P5). Vitest's browser
-// runner cannot reach its page under a base path, and the tests don't depend
-// on it, so tests run at the root.
-const base = process.env.VITEST ? '' : '/next';
+// The web app serves the site's root since the cutover (v2 P5-D); Django
+// answers what it has no page for (lib/server/fallback.ts). Vitest's browser
+// runner runs at the root too.
+const base = '';
+
+// Paths only Django answers, sent straight to it, as nginx does
+// (docs/plans/p5-cutover.md). Everything else reaches the web app, which
+// passes on to Django what no web page answers.
+export const DJANGO_ONLY = [
+	'/api/',
+	'/_allauth/',
+	'/accounts/',
+	'/o/',
+	'/admin/',
+	'/static/',
+	'/image-cache/',
+	'/health/',
+	'/webhook/',
+	'/stremio-addon/',
+	'/rss/',
+	'/apis/',
+	'/select2/',
+	'/jsi18n/',
+	'/serviceworker.js'
+];
+
+// `npm run dev`: the fallback is on, as in production.
+if (!process.env.VITEST) process.env.FLOPPY_DJANGO_FALLBACK ??= '1';
 
 export default defineConfig({
 	define: { __FLOPPY_BASE__: JSON.stringify(base) },
@@ -16,118 +40,10 @@ export default defineConfig({
 	// does in the container, so signing in and the Django pages work in dev.
 	server: {
 		proxy: Object.fromEntries(
-			// The Django endpoints the web posts to (same origin behind nginx in production).
-			[
-				'/api',
-				'/_allauth',
-				'/accounts',
-				// OAuth authorize (an app's sign-in returns there from the web login).
-				'/o/',
-				'/static',
-				'/image-cache',
-				'/bulk',
-				'/list/',
-				'/tag_bulk_toggle',
-				'/tag_delete',
-				'/medialist',
-				'/media_save',
-				'/media_delete',
-				'/media_rewatch',
-				'/episode_save',
-				// The tracker dialogs (P4-D2b).
-				'/music/artist/save',
-				'/music/artist/delete',
-				'/music/album/save',
-				'/music/album/delete',
-				'/podcast/show/save',
-				'/podcast/show/delete',
-				// The Episode Plays tab (P4-D3).
-				'/episode_bulk_save',
-				'/music/bulk_save',
-				// The Discover tab (P4-D4).
-				'/discover/toggle-hidden',
-				// Discover's quick actions and Refresh (P4-G).
-				'/discover/action',
-				'/discover/refresh',
-				// A Discover card's Lists dialog (P4-G2).
-				'/lists_modal/',
-				'/list_item_toggle',
-				// The detail hero's status menu, rating, tags and sync (design review).
-				'/media_status',
-				'/trackers/',
-				'/music/artist/',
-				'/music/album/',
-				'/music/track/',
-				'/update-score/',
-				'/update-episode-score/',
-				'/tags_modal/',
-				'/tag_item_toggle',
-				'/tag_create',
-				'/details/sync/',
-				// Statistics' controls (P4-H).
-				'/statistics/',
-				// The Collection tab (P4-D5): collection/add/ and collection/<id>/remove/.
-				'/collection/',
-				// The Metadata tab (P4-D6a).
-				'/details/provider/',
-				'/details/language/',
-				'/details/image/',
-				'/details/metadata/',
-				// The Metadata tab's searches (P4-D6b).
-				'/details/remap-search/',
-				'/details/remap/',
-				'/details/library-move-search/',
-				'/details/library-move/',
-				'/details/hardcover-editions/',
-				'/details/hardcover-edition/',
-				'/details/music/album/',
-				// Convert to Grouped Series (P4-D6c).
-				'/details/migrate/',
-				// The Activity History dialog's Delete (P4-D7).
-				'/media/history/',
-				// History's Load more (P4-E).
-				'/history/day/',
-				// Calendar's Fetch New Releases (P4-F).
-				'/reload_calendar',
-				// Settings forms and the exclusion search (P4-J).
-				'/settings/',
-				'/notifications/search/',
-				// Export, Advanced and the Letterboxd download (P4-J2).
-				'/create_export_schedule',
-				'/delete_export_schedule',
-				'/export/csv/letterboxd',
-				'/bulk_delete_by_media_type',
-				'/clear_search_cache',
-				'/clear_history_cache',
-				'/clear_statistics_cache',
-				'/clear_discover_cache',
-				'/clear_all_caches',
-				'/update_tmdb_proxy',
-				// Integrations and the RSS preview (P4-J3).
-				'/regenerate_token',
-				'/update_plex_usernames',
-				'/update_plex_webhook_libraries',
-				'/update_plex_webhook_share',
-				'/toggle_plex_webhook_share',
-				'/delete_plex_webhook_share',
-				'/update_jellyfin_webhook_events',
-				'/jellyfin/',
-				'/sync/',
-				'/matches/',
-				'/rss/preview',
-				// A tracked show's Episode ordering page, linked from the show page.
-				'/tv/',
-				// First-run setup's step forms (P4-P6); the web's steps are under /next/setup.
-				'/setup/',
-				// Create Custom Entry's form (P4-M3a).
-				'/create',
-				// Import (P4-K): the import forms and the run/schedule actions.
-				'/import/',
-				'/delete_import_schedule',
-				'/cancel_import_run/',
-				'/rollback_import_run/',
-				'/bulk_delete_by_import_source/'
-			].map((path) => [path, { target: process.env.FLOPPY_DJANGO_ORIGIN ?? 'http://127.0.0.1:8001', xfwd: true }])
+			DJANGO_ONLY.map((path) => [
+				path,
+				{ target: process.env.FLOPPY_DJANGO_ORIGIN ?? 'http://127.0.0.1:8001', xfwd: true }
+			])
 		)
 	},
 	plugins: [

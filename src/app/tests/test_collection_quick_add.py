@@ -1,5 +1,6 @@
 from unittest.mock import patch
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -90,7 +91,7 @@ class CollectionQuickAddTest(TestCase):
         self.client.logout()
         response = self._post_episode()
         self.assertEqual(response.status_code, 204)
-        self.assertIn("/accounts/login/", response.headers["HX-Redirect"])
+        self.assertIn(f"{settings.LOGIN_URL}?next=", response.headers["HX-Redirect"])
         self.assertFalse(CollectionEntry.objects.exists())
 
     @patch("app.providers.services.get_media_metadata")

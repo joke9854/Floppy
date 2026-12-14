@@ -157,4 +157,4 @@ class LoginRequiredConfigurationTests(TestCase):
                 302,
                 f"Expected HTTP 302 redirect for anonymous GET to {url}, got {response.status_code}",
             )
-            self.assertIn("/accounts/login/", response["Location"])
+            self.assertIn(f"{settings.LOGIN_URL}?next=", response["Location"])

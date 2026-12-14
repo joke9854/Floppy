@@ -111,35 +111,45 @@ jobs:
             curl -fsS --max-time 10 http://127.0.0.1:8000/static/css/main.css >/dev/null
             curl -fsS --max-time 10 http://127.0.0.1:8000/api/v1/info/ |
               python3 -c 'import json, sys; assert json.load(sys.stdin)["version"] == "ci-smoke"'
-            # v2 P3: the SvelteKit server behind nginx under /next/.
-            curl -fsS --max-time 10 http://127.0.0.1:8000/next/health |
+            # v2 P5-D: the SvelteKit server serves the site behind nginx.
+            curl -fsS --max-time 10 http://127.0.0.1:8000/health |
               python3 -c 'import json, sys; assert json.load(sys.stdin)["status"] == "ok"'
-            test "$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 http://127.0.0.1:8000/next)" = 308
+            # The old /next/ address goes to the same page at the root.
+            test "$(curl -s -o /dev/null -w '%{redirect_url}' --max-time 10 http://127.0.0.1:8000/next)" = "http://127.0.0.1:8000/"
+            test "$(curl -s -o /dev/null -w '%{redirect_url}' --max-time 10 'http://127.0.0.1:8000/next/library/movie?sort=title')" = \
+              "http://127.0.0.1:8000/library/movie?sort=title"
             # Signed out: the app sends visitors to its sign-in page (v2 P3-B).
-            test "$(curl -s -o /dev/null -w '%{redirect_url}' --max-time 10 http://127.0.0.1:8000/next/)" = \
-              "http://127.0.0.1:8000/next/login?next=%2Fnext%2F"
+            test "$(curl -s -o /dev/null -w '%{redirect_url}' --max-time 10 http://127.0.0.1:8000/)" = \
+              "http://127.0.0.1:8000/login?next=%2F"
+            # Django's own pages send visitors to the web sign-in (LOGIN_URL), the
+            # OAuth authorize page included, keeping where they were going.
+            curl -s -o /dev/null -w '%{redirect_url}' --max-time 10 'http://127.0.0.1:8000/o/authorize/?client_id=x' |
+              grep -Fq 'http://127.0.0.1:8000/login?next=/o/authorize/'
             # Captured first: grep -q closing the pipe early fails curl
             # ("Failed writing body", exit 23) under pipefail.
-            login_page=$(curl -fsS --max-time 10 http://127.0.0.1:8000/next/login)
+            login_page=$(curl -fsS --max-time 10 http://127.0.0.1:8000/login)
             # The smoke database has no account yet, so the page greets the
             # first user (v2 P4-P5); with accounts it reads "Sign in to Floppy".
             grep -Eq '>(Sign in to Floppy|Welcome to Floppy)</h1>' <<<"$login_page"
             # v2 P3-D: the service worker and version file reach a signed-out
-            # visitor and are always revalidated.
-            for asset in service-worker.js _app/version.json; do
-              headers=$(curl -fsS -D - -o /dev/null --max-time 10 "http://127.0.0.1:8000/next/$asset")
+            # visitor and are always revalidated; /next/service-worker.js is the
+            # retiring worker that removes the old /next/ registration (P5-D).
+            for asset in service-worker.js _app/version.json next/service-worker.js; do
+              headers=$(curl -fsS -D - -o /dev/null --max-time 10 "http://127.0.0.1:8000/$asset")
               grep -iq '^cache-control: no-cache' <<<"$headers"
             done
-            # no-store for the worker: Cloudflare passes it through untouched.
-            curl -fsS -D - -o /dev/null --max-time 10 http://127.0.0.1:8000/next/service-worker.js |
-              grep -iq '^cache-control: no-cache, no-store, must-revalidate'
+            # no-store for the workers: Cloudflare passes them through untouched.
+            for worker in service-worker.js next/service-worker.js; do
+              curl -fsS -D - -o /dev/null --max-time 10 "http://127.0.0.1:8000/$worker" |
+                grep -iq '^cache-control: no-cache, no-store, must-revalidate'
+            done
+            curl -fsS --max-time 10 http://127.0.0.1:8000/next/service-worker.js | grep -Fq 'registration'
             # No X-Forwarded-Proto (plain http): nginx sends the scheme, so a
             # same-origin form post passes the app's origin check (403 is the
-            # refusal; otherwise the answer is the sign-in redirect in the form
-            # SvelteKit gives a form post, a 200 with a JSON redirect).
+            # refusal). The sign-in page's form action answers it.
             post_status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -X POST \
               -H 'Origin: http://127.0.0.1:8000' -H 'Content-Type: application/x-www-form-urlencoded' \
-              http://127.0.0.1:8000/next/)
+              http://127.0.0.1:8000/login)
             test "$post_status" != 403
             test "$post_status" -lt 500
             docker exec "$SMOKE_APP" sh -c \
@@ -165,10 +175,10 @@ jobs:
               python3 -c 'import json, sys; assert json.load(sys.stdin)["username"] == "smoke"'
             # The web app's page, rendered by Node through the session bridge
             # (loopback to Django with the visitor's cookie and public host).
-            next_page=$(curl -fsS -D "$RUNNER_TEMP/next-headers.txt" -b "$jar" "$base/next/")
+            next_page=$(curl -fsS -D "$RUNNER_TEMP/next-headers.txt" -b "$jar" "$base/")
             grep -Fq 'data-testid="username">smoke<' <<<"$next_page"
             grep -iq '^cache-control: private, no-store' "$RUNNER_TEMP/next-headers.txt"
-            test "$(curl -s -o /dev/null -w '%{redirect_url}' -b "$jar" "$base/next/login?next=//evil.example/")" = "$base/next/"
+            test "$(curl -s -o /dev/null -w '%{redirect_url}' -b "$jar" "$base/login?next=//evil.example/")" = "$base/"
             # v2 P3-D response-time budgets: median of 7 after 2 warm-up requests,
             # generous for a shared CI runner (beta's own figures are in
             # docs/plans/p3-sveltekit-foundation.md).
@@ -177,20 +187,27 @@ jobs:
               for _ in 1 2 3 4 5 6 7; do curl -s -o /dev/null -w '%{time_total}\n' "$@"; done |
                 sort -n | sed -n 4p | awk '{printf "%d", $1 * 1000}'
             }
-            signin_ms=$(median_ms "$base/next/login")
-            start_ms=$(median_ms -b "$jar" "$base/next/")
+            signin_ms=$(median_ms "$base/login")
+            start_ms=$(median_ms -b "$jar" "$base/")
             # v2 P4-B: the Library renders through its API (every Library type
             # since B6, music included), and a type the API has no Library for
             # goes to the Django page.
-            library_page=$(curl -fsS -b "$jar" "$base/next/library/movie")
+            library_page=$(curl -fsS -b "$jar" "$base/library/movie")
             grep -Fq 'class="ct-library-bar"' <<<"$library_page"
-            music_page=$(curl -fsS -b "$jar" "$base/next/library/music")
+            music_page=$(curl -fsS -b "$jar" "$base/library/music")
             grep -Fq 'class="ct-library-bar"' <<<"$music_page"
-            test "$(curl -s -o /dev/null -w '%{redirect_url}' -b "$jar" "$base/next/library/episode")" = "$base/medialist/episode"
-            library_ms=$(median_ms -b "$jar" "$base/next/library/movie")
-            # v2 P4-C1: types without a web detail page yet keep their Django page
-            # (a single song since P4-L3a gave anime its web page).
-            test "$(curl -s -o /dev/null -w '%{redirect_url}' -b "$jar" "$base/next/details/musicbrainz/music/1/x")" = "$base/details/musicbrainz/music/1/x"
+            test "$(curl -s -o /dev/null -w '%{redirect_url}' -b "$jar" "$base/library/episode")" = "$base/medialist/episode"
+            library_ms=$(median_ms -b "$jar" "$base/library/movie")
+            # v2 P4-C1: types without a web detail page keep their Django page. At
+            # the root that is the page's own address: Django answers it (P5-D)
+            # instead of a redirect to itself, and an in-app navigation gets the 409
+            # that makes the browser load the page in full.
+            song_status=$(curl -s -o /dev/null -w '%{http_code}' -b "$jar" "$base/details/musicbrainz/music/1/x")
+            echo "Single song page (Django): HTTP $song_status"
+            test "$song_status" != 307
+            test "$(curl -s -o /dev/null -w '%{http_code}' -b "$jar" "$base/details/musicbrainz/music/1/x/__data.json")" = 409
+            # A Django page with no web page reaches Django through the web app.
+            curl -fsS -o /dev/null -b "$jar" "$base/history/sessions"
             echo "Response times (median of 7): sign-in page ${signin_ms} ms, signed-in start page ${start_ms} ms, Library ${library_ms} ms"
             test "$signin_ms" -lt 800
             test "$start_ms" -lt 1500

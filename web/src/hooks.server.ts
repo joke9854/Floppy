@@ -30,20 +30,23 @@ function arrivalOf(event: Parameters<Handle>[0]['event']) {
 	};
 }
 
+/** Answer the visitor's request from Django, unchanged but for the web's base. */
+function toDjango(event: Parameters<Handle>[0]['event']): Promise<Response> {
+	const call = visitorCall(
+		event.request,
+		{ url: event.url, address: clientAddress(event), cookie: null },
+		djangoPath(event.url.pathname, BASE) + event.url.search
+	);
+	return callDjango(call, event.request.body);
+}
+
 export const handle: Handle = async ({ event, resolve }) => {
 	const path = event.url.pathname.slice(BASE.length).replace(/\/$/, '') || '/';
 	if (path === '/health') return resolve(event);
 
 	// P5-C: what no web page answers goes on to Django, before any sign-in
 	// check (Django answers for its own views). Off until the cutover (P5-D).
-	if (fallbackOn() && passesToDjango(arrivalOf(event))) {
-		const call = visitorCall(
-			event.request,
-			{ url: event.url, address: clientAddress(event), cookie: null },
-			djangoPath(event.url.pathname, BASE) + event.url.search
-		);
-		return callDjango(call, event.request.body);
-	}
+	if (fallbackOn() && passesToDjango(arrivalOf(event))) return toDjango(event);
 
 	const isPublic = isPublicPath(path);
 	try {
@@ -60,6 +63,18 @@ export const handle: Handle = async ({ event, resolve }) => {
 	}
 
 	const response = await resolve(event);
+	// A page the web leaves to Django at its own address (djangoAnswers). An
+	// in-app navigation gets this error, which the root error page answers
+	// with a full page load; that comes here as a document request.
+	if (event.locals.djangoAnswers) {
+		if (event.isDataRequest) {
+			return Response.json(
+				{ message: 'Django answers this page.', django: true },
+				{ status: 409, headers: { 'cache-control': 'no-store' } }
+			);
+		}
+		return toDjango(event);
+	}
 	if (event.locals.user || isPublic) {
 		// A signed-in page is the visitor's own: never kept by a shared cache
 		// or shown again from the back/forward history after signing out. A

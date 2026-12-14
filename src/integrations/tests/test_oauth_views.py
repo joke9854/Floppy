@@ -2,6 +2,7 @@ from datetime import timedelta
 from unittest.mock import patch
 from urllib.parse import parse_qs, unquote, urlencode, urlparse
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.messages import get_messages
 from django.contrib.sessions.backends.cached_db import SessionStore
@@ -209,7 +210,7 @@ class OAuthStateViewTests(TestCase):
             response = self.client.get(callback_url)
 
         self.assertEqual(response.status_code, 302)
-        self.assertIn(reverse("account_login"), response["Location"])
+        self.assertIn(f"{settings.LOGIN_URL}?next=", response["Location"])
         get_token.assert_not_called()
         self.assertEqual(
             current_client.session.get("_auth_user_id"),

@@ -3,6 +3,7 @@
  * root the two apps share paths, so the web's route table decides: a request
  * no web page answers goes on to Django unchanged.
  */
+import { error, redirect } from '@sveltejs/kit';
 
 /** The routes with SvelteKit form actions: the only ones that take a POST themselves. */
 export const ACTION_ROUTES: ReadonlySet<string> = new Set(['/login', '/signup', '/recover']);
@@ -35,4 +36,19 @@ export function passesToDjango(arrival: Arrival): boolean {
 export function djangoPath(pathname: string, base: string): string {
 	if (!base || !pathname.startsWith(base)) return pathname;
 	return pathname.slice(base.length) || '/';
+}
+
+/**
+ * Send the visitor to a page Django draws (a type or state the web has no
+ * page for). Under `/next` that is a redirect to Django's address; at the
+ * root Django's address is this page's own, so the redirect would loop: the
+ * request is marked instead and the `handle` hook lets Django answer it (P5-D).
+ */
+export function djangoAnswers(locals: App.Locals, url: URL, target: string, status: 302 | 303 | 307 = 307): never {
+	const goal = new URL(target, url.origin);
+	if (goal.pathname === url.pathname && goal.search === url.search) {
+		locals.djangoAnswers = true;
+		error(409, 'Django answers this page.');
+	}
+	redirect(status, target);
 }

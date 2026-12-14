@@ -33,6 +33,14 @@ describe('safeNext', () => {
 		}
 	});
 
+	it('keeps any local path at the root (P5-D), Django pages included', () => {
+		expect(safeNext('/library/movie?page=2', '')).toBe('/library/movie?page=2');
+		expect(safeNext('/medialist/episode', '')).toBe('/medialist/episode');
+		for (const next of [null, '', 'https://evil.example/', '//evil.example/', '/\\evil']) {
+			expect(safeNext(next, '')).toBe('/');
+		}
+	});
+
 	it('sends anything else to the start page', () => {
 		for (const next of [null, '', 'https://evil.example/', '//evil.example/next/', '/\evil', '/admin/', '/nextdoor']) {
 			expect(safeNext(next, '/next')).toBe('/next/');

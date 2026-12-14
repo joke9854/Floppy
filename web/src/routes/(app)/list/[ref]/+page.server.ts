@@ -1,6 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
 import type { components } from '#lib/api/client.ts';
 import { BASE } from '#lib/paths.ts';
+import { djangoAnswers } from '#lib/server/fallback.ts';
 import type { PageServerLoad } from './$types';
 
 export type ListPage = components['schemas']['ListPage'];
@@ -19,6 +20,6 @@ export const load: PageServerLoad = async ({ fetch, url, params, depends, locals
 	}
 	if (!response.ok) error(response.status >= 500 ? 503 : response.status, 'The list could not load.');
 	const page = (await response.json()) as ListPage;
-	if (!page.handled) redirect(302, page.django_url + url.search);
+	if (!page.handled) djangoAnswers(locals, url, page.django_url + url.search, 302);
 	return { page };
 };

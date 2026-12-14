@@ -13,6 +13,7 @@ from datetime import timedelta
 from http import HTTPStatus as HTTP  # noqa: N814
 from urllib.parse import parse_qs, urlencode, urlparse
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import Client as HttpClient
 from django.test import TestCase
@@ -271,7 +272,7 @@ class AuthorizationCodeFlowTests(SignInTestCase):
         response = HttpClient().get(AUTHORIZE, self.authorize_params())
         self.assertEqual(response.status_code, HTTP.FOUND)
         self.assertTrue(
-            response["Location"].startswith(reverse("account_login")),
+            response["Location"].startswith(f"{settings.LOGIN_URL}?next=/o/authorize/"),
             response["Location"],
         )
 
@@ -604,7 +605,7 @@ class DeviceFlowTests(SignInTestCase):
         """Entering a device code needs a Floppy sign-in first."""
         response = HttpClient().get(DEVICE_PAGE)
         self.assertEqual(response.status_code, HTTP.FOUND)
-        self.assertTrue(response["Location"].startswith(reverse("account_login")))
+        self.assertTrue(response["Location"].startswith(f"{settings.LOGIN_URL}?next=/o/device/"))
 
 
 class ConnectedAppsTests(SignInTestCase):
