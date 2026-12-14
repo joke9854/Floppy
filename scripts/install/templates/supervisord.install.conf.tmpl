@@ -57,6 +57,24 @@ stdout_logfile_maxbytes=10MB
 stdout_logfile_backups=3
 redirect_stderr=true
 
+; v2 P5-B: the SvelteKit web app (web/build), served by nginx under /next/ as
+; in the container. Loopback only: it trusts the forwarded headers nginx sets.
+[program:web]
+command="@@NODE@@" "@@WEB_DIR@@/build"
+directory=@@WEB_DIR@@
+; BODY_SIZE_LIMIT matches nginx's client_max_body_size: after the cutover,
+; uploads to Django (imports) pass through the web app's fallback (P5-C).
+environment=HOST="127.0.0.1",PORT="@@WEB_PORT@@",PROTOCOL_HEADER="x-forwarded-proto",HOST_HEADER="host",ADDRESS_HEADER="x-real-ip",NODE_ENV="production",BODY_SIZE_LIMIT="512M",FLOPPY_DJANGO_ORIGIN="http://127.0.0.1:8001"
+priority=12
+autorestart=true
+startsecs=5
+stopasgroup=true
+stopwaitsecs=30
+stdout_logfile=@@LOG_DIR@@/web.log
+stdout_logfile_maxbytes=10MB
+stdout_logfile_backups=3
+redirect_stderr=true
+
 ; The default worker's queue set widens on constrained hosts, absorbing the
 ; discover (and on minimal hosts the interactive) queue, exactly as in the
 ; container. The wrapper exports the values these read.

@@ -17,6 +17,15 @@ UV="$UV_BIN_DIR/uv"
 # uv that refuses to run in this repository.
 UV_VERSION=${FLOPPY_UV_VERSION:-0.12.3}
 
+# The web app (web/, SvelteKit) runs on Node, as in the container (v2 P5-B).
+# An official Node build pinned here, kept inside the installation like uv, so
+# the system's Node (often older than web/package.json's engines) is never
+# used or changed. Same major version as the container's Alpine Node (3.24: Node 24).
+NODE_VERSION=${FLOPPY_NODE_VERSION:-24.24.0}
+NODE_DIR="$FLOPPY_ROOT/node"
+NODE="$NODE_DIR/bin/node"
+WEB_DIR="$REPO_DIR/web"
+
 _source_ensure_uv() {
     if [ -x "$UV" ] && [ "$("$UV" --version 2>/dev/null | awk '{print $2}')" = "$UV_VERSION" ]; then
         return 0
@@ -32,6 +41,73 @@ _source_ensure_uv() {
         | env UV_INSTALL_DIR="$UV_BIN_DIR" UV_UNMANAGED_INSTALL="$UV_BIN_DIR" INSTALLER_NO_MODIFY_PATH=1 sh \
         || fail "Could not install uv. Check the network connection and try again."
     [ -x "$UV" ] || fail "uv was not installed at $UV."
+}
+
+_source_node_platform() {
+    local os arch
+    case $FLOPPY_OS in
+        Linux) os=linux ;;
+        Darwin) os=darwin ;;
+        *) fail "No Node build for $FLOPPY_OS." ;;
+    esac
+    case $FLOPPY_ARCH in
+        x86_64|amd64) arch=x64 ;;
+        aarch64|arm64) arch=arm64 ;;
+        *) fail "No Node build for the $FLOPPY_ARCH processor. Floppy's web app needs Node $NODE_VERSION." ;;
+    esac
+    printf '%s-%s' "$os" "$arch"
+}
+
+_source_sha256() {
+    if have sha256sum; then
+        sha256sum "$1" | awk '{print $1}'
+    else
+        shasum -a 256 "$1" | awk '{print $1}'
+    fi
+}
+
+_source_ensure_node() {
+    if [ -x "$NODE" ] && [ "$("$NODE" --version 2>/dev/null)" = "v$NODE_VERSION" ]; then
+        return 0
+    fi
+    step "Installing Node $NODE_VERSION"
+    note "Node runs Floppy's web app. It is kept inside the installation; the system's Node is not used or changed."
+    local platform name base tmp expected actual
+    platform=$(_source_node_platform)
+    name="node-v$NODE_VERSION-$platform"
+    base="https://nodejs.org/dist/v$NODE_VERSION"
+    tmp=$(mktemp -d)
+    curl -fLsS "$base/$name.tar.gz" -o "$tmp/$name.tar.gz" \
+        && curl -fLsS "$base/SHASUMS256.txt" -o "$tmp/SHASUMS256.txt" \
+        || { rm -rf "$tmp"; fail "Could not download Node $NODE_VERSION. Check the network connection and try again."; }
+    # The published checksum list, so a damaged or altered download is never run.
+    expected=$(awk -v file="$name.tar.gz" '$2 == file {print $1}' "$tmp/SHASUMS256.txt")
+    actual=$(_source_sha256 "$tmp/$name.tar.gz")
+    if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
+        rm -rf "$tmp"
+        fail "The Node download did not match its published checksum. Try again later."
+    fi
+    tar -xzf "$tmp/$name.tar.gz" -C "$tmp" || { rm -rf "$tmp"; fail "Could not unpack Node $NODE_VERSION."; }
+    rm -rf "$NODE_DIR"
+    mv "$tmp/$name" "$NODE_DIR" || { rm -rf "$tmp"; fail "Could not install Node at $NODE_DIR."; }
+    rm -rf "$tmp"
+    [ -x "$NODE" ] || fail "Expected Node at $NODE."
+}
+
+_source_build_web() {
+    step "Building Floppy's web app"
+    note "This takes a few minutes, and on a first installation downloads the web app's packages."
+    # npm ci removes the previous node_modules, so an update always builds from
+    # the locked packages. The build output (web/build) runs without them.
+    # npm and Vite are chatty, so their output goes to a log, shown on failure.
+    local build_log="$LOG_DIR/web-build.log"
+    mkdir -p "$LOG_DIR"
+    if ! ( cd "$WEB_DIR" && export PATH="$NODE_DIR/bin:$PATH" \
+        && npm ci --no-audit --no-fund && npm run build ) >"$build_log" 2>&1; then
+        tail -n 30 "$build_log" | tail -c 4000
+        fail "Building the web app failed. The full output is in $build_log."
+    fi
+    [ -f "$WEB_DIR/build/index.js" ] || fail "Expected the built web app at $WEB_DIR/build."
 }
 
 _source_build_environment() {
@@ -98,7 +174,8 @@ _source_render_runtime() {
         "MIME_TYPES=$NGINX_MIME_TYPES" \
         "STATIC_ROOT=$STATIC_ROOT" \
         "BIND=$BIND_ADDRESS" \
-        "PORT=$PORT"
+        "PORT=$PORT" \
+        "WEB_PORT=$WEB_PORT"
 
     render_template "$TEMPLATE_DIR/supervisord.install.conf.tmpl" "$RUN_DIR/supervisord.conf" \
         "RUN_DIR=$RUN_DIR" \
@@ -107,7 +184,10 @@ _source_render_runtime() {
         "REDIS_SERVER=$REDIS_SERVER" \
         "NGINX=$NGINX_BIN" \
         "SRC_DIR=$SRC_DIR" \
-        "VENV_DIR=$VENV_DIR"
+        "VENV_DIR=$VENV_DIR" \
+        "NODE=$NODE" \
+        "WEB_DIR=$WEB_DIR" \
+        "WEB_PORT=$WEB_PORT"
 
     render_template "$TEMPLATE_DIR/floppy-supervisord.tmpl" "$RUN_DIR/floppy-supervisord" \
         "ENV_FILE=$ENV_FILE" \
@@ -135,11 +215,17 @@ install_source() {
     REDIS_PORT=$(state_get REDIS_PORT || true)
     [ -n "$REDIS_PORT" ] || REDIS_PORT=$(first_free_port 6479)
     state_set REDIS_PORT "$REDIS_PORT"
+    # The web app's loopback port, behind this installation's nginx.
+    WEB_PORT=$(state_get WEB_PORT || true)
+    [ -n "$WEB_PORT" ] || WEB_PORT=$(first_free_port 8002)
+    state_set WEB_PORT "$WEB_PORT"
 
     source_install_packages
     source_locate_binaries
     _source_ensure_uv
     _source_build_environment
+    _source_ensure_node
+    _source_build_web
     _source_generate_secret
     _source_write_env
     _source_render_runtime
@@ -167,7 +253,7 @@ supervisorctl_() {
 }
 
 floppy_restart_app() {
-    supervisorctl_ restart gunicorn celery celery-interactive celery-discover >/dev/null 2>&1 || true
+    supervisorctl_ restart gunicorn web celery celery-interactive celery-discover >/dev/null 2>&1 || true
 }
 
 floppy_diagnostics() {
@@ -176,6 +262,9 @@ floppy_diagnostics() {
     say ""
     say "Last 40 lines from Gunicorn:"
     tail -n 40 "$LOG_DIR/gunicorn.log" 2>/dev/null | tail -c 6000 || true
+    say ""
+    say "Last 20 lines from the web app:"
+    tail -n 20 "$LOG_DIR/web.log" 2>/dev/null | tail -c 3000 || true
     say ""
     say "Last 20 lines from Nginx:"
     tail -n 20 "$LOG_DIR/nginx-error.log" 2>/dev/null | tail -c 2000 || true

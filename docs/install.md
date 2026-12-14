@@ -37,6 +37,11 @@ account the owner. It never asks for the password.
 An unsupported host is told exactly which prerequisite is missing rather than
 being half-installed.
 
+A source install also downloads its own Node (the official build, checked
+against its published checksum) into `node/` and builds the web app from
+`repo/web`; the system's Node is never used or changed. Running the
+installer again rebuilds it after an update.
+
 ## What it creates
 
 ```
@@ -51,6 +56,7 @@ being half-installed.
   redis/                  Redis persistence
   docker-compose.yml      Docker installs only
   run/                    source installs only: service configuration
+  node/                   source installs only: the Node that runs the web app
 ```
 
 Runtime data lives beside the checkout, never inside it, so updating the code
@@ -84,6 +90,7 @@ docker compose -f ~/floppy/docker-compose.yml pull \
 sudo systemctl start floppy
 sudo systemctl stop floppy
 git -C ~/floppy/repo pull && ~/floppy/bin/uv sync --locked --no-default-groups \
+  && (cd ~/floppy/repo/web && PATH=~/floppy/node/bin:$PATH npm ci && PATH=~/floppy/node/bin:$PATH npm run build) \
   && sudo systemctl restart floppy
 ```
 
@@ -93,6 +100,7 @@ git -C ~/floppy/repo pull && ~/floppy/bin/uv sync --locked --no-default-groups \
 sudo launchctl bootstrap system /Library/LaunchDaemons/com.floppy.app.plist
 sudo launchctl bootout system /Library/LaunchDaemons/com.floppy.app.plist
 git -C ~/floppy/repo pull && ~/floppy/bin/uv sync --locked --no-default-groups \
+  && (cd ~/floppy/repo/web && PATH=~/floppy/node/bin:$PATH npm ci && PATH=~/floppy/node/bin:$PATH npm run build) \
   && sudo launchctl kickstart -k system/com.floppy.app
 ```
 
