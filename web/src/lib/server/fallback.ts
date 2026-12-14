@@ -1,0 +1,38 @@
+/**
+ * The web's fallback to Django (v2 P5-C, docs/plans/p5-cutover.md). At the
+ * root the two apps share paths, so the web's route table decides: a request
+ * no web page answers goes on to Django unchanged.
+ */
+
+/** The routes with SvelteKit form actions: the only ones that take a POST themselves. */
+export const ACTION_ROUTES: ReadonlySet<string> = new Set(['/login', '/signup', '/recover']);
+
+export interface Arrival {
+	method: string;
+	/** SvelteKit's route id, null when no web route matches. */
+	routeId: string | null;
+	accept: string | null;
+	search: URLSearchParams;
+	/** A SvelteKit `__data.json` read for a web page. */
+	isDataRequest: boolean;
+}
+
+/** True when Django, not a web page, answers this request. */
+export function passesToDjango(arrival: Arrival): boolean {
+	if (arrival.routeId === null) return true;
+	if (arrival.isDataRequest) return false;
+	// Discover debug stays a Django page (p4-screens.md's kept list).
+	if (arrival.search.get('discover_debug') === '1') return true;
+	// A Django form or action posted at a page's address (Settings, setup,
+	// episode ordering, match fix): web pages only answer GET.
+	if (arrival.method !== 'GET' && arrival.method !== 'HEAD') return !ACTION_ROUTES.has(arrival.routeId);
+	// A Django view read as JSON at a page's address; a browser asks for HTML.
+	const accept = arrival.accept ?? '';
+	return accept.includes('application/json') && !accept.includes('text/html');
+}
+
+/** The Django path for a web URL: the same path without the web's base. */
+export function djangoPath(pathname: string, base: string): string {
+	if (!base || !pathname.startsWith(base)) return pathname;
+	return pathname.slice(base.length) || '/';
+}

@@ -42,10 +42,10 @@ So the web's route table decides, not a prefix list:
 
 | Slice | Content | Status |
 | --- | --- | --- |
-| P5-A | Sign-in hand-off prep, safe before the flip: sign-up returns to a Django return (`/o/authorize/` from an app) instead of setup, and its no-script fallback keeps `next`; `returns.ts` adds the social account connections (`/accounts/3rdparty/`) and Discover debug | Built 2026-12-13, uncommitted |
-| P5-B | Native installs run the web: the installer builds `web/` (Node 22+), supervisord runs it, the install nginx routes `/next/` to it as the container does | Not started |
-| P5-C | The Node fallback to Django (`handle` hook above), built and tested while the base is still `/next` | Not started |
-| P5-D | The flip, one commit: base `''`; nginx (container and install) `/` to Node with the Django-only list; `/next/*` answers 301 to the same path at the root; a last `/next/service-worker.js` that unregisters itself so open tabs and installed apps move to the root worker; `LOGIN_URL` to the web `/login`, `LOGIN_REDIRECT_URL` and the logout redirect to web paths; Django redirects and `reverse()` links to removed pages checked; the dev proxy | Not started |
+| P5-A | Sign-in hand-off prep, safe before the flip: sign-up returns to a Django return (`/o/authorize/` from an app) instead of setup, and its no-script fallback keeps `next`; `returns.ts` adds the social account connections (`/accounts/3rdparty/`) and Discover debug | Pushed 2026-12-13 (`7f087613b`) |
+| P5-B | Native installs run the web: the installer downloads a pinned Node 24 (checksum-verified, inside the installation), builds `web/`, supervisord runs it, the install nginx routes `/next/` to it as the container does | Committed 2026-12-14: Node, checksum refusal and the web build tested on Debian (WSL); nginx and macOS untested |
+| P5-C | The Node fallback to Django (`handle` hook above), built and tested while the base is still `/next` | Committed 2026-12-14. `lib/server/fallback.ts` decides, `hooks.server.ts` forwards before any sign-in check, off unless `FLOPPY_DJANGO_FALLBACK=1`. Checked through the built server against Django: proxied answers match direct ones (statuses, redirects, bodies, a form body with its CSRF token) |
+| P5-D | The flip, one commit: base `''`; nginx (container and install) `/` to Node with the Django-only list; `/next/*` answers 301 to the same path at the root; a last `/next/service-worker.js` that unregisters itself so open tabs and installed apps move to the root worker; `FLOPPY_DJANGO_FALLBACK=1` in both web programs; `LOGIN_URL` to the web `/login`, `LOGIN_REDIRECT_URL` and the logout redirect to web paths; Django redirects and `reverse()` links to removed pages checked; the dev proxy | Not started |
 | P5-E | Beta soak: the CineTrack sign-in gate, then stable | Not started |
 | P5-F | Remove the Django templates and their views except the kept list, as its own commit after the soak | Not started |
 
@@ -53,3 +53,18 @@ The no-script sign-in stays Django's allauth pages (`/accounts/login/`,
 `/accounts/signup/`, `/accounts/password/recover/`): only `LOGIN_URL` points
 at the web, so the web's no-script fallback to `/accounts/login/` cannot loop.
 They join the kept list in P5-F.
+
+P5-C notes:
+
+- SvelteKit answers a matched route's trailing-slash redirect (308) before
+  the `handle` hook runs, and Django's URLs end in a slash, so a form posted
+  at `/tv/<id>/episode-ordering/` would be sent to the slash-less address,
+  where Django cannot take a POST. The app layout sets `trailingSlash =
+  'ignore'`: both forms of a page's address render, and the hook sees the
+  slashed URL unchanged.
+- adapter-node refuses request bodies over 512 kB by default; uploads to
+  Django (imports) pass through Node after the flip, so both web programs
+  set `BODY_SIZE_LIMIT=512M`, nginx's `client_max_body_size`.
+- The routes with form actions (`ACTION_ROUTES`: login, sign-up, recovery)
+  keep their POSTs; a test fails when a route gains actions and the list
+  doesn't name it.

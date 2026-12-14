@@ -49,21 +49,34 @@ export interface DjangoCall {
 export function djangoCall(request: Request, visitor: Visitor, origin: string = DJANGO_ORIGIN): DjangoCall | null {
 	const url = new URL(request.url);
 	if (url.origin !== visitor.url.origin || !isDjangoPath(url.pathname)) return null;
+	const call = visitorCall(request, visitor, url.pathname + url.search, origin);
+	// SvelteKit's fetch may hand over a body of another length; node:http sends it chunked.
+	delete call.headers['content-length'];
+	return call;
+}
 
+/**
+ * The Django call for `request` at `path` (with its query), as nginx would
+ * send it: the public host and scheme and the visitor's address (allauth
+ * refuses requests without it in production), with the visitor's cookie and
+ * language when the request carries none.
+ */
+export function visitorCall(
+	request: Request,
+	visitor: Visitor,
+	path: string,
+	origin: string = DJANGO_ORIGIN
+): DjangoCall {
 	const headers: Record<string, string> = {};
 	request.headers.forEach((value, name) => {
 		headers[name] = value;
 	});
-	// Django sees what nginx would have sent: the public host and scheme, and
-	// the visitor's address (allauth refuses requests without it in production).
 	if (visitor.cookie && !headers.cookie) headers.cookie = visitor.cookie;
 	if (visitor.language && !headers['accept-language']) headers['accept-language'] = visitor.language;
 	headers.host = visitor.url.host;
 	headers['x-forwarded-proto'] = visitor.url.protocol.replace(':', '');
 	headers['x-real-ip'] = visitor.address;
-	delete headers['content-length'];
-
-	return { target: new URL(url.pathname + url.search, origin), method: request.method, headers };
+	return { target: new URL(path, origin), method: request.method, headers };
 }
 
 const NO_BODY_STATUSES = new Set([101, 204, 205, 304]);

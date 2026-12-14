@@ -1,6 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import type { Handle, HandleFetch } from '@sveltejs/kit/hooks';
-import { callDjango, djangoCall } from '#lib/server/django.ts';
+import { callDjango, djangoCall, visitorCall } from '#lib/server/django.ts';
+import { djangoPath, passesToDjango } from '#lib/server/fallback.ts';
 import { sessionUser } from '#lib/server/session.ts';
 import { BASE } from '#lib/paths.ts';
 import { isPublicPath } from '#lib/server/public.ts';
@@ -14,9 +15,35 @@ function clientAddress(event: { getClientAddress(): string }): string {
 	}
 }
 
+/** FLOPPY_DJANGO_FALLBACK (1, true, yes or on) turns the fallback to Django on. */
+function fallbackOn(): boolean {
+	return ['1', 'true', 'yes', 'on'].includes((process.env.FLOPPY_DJANGO_FALLBACK ?? '').toLowerCase());
+}
+
+function arrivalOf(event: Parameters<Handle>[0]['event']) {
+	return {
+		method: event.request.method,
+		routeId: event.route.id,
+		accept: event.request.headers.get('accept'),
+		search: event.url.searchParams,
+		isDataRequest: event.isDataRequest
+	};
+}
+
 export const handle: Handle = async ({ event, resolve }) => {
 	const path = event.url.pathname.slice(BASE.length).replace(/\/$/, '') || '/';
 	if (path === '/health') return resolve(event);
+
+	// P5-C: what no web page answers goes on to Django, before any sign-in
+	// check (Django answers for its own views). Off until the cutover (P5-D).
+	if (fallbackOn() && passesToDjango(arrivalOf(event))) {
+		const call = visitorCall(
+			event.request,
+			{ url: event.url, address: clientAddress(event), cookie: null },
+			djangoPath(event.url.pathname, BASE) + event.url.search
+		);
+		return callDjango(call, event.request.body);
+	}
 
 	const isPublic = isPublicPath(path);
 	try {

@@ -1,6 +1,10 @@
 import { createApi } from '#lib/api/client.ts';
 import type { LayoutServerLoad } from './$types';
 
+// Django's URLs end in a slash; a page's own redirect to the address without
+// it would come before the fallback to Django sees a form posted there (P5-C).
+export const trailingSlash = 'ignore';
+
 export const load: LayoutServerLoad = async ({ fetch, locals, url, depends }) => {
 	// Saving Appearance invalidates this, so the shell redraws without a reload.
 	depends('floppy:settings');
