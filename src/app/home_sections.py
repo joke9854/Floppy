@@ -232,8 +232,10 @@ def build_continue_watching(user) -> list[ContinueEntry]:
     a part-watched episode. A Planning show qualifies only through a
     part-watched episode; a Completed show only through a newer released
     episode. A show in an open rewatch pass qualifies while its rewatch still
-    has a next episode. A flat anime (tracked by count, no episodes) needs
-    progress above zero and below its released episodes; Planning never
+    has a next episode. Every show must also have a next (or part-watched)
+    episode in a tracked season, the one its card marks. A flat anime
+    (tracked by count, no episodes) needs progress above zero and below its
+    released episodes; Planning never
     qualifies. A movie needs a resume position between MOVIE_RESUME_MIN_SECONDS
     and MOVIE_RESUME_MAX_FRACTION of its runtime; a Completed movie with one is a
     rewatch. Paused and Dropped titles never show. Reads local data only: no
@@ -350,7 +352,6 @@ def build_continue_watching(user) -> list[ContinueEntry]:
 
     candidates: dict[int, datetime] = {}
     show_counts: dict[int, tuple[int, int]] = {}
-    rewatch_only: set[int] = set()
     for key, (item_id, status) in shows.items():
         played = watched.get(key, {})
         released_total = sum(released.get(key, {}).values())
@@ -370,8 +371,6 @@ def build_continue_watching(user) -> list[ContinueEntry]:
         # already has a play; the target check later drops it once the pass is done.
         in_rewatch = key in rewatching and not qualifies
         if qualifies or in_rewatch:
-            if in_rewatch:
-                rewatch_only.add(item_id)
             part = part_target.get(key)
             candidates[item_id] = max(
                 (
@@ -471,10 +470,19 @@ def build_continue_watching(user) -> list[ContinueEntry]:
             )
             entry.is_rewatch = movie_status[item.id] == Status.COMPLETED.value
         else:
-            _point_show_at_episode(
-                entry, media, part_target.get((item.media_id, item.source))
-            )
-            if item.id in rewatch_only and entry.target_episode_number is None:
+            key = (item.media_id, item.source)
+            _point_show_at_episode(entry, media, part_target.get(key))
+            if entry.target_episode_number is None:
+                _point_show_past_last_watched(
+                    entry, media, watched.get(key, {}), released.get(key, {})
+                )
+            # The counts above are a cheap prefilter: absolute-numbered seasons
+            # (Naruto S4 is E159-E220) and released seasons the user does not
+            # track make them overcount. A show card needs an episode to mark.
+            if (
+                item.media_type == MediaTypes.TV.value
+                and entry.target_episode_number is None
+            ):
                 continue
             entry.is_rewatch = bool(getattr(media, "is_rewatching", False))
             entry.watched_count, entry.released_count = show_counts.get(
@@ -518,6 +526,34 @@ def _point_show_at_episode(entry, media, part: _PartWatched | None) -> None:
         return
     entry.target_season_number = season_number
     entry.target_episode_number = episode_number
+
+
+def _point_show_past_last_watched(
+    entry, media, played: dict[int, set[int]], released: dict[int, int]
+) -> None:
+    """Aim a show's card at the episode after its last watched one, when released.
+
+    next_episode_target reads released episodes from season Events only; this
+    also sees episodes known by their release date. It never reaches behind
+    the last watched episode, so an absolute-numbered season (Naruto S4 is
+    E159-E220) gains no phantom E1-E158.
+    """
+    seasons = getattr(media, "seasons", None)
+    if seasons is None:
+        return
+    skipped = {Status.DROPPED.value, Status.PAUSED.value}
+    for season in sorted(seasons.all(), key=lambda season: season.item.season_number or 0):
+        season_number = season.item.season_number
+        if not season_number or season.status in skipped:
+            continue
+        numbers = played.get(season_number)
+        if not numbers:
+            continue
+        next_number = max(numbers) + 1
+        if next_number <= released.get(season_number, 0):
+            entry.target_season_number = season_number
+            entry.target_episode_number = next_number
+            return
 
 
 def _attach_episode_items(entries: list[ContinueEntry]) -> None:

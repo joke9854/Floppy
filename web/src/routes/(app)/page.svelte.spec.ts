@@ -1,5 +1,5 @@
 import { page } from 'vitest/browser';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import Page from './+page.svelte';
 
@@ -13,8 +13,29 @@ const emptyHome = {
 	in_progress_kinds: [],
 	airing: [],
 	recent: [],
-	coming_soon: []
+	coming_soon: [],
+	statuses: ['Completed', 'In progress', 'Paused', 'Dropped', 'Planning'].map((value) => ({ value, label: value }))
 };
+
+const actions = (key: number, status: string | null) => ({
+	status,
+	status_url: '/media_status',
+	status_fields: { media_type: 'movie', instance_id: String(key) },
+	lists_url: `/lists_modal/${key}`
+});
+
+const recentCard = (key: number, title: string) => ({
+	key,
+	media_type: 'movie',
+	title,
+	url: `/details/${key}`,
+	poster: POSTER,
+	poster_srcset: '',
+	subtitle: 'Yesterday',
+	status: 'Completed',
+	progress: null,
+	actions: actions(key, 'Completed')
+});
 
 const progressCard = (key: number, kind: 'movie' | 'show', title: string) => ({
 	key,
@@ -55,7 +76,8 @@ const release = (key: number, day: string, tag: 'premiere' | 'finale' | null) =>
 	is_today: false,
 	time: '21:00',
 	label: `S1 E${key}`,
-	tag
+	tag,
+	actions: null as ReturnType<typeof actions> | null
 });
 
 const renderHome = (home: object, nowPlaying: object = { active: false }) =>
@@ -77,20 +99,9 @@ describe('/next Home', () => {
 			in_progress: [progressCard(1, 'show', 'Friends'), progressCard(2, 'movie', 'Heat')],
 			in_progress_kinds: ['movie', 'show'],
 			airing: [release(9, '2026-11-18', null), release(10, '2026-11-19', 'finale')],
-			recent: [
-				{
-					key: 3,
-					media_type: 'movie',
-					title: 'Alien',
-					url: '/details/3',
-					poster: POSTER,
-					poster_srcset: '',
-					subtitle: 'Yesterday',
-					status: 'Completed',
-					progress: null
-				}
-			],
-			coming_soon: [release(1, '2026-12-01', 'premiere')]
+			recent: [recentCard(3, 'Alien')],
+			coming_soon: [{ ...release(1, '2026-12-01', 'premiere'), actions: actions(1, null) }],
+			statuses: emptyHome.statuses
 		});
 
 		await expect.element(page.getByText('4 episodes to catch up on across 2 shows')).toBeVisible();
@@ -104,6 +115,45 @@ describe('/next Home', () => {
 		await expect.element(page.getByText('Yesterday')).toBeVisible();
 		await expect.element(page.getByText('Tue 1 Dec')).toBeVisible();
 		await expect.element(page.getByText('Premiere', { exact: true })).toBeVisible();
+	});
+
+	describe('poster card actions', () => {
+		afterEach(() => vi.unstubAllGlobals());
+
+		it('offer the status menu and custom lists over each poster', async () => {
+			renderHome({
+				...emptyHome,
+				recent: [recentCard(3, 'Alien')],
+				coming_soon: [{ ...release(1, '2026-12-01', 'premiere'), actions: actions(1, null) }]
+			});
+
+			await expect
+				.element(page.getByRole('button', { name: 'Status: Completed. Change status: Alien' }))
+				.toBeInTheDocument();
+			await expect.element(page.getByRole('button', { name: 'Add to custom lists: Alien' })).toBeInTheDocument();
+			await expect.element(page.getByRole('button', { name: 'Add to tracker: Show 1' })).toBeInTheDocument();
+		});
+
+		it('post the picked status with the card fields', async () => {
+			document.cookie = 'csrftoken=test';
+			const fetch = vi.fn(
+				async (_url: string, _init?: RequestInit) =>
+					new Response(JSON.stringify({ saved: true, message: 'Alien: Paused.' }), { status: 200 })
+			);
+			vi.stubGlobal('fetch', fetch);
+			renderHome({ ...emptyHome, recent: [recentCard(3, 'Alien')] });
+
+			await page.getByRole('button', { name: 'Status: Completed. Change status: Alien' }).click();
+			await page.getByRole('menuitem', { name: 'Paused' }).click();
+
+			await vi.waitFor(() => expect(fetch).toHaveBeenCalled());
+			const [url, init] = fetch.mock.calls[0];
+			expect(url).toBe('/media_status');
+			const body = new URLSearchParams(String(init?.body));
+			expect(body.get('status')).toBe('Paused');
+			expect(body.get('instance_id')).toBe('3');
+			expect(body.get('media_type')).toBe('movie');
+		});
 	});
 
 	it('filters In Progress by type', async () => {

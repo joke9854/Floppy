@@ -1,6 +1,6 @@
 import logging
 
-from app import config
+from app import config, helpers
 from app.models import MediaTypes, Sources
 from app.providers import services
 from events.models import UNKNOWN_RELEASED_DATETIME, Event
@@ -32,6 +32,9 @@ def process_other(item, events_bulk):
         )
         return False
 
+    # An item tracked before the provider had art keeps the placeholder until
+    # its page is opened; this refresh already holds the metadata.
+    helpers.refresh_item_image_if_missing(item, metadata.get("image"))
     date_key = config.get_date_key(item.media_type)
     content_number = metadata["max_progress"]
     details = metadata["details"]

@@ -9,7 +9,7 @@ from django.db.models import Prefetch
 from django.utils import timezone
 from simple_history.utils import bulk_create_with_history, bulk_update_with_history
 
-from app import cache_utils
+from app import cache_utils, helpers
 from app.models import TV, Item, MediaTypes, Season, Sources, Status
 from app.providers import services, tmdb, tvdb
 from events.models import UNKNOWN_EVENT_DATETIMES, UNKNOWN_UNRELEASED_DATETIME, Event
@@ -97,6 +97,9 @@ def get_seasons_to_process(tv_item, tv_metadata=None, force_seasons=None):
     """Identify which seasons of a TV show need to be processed."""
     if tv_metadata is None:
         tv_metadata = _tv_provider(tv_item.source).tv(tv_item.media_id)
+    # A show tracked before the provider had art keeps the placeholder until its
+    # page is opened; the daily refresh already holds the metadata, so fill it in.
+    helpers.refresh_item_image_if_missing(tv_item, tv_metadata.get("image"))
 
     if not tv_metadata.get("related", {}).get("seasons"):
         logger.warning("No seasons found for TV show: %s", tv_item)

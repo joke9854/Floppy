@@ -24696,6 +24696,30 @@ components:
             $ref: '#/components/schemas/HomeGroup'
       required:
       - groups
+    HomeCardActions:
+      type: object
+      description: 'A poster card''s hover actions: the status menu and custom lists.'
+      properties:
+        status:
+          type: string
+          nullable: true
+          description: Null when untracked.
+        status_url:
+          type: string
+          description: Post `status` with `status_fields` here (form fields, JSON
+            answer).
+        status_fields:
+          type: object
+          additionalProperties:
+            type: string
+        lists_url:
+          type: string
+          description: The custom lists dialog's data; empty when none.
+      required:
+      - lists_url
+      - status
+      - status_fields
+      - status_url
     HomeCardProgress:
       type: object
       description: The progress line on a poster card.
@@ -24864,7 +24888,10 @@ components:
           allOf:
           - $ref: '#/components/schemas/HomeCardProgress'
           nullable: true
+        actions:
+          $ref: '#/components/schemas/HomeCardActions'
       required:
+      - actions
       - key
       - media_type
       - poster
@@ -24906,7 +24933,13 @@ components:
           oneOf:
           - $ref: '#/components/schemas/TagEnum'
           - $ref: '#/components/schemas/NullEnum'
+        actions:
+          allOf:
+          - $ref: '#/components/schemas/HomeCardActions'
+          nullable: true
+          description: Coming Soon only; null in Airing This Week.
       required:
+      - actions
       - day
       - is_today
       - key
@@ -24978,6 +25011,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/HomeRelease'
+        statuses:
+          type: array
+          items:
+            $ref: '#/components/schemas/HomeStatusChoice'
+          description: The cards' status menu.
       required:
       - airing
       - coming_soon
@@ -24985,8 +25023,20 @@ components:
       - in_progress_kinds
       - mobile_grid_layout
       - recent
+      - statuses
       - summary
       - track_time
+    HomeStatusChoice:
+      type: object
+      description: One status in a card's status menu.
+      properties:
+        value:
+          type: string
+        label:
+          type: string
+      required:
+      - label
+      - value
     HomeSummary:
       type: object
       description: The header counts.

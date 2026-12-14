@@ -3,6 +3,7 @@ from unittest.mock import MagicMock, patch
 from zoneinfo import ZoneInfo
 
 import requests
+from django.conf import settings
 from django.core.cache import cache
 from django.test import TestCase
 
@@ -496,6 +497,20 @@ class CalendarTVTests(CalendarFixturesMixin, TestCase):
             get_seasons_to_process(self.tv_item, tv_metadata=tv_metadata),
             [1, 2],
         )
+
+    def test_get_seasons_to_process_fills_in_a_missing_show_poster(self):
+        """A show tracked before TMDB had art gets the poster the refresh read."""
+        self.tv_item.image = settings.IMG_NONE
+        self.tv_item.save(update_fields=["image"])
+        poster = "https://image.tmdb.org/t/p/w500/poster.jpg"
+
+        get_seasons_to_process(
+            self.tv_item,
+            tv_metadata={"image": poster, "related": {"seasons": []}},
+        )
+
+        self.tv_item.refresh_from_db()
+        self.assertEqual(self.tv_item.image, poster)
 
     @patch("events.calendar.tv.get_seasons_to_process")
     def test_process_tv_returns_when_no_seasons_need_processing(

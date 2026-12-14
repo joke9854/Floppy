@@ -122,5 +122,11 @@ export const t = {
 	unit: 'Unit',
 
 	// Detail page, P4-C2.
-	close: 'Close'
+	close: 'Close',
+
+	// Home poster card actions (the detail page's wording).
+	cardStatusMenu: (status: string, title: string) => `Status: ${status}. Change status: ${title}`,
+	cardAddToTracker: 'Add to tracker',
+	cardAddToLists: 'Add to custom lists',
+	cardActionFailed: 'That did not save. Try again.'
 } as const;

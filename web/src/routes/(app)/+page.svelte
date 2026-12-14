@@ -42,6 +42,16 @@
 	function refreshSoon() {
 		setTimeout(() => invalidate('floppy:home'), 700);
 	}
+
+	// A poster card's custom lists dialog (Discover's), loaded on first use so
+	// Home's bundle stays within budget, and its status change.
+	let listsUrl = $state<string | null>(null);
+	let listsUsed = $state(false);
+	const openLists = (url: string) => {
+		listsUsed = true;
+		listsUrl = url;
+	};
+	const refresh = () => invalidate('floppy:home');
 </script>
 
 <svelte:head>
@@ -146,7 +156,7 @@
 			</div>
 			<Row labelledby="ct-recent-title">
 				{#each home.recent as card (card.key)}
-					<PosterCard {card} />
+					<PosterCard {card} statuses={home.statuses} onlists={openLists} onchanged={refresh} />
 				{/each}
 			</Row>
 		</section>
@@ -159,7 +169,7 @@
 			</div>
 			<Row labelledby="ct-coming-title">
 				{#each home.coming_soon as release (release.key)}
-					<ComingCard {release} />
+					<ComingCard {release} statuses={home.statuses} onlists={openLists} onchanged={refresh} />
 				{/each}
 			</Row>
 		</section>
@@ -175,3 +185,9 @@
 		</div>
 	{/if}
 </main>
+
+{#if listsUsed}
+	{#await import('#lib/discover/ListsDialog.svelte') then { default: ListsDialog }}
+		<ListsDialog bind:url={listsUrl} />
+	{/await}
+{/if}

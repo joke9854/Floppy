@@ -13,11 +13,13 @@ from the cache only: Home never waits on a provider.
 
 from __future__ import annotations
 
+from django.apps import apps
 from django.conf import settings
+from django.urls import reverse
 from rest_framework import serializers
 
 from app import helpers
-from app.models import MediaTypes, Status
+from app.models import Item, MediaTypes, Status
 from app.templatetags import app_tags
 
 
@@ -105,7 +107,91 @@ def _in_progress_card(entry, user) -> dict:
     }
 
 
-def _release(entry, user, poster_size: str) -> dict:
+def _status_choices() -> list[dict]:
+    """Return the cards' status menu, as details_screen.status_choices does."""
+    return [
+        {"value": value, "label": str(app_tags.media_status_readable(value))}
+        for value, _label in Status.choices
+    ]
+
+
+def _actions(media, item) -> dict:
+    """Return a poster card's hover actions: its status menu and custom lists.
+
+    The status posts to media_status (the detail page's quick menu), so only
+    the status changes; a title the user does not track yet is added through
+    media_save, as the detail page does.
+    """
+    if media is not None:
+        status_url = reverse("media_status")
+        fields = {"media_type": media.item.media_type, "instance_id": str(media.id)}
+        status = getattr(media, "status", None) or None
+    else:
+        status_url = reverse("media_save")
+        fields = {
+            "media_id": str(item.media_id),
+            "source": str(item.source),
+            "media_type": str(item.media_type),
+        }
+        status = None
+    return {
+        "status": status,
+        "status_url": status_url,
+        "status_fields": fields,
+        "lists_url": str(app_tags.media_view_url("lists_modal", item) or ""),
+    }
+
+
+def _coming_soon_actions(user, releases) -> dict[int, dict]:
+    """Each Coming Soon release's actions, by event id, in a few queries.
+
+    An episode's release acts on its show, as a season is not what the user
+    adds to a list or gives a status; a movie's or other title's on itself.
+    """
+    targets: dict[int, Item] = {}
+    show_keys = set()
+    for entry in releases:
+        item = entry.event.item
+        if item.media_type == MediaTypes.SEASON.value:
+            show_keys.add((item.media_id, item.source))
+        else:
+            targets[entry.event.id] = item
+    shows: dict[tuple[str, str], Item] = {}
+    if show_keys:
+        for show in Item.objects.filter(
+            media_type=MediaTypes.TV.value,
+            media_id__in={media_id for media_id, _ in show_keys},
+            source__in={source for _, source in show_keys},
+        ).order_by("-id"):
+            shows[(show.media_id, show.source)] = show
+    for entry in releases:
+        item = entry.event.item
+        if item.media_type == MediaTypes.SEASON.value:
+            targets[entry.event.id] = shows.get((item.media_id, item.source), item)
+
+    records: dict[int, object] = {}
+    by_type: dict[str, set[int]] = {}
+    for item in targets.values():
+        by_type.setdefault(item.media_type, set()).add(item.id)
+    for media_type, item_ids in by_type.items():
+        try:
+            model = apps.get_model("app", media_type)
+        except LookupError:
+            continue
+        # Oldest first, so the latest entry of a rewatched title wins.
+        for record in (
+            model.objects.filter(user=user, item_id__in=item_ids)
+            .select_related("item")
+            .order_by("created_at")
+        ):
+            records[record.item_id] = record
+    return {
+        event_id: _actions(records.get(item.id), item)
+        for event_id, item in targets.items()
+    }
+
+
+def _release(entry, user, poster_size: str, actions: dict | None = None) -> dict:
     """One Airing This Week or Coming Soon release."""
     event = entry.event
     item = event.item
@@ -123,6 +209,7 @@ def _release(entry, user, poster_size: str) -> dict:
         "time": time[3:] if time else None,
         "label": _release_label(item, event),
         "tag": entry.tag,
+        "actions": actions,
     }
 
 
@@ -164,6 +251,7 @@ def _recent_card(entry, user) -> dict:
         "subtitle": subtitle,
         "status": getattr(media, "status", None) if media is not None else None,
         "progress": progress,
+        "actions": _actions(media, item),
     }
 
 
@@ -174,6 +262,7 @@ def build_home_screen(user) -> dict:
     sections = home_sections.build_home_sections(user)
     app_tags.ct_prefetch_posters(sections["in_progress"], "item")
     airing = [entry for column in sections["airing"] for entry in column]
+    coming_actions = _coming_soon_actions(user, sections["coming_soon"])
     return {
         "track_time": settings.TRACK_TIME,
         "mobile_grid_layout": user.mobile_grid_layout,
@@ -186,7 +275,11 @@ def build_home_screen(user) -> dict:
         "in_progress_kinds": list(sections["in_progress_kinds"]),
         "airing": [_release(entry, user, "w154") for entry in airing],
         "recent": [_recent_card(entry, user) for entry in sections["recent"]],
-        "coming_soon": [_release(entry, user, "w342") for entry in sections["coming_soon"]],
+        "coming_soon": [
+            _release(entry, user, "w342", coming_actions.get(entry.event.id))
+            for entry in sections["coming_soon"]
+        ],
+        "statuses": _status_choices(),
     }
 
 
@@ -234,6 +327,26 @@ class HomeInProgressCardSerializer(serializers.Serializer):
     year = serializers.IntegerField(allow_null=True)
 
 
+class HomeStatusChoiceSerializer(serializers.Serializer):
+    """One status in a card's status menu."""
+
+    value = serializers.CharField()
+    label = serializers.CharField()
+
+
+class HomeCardActionsSerializer(serializers.Serializer):
+    """A poster card's hover actions: the status menu and custom lists."""
+
+    status = serializers.CharField(allow_null=True, help_text="Null when untracked.")
+    status_url = serializers.CharField(
+        help_text="Post `status` with `status_fields` here (form fields, JSON answer)."
+    )
+    status_fields = serializers.DictField(child=serializers.CharField())
+    lists_url = serializers.CharField(
+        allow_blank=True, help_text="The custom lists dialog's data; empty when none."
+    )
+
+
 class HomeReleaseSerializer(serializers.Serializer):
     """A release in Airing This Week or Coming Soon."""
 
@@ -249,6 +362,9 @@ class HomeReleaseSerializer(serializers.Serializer):
     )
     label = serializers.CharField(help_text='"S2 E5", or the release kind.')
     tag = serializers.ChoiceField(choices=("premiere", "finale"), allow_null=True)
+    actions = HomeCardActionsSerializer(
+        allow_null=True, help_text="Coming Soon only; null in Airing This Week."
+    )
 
 
 class HomeCardProgressSerializer(serializers.Serializer):
@@ -272,6 +388,7 @@ class HomeRecentCardSerializer(serializers.Serializer):
     )
     status = serializers.CharField(allow_null=True)
     progress = HomeCardProgressSerializer(allow_null=True)
+    actions = HomeCardActionsSerializer()
 
 
 class HomeSummarySerializer(serializers.Serializer):
@@ -300,3 +417,4 @@ class HomeScreenSerializer(serializers.Serializer):
     airing = HomeReleaseSerializer(many=True)
     recent = HomeRecentCardSerializer(many=True)
     coming_soon = HomeReleaseSerializer(many=True)
+    statuses = HomeStatusChoiceSerializer(many=True, help_text="The cards' status menu.")

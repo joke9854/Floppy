@@ -6832,6 +6832,18 @@ export interface components {
         Home: {
             groups: components["schemas"]["HomeGroup"][];
         };
+        /** @description A poster card's hover actions: the status menu and custom lists. */
+        HomeCardActions: {
+            /** @description Null when untracked. */
+            status: string | null;
+            /** @description Post `status` with `status_fields` here (form fields, JSON answer). */
+            status_url: string;
+            status_fields: {
+                [key: string]: string;
+            };
+            /** @description The custom lists dialog's data; empty when none. */
+            lists_url: string;
+        };
         /** @description The progress line on a poster card. */
         HomeCardProgress: {
             percent: number;
@@ -6899,6 +6911,7 @@ export interface components {
             subtitle: string;
             status: string | null;
             progress: components["schemas"]["HomeCardProgress"] | null;
+            actions: components["schemas"]["HomeCardActions"];
         };
         /** @description A release in Airing This Week or Coming Soon. */
         HomeRelease: {
@@ -6916,6 +6929,8 @@ export interface components {
             /** @description "S2 E5", or the release kind. */
             label: string;
             tag: (components["schemas"]["TagEnum"] | components["schemas"]["NullEnum"]) | null;
+            /** @description Coming Soon only; null in Airing This Week. */
+            actions: components["schemas"]["HomeCardActions"] | null;
         };
         /** @description One Home row with its serialized cards. */
         HomeRow: {
@@ -6939,6 +6954,13 @@ export interface components {
             airing: components["schemas"]["HomeRelease"][];
             recent: components["schemas"]["HomeRecentCard"][];
             coming_soon: components["schemas"]["HomeRelease"][];
+            /** @description The cards' status menu. */
+            statuses: components["schemas"]["HomeStatusChoice"][];
+        };
+        /** @description One status in a card's status menu. */
+        HomeStatusChoice: {
+            value: string;
+            label: string;
         };
         /** @description The header counts. */
         HomeSummary: {

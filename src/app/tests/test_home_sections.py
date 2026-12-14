@@ -547,6 +547,56 @@ class InProgressRulesTests(InProgressFixtures):
 
         self.assertEqual(self._in_progress_titles(), ["Show 3"])
 
+    def test_release_dated_show_card_marks_the_episode_after_the_last_watched(self):
+        self._dated_show("3", Status.IN_PROGRESS.value, released=4, watched=[1])
+
+        entry = home_sections.build_home_sections(self.user)["in_progress"][0]
+
+        self.assertEqual(
+            (entry.target_season_number, entry.target_episode_number), (1, 2)
+        )
+
+    def test_fully_watched_absolute_numbered_season_is_out(self):
+        # Naruto S4 is E159-E220: numbers below the season's first are not unwatched.
+        self._show("9", Status.COMPLETED.value)
+        season_item = Item.objects.get(
+            media_id="9", media_type=MediaTypes.SEASON.value, season_number=1
+        )
+        season = Season.objects.get(item=season_item, user=self.user)
+        for number in range(5, 9):
+            Event.objects.create(
+                item=season_item,
+                content_number=number,
+                datetime=self.now - timedelta(days=10 - number),
+            )
+            Episode.objects.create(
+                item=self._episode_item("9", number),
+                related_season=season,
+                end_date=self.now - timedelta(days=1),
+            )
+
+        self.assertEqual(self._in_progress_titles(), [])
+
+    def test_show_whose_only_unwatched_season_is_untracked_is_out(self):
+        # No card without an episode to mark: the ✓ only reaches tracked seasons.
+        self._show("1", Status.IN_PROGRESS.value, released=3, watched=[1, 2, 3])
+        season_two = Item.objects.create(
+            media_id="1",
+            source=Sources.TMDB.value,
+            media_type=MediaTypes.SEASON.value,
+            season_number=2,
+            title="Show 1",
+            image=POSTER,
+        )
+        for number in (1, 2):
+            Event.objects.create(
+                item=season_two,
+                content_number=number,
+                datetime=self.now - timedelta(days=3 - number),
+            )
+
+        self.assertEqual(self._in_progress_titles(), [])
+
     def test_flat_anime_with_some_released_episodes_watched_is_in(self):
         self._flat_anime("7", Status.IN_PROGRESS.value, progress=5, released=12)
 

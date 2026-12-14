@@ -3,15 +3,28 @@
 	import type { components } from '#lib/api/client.ts';
 	import { t } from '#lib/strings.ts';
 	import { fadeIn } from '#lib/media/fade.ts';
+	import CardActions from './CardActions.svelte';
 	import { comingDay } from './dates.ts';
 
 	type Release = components['schemas']['HomeRelease'];
+	type Choice = components['schemas']['HomeStatusChoice'];
 
 	/**
 	 * A Coming Soon release: the poster stays crisp, with glass date and
-	 * Premiere/Finale pills over it, then the title and "S3 E1".
+	 * Premiere/Finale pills over it, then the title and "S3 E1"; the status
+	 * menu and custom lists (the show's, for an episode) sit over the poster.
 	 */
-	let { release }: { release: Release } = $props();
+	let {
+		release,
+		statuses,
+		onlists,
+		onchanged
+	}: {
+		release: Release;
+		statuses: Choice[];
+		onlists: (url: string) => void;
+		onchanged: () => void;
+	} = $props();
 </script>
 
 <article class="ct-poster-card">
@@ -41,4 +54,7 @@
 		<span class="ct-poster-title">{release.title}</span>
 		<span class="ct-poster-sub">{release.label}</span>
 	</a>
+	{#if release.actions}
+		<CardActions actions={release.actions} {statuses} title={release.title} {onlists} {onchanged} />
+	{/if}
 </article>

@@ -2,12 +2,27 @@
 	import { detailLink } from '#lib/details/link.ts';
 	import type { components } from '#lib/api/client.ts';
 	import { fadeIn } from '#lib/media/fade.ts';
+	import CardActions from './CardActions.svelte';
 	import StatusChip from './StatusChip.svelte';
 
 	type Card = components['schemas']['HomeRecentCard'];
+	type Choice = components['schemas']['HomeStatusChoice'];
 
-	/** A Recently Watched poster card: crisp poster, title, when it was watched. */
-	let { card }: { card: Card } = $props();
+	/**
+	 * A Recently Watched poster card: crisp poster, title, when it was
+	 * watched, and the status menu and custom lists over the poster.
+	 */
+	let {
+		card,
+		statuses,
+		onlists,
+		onchanged
+	}: {
+		card: Card;
+		statuses: Choice[];
+		onlists: (url: string) => void;
+		onchanged: () => void;
+	} = $props();
 </script>
 
 <article class="ct-poster-card" data-media-type={card.media_type}>
@@ -37,4 +52,5 @@
 	{#if card.status}
 		<StatusChip status={card.status} />
 	{/if}
+	<CardActions actions={card.actions} {statuses} title={card.title} {onlists} {onchanged} />
 </article>

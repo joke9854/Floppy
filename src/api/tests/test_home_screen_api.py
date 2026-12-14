@@ -27,8 +27,10 @@ class HomeScreenAccessTests(InProgressFixtures):
         response = self.client.get(URL)
 
         self.assertEqual(response.status_code, HTTP.OK)
+        body = response.json()
+        self.assertEqual(len(body.pop("statuses")), len(Status.choices))
         self.assertEqual(
-            response.json(),
+            body,
             {
                 "track_time": True,
                 "mobile_grid_layout": "compact",
@@ -148,3 +150,49 @@ class HomeScreenSectionsTests(HomeSectionsTests):
 
         self.assertEqual([card["title"] for card in body["recent"]], ["Friends"])
         self.assertTrue(body["recent"][0]["subtitle"])
+
+    def test_recently_watched_card_carries_its_status_menu_and_lists(self):
+        body = self.client.get(URL).json()
+
+        actions = body["recent"][0]["actions"]
+        show = self.season.related_tv
+        self.assertEqual(actions["status"], show.status)
+        self.assertEqual(actions["status_url"], reverse("media_status"))
+        self.assertEqual(
+            actions["status_fields"],
+            {"media_type": "tv", "instance_id": str(show.id)},
+        )
+        self.assertIn("lists", actions["lists_url"])
+        self.assertIn(
+            Status.COMPLETED.value, [choice["value"] for choice in body["statuses"]]
+        )
+
+    def test_coming_soon_episode_acts_on_its_show(self):
+        Event.objects.create(
+            item=self.season_item,
+            content_number=20,
+            datetime=self.now + timedelta(days=30),
+        )
+
+        body = self.client.get(URL).json()
+
+        actions = body["coming_soon"][0]["actions"]
+        self.assertEqual(
+            actions["status_fields"],
+            {"media_type": "tv", "instance_id": str(self.season.related_tv.id)},
+        )
+        self.assertTrue(actions["lists_url"])
+        self.assertIsNone(body["airing"][0]["actions"] if body["airing"] else None)
+
+    def test_changing_a_card_status_reaches_the_next_home(self):
+        actions = self.client.get(URL).json()["recent"][0]["actions"]
+
+        response = self.client.post(
+            actions["status_url"],
+            {**actions["status_fields"], "status": Status.PAUSED.value},
+            HTTP_ACCEPT="application/json",
+        )
+
+        self.assertLess(response.status_code, 400)
+        body = self.client.get(URL).json()
+        self.assertEqual(body["recent"][0]["actions"]["status"], Status.PAUSED.value)
