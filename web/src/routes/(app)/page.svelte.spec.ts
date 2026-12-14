@@ -99,7 +99,8 @@ describe('/next Home', () => {
 		await expect.element(page.getByText('S2 E5')).toBeVisible();
 		await expect.element(page.getByText('1h 30m left')).toBeVisible();
 		await expect.element(page.getByRole('heading', { name: 'Airing This Week' })).toBeVisible();
-		await expect.element(page.getByText('Finale', { exact: true })).toBeVisible();
+		// Airing is drawn in both layouts (two and three columns); CSS shows one.
+		await expect.element(page.getByText('Finale', { exact: true }).first()).toBeVisible();
 		await expect.element(page.getByText('Yesterday')).toBeVisible();
 		await expect.element(page.getByText('Tue 1 Dec')).toBeVisible();
 		await expect.element(page.getByText('Premiere', { exact: true })).toBeVisible();

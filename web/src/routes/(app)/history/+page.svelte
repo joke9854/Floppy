@@ -103,7 +103,7 @@
 	{/if}
 {/snippet}
 
-<main class="ct-history-page mx-auto max-w-[1536px] px-4 pt-6 md:px-8 md:pt-8">
+<main class="ct-history-page mx-auto max-w-[1920px] px-4 pt-6 md:px-8 md:pt-8">
 	{#if screen.refreshing && !dismissed}
 		<div class="ct-history-banner" role="status">
 			<span>{ht.refreshing}</span>

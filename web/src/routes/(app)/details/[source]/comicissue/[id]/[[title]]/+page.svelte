@@ -50,7 +50,7 @@
 </svelte:head>
 
 <main class="ct-detail" data-poster-accent-scope use:lazyAccent={issue.cover}>
-	<div class="mx-auto max-w-[1536px] px-4 md:px-8">
+	<div class="mx-auto max-w-[1920px] px-4 md:px-8">
 		{#if issue.volume_url}
 			<nav class="ct-detail-crumbs" aria-label={dt.breadcrumb}>
 				<a class="ct-detail-back ct-glass-control" {...detailLink(issue.volume_url)} aria-label="Back to volume">

@@ -51,6 +51,12 @@
 	width: min(82vw, 320px);
 }
 
+@media (min-width: 1024px) {
+	.ct-progress-card {
+		width: 360px;
+	}
+}
+
 .ct-progress-frame {
 	position: relative;
 	overflow: hidden;
@@ -162,7 +168,9 @@
 	opacity: 0.7;
 }
 
-/* Airing This Week: grouped lists with hairlines, two columns from md. */
+/* Airing This Week: grouped lists with hairlines. Phones show the first
+   three; two columns of three from md; three columns of two on wide
+   screens, so a row never runs the whole width. */
 .ct-airing {
 	display: grid;
 	gap: 24px;
@@ -180,6 +188,21 @@
 	}
 }
 
+.ct-airing[data-columns='3'] {
+	display: none;
+}
+
+@media (min-width: 90rem) {
+	.ct-airing[data-columns='2'] {
+		display: none;
+	}
+
+	.ct-airing[data-columns='3'] {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
 .ct-airing-list {
 	overflow: hidden;
 	border-radius: var(--radius-ct-md);
@@ -194,8 +217,8 @@
 	display: flex;
 	align-items: center;
 	gap: 16px;
-	min-height: 76px;
-	padding: 8px 16px;
+	min-height: 96px;
+	padding: 10px 16px;
 	transition: background-color var(--motion-short) var(--ease-standard);
 }
 
@@ -231,8 +254,8 @@
 
 .ct-airing-poster {
 	flex: none;
-	width: 40px;
-	height: 60px;
+	width: 50px;
+	height: 75px;
 	border-radius: 6px;
 	background-color: var(--color-surface);
 	object-fit: cover;
@@ -326,11 +349,11 @@
 	color: #fbbf24;
 }
 
-/* Poster card widths, as the Django Home: 176 px, 136 px on wide screens,
-   and on phones the user's grid setting (3 or 2 cards across). */
+/* Poster card widths: 176 px, 160 px on wide screens, and on phones the
+   user's grid setting (3 or 2 cards across). */
 @media (min-width: 1024px) {
 	.ct-home .ct-poster-card {
-		width: 136px;
+		width: 160px;
 	}
 }
 

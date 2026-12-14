@@ -319,7 +319,7 @@
 			<img src={backdrop} alt="" decoding="async" fetchpriority="high" />
 		</div>
 	{/if}
-	<div class="mx-auto max-w-[1536px] px-4 md:px-8">
+	<div class="mx-auto max-w-[1920px] px-4 md:px-8">
 		<a class="ct-detail-back ct-glass-control" href={backHref} onclick={back} aria-label={t.back}>
 			<ChevronLeft class="size-5" aria-hidden="true" />
 		</a>

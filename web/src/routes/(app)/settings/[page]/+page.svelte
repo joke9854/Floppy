@@ -66,7 +66,7 @@
 
 <svelte:head><title>{screen.title} - Floppy</title></svelte:head>
 
-<main class="mx-auto max-w-[1536px] px-4 pt-6 md:px-8 md:pt-8">
+<main class="mx-auto max-w-[1920px] px-4 pt-6 md:px-8 md:pt-8">
 	<h1 class="ct-page-title mb-5">{st.settings}</h1>
 	<div class="ct-settings">
 		<nav class="ct-settings-nav" aria-label={st.sections}>

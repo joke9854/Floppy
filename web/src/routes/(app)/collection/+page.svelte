@@ -143,7 +143,7 @@
 
 <svelte:head><title>{co.pageTitle}</title></svelte:head>
 
-<main class="mx-auto max-w-[1536px] px-4 pt-6 pb-28 md:px-8 md:pt-8">
+<main class="mx-auto max-w-[1920px] px-4 pt-6 pb-28 md:px-8 md:pt-8">
 	<div class="ct-page-head ct-collection-page__head">
 		<h1 class="ct-page-title">{co.title}</h1>
 	</div>

@@ -18,7 +18,7 @@
 
 <svelte:head><title>{pf.pageTitle(screen.username)}</title></svelte:head>
 
-<main class="ct-profile mx-auto max-w-[1536px] px-4 pt-6 md:px-8 md:pt-8">
+<main class="ct-profile mx-auto max-w-[1920px] px-4 pt-6 md:px-8 md:pt-8">
 	<header class="ct-profile__head">
 		<h1 class="ct-page-title">{screen.username}</h1>
 		<p class="ct-page-sub">

@@ -23,7 +23,7 @@
 </svelte:head>
 
 <main class="ct-detail">
-	<div class="mx-auto max-w-[1536px] px-4 md:px-8">
+	<div class="mx-auto max-w-[1920px] px-4 md:px-8">
 		<MediaHero
 			title={screen.artist.name}
 			image={screen.artist.image}

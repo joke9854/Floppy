@@ -129,7 +129,7 @@
 
 <svelte:head><title>Lists - Floppy</title></svelte:head>
 
-<main class="ct-lists mx-auto max-w-[1536px] px-4 pt-6 md:px-8 md:pt-8">
+<main class="ct-lists mx-auto max-w-[1920px] px-4 pt-6 md:px-8 md:pt-8">
 	<header class="ct-lists-head">
 		<div>
 			<h1 class="ct-page-title">{ls.title}</h1>

@@ -24,8 +24,14 @@
 	const inProgress = $derived(
 		kind === 'all' ? home.in_progress : home.in_progress.filter((card) => card.kind === kind)
 	);
-	// Two columns of three on wide screens (A1); phones show the first.
-	const airingColumns = $derived([home.airing.slice(0, 3), home.airing.slice(3, 6)].filter((column) => column.length));
+	// Phones show the first three; two columns of three from md (A1), three of
+	// two on wide screens. Both are drawn and CSS shows one: no layout shift.
+	const columnsOf = (size: number) =>
+		[0, 1, 2].map((index) => home.airing.slice(index * size, index * size + size)).filter((column) => column.length);
+	const airingLayouts = $derived([
+		{ count: 2, columns: columnsOf(3).slice(0, 2) },
+		{ count: 3, columns: columnsOf(2) }
+	]);
 	const empty = $derived(
 		!home.in_progress.length && !home.airing.length && !home.recent.length && !home.coming_soon.length
 	);
@@ -60,7 +66,7 @@
 	</form>
 </div>
 
-<main class="ct-home mx-auto max-w-[1536px] px-4 pt-6 md:px-8 md:pt-8" data-mobile-grid={home.mobile_grid_layout}>
+<main class="ct-home mx-auto max-w-[1920px] px-4 pt-6 md:px-8 md:pt-8" data-mobile-grid={home.mobile_grid_layout}>
 	<header class="ct-page-head mb-6 sm:mb-8">
 		<!-- Basis 0: on phones the head wraps for the Now Playing pill, and the
 		     title must keep the avatar beside it rather than push it down. -->
@@ -112,21 +118,23 @@
 		</section>
 	{/if}
 
-	{#if airingColumns.length}
+	{#if home.airing.length}
 		<section class="ct-home-section" aria-labelledby="ct-airing-title">
 			<div class="ct-row-head">
 				<h2 id="ct-airing-title" class="ct-row-title">{t.airingThisWeek}</h2>
 				<a href="/calendar" class="ct-row-link">{t.calendar}<ChevronRight class="size-4" aria-hidden="true" /></a>
 			</div>
-			<div class="ct-airing">
-				{#each airingColumns as column, index (index)}
-					<ul class="ct-airing-list ct-card">
-						{#each column as release (release.key)}
-							<AiringRow {release} />
-						{/each}
-					</ul>
-				{/each}
-			</div>
+			{#each airingLayouts as layout (layout.count)}
+				<div class="ct-airing" data-columns={layout.count}>
+					{#each layout.columns as column, index (index)}
+						<ul class="ct-airing-list ct-card">
+							{#each column as release (release.key)}
+								<AiringRow {release} />
+							{/each}
+						</ul>
+					{/each}
+				</div>
+			{/each}
 		</section>
 	{/if}
 

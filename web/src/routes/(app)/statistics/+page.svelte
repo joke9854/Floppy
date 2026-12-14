@@ -189,7 +189,7 @@
 
 <svelte:head><title>Statistics - Floppy</title></svelte:head>
 
-<main class="ct-stats mx-auto max-w-[1536px] px-4 pt-6 md:px-8 md:pt-8">
+<main class="ct-stats mx-auto max-w-[1920px] px-4 pt-6 md:px-8 md:pt-8">
 	<header class="ct-page-head ct-stats-head">
 		<h1 class="ct-page-title">{st.title}</h1>
 		<div class="ct-stats-tools">
