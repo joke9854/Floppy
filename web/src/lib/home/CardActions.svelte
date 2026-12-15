@@ -65,10 +65,10 @@
 		'flex h-10 cursor-pointer items-center gap-3 rounded-ct-xs px-3 text-[14px] font-semibold text-text-secondary outline-none data-highlighted:bg-white/8 data-highlighted:text-text';
 </script>
 
-<div class={['ct-card-actions', open && 'is-open']}>
+<div class={['ct-home-card-actions', open && 'is-open']}>
 	<DropdownMenu.Root bind:open>
 		<DropdownMenu.Trigger
-			class="ct-card-action"
+			class="ct-home-card-action"
 			aria-label={current ? t.cardStatusMenu(current.label, title) : `${t.cardAddToTracker}: ${title}`}
 			title={current ? current.label : t.cardAddToTracker}
 			disabled={busy}
@@ -99,7 +99,7 @@
 	{#if actions.lists_url}
 		<button
 			type="button"
-			class="ct-card-action"
+			class="ct-home-card-action"
 			title={t.cardAddToLists}
 			aria-label="{t.cardAddToLists}: {title}"
 			onclick={() => onlists(actions.lists_url)}

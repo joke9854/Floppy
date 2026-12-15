@@ -48,7 +48,8 @@ IN_PROGRESS_SHOW_STATUSES = (
     Status.COMPLETED.value,
 )
 IN_PROGRESS_MOVIE_STATUSES = (Status.IN_PROGRESS.value, Status.PLANNING.value)
-IN_PROGRESS_LIMIT = 20
+# Enough for a long backlog of shows in progress (97 on one real library).
+IN_PROGRESS_LIMIT = 50
 # A movie resumes after the first two minutes and before its last 5%: earlier is
 # a false start, later is as good as finished.
 MOVIE_RESUME_MIN_SECONDS = 120

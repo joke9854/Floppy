@@ -561,7 +561,7 @@
 /* A poster card's quick actions over the poster's top-right corner, as
    Discover's: shown on hover or keyboard focus with a mouse (and while the
    status menu is open), always on touch screens. */
-.ct-card-actions {
+.ct-home-card-actions {
 	position: absolute;
 	top: 6px;
 	right: 6px;
@@ -572,19 +572,19 @@
 	transition: opacity var(--motion-short) var(--ease-standard);
 }
 
-.ct-poster-card:hover .ct-card-actions,
-.ct-poster-card:focus-within .ct-card-actions,
-.ct-card-actions.is-open {
+.ct-poster-card:hover .ct-home-card-actions,
+.ct-poster-card:focus-within .ct-home-card-actions,
+.ct-home-card-actions.is-open {
 	opacity: 1;
 }
 
 @media (hover: none) {
-	.ct-card-actions {
+	.ct-home-card-actions {
 		opacity: 1;
 	}
 }
 
-.ct-card-action {
+.ct-home-card-action {
 	display: grid;
 	width: 32px;
 	height: 32px;
@@ -597,11 +597,11 @@
 	backdrop-filter: blur(12px) saturate(1.4);
 }
 
-.ct-card-action:hover {
+.ct-home-card-action:hover {
 	background-color: rgb(20 16 14 / 75%);
 }
 
-.ct-card-action:focus-visible {
+.ct-home-card-action:focus-visible {
 	outline: 2px solid var(--color-accent);
 	outline-offset: 2px;
 }

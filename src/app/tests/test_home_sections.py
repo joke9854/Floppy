@@ -671,13 +671,13 @@ class InProgressRulesTests(InProgressFixtures):
 
         self.assertEqual(self._in_progress_titles(), ["Movie 550", "Show 1"])
 
-    def test_row_is_capped_at_twenty(self):
-        for number in range(25):
+    def test_row_is_capped_at_fifty(self):
+        for number in range(55):
             self._movie(
                 str(number), Status.IN_PROGRESS.value, position=1800, duration=7200
             )
 
-        self.assertEqual(len(self._in_progress_titles()), 20)
+        self.assertEqual(len(self._in_progress_titles()), 50)
 
     def test_api_home_in_progress_group_matches_the_web_section(self):
         self._movie("550", Status.IN_PROGRESS.value, position=1800, duration=7200)

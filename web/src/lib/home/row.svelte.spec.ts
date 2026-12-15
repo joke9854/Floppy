@@ -21,4 +21,36 @@ describe('Row arrows', () => {
 		const arrow = document.querySelector<HTMLElement>('.ct-row-wrap')!;
 		expect(arrow.style.getPropertyValue('--ct-row-art-middle')).toBe('100px');
 	});
+
+	it('does not follow the mouse once the button is up (a menu took the release)', async () => {
+		render(RowHost);
+		const row = document.querySelector<HTMLElement>('.ct-row')!;
+		const pointer = (type: string, clientX: number, buttons: number) =>
+			row.dispatchEvent(
+				new PointerEvent(type, { bubbles: true, pointerId: 1, pointerType: 'mouse', button: 0, buttons, clientX })
+			);
+
+		pointer('pointerdown', 200, 1);
+		// No pointerup reached the row; the mouse now moves with no button held.
+		pointer('pointermove', 100, 0);
+		pointer('pointermove', 50, 0);
+
+		expect(row.scrollLeft).toBe(0);
+		expect(row.classList.contains('is-dragging')).toBe(false);
+	});
+
+	it('still drags with the button held', async () => {
+		render(RowHost);
+		const row = document.querySelector<HTMLElement>('.ct-row')!;
+		const pointer = (type: string, clientX: number, buttons: number) =>
+			row.dispatchEvent(
+				new PointerEvent(type, { bubbles: true, pointerId: 1, pointerType: 'mouse', button: 0, buttons, clientX })
+			);
+
+		pointer('pointerdown', 200, 1);
+		pointer('pointermove', 100, 1);
+
+		expect(row.scrollLeft).toBe(100);
+		pointer('pointerup', 100, 0);
+	});
 });

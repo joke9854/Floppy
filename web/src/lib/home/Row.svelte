@@ -46,6 +46,8 @@
 	let artMiddle = $state<number | null>(null);
 
 	function measure() {
+		// A smooth scroll can still fire once the row is gone.
+		if (!row) return;
 		// A snapping rail rests on its own 4px padding, not on 0.
 		canBack = row.scrollLeft > 8;
 		canForward = row.scrollLeft + row.clientWidth < row.scrollWidth - 1;
@@ -68,11 +70,16 @@
 
 	function down(event: PointerEvent) {
 		if (event.pointerType !== 'mouse' || event.button !== 0) return;
+		// A press on a card's button (check, status menu, lists) is not a drag.
+		if (event.target instanceof Element && event.target.closest('button')) return;
 		start = { x: event.clientX, scroll: row.scrollLeft, id: event.pointerId };
 	}
 
 	function move(event: PointerEvent) {
 		if (!start || event.pointerId !== start.id) return;
+		// The release went elsewhere (a menu opened over the page took it):
+		// with no button held this is not a drag, so stop following the mouse.
+		if ((event.buttons & 1) === 0) return up(event);
 		const dx = event.clientX - start.x;
 		if (!dragging) {
 			if (Math.abs(dx) < 6) return;
