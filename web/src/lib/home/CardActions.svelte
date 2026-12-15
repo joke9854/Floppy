@@ -81,7 +81,12 @@
 			{/if}
 		</DropdownMenu.Trigger>
 		<DropdownMenu.Portal>
-			<DropdownMenu.Content side="bottom" align="end" sideOffset={6} class="ct-menu z-50 min-w-[200px] p-1.5 outline-none">
+			<DropdownMenu.Content
+				side="bottom"
+				align="end"
+				sideOffset={6}
+				class="ct-menu z-50 min-w-[200px] p-1.5 outline-none"
+			>
 				{#each statuses as choice (choice.value)}
 					<DropdownMenu.Item class={item} onSelect={() => setStatus(choice.value)}>
 						<span class="flex-1">{choice.label}</span>
