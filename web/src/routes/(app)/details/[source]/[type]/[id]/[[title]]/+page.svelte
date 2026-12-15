@@ -4,6 +4,7 @@
 	import '#lib/details/details.css';
 	import Check from '@lucide/svelte/icons/check';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Link from '@lucide/svelte/icons/link';
 	import Play from '@lucide/svelte/icons/play';
 	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
@@ -207,6 +208,9 @@
 		return { destroy: () => observer.disconnect() };
 	}
 	const watchOn = $derived(shell.watch_on ?? sections?.watch_on ?? null);
+	const watchChips = $derived(watchOn ? [...watchOn.subscription, ...watchOn.rent_buy] : []);
+	// Where to watch's side panel: every service (the hero shows three).
+	let watchOpen = $state(false);
 	const backdrop = $derived(shell.backdrop ?? sections?.backdrop ?? null);
 	// fanart.tv's poster and title logo, from the cache or once the sections fetched them.
 	const fanartPoster = $derived(shell.fanart_poster ?? sections?.fanart_poster ?? null);
@@ -324,7 +328,7 @@
 			<ChevronLeft class="size-5" aria-hidden="true" />
 		</a>
 
-		<div class="ct-detail-hero">
+		<div class="ct-detail-hero ct-title-hero">
 			<div class="ct-detail-poster">
 				{#if (fanartPoster ?? shell.poster) === brokenPoster}
 					{#await import('#lib/details/ArtBlank.svelte') then { default: ArtBlank }}
@@ -347,13 +351,24 @@
 						class="ct-fade-img"
 						src={shell.poster}
 						srcset={shell.poster_srcset || undefined}
-						sizes={shell.poster_srcset ? '(min-width: 768px) 260px, 200px' : undefined}
+						sizes={shell.poster_srcset ? '(min-width: 768px) 360px, 200px' : undefined}
 						width="500"
 						height="750"
 						decoding="async"
 						fetchpriority="high"
 						use:fadeIn={() => (brokenPoster = fanartPoster ?? shell.poster)}
 					/>
+				{/if}
+				{#if sections?.plays.length}
+					<!-- The watched badge and its history panel: loaded with the sections. -->
+					{#await import('#lib/details/HistoryPanel.svelte') then { default: HistoryPanel }}
+						<HistoryPanel
+							plays={sections.plays}
+							historyUrl={sections.history_url}
+							deletePath={`/api/v1/media/${shell.media_type}/${shell.source}/${shell.media_id}/history/`}
+							onchange={refresh}
+						/>
+					{/await}
 				{/if}
 			</div>
 			<div class="ct-detail-identity">
@@ -460,6 +475,64 @@
 					</div>
 				{/if}
 
+				{#if watchOn && (watchOn.subscription.length || watchOn.rent_buy.length)}
+					<!-- Where to watch (Trakt's): a tile per service, between the ratings and the synopsis. -->
+					<aside class="ct-where" aria-labelledby="ct-where-title">
+						<h2 class="ct-where__title" id="ct-where-title">
+							<button type="button" onclick={() => (watchOpen = true)}>
+								{dt.watchOn}<ChevronRight class="size-5" aria-hidden="true" />
+							</button>
+						</h2>
+						<ul class="ct-where__tiles">
+							{#each watchChips.slice(0, 3) as chip (chip.name)}
+								<li>
+									<svelte:element
+										this={chip.url ? 'a' : 'span'}
+										class="ct-where__tile"
+										href={chip.url}
+										target={chip.url ? '_blank' : undefined}
+										rel={chip.url ? 'noopener noreferrer' : undefined}
+									>
+										<img src={chip.image} alt="" width="28" height="28" loading="lazy" decoding="async" />
+										<span class="ct-where__text">
+											<span class="ct-where__name">{chip.name}</span>
+											<span class="ct-where__offer">{chip.offer}</span>
+										</span>
+									</svelte:element>
+								</li>
+							{/each}
+							{#if watchChips.length > 3}
+								<li>
+									<button
+										type="button"
+										class="ct-where__tile ct-where__more"
+										aria-label={dt.allServices(watchChips.length)}
+										onclick={() => (watchOpen = true)}
+									>
+										+{watchChips.length - 3}
+									</button>
+								</li>
+							{/if}
+						</ul>
+						{#if watchOn.link}
+							<a class="ct-where__via" href={watchOn.link} target="_blank" rel="noopener noreferrer">
+								{dt.viaJustWatch}
+							</a>
+						{/if}
+					</aside>
+				{/if}
+
+				{#if shell.synopsis}
+					<p class={['ct-detail-synopsis', !synopsisOpen && 'is-clamped']} use:measureClamp>
+						{shell.synopsis}
+					</p>
+					{#if synopsisOpen || synopsisClipped}
+						<button type="button" class="ct-detail-more" onclick={() => (synopsisOpen = !synopsisOpen)}>
+							{synopsisOpen ? dt.showLess : dt.readMore}
+						</button>
+					{/if}
+				{/if}
+
 				<div class="ct-detail-actions">
 					{#if shell.action?.kind === 'mark'}
 						<form method="post" action="/media_save" class="contents" onsubmit={markMovie}>
@@ -553,35 +626,6 @@
 						</p>
 					{/if}
 				</div>
-
-				{#if shell.synopsis}
-					<p class={['ct-detail-synopsis', !synopsisOpen && 'is-clamped']} use:measureClamp>
-						{shell.synopsis}
-					</p>
-					{#if synopsisOpen || synopsisClipped}
-						<button type="button" class="ct-detail-more" onclick={() => (synopsisOpen = !synopsisOpen)}>
-							{synopsisOpen ? dt.showLess : dt.readMore}
-						</button>
-					{/if}
-				{/if}
-
-				{#if watchOn && (watchOn.subscription.length || watchOn.rent_buy.length)}
-					<div class="ct-watch-on">
-						<span class="ct-watch-on__label">{dt.watchOn}</span>
-						{#each [...watchOn.subscription, ...watchOn.rent_buy] as chip (chip.name)}
-							<span class="ct-watch-chip">
-								<img src={chip.image} alt="" width="20" height="20" loading="lazy" decoding="async" />
-								<span class="ct-watch-chip__name">{chip.name}</span>
-								<span class="ct-watch-chip__offer">{chip.offer}</span>
-							</span>
-						{/each}
-						{#if watchOn.link}
-							<a class="ct-watch-on__via" href={watchOn.link} target="_blank" rel="noopener noreferrer">
-								{dt.viaJustWatch}
-							</a>
-						{/if}
-					</div>
-				{/if}
 			</div>
 		</div>
 
@@ -619,6 +663,11 @@
 	</div>
 </main>
 
+{#if watchOn && (watchOpen || watchChips.length > 3)}
+	{#await import('#lib/details/WatchPanel.svelte') then { default: WatchPanel }}
+		<WatchPanel bind:open={watchOpen} {watchOn} />
+	{/await}
+{/if}
 {#if lazy}
 	{#await import('#lib/details/HeroLazy.svelte') then { default: HeroLazy }}
 		<HeroLazy {...lazy} onclose={() => (lazy = null)} />

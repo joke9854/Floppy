@@ -50,6 +50,7 @@ from .details_media_screen import (
 from .details_screen import (
     DETAIL_SCREEN_TYPES,
     DetailGraphsSerializer,
+    DetailPeopleSerializer,
     DetailSeasonSerializer,
     DetailSectionsSerializer,
     DetailShellSerializer,
@@ -264,6 +265,26 @@ class DetailTrailersView(_TitlePageRead):
         """Return the trailers."""
         return _screen(
             request, media_type, source, media_id, "trailers", DetailTrailersSerializer
+        )
+
+
+# /api/v1/details/{media_type}/{source}/{media_id}/people/
+class DetailPeopleView(_TitlePageRead):
+    """A movie's or show's full cast and crew (the rows show the first 20)."""
+
+    @extend_schema(
+        operation_id="getDetailPeople",
+        description=(
+            "Everyone in the cast and crew, for the page's See All panel; "
+            "`people_more` on the sections says when it has more than the rows. "
+            "Characters carry TVDB's picture where there is one." + _NOTE
+        ),
+        responses={200: DetailPeopleSerializer, 400: DetailErrorSerializer},
+    )
+    def get(self, request, media_type, source, media_id):
+        """Return the full cast and crew."""
+        return _screen(
+            request, media_type, source, media_id, "people", DetailPeopleSerializer
         )
 
 

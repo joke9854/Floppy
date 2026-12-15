@@ -316,6 +316,7 @@ VIEW_SCOPES: dict[str, dict[str, str]] = {
     "api.fork_views_details.DetailSeasonView": {"GET": NEVER},
     "api.fork_views_details.DetailAnimeSeasonView": {"GET": NEVER},
     "api.fork_views_details.DetailTrailersView": {"GET": NEVER},
+    "api.fork_views_details.DetailPeopleView": {"GET": NEVER},
     "api.fork_views_details.DetailGraphsView": {"GET": NEVER},
     "api.fork_views_details.StudioScreenView": {"GET": NEVER},
     "api.fork_views_details.SessionsScreenView": {"GET": NEVER},

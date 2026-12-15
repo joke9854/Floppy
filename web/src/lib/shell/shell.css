@@ -20,6 +20,14 @@
 	height: 38px;
 }
 
+/* The sidebar's width beside the content (its left padding), for art that
+   runs under the floating rail: the detail page's backdrop. */
+@media (width >= 48rem) {
+	.ct-shell-content {
+		--ct-shell-inset: 88px;
+	}
+}
+
 /* From lg the rail follows the sidebar style the user chose (data attributes on .ct-rail). */
 @media (width >= 64rem) {
 	.ct-rail[data-ct-sidebar='attached'] {
@@ -36,9 +44,11 @@
 		box-shadow: none;
 	}
 	.ct-rail[data-ct-sidebar='attached'] ~ .ct-shell-content {
+		--ct-shell-inset: 248px;
 		padding-left: 248px;
 	}
 	.ct-rail[data-ct-sidebar='floating'][data-ct-floating='expanded'] ~ .ct-shell-content {
+		--ct-shell-inset: 224px;
 		padding-left: 224px;
 	}
 	.ct-rail[data-ct-sidebar='floating']:is(

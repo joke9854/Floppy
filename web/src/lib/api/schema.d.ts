@@ -523,6 +523,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/details/{media_type}/{source}/{media_id}/people/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Everyone in the cast and crew, for the page's See All panel; `people_more` on the sections says when it has more than the rows. Characters carry TVDB's picture where there is one. Built by the Django page's own builder, so it shows what the page shows. Like the page, the read can store metadata it resolves, so integration tokens cannot call it. */
+        get: operations["getDetailPeople"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/details/{media_type}/{source}/{media_id}/sections/": {
         parameters: {
             query?: never;
@@ -5826,6 +5843,17 @@ export interface components {
             /** @description When it was collected. */
             date: string;
         };
+        /** @description A crew card in the full list, with the department it is grouped under. */
+        DetailCrewPerson: {
+            name: string;
+            role: string;
+            image: string | null;
+            /** @description TVDB's picture of the character, for the Characters tab. */
+            character_image: string | null;
+            url: string | null;
+            /** @description TMDB's department: Directing, Writing, ... */
+            department: string;
+        };
         /** @description One episode's dash in a season's progress strip. */
         DetailDash: {
             label: string;
@@ -5986,6 +6014,11 @@ export interface components {
             name: string;
             url: string | null;
         };
+        /** @description A movie's or show's full cast and crew, in the provider's order. */
+        DetailPeople: {
+            cast: components["schemas"]["DetailPerson"][];
+            crew: components["schemas"]["DetailCrewPerson"][];
+        };
         /** @description A cast or crew card; crew cards carry the job as `role`. */
         DetailPerson: {
             name: string;
@@ -5997,6 +6030,8 @@ export interface components {
         };
         /** @description The detail page's play. */
         DetailPlay: {
+            /** @description The entry's id (media_delete's instance_id). */
+            id: number;
             status: string;
             label: string;
             when: string;
@@ -6068,6 +6103,8 @@ export interface components {
             cast: components["schemas"]["DetailPerson"][];
             crew: components["schemas"]["DetailPerson"][];
             cast_view_all_url: string | null;
+            /** @description The full cast or crew is longer than `cast` and `crew` (20 each): GET .../people/ has everyone. */
+            people_more: boolean;
             recommendations: components["schemas"]["DetailCard"][];
             info: components["schemas"]["DetailInfo"][];
             /** @description Comics: this page of the volume's issues. */
@@ -6183,6 +6220,8 @@ export interface components {
             name: string;
             image: string;
             offer: string;
+            /** @description The service's search for the title, else TMDB's watch page. */
+            url: string | null;
         };
         /** @description The detail page's watch on. */
         DetailWatchOn: {
@@ -14387,6 +14426,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DetailGraphs"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            /** @description No token may call this operation. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+        };
+    };
+    getDetailPeople: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media_id: string;
+                media_type: string;
+                source: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailPeople"];
                 };
             };
             400: {

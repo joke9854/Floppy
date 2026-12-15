@@ -12,9 +12,13 @@
 	 * Characters / Cast / Crew (ct/detail_secondary.html): three title tabs
 	 * over one rail. Characters lead with the role and show TVDB's picture of
 	 * the character where there is one; Cast leads with the actor; Crew with
-	 * the person and their job.
+	 * the person and their job. When the full cast or crew is longer than the
+	 * row, See All opens everyone in a side panel (`peoplePath`, its read).
 	 */
-	let { cast, crew, viewAllUrl = null }: { cast: Person[]; crew: Person[]; viewAllUrl?: string | null } = $props();
+	let { cast, crew, peoplePath = null }: { cast: Person[]; crew: Person[]; peoplePath?: string | null } = $props();
+	let panelOpen = $state(false);
+	// Loaded on the first See All, then kept: it closes with its animation and keeps the list.
+	let panelUsed = $state(false);
 
 	type Tab = 'characters' | 'cast' | 'crew';
 	let chosen = $state<Tab | null>(null);
@@ -43,11 +47,11 @@
 				{item.label}
 			</button>
 		{/each}
-		{#if viewAllUrl}
-			<a class="ct-row-link" href={viewAllUrl} target="_blank" rel="noopener noreferrer">
+		{#if peoplePath}
+			<button type="button" class="ct-row-link" onclick={() => (panelOpen = panelUsed = true)}>
 				{dt.seeAll}
 				<ChevronRight class="size-4" aria-hidden="true" />
-			</a>
+			</button>
 		{/if}
 	</div>
 	<Row rowClass="ct-detail-rail" role="tabpanel" art=".ct-person-frame">
@@ -82,3 +86,9 @@
 		{/each}
 	</Row>
 </section>
+
+{#if peoplePath && panelUsed}
+	{#await import('./PeoplePanel.svelte') then { default: PeoplePanel }}
+		<PeoplePanel bind:open={panelOpen} path={peoplePath} start={tab} />
+	{/await}
+{/if}

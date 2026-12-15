@@ -60,8 +60,8 @@ DETAIL_PARTS = ("shell", "secondary", "season")
 _SECTIONS = (
     ("episodes", "content"),
     ("history", "sidebar"),
-    ("related", "content"),
     ("cast", "content"),
+    ("related", "content"),
     ("recommendations", "content"),
     ("details", "sidebar"),
     ("collection", "sidebar"),
@@ -70,8 +70,8 @@ _SECTIONS = (
 _SECTIONS_L1 = (
     ("episodes", "content"),
     ("history", "sidebar"),
-    ("related", "content"),
     ("cast", "content"),
+    ("related", "content"),
     ("recommendations", "content"),
     ("game_lengths", "content"),
     ("details", "sidebar"),
@@ -170,16 +170,40 @@ def _links(context) -> list[dict]:
     ]
 
 
-def _watch_on(watch_on) -> dict | None:
-    """Return the "Watch on" chips: four subscriptions, two rent or buy, the link."""
+# TMDB gives one link per title (its JustWatch page), not one per service: a
+# known service opens its own search for the title, any other the TMDB page.
+_WATCH_SEARCH = (
+    (("netflix",), "https://www.netflix.com/search?q={}"),
+    (("amazon prime video", "amazon video"), "https://www.primevideo.com/search?phrase={}"),
+    (("disney",), "https://www.disneyplus.com/search?q={}"),
+    (("apple tv",), "https://tv.apple.com/search?term={}"),
+    (("google play",), "https://play.google.com/store/search?c=movies&q={}"),
+    (("youtube",), "https://www.youtube.com/results?search_query={}"),
+    (("crunchyroll",), "https://www.crunchyroll.com/search?q={}"),
+)
+
+
+def _watch_url(provider_name, title, fallback) -> str | None:
+    """Return where a "Watch on" chip goes: the service's search, else TMDB's page."""
+    name = (provider_name or "").strip().lower()
+    for prefixes, url in _WATCH_SEARCH:
+        if title and name.startswith(prefixes):
+            return url.format(quote(title))
+    return fallback
+
+
+def _watch_on(watch_on, title=None) -> dict | None:
+    """Return the "Watch on" chips: subscriptions, then rent or buy, and the link."""
     if not watch_on:
         return None
+    link = watch_on.get("link") or None
 
     def chip(provider, offer):
         return {
             "name": _text(provider.get("provider_name")),
             "image": app_tags.image_url(provider.get("image")),
             "offer": offer,
+            "url": _watch_url(provider.get("provider_name"), _text(title), link),
         }
 
     def rent_buy(offers):
@@ -190,13 +214,13 @@ def _watch_on(watch_on) -> dict | None:
     return {
         "subscription": [
             chip(p, "Subscription" if "flatrate" in (p.get("offers") or []) else "Free")
-            for p in (watch_on.get("subscription") or [])[:4]
+            for p in watch_on.get("subscription") or []
         ],
         "rent_buy": [
             chip(p, rent_buy(p.get("offers") or []))
-            for p in (watch_on.get("rent_buy") or [])[:2]
+            for p in watch_on.get("rent_buy") or []
         ],
-        "link": watch_on.get("link") or None,
+        "link": link,
     }
 
 
@@ -464,7 +488,7 @@ def build_detail_shell(request, context) -> dict:
         "action": _action(context),
         "tracking": _tracking(request, context),
         "synopsis": plain_text(media.get("synopsis")),
-        "watch_on": _watch_on(context.get("watch_on")),
+        "watch_on": _watch_on(context.get("watch_on"), media.get("title")),
         "track_time": settings.TRACK_TIME,
         "public": bool(context.get("public_view")),
         # Beside the title on the Django page (detail_title_block.html): a
@@ -586,6 +610,36 @@ def _person(person, media, character_images=None) -> dict:
     }
 
 
+def _crew_person(person, media) -> dict:
+    """Return a crew card with its department, for the full cast panel."""
+    return {**_person(person, media), "department": _text(person.get("department"))}
+
+
+def _people_more(context) -> bool:
+    """Whether the full cast or crew is longer than the rows show."""
+    shown_cast = (context.get("cast_row") or {}).get("items") or []
+    shown_crew = (context.get("crew_row") or {}).get("items") or []
+    return len(context.get("detail_cast_all") or []) > len(shown_cast) or len(
+        context.get("detail_crew_all") or []
+    ) > len(shown_crew)
+
+
+def build_detail_people(request, context) -> dict:
+    """Return the title's full cast and crew (the rows show the first 20 each)."""
+    media = context["media"]
+    cast = context.get("detail_cast_all") or []
+    character_images = (
+        app_tags.ct_character_images({"request": request}, media) if cast else {}
+    )
+    return {
+        "cast": [_person(person, media, character_images) for person in cast],
+        "crew": [
+            _crew_person(person, media)
+            for person in context.get("detail_crew_all") or []
+        ],
+    }
+
+
 def _plays(context, user) -> list[dict]:
     """Your Plays (movies): every entry that is not a plan, newest first."""
     plays = []
@@ -599,6 +653,7 @@ def _plays(context, user) -> list[dict]:
         done = play.status == Status.COMPLETED.value
         plays.append(
             {
+                "id": play.id,
                 "status": play.status,
                 "label": "Watched"
                 if done
@@ -1071,7 +1126,7 @@ def build_detail_sections(request, context) -> dict:
     return {
         "backdrop": _backdrop(media, allow_network=True),
         **_fanart(media, allow_network=True),
-        "watch_on": _watch_on(context.get("watch_on")),
+        "watch_on": _watch_on(context.get("watch_on"), media.get("title")),
         "sections": _sections(user, media_type),
         "seasons": seasons,
         "season": season,
@@ -1090,6 +1145,7 @@ def build_detail_sections(request, context) -> dict:
         if crew_row.get("total")
         else [],
         "cast_view_all_url": cast_row.get("view_all_url") or None,
+        "people_more": _people_more(context),
         "recommendations": [_card(entry, user) for entry in recommendations]
         if (media.get("related") or {}).get("recommendations")
         else [],
@@ -1223,7 +1279,7 @@ def build_detail_screen(request, media_type, source, media_id, part) -> dict | o
         media_id,
         "",
         # A season reads the show from the warm caches the sections left.
-        secondary=part == "secondary",
+        secondary=part in ("secondary", "people"),
     )
     if isinstance(built, HttpResponse):
         return built
@@ -1232,6 +1288,8 @@ def build_detail_screen(request, media_type, source, media_id, part) -> dict | o
         return build_detail_shell(request, context)
     if part == "graphs":
         return build_detail_graphs(context)
+    if part == "people":
+        return build_detail_people(request, context)
     if part == "season":
         try:
             number = int(request.GET.get("season", ""))
@@ -1267,6 +1325,10 @@ class DetailWatchChipSerializer(serializers.Serializer):
     name = serializers.CharField()
     image = serializers.CharField()
     offer = serializers.CharField()
+    url = serializers.CharField(
+        allow_null=True,
+        help_text="The service's search for the title, else TMDB's watch page.",
+    )
 
 
 class DetailWatchOnSerializer(serializers.Serializer):
@@ -1520,6 +1582,7 @@ class DetailSeasonSerializer(serializers.Serializer):
 class DetailPlaySerializer(serializers.Serializer):
     """The detail page's play."""
 
+    id = serializers.IntegerField(help_text="The entry's id (media_delete's instance_id).")
     status = serializers.CharField()
     label = serializers.CharField()
     when = serializers.CharField()
@@ -1633,6 +1696,10 @@ class DetailSectionsSerializer(serializers.Serializer):
     cast = DetailPersonSerializer(many=True)
     crew = DetailPersonSerializer(many=True)
     cast_view_all_url = serializers.CharField(allow_null=True)
+    people_more = serializers.BooleanField(
+        help_text="The full cast or crew is longer than `cast` and `crew` (20 each): "
+        "GET .../people/ has everyone."
+    )
     recommendations = DetailCardSerializer(many=True)
     info = DetailInfoSerializer(many=True)
     issues = DetailIssueSerializer(
@@ -1675,6 +1742,21 @@ class DetailTrailerSerializer(serializers.Serializer):
     name = serializers.CharField()
     type = serializers.CharField()
     season = serializers.IntegerField(allow_null=True)
+
+
+class DetailCrewPersonSerializer(DetailPersonSerializer):
+    """A crew card in the full list, with the department it is grouped under."""
+
+    department = serializers.CharField(
+        allow_blank=True, help_text="TMDB's department: Directing, Writing, ..."
+    )
+
+
+class DetailPeopleSerializer(serializers.Serializer):
+    """A movie's or show's full cast and crew, in the provider's order."""
+
+    cast = DetailPersonSerializer(many=True)
+    crew = DetailCrewPersonSerializer(many=True)
 
 
 class DetailTrailersSerializer(serializers.Serializer):

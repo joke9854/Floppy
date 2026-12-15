@@ -8,6 +8,8 @@ export const ls = {
 	website: 'Website',
 	noTitles: 'No titles available.',
 	activityHistory: 'Activity history',
+	streaming: 'Streaming',
+	rentOrBuy: 'Rent or buy',
 	sessionsLoadFailed: 'The activity history could not load.',
 	sessionsEmpty: 'No activity recorded.',
 	sessionsCapped: (days: number) => `Showing the latest ${days} days.`,
@@ -20,5 +22,17 @@ export const ls = {
 	graphKind: (kind: string) => (kind === 'trakt' ? 'Trakt ratings' : kind === 'imdb' ? 'IMDb ratings' : 'Ratings'),
 	loading: 'Loading…',
 	graphCell: (score: number, votes: number | null) =>
-		votes === null ? `${score}` : `${score} · ${votes.toLocaleString('en-US')} ${votes === 1 ? 'vote' : 'votes'}`
+		votes === null ? `${score}` : `${score} · ${votes.toLocaleString('en-US')} ${votes === 1 ? 'vote' : 'votes'}`,
+	watchedTimes: (count: number) => (count === 1 ? 'Watched' : `Watched · ${count}`),
+	watchHistory: 'Watch history',
+	deleteWatch: (when: string) => `Delete the watch of ${when}`,
+	keepWatch: 'Keep',
+	deleteWatchAsk: 'Delete this watch?',
+	deleteLastWatchAsk: 'Delete this watch? It is the only one, so the movie leaves your library.',
+	deleteWatchFailed: 'The watch could not be deleted.',
+	castAndCrew: 'Cast & Crew',
+	otherCrew: 'Other',
+	loadingPeople: 'Loading the cast and crew',
+	peopleFailed: 'The cast and crew could not load.',
+	tryAgain: 'Try again'
 };

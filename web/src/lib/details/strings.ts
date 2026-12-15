@@ -41,6 +41,7 @@ export const dt = {
 	showLess: 'Show less',
 	watchOn: 'Watch on',
 	viaJustWatch: 'via JustWatch',
+	allServices: (count: number) => `All ${count} services`,
 	seasonsCount: (count: number) => `${count} ${count === 1 ? 'Season' : 'Seasons'}`,
 	episodeOrdering: 'Episode ordering',
 	fixMatch: 'Fix match',

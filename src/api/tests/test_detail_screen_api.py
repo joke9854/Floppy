@@ -16,6 +16,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 import events.tasks
+from api import details_screen
 from app.models import TV, Book, ComicIssue, Item, MediaTypes, Movie, Sources, Status
 from users.models import ThemeChoices
 
@@ -259,6 +260,8 @@ class DetailScreenApiTests(TestCase):
         self.assertEqual(shell["action"]["kind"], "watched")
         self.assertEqual(shell["status"], Status.COMPLETED.value)
         self.assertEqual([play["label"] for play in sections["plays"]], ["Watched"])
+        # The history panel deletes a play by its id.
+        self.assertEqual(sections["plays"][0]["id"], movie.id)
         self.assertIn("Your Plays", page)
         self.assertIn(f"Rated {sections['plays'][0]['score']}", page)
 
@@ -336,8 +339,8 @@ class DetailScreenApiTests(TestCase):
             sections["sections"],
             [
                 "history",
-                "related",
                 "cast",
+                "related",
                 "recommendations",
                 "details",
                 "collection",
@@ -529,6 +532,35 @@ class DetailScreenApiTests(TestCase):
             ],
         )
 
+    def test_people_has_everyone_past_the_rows(self, metadata_mock):
+        def long_cast(media_type, *args, **kwargs):
+            payload = _metadata(media_type, *args, **kwargs)
+            if media_type == MediaTypes.MOVIE.value:
+                payload["cast"] = [
+                    {"person_id": str(n), "name": f"Actor {n}", "role": f"Role {n}"}
+                    for n in range(25)
+                ]
+                payload["total_cast_count"] = 25
+                payload["crew"][0]["department"] = "Directing"
+            return payload
+
+        metadata_mock.side_effect = long_cast
+        sections = self._api("api_detail_sections", "movie", "tmdb", "238")
+        people = self._api("api_detail_people", "movie", "tmdb", "238")
+
+        self.assertEqual(len(sections["cast"]), 20)
+        self.assertTrue(sections["people_more"])
+        self.assertEqual(len(people["cast"]), 25)
+        self.assertEqual(people["cast"][24]["name"], "Actor 24")
+        self.assertEqual(people["cast"][24]["role"], "Role 24")
+        self.assertEqual(people["crew"][0]["name"], "Francis Ford Coppola")
+        self.assertEqual(people["crew"][0]["department"], "Directing")
+
+    def test_short_cast_has_no_more_people(self, _metadata_mock):
+        sections = self._api("api_detail_sections", "movie", "tmdb", "238")
+
+        self.assertFalse(sections["people_more"])
+
     def test_movie_has_none_of_the_l1_fields(self, _metadata_mock):
         shell = self._api("api_detail_shell", "movie", "tmdb", "238")
         sections = self._api("api_detail_sections", "movie", "tmdb", "238")
@@ -683,6 +715,36 @@ class DetailScreenApiTests(TestCase):
             ("api_detail_season", ["tmdb", "1399"]),
             ("api_detail_season_anime", ["tmdb", "1399"]),
             ("api_detail_trailers", ["movie", "tmdb", "238"]),
+            ("api_detail_people", ["movie", "tmdb", "238"]),
         ):
             response = Client().get(reverse(name, args=args), HTTP_X_API_KEY=raw)
             self.assertEqual(response.status_code, 403, name)
+
+
+class WatchOnLinkTests(TestCase):
+    """Where a "Watch on" chip goes."""
+
+    tmdb = "https://www.themoviedb.org/movie/693134/watch?locale=IT"
+
+    def test_known_service_opens_its_search_for_the_title(self):
+        watch_on = details_screen._watch_on(
+            {
+                "subscription": [
+                    {"provider_name": "Netflix", "offers": ["flatrate"]},
+                    {"provider_name": "Amazon Prime Video with Ads", "offers": ["flatrate"]},
+                ],
+                "rent_buy": [{"provider_name": "NOW", "offers": ["rent"]}],
+                "link": self.tmdb,
+            },
+            "Dune: Part Two",
+        )
+
+        self.assertEqual(
+            [chip["url"] for chip in watch_on["subscription"]],
+            [
+                "https://www.netflix.com/search?q=Dune%3A%20Part%20Two",
+                "https://www.primevideo.com/search?phrase=Dune%3A%20Part%20Two",
+            ],
+        )
+        # Any other provider: TMDB's watch page, which links to every service.
+        self.assertEqual(watch_on["rent_buy"][0]["url"], self.tmdb)

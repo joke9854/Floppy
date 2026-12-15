@@ -89,8 +89,8 @@
 	const ORDER = [
 		'episodes',
 		'history',
-		'related',
 		'cast',
+		'related',
 		'trailers',
 		'recommendations',
 		'game_lengths',
@@ -373,33 +373,6 @@
 					</p>
 				{/if}
 			</section>
-		{:else if key === 'history' && sections.plays.length}
-			<section aria-labelledby="ct-plays-title">
-				<div class="ct-row-head">
-					<h2 class="ct-row-title" id="ct-plays-title">{dt.yourPlays}</h2>
-					<a class="ct-row-link" {...detailLink(sections.history_url)}>
-						{t.history}
-						<ChevronRight class="size-4" aria-hidden="true" />
-					</a>
-				</div>
-				<ul class="ct-plays">
-					{#each sections.plays as play, index (index)}
-						<li class="ct-play">
-							<span class={['ct-play__icon', play.status === 'Completed' && 'is-done']} aria-hidden="true">
-								{#if play.status === 'Completed'}
-									<Check class="size-4" />
-								{:else}
-									<ChevronRight class="size-4" />
-								{/if}
-							</span>
-							<span class="ct-play__text">
-								<span class="ct-play__title">{play.label}</span>
-								<span class="ct-play__sub">{play.when}{play.score !== null ? ` · ${dt.rated(play.score)}` : ''}</span>
-							</span>
-						</li>
-					{/each}
-				</ul>
-			</section>
 		{:else if key === 'related'}
 			{#each sections.related as list (list.name)}
 				<section aria-label={list.name}>
@@ -412,7 +385,11 @@
 				</section>
 			{/each}
 		{:else if key === 'cast' && (sections.cast.length || sections.crew.length)}
-			<PeopleRail cast={sections.cast} crew={sections.crew} viewAllUrl={sections.cast_view_all_url} />
+			<PeopleRail
+				cast={sections.cast}
+				crew={sections.crew}
+				peoplePath={sections.people_more ? detailApiPath(mediaType, source, mediaId, 'people') : null}
+			/>
 		{:else if key === 'trailers' && trailers.length}
 			<section aria-labelledby="ct-trailers-title">
 				<div class="ct-row-head">
@@ -528,7 +505,7 @@
 					class="ct-poster-img ct-fade-img"
 					src={card.poster}
 					srcset={card.poster_srcset || undefined}
-					sizes={card.poster_srcset ? '140px' : undefined}
+					sizes={card.poster_srcset ? '176px' : undefined}
 					width="342"
 					height="513"
 					loading="lazy"

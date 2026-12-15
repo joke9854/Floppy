@@ -120,6 +120,7 @@ const sections = {
 	public: false,
 	owner_notes: [],
 	cast_view_all_url: null,
+	people_more: false,
 	recommendations: [],
 	info: [{ label: 'Status', value: 'Ended' }],
 	// Empty for a movie or show (P4-L1).

@@ -1803,6 +1803,59 @@ paths:
                 $ref: '#/components/schemas/DetailError'
           description: No token may call this operation.
       x-required-scope: none (session or signed out; no token)
+  /api/v1/details/{media_type}/{source}/{media_id}/people/:
+    get:
+      operationId: getDetailPeople
+      description: Everyone in the cast and crew, for the page's See All panel; `people_more`
+        on the sections says when it has more than the rows. Characters carry TVDB's
+        picture where there is one. Built by the Django page's own builder, so it
+        shows what the page shows. Like the page, the read can store metadata it resolves,
+        so integration tokens cannot call it.
+      parameters:
+      - in: path
+        name: media_id
+        schema:
+          type: string
+          pattern: ^[^/]+$
+        required: true
+      - in: path
+        name: media_type
+        schema:
+          type: string
+          pattern: ^[a-z_]+$
+        required: true
+      - in: path
+        name: source
+        schema:
+          type: string
+          pattern: ^[^/]+$
+        required: true
+      tags:
+      - api
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailPeople'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: No token may call this operation.
+      x-required-scope: none (session or signed out; no token)
   /api/v1/details/{media_type}/{source}/{media_id}/sections/:
     get:
       operationId: getDetailSections
@@ -22089,6 +22142,35 @@ components:
       required:
       - date
       - lines
+    DetailCrewPerson:
+      type: object
+      description: A crew card in the full list, with the department it is grouped
+        under.
+      properties:
+        name:
+          type: string
+        role:
+          type: string
+        image:
+          type: string
+          nullable: true
+        character_image:
+          type: string
+          nullable: true
+          description: TVDB's picture of the character, for the Characters tab.
+        url:
+          type: string
+          nullable: true
+        department:
+          type: string
+          description: 'TMDB''s department: Directing, Writing, ...'
+      required:
+      - character_image
+      - department
+      - image
+      - name
+      - role
+      - url
     DetailDash:
       type: object
       description: One episode's dash in a season's progress strip.
@@ -22503,6 +22585,21 @@ components:
       required:
       - name
       - url
+    DetailPeople:
+      type: object
+      description: A movie's or show's full cast and crew, in the provider's order.
+      properties:
+        cast:
+          type: array
+          items:
+            $ref: '#/components/schemas/DetailPerson'
+        crew:
+          type: array
+          items:
+            $ref: '#/components/schemas/DetailCrewPerson'
+      required:
+      - cast
+      - crew
     DetailPerson:
       type: object
       description: A cast or crew card; crew cards carry the job as `role`.
@@ -22531,6 +22628,9 @@ components:
       type: object
       description: The detail page's play.
       properties:
+        id:
+          type: integer
+          description: The entry's id (media_delete's instance_id).
         status:
           type: string
         label:
@@ -22541,6 +22641,7 @@ components:
           type: string
           nullable: true
       required:
+      - id
       - label
       - score
       - status
@@ -22735,6 +22836,10 @@ components:
         cast_view_all_url:
           type: string
           nullable: true
+        people_more:
+          type: boolean
+          description: 'The full cast or crew is longer than `cast` and `crew` (20
+            each): GET .../people/ has everyone.'
         recommendations:
           type: array
           items:
@@ -22820,6 +22925,7 @@ components:
       - issues_more
       - logo
       - owner_notes
+      - people_more
       - plays
       - public
       - recommendations
@@ -23056,10 +23162,15 @@ components:
           type: string
         offer:
           type: string
+        url:
+          type: string
+          nullable: true
+          description: The service's search for the title, else TMDB's watch page.
       required:
       - image
       - name
       - offer
+      - url
     DetailWatchOn:
       type: object
       description: The detail page's watch on.

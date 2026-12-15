@@ -7,13 +7,14 @@ export type DetailEpisode = components['schemas']['DetailEpisode'];
 export type DetailCard = components['schemas']['DetailCard'];
 export type DetailIssue = components['schemas']['DetailIssue'];
 export type DetailTrailer = components['schemas']['DetailTrailer'];
+export type DetailPeople = components['schemas']['DetailPeople'];
 
-/** A movie or show page's three reads (GET details/...). */
+/** A movie or show page's reads (GET details/...). */
 export function detailApiPath(
 	type: string,
 	source: string,
 	id: string,
-	part: 'shell' | 'sections' | 'trailers' = 'shell',
+	part: 'shell' | 'sections' | 'trailers' | 'people' = 'shell',
 	season?: string | null,
 	page?: number | null
 ): string {
@@ -21,6 +22,7 @@ export function detailApiPath(
 		`/api/v1/details/${encodeURIComponent(type)}/${encodeURIComponent(source)}/` + `${encodeURIComponent(id)}/`;
 	if (part === 'shell') return base;
 	if (part === 'trailers') return `${base}trailers/`;
+	if (part === 'people') return `${base}people/`;
 	const query = new URLSearchParams();
 	if (season) query.set('season', season);
 	// A comic volume's next page of issues (`issues_more.page`).

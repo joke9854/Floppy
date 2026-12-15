@@ -1,7 +1,8 @@
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 
 from app.detail_builders import (
     _build_detail_link_sections,
+    _build_detail_person_rows,
     _build_imdb_rating_context,
     _build_mal_rating_context,
     _build_series_graph_data,
@@ -253,3 +254,51 @@ class DetailLinkSectionsMalTests(TestCase):
 
         self.assertEqual(len(sections), 1)
         self.assertEqual(sections[0]["title"], "Source")
+
+
+class DetailCastRowViewAllTests(SimpleTestCase):
+    """The cast row shows 20 people and links to the full cast past that."""
+
+    @staticmethod
+    def _people(count):
+        return [{"name": f"Person {n}", "role": "Role"} for n in range(count)]
+
+    def test_long_cast_links_to_tmdb_cast_page(self):
+        rows = _build_detail_person_rows(
+            {
+                "cast": self._people(45),
+                "total_cast_count": 45,
+                "source_url": "https://www.themoviedb.org/movie/188927",
+            },
+        )
+
+        self.assertEqual(len(rows["cast_row"]["items"]), 20)
+        self.assertEqual(
+            rows["cast_row"]["view_all_url"],
+            "https://www.themoviedb.org/movie/188927/cast",
+        )
+        self.assertEqual(rows["cast_row"]["view_all_text"], "Full cast (45)")
+
+    def test_show_without_a_total_counts_the_cast(self):
+        rows = _build_detail_person_rows(
+            {
+                "cast": self._people(30),
+                "source_url": "https://www.themoviedb.org/tv/95396",
+            },
+        )
+
+        self.assertEqual(
+            rows["cast_row"]["view_all_url"],
+            "https://www.themoviedb.org/tv/95396/cast",
+        )
+
+    def test_short_cast_has_no_link(self):
+        rows = _build_detail_person_rows(
+            {
+                "cast": self._people(20),
+                "total_cast_count": 20,
+                "source_url": "https://www.themoviedb.org/movie/1",
+            },
+        )
+
+        self.assertIsNone(rows["cast_row"]["view_all_url"])

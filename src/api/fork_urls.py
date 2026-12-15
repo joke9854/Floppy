@@ -963,6 +963,11 @@ urlpatterns = [
         name="api_detail_trailers",
     ),
     re_path(
+        r"^details/(?P<media_type>[a-z_]+)/(?P<source>[^/]+)/(?P<media_id>[^/]+)/people/?$",
+        fork_views_details.DetailPeopleView.as_view(),
+        name="api_detail_people",
+    ),
+    re_path(
         r"^details/(?P<media_type>[a-z_]+)/(?P<source>[^/]+)/(?P<media_id>[^/]+)/graphs/?$",
         fork_views_details.DetailGraphsView.as_view(),
         name="api_detail_graphs",

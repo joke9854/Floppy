@@ -1,4 +1,5 @@
 import contextlib
+import re
 from decimal import ROUND_DOWN, Decimal, InvalidOperation
 
 from django.templatetags.static import static
@@ -1102,6 +1103,10 @@ def _game_cast_and_crew_from_credits(item):
     return cast, crew
 
 
+_DETAIL_PEOPLE_LIMIT = 20
+_TMDB_TITLE_URL = re.compile(r"https://www\.themoviedb\.org/(?:movie|tv)/\d+")
+
+
 def _build_detail_person_rows(media_metadata, item=None):
     """Build cast_row, crew_row, and recommendations_row dicts for _scrollable_row.html."""
     if not isinstance(media_metadata, dict):
@@ -1130,23 +1135,35 @@ def _build_detail_person_rows(media_metadata, item=None):
         for r in raw_recommendations
     ]
 
-    total_cast = media_metadata.get("total_cast_count")
+    # The row shows the first 20; past that it links to the full cast on the
+    # source (TMDB's cast page for a movie or show).
+    shown_cast = cast[:_DETAIL_PEOPLE_LIMIT]
+    total_cast = media_metadata.get("total_cast_count") or len(cast)
     source_url = media_metadata.get("source_url")
     view_all_url = None
     view_all_text = None
-    if total_cast and total_cast > len(cast) and source_url:
-        view_all_url = source_url
+    if total_cast > len(shown_cast) and source_url:
+        view_all_url = (
+            f"{source_url}/cast"
+            if _TMDB_TITLE_URL.fullmatch(source_url)
+            else source_url
+        )
         view_all_text = f"Full cast ({total_cast})"
 
     return {
         "cast_row": _build_static_row(
             "detail-cast",
             "Cast",
-            cast[:20],
+            shown_cast,
             view_all_url=view_all_url,
             view_all_text=view_all_text,
         ),
-        "crew_row": _build_static_row("detail-crew", "Crew", crew[:20]),
+        "crew_row": _build_static_row(
+            "detail-crew", "Crew", crew[:_DETAIL_PEOPLE_LIMIT]
+        ),
+        # Everyone, for the web page's full cast and crew panel.
+        "detail_cast_all": cast,
+        "detail_crew_all": crew,
         "recommendations_row": _build_static_row(
             "detail-recommendations",
             "Recommendations",

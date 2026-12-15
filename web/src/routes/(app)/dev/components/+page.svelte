@@ -23,6 +23,7 @@
 		cast: [],
 		crew: [],
 		cast_view_all_url: null,
+		people_more: false,
 		recommendations: [],
 		info: [],
 		issues: [],
