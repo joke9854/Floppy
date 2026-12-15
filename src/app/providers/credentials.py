@@ -211,6 +211,19 @@ def _validate_fanart(values):
     )
 
 
+def _validate_streaming_availability(values):
+    """Check a Streaming Availability key with one movie lookup."""
+    api_key = values.get("api_key", "")
+    if not api_key:
+        return None
+    return _probe(
+        "GET",
+        "https://api.movieofthenight.com/v4/shows/movie/603",
+        params={"country": "us", "series_granularity": "show"},
+        headers={"X-API-Key": api_key},
+    )
+
+
 def _validate_tmdb(values):
     """Check a TMDB key against the configuration endpoint."""
     api_key = values.get("api_key", "")
@@ -296,6 +309,20 @@ REGISTRY: dict[str, ProviderCredentialSpec] = {
             description="Optional title logos, posters and backgrounds for movies and shows.",
             docs_url="https://fanart.tv/get-an-api-key/",
             fields=(CredentialField("api_key", "API key", "FANART_API_KEY"),),
+        ),
+        ProviderCredentialSpec(
+            slug="streaming_availability",
+            user_scope=True,
+            validator=_validate_streaming_availability,
+            label="Streaming Availability",
+            description=(
+                "Optional: Watch on opens the title on each service, with prices "
+                "and services TMDB misses. Free key, 1,000 titles a month."
+            ),
+            docs_url="https://developers.movieofthenight.com/",
+            fields=(
+                CredentialField("api_key", "API key", "STREAMING_AVAILABILITY_API_KEY"),
+            ),
         ),
         ProviderCredentialSpec(
             slug="mal",

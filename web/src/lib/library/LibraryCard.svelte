@@ -5,7 +5,7 @@
 	import { detailLink } from '#lib/details/link.ts';
 	import type { components } from '#lib/api/client.ts';
 	import { fadeIn } from '#lib/media/fade.ts';
-	import { STATUS_LOOKS } from '#lib/media/status.ts';
+	import StatusChip from '#lib/home/StatusChip.svelte';
 	import { t } from '#lib/strings.ts';
 	import { cardActions, lazyComponent } from './lazy.ts';
 
@@ -39,8 +39,6 @@
 		/** The card's menu; off for a signed-out visitor (P4-P4), who has nothing to track. */
 		menu?: boolean;
 	} = $props();
-
-	const look = $derived(card.status ? STATUS_LOOKS[card.status] : undefined);
 
 	type MenuProps = {
 		title: string;
@@ -166,11 +164,8 @@
 			</button>
 		{/if}
 	{/if}
-	{#if look}
-		<span class="ct-status-badge" data-status={look.slug} title={card.status}>
-			<look.icon class="size-[13px]" strokeWidth={2.5} aria-hidden="true" />
-			<span class="sr-only">{card.status}</span>
-		</span>
+	{#if card.status}
+		<StatusChip status={card.status} />
 	{/if}
 </article>
 

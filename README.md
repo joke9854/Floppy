@@ -446,6 +446,7 @@ The only universally required variable is `SECRET`. For Docker installs you shou
 - `TMDB_API` - movie and TV metadata from [TMDB](https://www.themoviedb.org/settings/api)
 - `TVDB_API_KEY` / `TVDB_PIN` - TVDB-backed metadata and grouped anime support (`TVDB_PIN` is your **Subscriber PIN**, only required for user-supported API keys)
 - `FANART_API_KEY` - optional [fanart.tv](https://fanart.tv/) API key (also settable in Settings → Metadata); movie and show pages then use its title logo, poster and background when it has them
+- `STREAMING_AVAILABILITY_API_KEY` - optional [Streaming Availability API](https://developers.movieofthenight.com/) key (free tier, 1,000 requests a month; also settable in Settings → Metadata); a movie or show page's Watch on row then opens the title on each service instead of its search, adds prices, quality and services TMDB misses, and asks once per title and country a week
 - `MAL_API` - MyAnimeList **Client ID** for anime metadata ([register here](https://myanimelist.net/apiconfig))
 - `IGDB_ID` / `IGDB_SECRET` - game metadata from [IGDB](https://www.igdb.com/api)
 - `STEAM_API_KEY` - Steam game imports

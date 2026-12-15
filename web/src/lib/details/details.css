@@ -446,8 +446,9 @@ a.ct-person-link:hover .ct-person-primary {
 }
 
 @media (min-width: 768px) {
+	/* Every detail page's top space above its back button (pages.css: the crumbs row). */
 	.ct-detail-back {
-		margin-top: 24px;
+		margin-top: 32px;
 	}
 
 	.ct-detail-hero {
@@ -799,7 +800,7 @@ a.ct-genre-chip:hover {
 	font-size: 11px;
 }
 
-.ct-where__via:hover {
+.ct-where__via a:hover {
 	color: var(--color-text-secondary);
 }
 
@@ -838,6 +839,8 @@ a.ct-genre-chip:hover {
 	width: 28px;
 	height: 28px;
 	border-radius: 7px;
+	/* Streaming Availability's logos are wordmarks, TMDB's squares. */
+	object-fit: contain;
 }
 
 .ct-where__name {

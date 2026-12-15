@@ -6218,16 +6218,32 @@ export interface components {
         /** @description The detail page's watch chip. */
         DetailWatchChip: {
             name: string;
-            image: string;
+            image: string | null;
             offer: string;
-            /** @description The service's search for the title, else TMDB's watch page. */
+            /** @description With a Streaming Availability key: the title's page on the service, or Floppy's watch-link redirect before the API has answered. Else the service's search for the title, else TMDB's watch page. */
             url: string | null;
+            /** @description Streaming Availability's prices: Rent 3.99 EUR · Buy 9.99 EUR. */
+            price: string | null;
+            /** @description The best quality offered: SD, HD, 1440p, 4K. */
+            quality: string | null;
+            /**
+             * Format: date
+             * @description When the title leaves the service, if soon.
+             */
+            leaving: string | null;
         };
         /** @description The detail page's watch on. */
         DetailWatchOn: {
             subscription: components["schemas"]["DetailWatchChip"][];
             rent_buy: components["schemas"]["DetailWatchChip"][];
             link: string | null;
+            /**
+             * @description Whose list the row shows: TMDB's (JustWatch's), or TMDB's merged with Streaming Availability's. Each needs its credit.
+             *
+             *     * `tmdb` - tmdb
+             *     * `streaming_availability` - streaming_availability
+             */
+            listed_by: components["schemas"]["ListedByEnum"];
         };
         /**
          * @description * `off` - off
@@ -8547,6 +8563,12 @@ export interface components {
             id: number;
             username: string;
         };
+        /**
+         * @description * `tmdb` - tmdb
+         *     * `streaming_availability` - streaming_availability
+         * @enum {string}
+         */
+        ListedByEnum: "tmdb" | "streaming_availability";
         /** @description ListenBrainz-compatible error body. */
         ListenBrainzError: {
             code: number;

@@ -12,6 +12,9 @@
 	 */
 	let { open = $bindable(false), watchOn }: { open?: boolean; watchOn: NonNullable<DetailShell['watch_on']> } =
 		$props();
+	// The user's Streaming Availability key merged its services and links into TMDB's.
+	const direct = $derived(watchOn.listed_by === 'streaming_availability');
+	const day = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' });
 </script>
 
 <SidePanel bind:open title={dt.watchOn}>
@@ -29,10 +32,20 @@
 								target={chip.url ? '_blank' : undefined}
 								rel={chip.url ? 'noopener noreferrer' : undefined}
 							>
-								<img src={chip.image} alt="" width="40" height="40" loading="lazy" decoding="async" />
+								{#if chip.image}
+									<img src={chip.image} alt="" width="40" height="40" loading="lazy" decoding="async" />
+								{:else}
+									<span class="ct-watch-panel__blank" aria-hidden="true"></span>
+								{/if}
 								<span class="ct-watch-panel__text">
 									<span class="ct-watch-panel__name">{chip.name}</span>
-									<span class="ct-watch-panel__offer">{chip.offer}</span>
+									<span class="ct-watch-panel__offer">
+										{chip.offer}{#if chip.quality}{' · '}{chip.quality}{/if}
+									</span>
+									{#if chip.price}<span class="ct-watch-panel__offer">{chip.price}</span>{/if}
+									{#if chip.leaving}
+										<span class="ct-watch-panel__leaving">{ls.leaving(day.format(new Date(chip.leaving)))}</span>
+									{/if}
 								</span>
 								{#if chip.url}<ExternalLink class="size-4 text-muted" aria-hidden="true" />{/if}
 							</svelte:element>
@@ -45,6 +58,17 @@
 	{#if watchOn.link}
 		<a class="ct-watch-panel__via" href={watchOn.link} target="_blank" rel="noopener noreferrer">
 			{dt.viaJustWatch}
+		</a>
+	{/if}
+	<!-- The credit the Streaming Availability API's terms ask for, when its key routes the links. -->
+	{#if direct}
+		<a
+			class="ct-watch-panel__via"
+			href="https://www.movieofthenight.com/about/api"
+			target="_blank"
+			rel="noopener noreferrer"
+		>
+			{ls.linksBy}
 		</a>
 	{/if}
 </SidePanel>
@@ -67,11 +91,23 @@
 		border-bottom: 1px solid rgb(255 255 255 / 7%);
 	}
 
-	.ct-watch-panel__row img {
+	.ct-watch-panel__row img,
+	.ct-watch-panel__blank {
 		flex: none;
 		width: 40px;
 		height: 40px;
 		border-radius: 10px;
+		/* Streaming Availability's logos are wordmarks, TMDB's squares. */
+		object-fit: contain;
+	}
+
+	.ct-watch-panel__blank {
+		background-color: var(--color-surface-strong);
+	}
+
+	.ct-watch-panel__leaving {
+		color: var(--color-ct-paused);
+		font-size: 13px;
 	}
 
 	.ct-watch-panel__text {

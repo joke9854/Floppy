@@ -27,6 +27,7 @@ from django.utils.html import strip_tags
 from rest_framework import serializers
 
 from app.models import MediaTypes, Sources, Status
+from app.providers import streaming_availability
 from app.templatetags import app_tags
 from users.appearance import resolved_detail_layouts
 from users.templatetags import user_tags
@@ -170,57 +171,195 @@ def _links(context) -> list[dict]:
     ]
 
 
-# TMDB gives one link per title (its JustWatch page), not one per service: a
-# known service opens its own search for the title, any other the TMDB page.
-_WATCH_SEARCH = (
-    (("netflix",), "https://www.netflix.com/search?q={}"),
-    (("amazon prime video", "amazon video"), "https://www.primevideo.com/search?phrase={}"),
-    (("disney",), "https://www.disneyplus.com/search?q={}"),
-    (("apple tv",), "https://tv.apple.com/search?term={}"),
-    (("google play",), "https://play.google.com/store/search?c=movies&q={}"),
-    (("youtube",), "https://www.youtube.com/results?search_query={}"),
-    (("crunchyroll",), "https://www.crunchyroll.com/search?q={}"),
-)
-
-
 def _watch_url(provider_name, title, fallback) -> str | None:
     """Return where a "Watch on" chip goes: the service's search, else TMDB's page."""
-    name = (provider_name or "").strip().lower()
-    for prefixes, url in _WATCH_SEARCH:
-        if title and name.startswith(prefixes):
-            return url.format(quote(title))
-    return fallback
+    return streaming_availability.search_link(provider_name, title, fallback)
 
 
-def _watch_on(watch_on, title=None) -> dict | None:
-    """Return the "Watch on" chips: subscriptions, then rent or buy, and the link."""
+def _direct_route(request, media):
+    """Return a chip's route through the watch-link redirect, or None.
+
+    Only for a signed-in user with a Streaming Availability key, on a TMDB
+    movie or show: the redirect asks for the title's page on the service when
+    the chip is clicked, else it opens the search link.
+    """
+    if not _streaming_title(request, media):
+        return None
+    base = reverse(
+        "watch_link",
+        kwargs={"media_type": media["media_type"], "media_id": media["media_id"]},
+    )
+
+    def route(name, title, rent_buy):
+        query = {"service": name, "title": title}
+        if rent_buy:
+            query["offer"] = "buy"
+        return f"{base}?{urlencode(query)}"
+
+    return route
+
+
+def _streaming_title(request, media) -> bool:
+    """Return whether Streaming Availability can answer for this page."""
+    user = getattr(request, "user", None)
+    return bool(
+        getattr(user, "is_authenticated", False)
+        and isinstance(media, dict)
+        and media.get("source") == Sources.TMDB.value
+        and media.get("media_type") in (MediaTypes.MOVIE.value, MediaTypes.TV.value)
+        and media.get("media_id")
+        and streaming_availability.enabled(user)
+    )
+
+
+def _streaming_offers(request, context, *, allow_network) -> list[dict] | None:
+    """Return the title's Streaming Availability options, or None if unknown.
+
+    The shell passes ``allow_network=False``: its first paint only reads what
+    the sections request cached.
+    """
+    media = context.get("media")
+    region = context.get("watch_on_region")
+    if not region or not _streaming_title(request, media):
+        return None
+    return streaming_availability.offers(
+        media["media_type"], media["media_id"], region, allow_network=allow_network
+    )
+
+
+def _watch_on_for(request, context, *, allow_network) -> dict | None:
+    """Return the page's "Watch on" row, merged with Streaming Availability's."""
+    media = context["media"]
+    return _watch_on(
+        context.get("watch_on"),
+        media.get("title"),
+        _direct_route(request, media),
+        _streaming_offers(request, context, allow_network=allow_network),
+    )
+
+
+def _rent_buy(offers) -> str:
+    if "rent" in offers and "buy" in offers:
+        return "Rent · Buy"
+    return "Rent" if "rent" in offers else "Buy"
+
+
+def _offer_details(options, *, rent_buy) -> dict:
+    """Return a chip's price, best quality and leaving date from its options."""
+    prices = []
+    if rent_buy:
+        for kind in ("rent", "buy"):
+            price = next(
+                (o["price"] for o in options if o["type"] == kind and o.get("price")),
+                "",
+            )
+            if price:
+                prices.append(f"{kind.capitalize()} {price}")
+    ranks = ("SD", "HD", "1440p", "4K")
+    qualities = [o["quality"] for o in options if o.get("quality") in ranks]
+    leaving = sorted(o["leaving"] for o in options if o.get("leaving"))
+    return {
+        "price": " · ".join(prices) or None,
+        "quality": max(qualities, key=ranks.index) if qualities else None,
+        "leaving": leaving[0] if leaving else None,
+    }
+
+
+def _streaming_only_chips(options, *, rent_buy, taken) -> list[dict]:
+    """Return chips for services only Streaming Availability lists."""
+    groups: dict[tuple, list[dict]] = {}
+    for option in options:
+        if (option["type"] in streaming_availability.RENT_BUY) != rent_buy:
+            continue
+        key = (option["service"], option["addon"])
+        groups.setdefault(key, []).append(option)
+    chips = []
+    for group in groups.values():
+        first = group[0]
+        name = (
+            f"{first['addon_label']} {first['label']} Channel"
+            if first["addon"]
+            else first["label"]
+        )
+        if not name or name in taken:
+            continue
+        taken.add(name)
+        types = {option["type"] for option in group}
+        if rent_buy:
+            offer = _rent_buy(types)
+        else:
+            offer = "Subscription" if types - {"free"} else "Free"
+        chips.append(
+            {
+                "name": name,
+                "image": first["image"] or None,
+                "offer": offer,
+                "url": streaming_availability.best(group, rent_buy=rent_buy)["link"],
+                **_offer_details(group, rent_buy=rent_buy),
+            }
+        )
+    return chips
+
+
+def _watch_on(watch_on, title=None, direct=None, offers=None) -> dict | None:
+    """Return the "Watch on" chips: subscriptions, then rent or buy, and the link.
+
+    ``offers`` (Streaming Availability's options, when known) gives each chip
+    the title's link, price and quality, and adds services TMDB does not list.
+    Without them, ``direct`` (from `_direct_route`) sends each chip through the
+    watch-link redirect for the title's own page on the service.
+    """
     if not watch_on:
         return None
     link = watch_on.get("link") or None
+    used = set()
+    empty = {"price": None, "quality": None, "leaving": None}
 
     def chip(provider, offer):
+        name = _text(provider.get("provider_name"))
+        rent_buy = offer not in ("Subscription", "Free")
+        matched = [o for o in offers or [] if streaming_availability.matches(o, name)]
+        own = [
+            o for o in matched if (o["type"] in streaming_availability.RENT_BUY) == rent_buy
+        ]
+        if matched:
+            used.update(id(o) for o in own or matched)
+            url = streaming_availability.best(own or matched, rent_buy=rent_buy)["link"]
+            details = _offer_details(own or matched, rent_buy=rent_buy)
+        else:
+            url = (
+                direct(name, _text(title), rent_buy)
+                if direct and name and offers is None
+                else _watch_url(provider.get("provider_name"), _text(title), link)
+            )
+            details = empty
         return {
-            "name": _text(provider.get("provider_name")),
+            "name": name,
             "image": app_tags.image_url(provider.get("image")),
             "offer": offer,
-            "url": _watch_url(provider.get("provider_name"), _text(title), link),
+            "url": url,
+            **details,
         }
 
-    def rent_buy(offers):
-        if "rent" in offers and "buy" in offers:
-            return "Rent · Buy"
-        return "Rent" if "rent" in offers else "Buy"
-
+    subscription = [
+        chip(p, "Subscription" if "flatrate" in (p.get("offers") or []) else "Free")
+        for p in watch_on.get("subscription") or []
+    ]
+    rent_buy = [
+        chip(p, _rent_buy(p.get("offers") or [])) for p in watch_on.get("rent_buy") or []
+    ]
+    listed_by = "tmdb"
+    if offers:
+        rest = [o for o in offers if id(o) not in used]
+        taken = {c["name"] for c in subscription + rent_buy}
+        subscription += _streaming_only_chips(rest, rent_buy=False, taken=taken)
+        rent_buy += _streaming_only_chips(rest, rent_buy=True, taken=taken)
+        listed_by = "streaming_availability"
     return {
-        "subscription": [
-            chip(p, "Subscription" if "flatrate" in (p.get("offers") or []) else "Free")
-            for p in watch_on.get("subscription") or []
-        ],
-        "rent_buy": [
-            chip(p, rent_buy(p.get("offers") or []))
-            for p in watch_on.get("rent_buy") or []
-        ],
+        "subscription": subscription,
+        "rent_buy": rent_buy,
         "link": link,
+        "listed_by": listed_by,
     }
 
 
@@ -488,7 +627,7 @@ def build_detail_shell(request, context) -> dict:
         "action": _action(context),
         "tracking": _tracking(request, context),
         "synopsis": plain_text(media.get("synopsis")),
-        "watch_on": _watch_on(context.get("watch_on"), media.get("title")),
+        "watch_on": _watch_on_for(request, context, allow_network=False),
         "track_time": settings.TRACK_TIME,
         "public": bool(context.get("public_view")),
         # Beside the title on the Django page (detail_title_block.html): a
@@ -1126,7 +1265,7 @@ def build_detail_sections(request, context) -> dict:
     return {
         "backdrop": _backdrop(media, allow_network=True),
         **_fanart(media, allow_network=True),
-        "watch_on": _watch_on(context.get("watch_on"), media.get("title")),
+        "watch_on": _watch_on_for(request, context, allow_network=True),
         "sections": _sections(user, media_type),
         "seasons": seasons,
         "season": season,
@@ -1323,11 +1462,23 @@ class DetailWatchChipSerializer(serializers.Serializer):
     """The detail page's watch chip."""
 
     name = serializers.CharField()
-    image = serializers.CharField()
+    image = serializers.CharField(allow_null=True)
     offer = serializers.CharField()
     url = serializers.CharField(
         allow_null=True,
-        help_text="The service's search for the title, else TMDB's watch page.",
+        help_text="With a Streaming Availability key: the title's page on the "
+        "service, or Floppy's watch-link redirect before the API has answered. "
+        "Else the service's search for the title, else TMDB's watch page.",
+    )
+    price = serializers.CharField(
+        allow_null=True,
+        help_text="Streaming Availability's prices: Rent 3.99 EUR · Buy 9.99 EUR.",
+    )
+    quality = serializers.CharField(
+        allow_null=True, help_text="The best quality offered: SD, HD, 1440p, 4K."
+    )
+    leaving = serializers.DateField(
+        allow_null=True, help_text="When the title leaves the service, if soon."
     )
 
 
@@ -1337,6 +1488,11 @@ class DetailWatchOnSerializer(serializers.Serializer):
     subscription = DetailWatchChipSerializer(many=True)
     rent_buy = DetailWatchChipSerializer(many=True)
     link = serializers.CharField(allow_null=True)
+    listed_by = serializers.ChoiceField(
+        choices=["tmdb", "streaming_availability"],
+        help_text="Whose list the row shows: TMDB's (JustWatch's), or TMDB's "
+        "merged with Streaming Availability's. Each needs its credit.",
+    )
 
 
 class DetailMetaSerializer(serializers.Serializer):

@@ -105,6 +105,11 @@ urlpatterns = [
         name="anime_next_episode",
     ),
     path(
+        "watch-link/tmdb/<str:media_type>/<int:media_id>",
+        views.watch_link,
+        name="watch_link",
+    ),
+    path(
         "details/<source:source>/<media_type:media_type>/<path:media_id>/<str:title>",
         views.media_details,
         name="media_details",

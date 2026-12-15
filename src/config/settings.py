@@ -1347,6 +1347,13 @@ FANART_API_KEY = config(
     default=secret("FANART_API_KEY_FILE", ""),
 )
 
+# Optional direct "Watch on" links (Movie of the Night's Streaming Availability
+# API). Also settable in Settings > Metadata; this is the environment fallback.
+STREAMING_AVAILABILITY_API_KEY = config(
+    "STREAMING_AVAILABILITY_API_KEY",
+    default=secret("STREAMING_AVAILABILITY_API_KEY_FILE", ""),
+)
+
 MAL_API = config(
     "MAL_API",
     default=secret(

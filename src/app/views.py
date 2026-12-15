@@ -165,7 +165,11 @@ from app.history_views import (
     history_genres,
 )
 from app.log_safety import exception_summary, safe_url
-from app.media_details_views import _get_tv_runtime_display_fallback, media_details
+from app.media_details_views import (
+    _get_tv_runtime_display_fallback,
+    media_details,
+    watch_link,
+)
 from app.media_list_views import (
     MEDIA_LIST_NO_STATUS,
     MEDIA_LIST_NO_STATUS_LABEL,
@@ -2188,4 +2192,5 @@ __all__ = [
     "urlencode",
     "urlparse",
     "uuid4",
+    "watch_link",
 ]

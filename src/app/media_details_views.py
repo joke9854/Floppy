@@ -7,7 +7,7 @@ from django.apps import apps
 from django.conf import settings
 from django.contrib.auth.decorators import login_not_required
 from django.core.cache import cache
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse, HttpResponseRedirect
 from django.shortcuts import render
 from django.template.loader import render_to_string
 from django.utils import timezone
@@ -64,7 +64,7 @@ from app.models import (
     Status,
 )
 from app.models.episode_runtimes import build_season_runtime_index
-from app.providers import services, tmdb
+from app.providers import credentials, services, streaming_availability, tmdb
 from app.services import metadata_resolution
 from app.services.metadata_fallback import stored_metadata_fallback
 from app.tag_views import (
@@ -232,6 +232,37 @@ def _watch_on_region(request, region):
         if len(country) == COUNTRY_CODE_LENGTH and country.isalpha():
             return country.upper()
     return None
+
+
+@require_GET
+def watch_link(request, media_type, media_id):
+    """Open a "Watch on" tile's service on the title's own page.
+
+    The detail page routes its tiles here when the user has a Streaming
+    Availability key: the title's page on the service when the API knows it,
+    else the service's search for the title, else TMDB's watch page. Every
+    destination is built here (the API's https link, a fixed search URL, or
+    TMDB), so the query cannot point the redirect anywhere else.
+    """
+    if media_type not in (MediaTypes.MOVIE.value, MediaTypes.TV.value):
+        raise Http404
+    service = request.GET.get("service", "").strip()[:100]
+    title = request.GET.get("title", "").strip()[:300]
+    region = _watch_on_region(request, request.user.watch_provider_region)
+    with credentials.current_user_scope(request.user):
+        link = streaming_availability.direct_link(
+            media_type,
+            media_id,
+            region,
+            service,
+            rent_buy=request.GET.get("offer") == "buy",
+        )
+    if not link:
+        tmdb_page = f"https://www.themoviedb.org/{media_type}/{media_id}/watch"
+        if region:
+            tmdb_page += f"?locale={region}"
+        link = streaming_availability.search_link(service, title, tmdb_page)
+    return HttpResponseRedirect(link)
 
 
 @login_not_required
@@ -1938,9 +1969,10 @@ def build_media_details_context(
         )
         # The shell render reads stored metadata, which carries no providers;
         # the item keeps TMDB's last raw per-region payload.
+        watch_on_region = _watch_on_region(request, watch_provider_region)
         watch_on = tmdb.watch_on_providers(
             watch_provider_payload or getattr(detail_item, "watch_providers", None),
-            _watch_on_region(request, watch_provider_region),
+            watch_on_region,
         )
 
         if request.user.is_authenticated and request.user.pinned_watch_providers:
@@ -1957,6 +1989,7 @@ def build_media_details_context(
     else:
         watch_providers = None
         watch_on = None
+        watch_on_region = None
 
     display_provider = (
         metadata_resolution_result.display_provider
@@ -2068,6 +2101,7 @@ def build_media_details_context(
         "item_id_for_polling": item_id_for_polling if not public_view else None,
         "watch_providers": watch_providers,
         "watch_on": watch_on,
+        "watch_on_region": watch_on_region,
         "watch_provider_region": request.user.watch_provider_region
         if request.user.is_authenticated
         else None,

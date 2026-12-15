@@ -338,6 +338,23 @@
 	background-color: var(--color-accent);
 }
 
+/* The status badge holds a Library card's top-left corner: these sit top-right. */
+.ct-library-card .ct-card-menu {
+	right: 8px;
+	left: auto;
+}
+
+.ct-library-card .ct-next-ep {
+	right: 40px;
+	left: auto;
+}
+
+@media (hover: hover) {
+	.ct-library-card .ct-next-ep {
+		right: 8px;
+	}
+}
+
 .ct-library-card:hover .ct-card-menu,
 .ct-library-card:hover .ct-next-ep,
 .ct-library-card:focus-within .ct-card-menu,

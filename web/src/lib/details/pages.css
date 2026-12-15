@@ -300,6 +300,11 @@
 }
 
 @media (min-width: 768px) {
+	/* As .ct-detail-back's top space (details.css). */
+	.ct-detail-crumbs {
+		margin-top: 32px;
+	}
+
 	.ct-detail-hero--episode .ct-detail-poster {
 		width: min(48%, 600px);
 	}

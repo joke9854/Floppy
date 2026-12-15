@@ -207,7 +207,8 @@
 		check();
 		return { destroy: () => observer.disconnect() };
 	}
-	const watchOn = $derived(shell.watch_on ?? sections?.watch_on ?? null);
+	// Sections' row is fresher: it asks Streaming Availability, the shell only reads its cache.
+	const watchOn = $derived(sections?.watch_on ?? shell.watch_on ?? null);
 	const watchChips = $derived(watchOn ? [...watchOn.subscription, ...watchOn.rent_buy] : []);
 	// Where to watch's side panel: every service (the hero shows three).
 	let watchOpen = $state(false);
@@ -493,7 +494,9 @@
 										target={chip.url ? '_blank' : undefined}
 										rel={chip.url ? 'noopener noreferrer' : undefined}
 									>
-										<img src={chip.image} alt="" width="28" height="28" loading="lazy" decoding="async" />
+										{#if chip.image}
+											<img src={chip.image} alt="" width="28" height="28" loading="lazy" decoding="async" />
+										{/if}
 										<span class="ct-where__text">
 											<span class="ct-where__name">{chip.name}</span>
 											<span class="ct-where__offer">{chip.offer}</span>
@@ -514,10 +517,19 @@
 								</li>
 							{/if}
 						</ul>
-						{#if watchOn.link}
-							<a class="ct-where__via" href={watchOn.link} target="_blank" rel="noopener noreferrer">
-								{dt.viaJustWatch}
-							</a>
+						{#if watchOn.listed_by === 'streaming_availability' || watchOn.link}
+							<!-- Each list's credit: Streaming Availability's terms ask for it, TMDB's for JustWatch. -->
+							<p class="ct-where__via">
+								{dt.via}
+								{#if watchOn.listed_by === 'streaming_availability'}
+									<a href="https://www.movieofthenight.com/about/api" target="_blank" rel="noopener noreferrer">
+										{dt.streamingAvailability}
+									</a>{#if watchOn.link}{' · '}{/if}
+								{/if}
+								{#if watchOn.link}
+									<a href={watchOn.link} target="_blank" rel="noopener noreferrer">{dt.justWatch}</a>
+								{/if}
+							</p>
 						{/if}
 					</aside>
 				{/if}

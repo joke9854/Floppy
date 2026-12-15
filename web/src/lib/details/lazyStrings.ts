@@ -34,5 +34,7 @@ export const ls = {
 	otherCrew: 'Other',
 	loadingPeople: 'Loading the cast and crew',
 	peopleFailed: 'The cast and crew could not load.',
-	tryAgain: 'Try again'
+	tryAgain: 'Try again',
+	linksBy: 'Links and prices by Streaming Availability API (Movie of the Night)',
+	leaving: (date: string) => `Leaving ${date}`
 };

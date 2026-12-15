@@ -23160,16 +23160,36 @@ components:
           type: string
         image:
           type: string
+          nullable: true
         offer:
           type: string
         url:
           type: string
           nullable: true
-          description: The service's search for the title, else TMDB's watch page.
+          description: 'With a Streaming Availability key: the title''s page on the
+            service, or Floppy''s watch-link redirect before the API has answered.
+            Else the service''s search for the title, else TMDB''s watch page.'
+        price:
+          type: string
+          nullable: true
+          description: 'Streaming Availability''s prices: Rent 3.99 EUR · Buy 9.99
+            EUR.'
+        quality:
+          type: string
+          nullable: true
+          description: 'The best quality offered: SD, HD, 1440p, 4K.'
+        leaving:
+          type: string
+          format: date
+          nullable: true
+          description: When the title leaves the service, if soon.
       required:
       - image
+      - leaving
       - name
       - offer
+      - price
+      - quality
       - url
     DetailWatchOn:
       type: object
@@ -23186,8 +23206,17 @@ components:
         link:
           type: string
           nullable: true
+        listed_by:
+          allOf:
+          - $ref: '#/components/schemas/ListedByEnum'
+          description: |-
+            Whose list the row shows: TMDB's (JustWatch's), or TMDB's merged with Streaming Availability's. Each needs its credit.
+
+            * `tmdb` - tmdb
+            * `streaming_availability` - streaming_availability
       required:
       - link
+      - listed_by
       - rent_buy
       - subscription
     DirectionEnum:
@@ -28692,6 +28721,14 @@ components:
       required:
       - id
       - username
+    ListedByEnum:
+      enum:
+      - tmdb
+      - streaming_availability
+      type: string
+      description: |-
+        * `tmdb` - tmdb
+        * `streaming_availability` - streaming_availability
     ListenBrainzError:
       type: object
       description: ListenBrainz-compatible error body.
