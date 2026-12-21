@@ -17,11 +17,17 @@ describe('Shell', () => {
 		const links = document.querySelectorAll<HTMLAnchorElement>('nav a[href]');
 		const hrefs = [...links].map((link) => link.getAttribute('href'));
 		// The base path is empty under Vitest: /next/library/tv on a server.
-		expect(hrefs).toContain('/library/tv');
-		expect(hrefs).toContain('/library/movie');
-		expect(hrefs).toContain('/library/music');
+		// One Library link: the page's type bar has the other types.
+		expect(hrefs.filter((href) => href?.startsWith('/library/'))).toEqual(['/library/tv']);
 		expect(hrefs).toContain('/history');
 		expect([...links].every((link) => link.hasAttribute('data-sveltekit-reload'))).toBe(true);
+	});
+
+	it('opens the Library type used last', async () => {
+		render(ShellHost, { library, lastLibrary: 'movie' });
+
+		const link = document.querySelector('nav[data-ct-sidebar] a[title="Library"]');
+		expect(link?.getAttribute('href')).toBe('/library/movie');
 	});
 
 	it('marks the rail attached with the hover mode by default', async () => {

@@ -38273,10 +38273,15 @@ components:
           readOnly: true
           description: 'How the floating sidebar shows its labels: hover, expanded
             or icons.'
+        mobile_grid_layout:
+          type: string
+          readOnly: true
+          description: 'Posters across on phones: compact (3) or comfortable (2).'
       required:
       - floating_sidebar
       - library
       - media_types
+      - mobile_grid_layout
       - sidebar_style
     UserSidebarUpdateResponse:
       type: object

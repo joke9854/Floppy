@@ -59,19 +59,6 @@
 		padding-inline: 8px;
 	}
 
-	/* The floating rail stops short of the screen's edges: on a laptop screen
-	   (900px) its wide state fits every item with Django's shorter rows. */
-	@media (height <= 960px) {
-		.ct-rail[data-ct-sidebar='floating']:is(
-				[data-ct-floating='expanded'],
-				[data-ct-floating='hover']:is(:hover, :focus-within, :has([data-state='open']))
-			)
-			.ct-rail-list
-			.ct-rail-link {
-			height: 34px;
-		}
-	}
-
 	/* Wide: attached, always expanded, or hovered. */
 	.ct-rail:is(
 		[data-ct-sidebar='attached'],
@@ -144,6 +131,40 @@
 			color: var(--color-muted);
 			font-family: inherit;
 			font-size: 12px;
+		}
+	}
+
+	/* The floating rail opens sideways only: every part keeps the closed rail's
+	   height and its icon's place, so nothing moves under the pointer. */
+	.ct-rail[data-ct-sidebar='floating']:is(
+			[data-ct-floating='expanded'],
+			[data-ct-floating='hover']:is(:hover, :focus-within, :has([data-state='open']))
+		) {
+		& .ct-rail-brand {
+			padding: 0 5px;
+		}
+		& .ct-rail-link {
+			height: 44px;
+			padding-inline: 13px;
+		}
+		& .ct-rail-list .ct-rail-link {
+			height: 38px;
+		}
+		& .ct-rail-section {
+			height: 1px;
+			margin: 4px 13px;
+			padding: 0;
+			overflow: hidden;
+			background-color: rgb(255 255 255 / 10%);
+			color: transparent;
+			font-size: 0;
+		}
+		& .ct-rail-foot {
+			padding-top: 0;
+			border-top: 0;
+		}
+		& .ct-rail-foot .ct-rail-link {
+			padding-inline: 7px;
 		}
 	}
 }

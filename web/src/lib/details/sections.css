@@ -24,12 +24,19 @@
 
 .ct-season-cover__art {
 	display: block;
-	width: 92px;
+	width: 112px;
 	overflow: hidden;
 	border: 2px solid transparent;
 	border-radius: 12px;
 	aspect-ratio: 2 / 3;
 	background-color: var(--color-surface);
+	transition: border-color var(--motion-short) var(--ease-standard);
+}
+
+@media (min-width: 768px) {
+	.ct-season-cover__art {
+		width: 140px;
+	}
 }
 
 .ct-season-cover__art img {
@@ -38,8 +45,8 @@
 	object-fit: cover;
 }
 
-.ct-season-cover:hover .ct-season-cover__art {
-	border-color: rgb(255 255 255 / 25%);
+.ct-season-item:hover .ct-season-cover__art {
+	border-color: var(--color-accent);
 }
 
 .ct-season-cover[aria-selected='true'] {

@@ -349,9 +349,12 @@
 	left: auto;
 }
 
+/* With a mouse the hover buttons run down the right edge: the pill goes under the badge. */
 @media (hover: hover) {
 	.ct-library-card .ct-next-ep {
-		right: 8px;
+		top: 44px;
+		right: auto;
+		left: 8px;
 	}
 }
 
@@ -383,35 +386,24 @@
 }
 
 /*
- * The hover buttons (media_card.html's overlay): Edit tracking, Add to custom
- * lists and History over the darkened poster, with a mouse or keyboard focus.
- * Touch screens keep the "⋯" menu instead. The scrim lets clicks through to
- * the poster's link; only the buttons take them.
+ * The hover buttons: Edit tracking, Add to custom lists and History down the
+ * poster's top-right corner, as Home's and Discover's, with a mouse or
+ * keyboard focus. Touch screens keep the "⋯" menu instead. Clicks between the
+ * buttons go to the poster's link.
  */
 .ct-card-actions {
 	position: absolute;
-	top: 0;
-	right: 0;
-	left: 0;
+	top: 6px;
+	right: 6px;
 	z-index: 1;
 	display: flex;
-	flex-wrap: wrap;
-	align-content: center;
-	justify-content: center;
-	gap: 10px;
-	aspect-ratio: 2 / 3;
-	padding-inline: 8px;
-	border-radius: var(--radius-ct-sm);
-	background-color: rgb(0 0 0 / 50%);
+	flex-direction: column;
+	gap: 6px;
 	opacity: 0;
 	pointer-events: none;
 	transition:
 		opacity var(--motion-short) var(--ease-standard),
 		transform var(--motion-short) var(--ease-standard);
-}
-
-.ct-library-card[data-shape='square'] .ct-card-actions {
-	aspect-ratio: 1 / 1;
 }
 
 .ct-library-card:hover .ct-card-actions,
@@ -432,8 +424,8 @@
 
 .ct-card-action {
 	display: grid;
-	width: 38px;
-	height: 38px;
+	width: 32px;
+	height: 32px;
 	place-items: center;
 	border: 1px solid rgb(255 255 255 / 14%);
 	border-radius: 999px;
@@ -441,15 +433,11 @@
 	color: #fff;
 	cursor: pointer;
 	backdrop-filter: blur(12px) saturate(1.4);
-	transition:
-		background-color var(--motion-short) var(--ease-standard),
-		transform var(--motion-short) var(--ease-standard);
 }
 
 .ct-card-action:hover,
 .ct-card-action[data-state='open'] {
-	background-color: var(--color-accent);
-	transform: scale(1.08);
+	background-color: rgb(20 16 14 / 75%);
 }
 
 .ct-card-action:focus-visible {

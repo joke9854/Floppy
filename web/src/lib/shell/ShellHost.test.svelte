@@ -5,10 +5,16 @@
 	let {
 		library,
 		sidebarStyle,
-		floatingSidebar
-	}: { library: LibraryType[]; sidebarStyle?: string; floatingSidebar?: string } = $props();
+		floatingSidebar,
+		lastLibrary
+	}: {
+		library: LibraryType[];
+		sidebarStyle?: string;
+		floatingSidebar?: string;
+		lastLibrary?: string;
+	} = $props();
 </script>
 
-<Shell username="reader" {library} {sidebarStyle} {floatingSidebar}>
+<Shell username="reader" {library} {sidebarStyle} {floatingSidebar} {lastLibrary}>
 	<p data-testid="content">Page content</p>
 </Shell>

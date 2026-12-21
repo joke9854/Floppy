@@ -242,6 +242,7 @@
 	border-radius: 12px;
 	aspect-ratio: 16 / 9;
 	background-color: var(--color-surface);
+	transition: border-color var(--motion-short) var(--ease-standard);
 }
 
 .ct-ep-card__still img {
@@ -253,6 +254,10 @@
 .ct-ep-card__still img.is-blurred {
 	filter: blur(10px);
 	transform: scale(1.1);
+}
+
+.ct-ep-card:hover .ct-ep-card__still {
+	border-color: var(--color-accent);
 }
 
 .ct-ep-card[aria-current='page'] .ct-ep-card__still {

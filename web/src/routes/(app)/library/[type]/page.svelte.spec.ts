@@ -155,17 +155,45 @@ describe('/next Library', () => {
 	it('shows the header, the menus and the cards', async () => {
 		renderLibrary();
 
-		await expect.element(page.getByText('2 tv shows · 1 in progress')).toBeVisible();
+		// The rating filter is on: the count is the filtered list's alone.
+		await expect.element(page.getByText('2 tv shows', { exact: true })).toBeVisible();
 		await expect
-			.element(page.getByRole('link', { name: 'Shows', exact: true }))
+			.element(page.getByRole('link', { name: 'TV Shows', exact: true }))
 			.toHaveAttribute('aria-current', 'page');
-		// The test browser is phone-sized: the status segment is the Status menu there.
+		// No Shows / Seasons switch, though both TV views are on.
+		await expect.element(page.getByRole('link', { name: 'Seasons' })).not.toBeInTheDocument();
 		await expect.element(page.getByRole('button', { name: 'Status' })).toHaveTextContent('All');
 		await expect.element(page.getByRole('button', { name: 'Sort' })).toHaveTextContent('Rating');
 		await expect.element(page.getByText('Severance')).toBeVisible();
 		await expect.element(page.getByText('S2 E3 next')).toBeVisible();
 		await expect.element(page.getByText('8.5/10')).toBeVisible();
 		await expect.element(page.getByTitle('Completed')).toBeVisible();
+	});
+
+	it('counts the titles in progress only when nothing narrows the list', async () => {
+		const filters = { ...screen.filters, rating: 'all' };
+		const view = await renderLibrary({ filters });
+		await expect.element(page.getByText('2 tv shows · 1 in progress')).toBeVisible();
+		await view.unmount();
+
+		renderLibrary({ filters, statuses: ['Completed'] });
+		await expect.element(page.getByText('2 tv shows', { exact: true })).toBeVisible();
+	});
+
+	it('shows the type bar and the status menu beside it on wide screens', async () => {
+		await page.viewport(1280, 800);
+		renderLibrary({ statuses: ['Completed'] });
+
+		const bar = page.getByRole('navigation', { name: 'Library', exact: true });
+		await expect.element(bar.getByRole('link', { name: 'Music' })).toBeVisible();
+		await expect.element(bar.getByRole('link', { name: 'TV Shows' })).toHaveAttribute('aria-current', 'page');
+		const status = page.getByRole('button', { name: 'Status', exact: true });
+		await expect.element(status).toHaveTextContent('Status Completed');
+		await status.click();
+		await expect
+			.element(page.getByRole('menuitemradio', { name: 'Completed' }))
+			.toHaveAttribute('aria-checked', 'true');
+		await page.viewport(414, 896);
 	});
 
 	it('opens the filter menu on its root list, with the active filter', async () => {

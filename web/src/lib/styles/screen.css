@@ -30,6 +30,28 @@
 	}
 }
 
+/* The accent border on the art under the pointer, on every page's cards; also
+   over the card's buttons, which sit outside its link. Drawn inside the art,
+   so a row cannot clip it. In progress cards, season covers and the episode
+   strip draw their own (home.css, sections.css, pages.css). */
+@media (hover: hover) {
+	:root :is(.ct-poster-frame, .ct-library-poster, .ct-listsearch-card__frame, .ct-person-frame, .ct-ep-still) {
+		outline: 2px solid transparent;
+		outline-offset: -2px;
+		transition:
+			transform var(--motion-short) var(--ease-standard),
+			outline-color var(--motion-short) var(--ease-standard);
+	}
+
+	:root :is(.ct-poster-card, .ct-poster-link):hover .ct-poster-frame,
+	:root .ct-library-card:hover .ct-library-poster,
+	:root .ct-listsearch-card:hover .ct-listsearch-card__frame,
+	:root a.ct-person-link:hover .ct-person-frame,
+	:root .ct-ep-row:hover .ct-ep-still {
+		outline-color: var(--color-accent);
+	}
+}
+
 .ct-status-tabs {
 	display: flex;
 	gap: 8px;

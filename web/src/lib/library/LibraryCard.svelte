@@ -2,6 +2,7 @@
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import Star from '@lucide/svelte/icons/star';
 	import type { Component } from 'svelte';
+	import { page } from '$app/state';
 	import { detailLink } from '#lib/details/link.ts';
 	import type { components } from '#lib/api/client.ts';
 	import { fadeIn } from '#lib/media/fade.ts';
@@ -104,7 +105,9 @@
 						class="ct-fade-img"
 						src={card.poster}
 						srcset={card.poster_srcset || undefined}
-						sizes={card.poster_srcset ? '(min-width: 30rem) 170px, 33vw' : undefined}
+						sizes={card.poster_srcset
+							? `(min-width: 768px) 176px, ${page.data.mobileGrid === 'comfortable' ? 50 : 33}vw`
+							: undefined}
 						width="342"
 						height={card.shape === 'square' ? 342 : 513}
 						loading="lazy"

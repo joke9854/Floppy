@@ -106,6 +106,29 @@ export function libraryItems(types: LibraryType[]): NavItem[] {
 	}));
 }
 
+/** The cookie naming the Library type last opened, so the server draws the sidebar's link with it. */
+export const LAST_LIBRARY_COOKIE = 'floppy_library';
+
+/** The Library type a path shows (/library/<type>), or null elsewhere. */
+export function libraryTypeAt(pathname: string, base: string = BASE): string | null {
+	const prefix = `${base}/library/`;
+	if (!pathname.startsWith(prefix)) return null;
+	return decodeURIComponent(pathname.slice(prefix.length).split('/')[0]) || null;
+}
+
+/**
+ * The sidebar's one Library link: the type opened last while it is still on,
+ * else the first. Null when no type is on. The page's own type bar has the rest.
+ */
+export function libraryEntry(types: LibraryType[], last = '', base: string = BASE): NavItem | null {
+	// TV Seasons is a view of TV Shows while both are on.
+	const type =
+		types.find((item) => item.media_type === last) ??
+		(last === 'season' ? types.find((item) => item.media_type === 'tv') : undefined) ??
+		types[0];
+	return type ? { label: t.library, href: libraryHref(type.media_type, base), icon: LIBRARY_ICON } : null;
+}
+
 /** A link to a screen of this app (client navigation), not a Django page. */
 export function isAppHref(href: string, base: string = BASE): boolean {
 	return href === `${base}/` || href.startsWith(`${base}/`);
@@ -143,9 +166,9 @@ export function sectionHref(pathname: string, base: string = BASE, data?: unknow
 	return typeof type === 'string' && type in MEDIA_ICONS ? libraryHref(type, base) : null;
 }
 
-/** Whether a sidebar link is the current page, or the Library of the title or search on screen. */
-export function isCurrentNav(href: string, pathname: string, base: string = BASE, data?: unknown): boolean {
-	return isCurrentHref(href, pathname, base) || href === sectionHref(pathname, base, data);
+/** Whether the Library is where the user is: a type's page, or a title or search that belongs to one. */
+export function inLibrary(pathname: string, base: string = BASE, data?: unknown): boolean {
+	return libraryTypeAt(pathname, base) !== null || sectionHref(pathname, base, data) !== null;
 }
 
 /**

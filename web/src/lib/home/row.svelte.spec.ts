@@ -17,9 +17,9 @@ describe('Row arrows', () => {
 
 		await expect.poll(() => row.scrollLeft).toBeGreaterThan(0);
 		await expect.element(back).toBeVisible();
-		// Centred on the art (200px tall), not on the whole row.
+		// Centred on the art (200px tall, under the row's 4px for the hover lift), not on the whole row.
 		const arrow = document.querySelector<HTMLElement>('.ct-row-wrap')!;
-		expect(arrow.style.getPropertyValue('--ct-row-art-middle')).toBe('100px');
+		expect(arrow.style.getPropertyValue('--ct-row-art-middle')).toBe('104px');
 	});
 
 	it('does not follow the mouse once the button is up (a menu took the release)', async () => {

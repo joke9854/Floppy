@@ -5,9 +5,11 @@ import {
 	YOU,
 	detailHref,
 	isCurrentHref,
-	isCurrentNav,
+	inLibrary,
+	libraryEntry,
 	libraryHref,
 	libraryItems,
+	libraryTypeAt,
 	reloadFor,
 	sectionHref
 } from './nav.ts';
@@ -200,20 +202,39 @@ describe('sectionHref', () => {
 		expect(sectionHref('/next/person/tmdb/1/x', '/next')).toBeNull();
 	});
 
-	it('makes the Library link current on a title page', () => {
-		expect(isCurrentNav('/next/library/movie', '/next/details/tmdb/movie/1/x', '/next')).toBe(true);
-		expect(isCurrentNav('/next/library/tv', '/next/details/tmdb/movie/1/x', '/next')).toBe(false);
+	it('makes the Library link current on a type and on a title page, nowhere else', () => {
+		expect(inLibrary('/next/library/anime', '/next')).toBe(true);
+		expect(inLibrary('/next/details/tmdb/movie/1/x', '/next')).toBe(true);
+		expect(inLibrary('/next/lists', '/next')).toBe(false);
+		expect(inLibrary('/next/', '/next')).toBe(false);
 	});
 
 	it('makes the searched type Library current on Search', () => {
 		expect(sectionHref('/next/search', '/next', { screen: { media_type: 'tv' } })).toBe('/next/library/tv');
 		expect(sectionHref('/next/search/', '/next', { screen: { media_type: 'music' } })).toBe('/next/library/music');
 		expect(sectionHref('/next/search', '/next', {})).toBeNull();
-		expect(isCurrentNav('/next/library/movie', '/next/search', '/next', { screen: { media_type: 'movie' } })).toBe(
-			true
-		);
-		expect(isCurrentNav('/next/library/movie', '/next/library/tv', '/next', { screen: { media_type: 'movie' } })).toBe(
-			false
-		);
+		expect(inLibrary('/next/search', '/next', { screen: { media_type: 'movie' } })).toBe(true);
+	});
+});
+
+describe('libraryEntry', () => {
+	const types = [
+		{ media_type: 'tv', label: 'TV Shows' },
+		{ media_type: 'movie', label: 'Movies' }
+	];
+
+	it('opens the type used last, else the first one', () => {
+		expect(libraryEntry(types, 'movie')).toMatchObject({ label: 'Library', href: '/library/movie' });
+		expect(libraryEntry(types)?.href).toBe('/library/tv');
+		// A type turned off since, and TV Seasons, which folds into TV Shows.
+		expect(libraryEntry(types, 'anime')?.href).toBe('/library/tv');
+		expect(libraryEntry(types.toReversed(), 'season')?.href).toBe('/library/tv');
+		expect(libraryEntry([], 'tv')).toBeNull();
+	});
+
+	it('reads the type from a Library path only', () => {
+		expect(libraryTypeAt('/next/library/movie', '/next')).toBe('movie');
+		expect(libraryTypeAt('/next/library/tv/', '/next')).toBe('tv');
+		expect(libraryTypeAt('/next/lists', '/next')).toBeNull();
 	});
 });

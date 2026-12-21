@@ -118,6 +118,16 @@ class SidebarTests(FloppyApiTestCase):
         self.assertEqual(listed["sidebar_style"], "floating")
         self.assertEqual(listed["floating_sidebar"], "expanded")
 
+    def test_get_returns_the_phone_grid_setting(self):
+        """The web Library's grid follows the user's posters-across setting."""
+        listed = self.call_api("get", "api_user_sidebar", headers=self.auth_headers).json()
+        self.assertEqual(listed["mobile_grid_layout"], "compact")
+
+        self.user1.mobile_grid_layout = "comfortable"
+        self.user1.save()
+        listed = self.call_api("get", "api_user_sidebar", headers=self.auth_headers).json()
+        self.assertEqual(listed["mobile_grid_layout"], "comfortable")
+
     def test_unknown_media_type_rejected(self):
         """Unknown media types return 400."""
         response = self.call_api(

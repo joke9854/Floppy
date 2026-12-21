@@ -16,7 +16,7 @@
 	import type { ViewMenuProps } from '#lib/library/view-menu.ts';
 	import ChoiceMenu from '#lib/library/ChoiceMenu.svelte';
 	import FilterMenu from '#lib/library/LazyFilterMenu.svelte';
-	import type { ParamChanges } from '#lib/library/filters.ts';
+	import { hasFilters, type ParamChanges } from '#lib/library/filters.ts';
 	import LibraryCard from '#lib/library/LibraryCard.svelte';
 	import { libraryApiPath, withParams, type LibraryCard as Card, type LibraryScreen } from '#lib/library/query.ts';
 	import { BASE } from '#lib/paths.ts';
@@ -89,6 +89,9 @@
 	const statusValue = $derived(screen.statuses.length === 1 ? screen.statuses[0] : 'all');
 	const statusOptions = $derived([{ value: 'all', label: t.all }, ...screen.status_choices]);
 	const statusLabel = $derived(statusOptions.find((option) => option.value === statusValue)?.label ?? t.all);
+	const narrowed = $derived(
+		Boolean(screen.search) || screen.statuses.length > 0 || hasFilters(screen.filters, screen.filter_options)
+	);
 	const sortLabel = $derived(screen.sorts.find((sort) => sort.value === screen.sort)?.label ?? '');
 
 	// Select mode (B4) and the selection, for this type and view only.
@@ -115,6 +118,15 @@
 		endSelect();
 		notice = message;
 		await invalidateAll();
+	}
+
+	// Where the types outgrow the bar it scrolls: keep the current one in view.
+	function showCurrentType(bar: HTMLElement) {
+		void screen.media_type;
+		const type = bar.querySelector<HTMLElement>('[aria-current]');
+		if (!type) return;
+		const by = type.getBoundingClientRect().left - bar.getBoundingClientRect().left;
+		bar.scrollLeft += by - (bar.clientWidth - type.offsetWidth) / 2;
 	}
 
 	// The View settings menu loads on first use (bundle budget).
@@ -148,88 +160,20 @@
 </svelte:head>
 
 <main class="mx-auto max-w-[1920px] px-4 pt-6 pb-10 md:px-8 md:pt-8">
-	<div class="ct-page-head ct-library-titlebar">
-		<div class="min-w-0">
+	<!-- Title, search and layout, then the types with Status, Filter and Sort. On
+	     phones the types come first, then all the tools on one row (library.css). -->
+	<div class="ct-library-head">
+		<div class="ct-library-name">
 			<h1 class="ct-page-title">
 				<span class="ct-library-title--phone">{t.library}</span>
 				<span class="ct-library-title--wide">{screen.title}</span>
 			</h1>
-			<!-- The in-progress count is the whole type's, so a search leaves it out. -->
+			<!-- The in-progress count is the whole type's: a search, status or filter leaves it out. -->
 			<p class="ct-page-sub">
-				{t.libraryCount(screen.count, screen.title, screen.search ? 0 : screen.in_progress)}
+				{t.libraryCount(screen.count, screen.title, narrowed ? 0 : screen.in_progress)}
 			</p>
 		</div>
-		{#if screen.views.length}
-			<nav class="ct-segment" aria-label={t.libraryViews}>
-				{#each screen.views as view (view.media_type)}
-					<a
-						href="{BASE}/library/{view.media_type}"
-						aria-current={view.media_type === screen.media_type ? 'page' : undefined}
-					>
-						{view.label}
-					</a>
-				{/each}
-			</nav>
-		{/if}
-		{#if screen.subviews.length}
-			<div class="ct-segment" role="group" aria-label={t.libraryViews}>
-				{#each screen.subviews as view (view.value)}
-					<button
-						type="button"
-						aria-pressed={view.value === screen.subview}
-						onclick={() => change({ subview: view.value })}
-					>
-						{view.label}
-					</button>
-				{/each}
-			</div>
-		{/if}
-	</div>
-
-	<nav class="ct-type-switch" aria-label={t.library}>
-		{#each data.library as type (type.media_type)}
-			{@const href = libraryHref(type.media_type)}
-			<a
-				{href}
-				class="ct-type-pill"
-				data-sveltekit-reload={href.startsWith(`${BASE}/`) ? 'false' : ''}
-				aria-current={type.media_type === screen.media_type ||
-				(screen.media_type === 'season' && type.media_type === 'tv')
-					? 'page'
-					: undefined}
-			>
-				{type.label}
-			</a>
-		{/each}
-	</nav>
-
-	<div class="ct-library-bar">
-		<div class="ct-status-tabs" role="group" aria-label={t.status}>
-			{#each statusOptions as option (option.value)}
-				<button
-					type="button"
-					class="ct-status-tab"
-					aria-pressed={option.value === statusValue}
-					onclick={() => change({ status: option.value })}
-				>
-					{option.label}
-				</button>
-			{/each}
-		</div>
 		<div class="ct-toolbar">
-			<div class="ct-status-menu">
-				<ChoiceMenu
-					label={t.status}
-					options={statusOptions}
-					value={statusValue}
-					onselect={(value) => change({ status: value })}
-				>
-					{#snippet trigger()}
-						<span class="ct-toolbar-label">{statusLabel}</span>
-						<ChevronDown class="size-4" aria-hidden="true" />
-					{/snippet}
-				</ChoiceMenu>
-			</div>
 			<label class="ct-search">
 				<span class="sr-only">{t.searchLibrary}</span>
 				<SearchIcon class="size-4" aria-hidden="true" />
@@ -242,36 +186,6 @@
 					oninput={typed}
 				/>
 			</label>
-			<FilterMenu filters={screen.filters} options={screen.filter_options} onapply={(changes) => change(changes)} />
-			<ChoiceMenu
-				label={t.sort}
-				options={screen.sorts}
-				value={screen.sort}
-				onselect={(value) => change({ sort: value, direction: null })}
-			>
-				{#snippet trigger()}
-					{#if screen.direction === 'asc'}
-						<ArrowUpNarrowWide class="size-4" aria-hidden="true" />
-					{:else}
-						<ArrowDownWideNarrow class="size-4" aria-hidden="true" />
-					{/if}
-					<span class="ct-toolbar-label">{sortLabel}</span>
-				{/snippet}
-				{#snippet footer()}
-					<DropdownMenu.Item
-						class="flex h-10 cursor-pointer items-center gap-3 rounded-ct-xs px-3 text-[14px] font-semibold text-text-secondary outline-none data-highlighted:bg-white/8 data-highlighted:text-text"
-						onSelect={() => change({ sort: screen.sort, direction: screen.direction === 'asc' ? 'desc' : 'asc' })}
-					>
-						{#if screen.direction === 'asc'}
-							<ArrowDownWideNarrow class="size-4 text-muted" aria-hidden="true" />
-							{t.descending}
-						{:else}
-							<ArrowUpNarrowWide class="size-4 text-muted" aria-hidden="true" />
-							{t.ascending}
-						{/if}
-					</DropdownMenu.Item>
-				{/snippet}
-			</ChoiceMenu>
 			<!-- At the far right, as the page's: Columns, Grid / Table, View settings. -->
 			<div class="ct-toolbar-end">
 				{#if screen.layout === 'table'}
@@ -332,6 +246,83 @@
 				{/if}
 			</div>
 		</div>
+		<div class="ct-library-picks">
+			{#if data.library.length > 1}
+				<nav class="ct-library-types" aria-label={t.library} {@attach showCurrentType}>
+					{#each data.library as type (type.media_type)}
+						{@const href = libraryHref(type.media_type)}
+						<a
+							{href}
+							class="ct-library-type"
+							data-sveltekit-reload={href.startsWith(`${BASE}/`) ? 'false' : ''}
+							aria-current={type.media_type === screen.media_type ||
+							(screen.media_type === 'season' && type.media_type === 'tv')
+								? 'page'
+								: undefined}
+						>
+							{type.label}
+						</a>
+					{/each}
+				</nav>
+			{/if}
+			<div class="ct-status-menu" data-active={statusValue !== 'all'}>
+				<ChoiceMenu
+					label={t.status}
+					options={statusOptions}
+					value={statusValue}
+					onselect={(value) => change({ status: value })}
+				>
+					{#snippet trigger()}
+						<span class="ct-status-menu__name">{t.status}</span>
+						<span class="ct-toolbar-label">{statusLabel}</span>
+						<ChevronDown class="size-4" aria-hidden="true" />
+					{/snippet}
+				</ChoiceMenu>
+			</div>
+			<FilterMenu filters={screen.filters} options={screen.filter_options} onapply={(changes) => change(changes)} />
+			<ChoiceMenu
+				label={t.sort}
+				options={screen.sorts}
+				value={screen.sort}
+				onselect={(value) => change({ sort: value, direction: null })}
+			>
+				{#snippet trigger()}
+					{#if screen.direction === 'asc'}
+						<ArrowUpNarrowWide class="size-4" aria-hidden="true" />
+					{:else}
+						<ArrowDownWideNarrow class="size-4" aria-hidden="true" />
+					{/if}
+					<span class="ct-toolbar-label">{sortLabel}</span>
+				{/snippet}
+				{#snippet footer()}
+					<DropdownMenu.Item
+						class="flex h-10 cursor-pointer items-center gap-3 rounded-ct-xs px-3 text-[14px] font-semibold text-text-secondary outline-none data-highlighted:bg-white/8 data-highlighted:text-text"
+						onSelect={() => change({ sort: screen.sort, direction: screen.direction === 'asc' ? 'desc' : 'asc' })}
+					>
+						{#if screen.direction === 'asc'}
+							<ArrowDownWideNarrow class="size-4 text-muted" aria-hidden="true" />
+							{t.descending}
+						{:else}
+							<ArrowUpNarrowWide class="size-4 text-muted" aria-hidden="true" />
+							{t.ascending}
+						{/if}
+					</DropdownMenu.Item>
+				{/snippet}
+			</ChoiceMenu>
+			{#if screen.subviews.length}
+				<div class="ct-segment" role="group" aria-label={t.libraryViews}>
+					{#each screen.subviews as view (view.value)}
+						<button
+							type="button"
+							aria-pressed={view.value === screen.subview}
+							onclick={() => change({ subview: view.value })}
+						>
+							{view.label}
+						</button>
+					{/each}
+				</div>
+			{/if}
+		</div>
 	</div>
 
 	{#if notice}<p class="ct-library-notice" role="status">{notice}</p>{/if}
@@ -352,7 +343,7 @@
 				/>
 			{/await}
 		{:else}
-			<div class="ct-library-grid">
+			<div class="ct-library-grid" data-phone-grid={data.mobileGrid}>
 				{#each cards as card (card.key)}
 					<LibraryCard
 						{card}

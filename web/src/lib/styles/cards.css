@@ -57,7 +57,9 @@
 	display: flex;
 	gap: 24px;
 	overflow-x: auto;
-	padding-bottom: 12px;
+	/* Room for a poster's 3px lift, which the row would clip. */
+	margin-top: -4px;
+	padding: 4px 0 12px;
 	scrollbar-width: none;
 	overscroll-behavior-x: contain;
 }

@@ -15,13 +15,16 @@
 	import LinkMenu from './LinkMenu.svelte';
 	import NavLink from './NavLink.svelte';
 	import {
+		LAST_LIBRARY_COOKIE,
 		LIBRARY_ICON,
 		LIBRARY_MORE,
 		PRIMARY,
 		YOU,
+		inLibrary,
 		isCurrentHref,
-		sectionHref,
+		libraryEntry,
 		libraryItems,
+		libraryTypeAt,
 		reloadFor,
 		type LibraryType,
 		type NavItem
@@ -41,16 +44,29 @@
 		library,
 		sidebarStyle = 'attached',
 		floatingSidebar = 'hover',
+		lastLibrary = '',
 		children
 	}: {
 		username: string;
 		library: LibraryType[];
 		sidebarStyle?: string;
 		floatingSidebar?: string;
+		/** The Library type opened last (LAST_LIBRARY_COOKIE), as the server read it. */
+		lastLibrary?: string;
 		children: Snippet;
 	} = $props();
 
 	const libraryLinks = $derived(libraryItems(library));
+	// The one Library link opens the type used last; the page's type bar has the others.
+	let openedLibrary = $state('');
+	const libraryLink = $derived(libraryEntry(library, openedLibrary || lastLibrary));
+	const onLibrary = $derived(inLibrary(page.url.pathname, BASE, page.data));
+	$effect(() => {
+		const type = libraryTypeAt(page.url.pathname);
+		if (!type) return;
+		openedLibrary = type;
+		document.cookie = `${LAST_LIBRARY_COOKIE}=${encodeURIComponent(type)}; path=/; max-age=31536000; samesite=lax`;
+	});
 	const settingsLinks: NavItem[] = [
 		{ label: t.settings, href: `${BASE}/settings/account`, icon: Settings },
 		{ label: t.appearance, href: `${BASE}/settings/appearance`, icon: Palette },
@@ -122,19 +138,16 @@
 			<kbd class="ct-rail-kbd">{shortcutLabel}</kbd>
 		</button>
 
-		<!-- Many media types outgrow short screens: the list scrolls in the room left. -->
+		<!-- On a short screen the list scrolls in the room left. -->
 		<ul
 			class="ct-rail-list flex min-h-0 flex-1 flex-col items-center gap-0.5 overflow-y-auto [scrollbar-color:rgb(255_255_255/18%)_transparent] [scrollbar-width:thin]"
 		>
 			{#each PRIMARY as item (item.href)}
 				<li><NavLink {item} /></li>
 			{/each}
-			<li class="ct-rail-section font-bold tracking-wide uppercase">
-				{t.library}
-			</li>
-			{#each libraryLinks as item (item.href)}
-				<li><NavLink {item} /></li>
-			{/each}
+			{#if libraryLink}
+				<li><NavLink item={libraryLink} current={onLibrary} /></li>
+			{/if}
 			<li><NavLink item={LIBRARY_MORE[0]} /></li>
 			<li>
 				<LinkMenu items={LIBRARY_MORE.slice(1)} triggerClass={railButton} triggerLabel={t.more}>
@@ -210,9 +223,7 @@
 		<button
 			type="button"
 			class={tab}
-			aria-current={page.url.pathname.startsWith(`${BASE}/library/`) || sectionHref(page.url.pathname, BASE, page.data)
-				? 'page'
-				: undefined}
+			aria-current={onLibrary ? 'page' : undefined}
 			onclick={() => (librarySheet = true)}
 		>
 			<span class={tabIcon}><LIBRARY_ICON class="size-5" aria-hidden="true" /></span>

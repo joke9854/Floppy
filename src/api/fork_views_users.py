@@ -236,6 +236,10 @@ class UserSidebarSerializer(serializers.Serializer):
         read_only=True,
         help_text="How the floating sidebar shows its labels: hover, expanded or icons.",
     )
+    mobile_grid_layout = serializers.CharField(
+        read_only=True,
+        help_text="Posters across on phones: compact (3) or comfortable (2).",
+    )
 
 
 class UserSidebarUpdateResponseSerializer(serializers.Serializer):
@@ -467,6 +471,7 @@ class UserSidebarView(drf_views.APIView):
                 ],
                 "sidebar_style": request.user.sidebar_style,
                 "floating_sidebar": request.user.floating_sidebar,
+                "mobile_grid_layout": request.user.mobile_grid_layout,
             },
             status=HTTP.OK,
         )

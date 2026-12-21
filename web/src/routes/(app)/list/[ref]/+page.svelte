@@ -538,7 +538,7 @@
 		{:else}
 			<!-- The card loads with the grid, which keeps the page within its budget. -->
 			{#await import('#lib/library/LibraryCard.svelte') then { default: LibraryCard }}
-				<div class="ct-library-grid">
+				<div class="ct-library-grid" data-phone-grid={data.mobileGrid}>
 					{#each cards as card (card.key)}
 						<div class={['ct-list-page__cell', moving === card.key && 'is-busy']}>
 							<LibraryCard

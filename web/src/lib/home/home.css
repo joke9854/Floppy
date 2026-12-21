@@ -89,6 +89,24 @@
 	transform: scale(1.03);
 }
 
+/* The accent border under the pointer (screen.css), over the zoomed art that
+   would cover an outline. */
+.ct-progress-frame::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border: 2px solid transparent;
+	border-radius: inherit;
+	pointer-events: none;
+	transition: border-color var(--motion-short) var(--ease-standard);
+}
+
+@media (hover: hover) {
+	.ct-progress-card:hover .ct-progress-frame::after {
+		border-color: var(--color-accent);
+	}
+}
+
 .ct-progress-title {
 	display: block;
 	margin-top: 10px;

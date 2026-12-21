@@ -38,12 +38,8 @@
 	backdrop-filter: blur(8px);
 }
 
-/* The card's actions: the Library card's overlay (library.css .ct-card-actions)
+/* The card's actions: the Library card's (toolbar.css .ct-card-actions)
    on hover or keyboard focus with a mouse, its "⋯" menu on touch screens. */
-.ct-collection-card.is-square .ct-card-actions {
-	aspect-ratio: 1 / 1;
-}
-
 .ct-collection-card:hover .ct-card-actions,
 .ct-collection-card:focus-within .ct-card-actions {
 	opacity: 1;

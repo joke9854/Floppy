@@ -12454,6 +12454,8 @@ export interface components {
             readonly sidebar_style: string;
             /** @description How the floating sidebar shows its labels: hover, expanded or icons. */
             readonly floating_sidebar: string;
+            /** @description Posters across on phones: compact (3) or comfortable (2). */
+            readonly mobile_grid_layout: string;
         };
         /** @description User fields changed by a sidebar update. */
         UserSidebarUpdateResponse: {

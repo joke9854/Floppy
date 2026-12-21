@@ -18,6 +18,7 @@
 		library={data.library}
 		sidebarStyle={data.sidebarStyle}
 		floatingSidebar={data.floatingSidebar}
+		lastLibrary={data.lastLibrary}
 	>
 		{@render children()}
 	</Shell>
