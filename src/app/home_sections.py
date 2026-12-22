@@ -36,7 +36,9 @@ from app.models import (
     Sources,
     Status,
 )
+from app.models.episode_runtimes import prefill_episode_runtime_index
 from app.models.manager import released_episode_breakdowns
+from app.models.media import RUNTIME_UNKNOWN_AIRED
 from app.services.item_merge import dedupe_cross_provider_items
 from app.templatetags.app_tags import slug
 from events.models import Event
@@ -102,6 +104,10 @@ class ContinueEntry(HomeRowEntry):
     duration_seconds: int | None = None
     # Duration minus position, when the runtime is known.
     remaining_seconds: int | None = None
+    # Shows: the named episode's runtime, and what is left of the show (less the
+    # part already played). None when no runtime is known.
+    episode_runtime_minutes: int | None = None
+    show_left_seconds: int | None = None
     watched_count: int | None = None
     released_count: int | None = None
     is_rewatch: bool = False
@@ -492,7 +498,9 @@ def build_continue_watching(user) -> list[ContinueEntry]:
         entries.append(entry)
     _attach_episode_items(entries)
     entries.sort(key=lambda entry: entry.last_activity, reverse=True)
-    return entries[:IN_PROGRESS_LIMIT]
+    entries = entries[:IN_PROGRESS_LIMIT]
+    _attach_show_times(entries)
+    return entries
 
 
 def _point_show_at_episode(entry, media, part: _PartWatched | None) -> None:
@@ -589,6 +597,54 @@ def _attach_episode_items(entries: list[ContinueEntry]) -> None:
             continue
         entry.target_item_id = entry.target_item_id or episode.id
         entry.target_title = episode.title or None
+
+
+def _attach_show_times(entries: list[ContinueEntry]) -> None:
+    """Fill each show's episode runtime and time left, in one query.
+
+    The time left covers ``media.episodes_left`` with the Library's sum; episodes
+    without a stored runtime count as the average of the known ones. A show with
+    no runtime at all gets none rather than a made-up total.
+    """
+    shows = [entry for entry in entries if entry.item.media_type != MediaTypes.MOVIE.value]
+    prefill_episode_runtime_index([entry.media for entry in shows])
+    for entry in shows:
+        media, item = entry.media, entry.item
+        index = getattr(media, "_episode_runtime_index", None) or {}
+        episode_runtimes = dict(index.get(entry.target_season_number, ()))
+        known = [runtime for season in index.values() for _number, runtime in season]
+        typical = None
+        if item.runtime_minutes and item.runtime_minutes < RUNTIME_UNKNOWN_AIRED:
+            typical = item.runtime_minutes
+        elif known:
+            typical = round(sum(known) / len(known))
+        if entry.target_episode_number is not None:
+            entry.episode_runtime_minutes = episode_runtimes.get(
+                entry.target_episode_number, typical
+            )
+        episodes_left = getattr(media, "episodes_left", 0) or 0
+        if typical and episodes_left:
+            minutes = media._calc_unwatched_runtime_from_items(episodes_left)
+            seconds = 60 * (minutes or episodes_left * typical)
+            if _counts_as_left(entry):
+                seconds -= entry.position_seconds or 0
+            entry.show_left_seconds = max(0, seconds) or None
+        # The entries are cached, and a long show has many episodes.
+        if hasattr(media, "_episode_runtime_index"):
+            del media._episode_runtime_index
+
+
+def _counts_as_left(entry: ContinueEntry) -> bool:
+    """Whether the card's episode is one of the show's episodes left."""
+    if entry.target_episode_number is None:
+        return False
+    breakdown = getattr(entry.media, "released_episode_breakdown", None) or {}
+    before = sum(
+        count
+        for season_number, count in breakdown.items()
+        if season_number < entry.target_season_number
+    )
+    return before + entry.target_episode_number > entry.media.progress
 
 
 def _media_lookup_for_items(
@@ -767,7 +823,7 @@ def _catch_up(user, now: datetime) -> tuple[int, int]:
 
 
 def _sections_cache_key(user, today) -> str:
-    return f"{HOME_ROW_CACHE_PREFIX}_{user.id}_v5_sections_{today.isoformat()}"
+    return f"{HOME_ROW_CACHE_PREFIX}_{user.id}_v6_sections_{today.isoformat()}"
 
 
 def _in_progress_section(user) -> dict:

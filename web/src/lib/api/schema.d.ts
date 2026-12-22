@@ -6916,7 +6916,10 @@ export interface components {
         HomeEpisode: {
             season_number: number;
             episode_number: number;
+            /** @description Null when unknown or the same as the show's. */
             title: string | null;
+            /** @description The episode's length, such as "46m". */
+            runtime_label: string | null;
         };
         /** @description Home rows for one section (one row each, see HomeView). */
         HomeGroup: {
@@ -6941,7 +6944,9 @@ export interface components {
             episode: components["schemas"]["HomeEpisode"] | null;
             /** @description Null when there is no episode to mark. */
             check: components["schemas"]["HomeCheckTarget"] | null;
+            /** @description All of a show's episodes left, such as "16h 40m" or "1d 7h"; an estimate when some episodes have no stored runtime. */
             time_left: string | null;
+            /** @description A show's released episodes left to watch. */
             episodes_left: number | null;
             remaining_seconds: number | null;
             remaining_label: string | null;
@@ -7003,6 +7008,8 @@ export interface components {
             track_time: boolean;
             /** @description Poster cards per row on phones: "compact" (3) or "comfortable" (2). */
             mobile_grid_layout: string;
+            /** @description Where the In Progress cards put their check: "title" (beside the title) or "picture" (on the picture). */
+            progress_card_layout: string;
             summary: components["schemas"]["HomeSummary"];
             in_progress: components["schemas"]["HomeInProgressCard"][];
             in_progress_kinds: string[];
@@ -9251,6 +9258,7 @@ export interface components {
             duration_format?: string;
             game_logging_style?: string;
             mobile_grid_layout?: string;
+            progress_card_layout?: string;
             media_card_subtitle_display?: string;
             title_display_preference?: string;
             top_talent_sort_by?: string;
@@ -12409,6 +12417,7 @@ export interface components {
             duration_format: string;
             game_logging_style: string;
             mobile_grid_layout: string;
+            progress_card_layout: string;
             media_card_subtitle_display: string;
             title_display_preference: string;
             top_talent_sort_by: string;

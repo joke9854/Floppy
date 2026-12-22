@@ -358,6 +358,13 @@ class MobileGridLayoutChoices(models.TextChoices):
     COMPACT = "compact", _("Compact (3 columns)")
 
 
+class ProgressCardLayoutChoices(models.TextChoices):
+    """Where Home's In Progress cards put their check."""
+
+    TITLE = "title", _("Check beside the title")
+    PICTURE = "picture", _("Check on the picture")
+
+
 class SidebarStyleChoices(models.TextChoices):
     """CineTrack desktop sidebar: full-height attached or a floating bar."""
 
@@ -1246,6 +1253,12 @@ class User(AbstractUser):
         default=MobileGridLayoutChoices.COMPACT,
         choices=MobileGridLayoutChoices.choices,
         help_text="Number of columns to show on mobile layouts",
+    )
+    progress_card_layout = models.CharField(
+        max_length=20,
+        default=ProgressCardLayoutChoices.TITLE,
+        choices=ProgressCardLayoutChoices.choices,
+        help_text="Where Home's In Progress cards put their check",
     )
     quick_season_update_mobile = models.CharField(
         max_length=20,

@@ -22,6 +22,8 @@ from app import helpers
 from app.models import Item, MediaTypes, Status
 from app.templatetags import app_tags
 
+HOURS_PER_DAY = 24
+
 
 def _poster(item, size: str, srcset_sizes: str = "") -> tuple[str, str]:
     """Return a card's proxied poster URL and its srcset ("" when none)."""
@@ -45,6 +47,27 @@ def _year(item) -> int | None:
     return release.year if release else None
 
 
+def _duration_label(seconds: int | None) -> str | None:
+    """Return "46m", "16h 40m" or, from a day up, "1d 7h"; None without a time."""
+    if not seconds:
+        return None
+    hours = seconds // 3600
+    if hours < HOURS_PER_DAY:
+        return helpers.seconds_to_hm(seconds) or None
+    days, hours = divmod(hours, HOURS_PER_DAY)
+    return f"{days}d {hours}h" if hours else f"{days}d"
+
+
+def _episode_title(title: str | None, item, user) -> str | None:
+    """Return the episode's name, or None for the show's name in its place.
+
+    Floppy stores the show's title on an episode whose own name it never got.
+    """
+    if not title or title in {item.title, app_tags.display_title(item, user)}:
+        return None
+    return title
+
+
 def _in_progress_card(entry, user) -> dict:
     """One In Progress card, as ct/progress_card.html renders it."""
     item, media = entry.item, entry.media
@@ -62,20 +85,18 @@ def _in_progress_card(entry, user) -> dict:
     if percent is None:
         percent = app_tags.safe_attr(media, "progress_percentage") or 0
     remaining = entry.remaining_seconds or None
-    # The template names time or episodes left only beside an episode, and
-    # only when the resume time left is unknown.
     time_left = episodes_left = None
-    if next_episode and not remaining:
-        time_left = getattr(media, "time_left_display", None) or None
-        if not time_left:
-            episodes_left = getattr(media, "episodes_left", None) or None
+    if entry.kind == "show":
+        time_left = _duration_label(entry.show_left_seconds)
+        episodes_left = getattr(media, "episodes_left", None) or None
     episode = None
     check = None
     if next_episode:
         episode = {
             "season_number": next_episode["season_number"],
             "episode_number": next_episode["episode_number"],
-            "title": next_episode.get("episode_title") or None,
+            "title": _episode_title(next_episode.get("episode_title"), item, user),
+            "runtime_label": _duration_label(60 * (entry.episode_runtime_minutes or 0)),
         }
         check = {
             "source": next_episode["source"],
@@ -266,6 +287,7 @@ def build_home_screen(user) -> dict:
     return {
         "track_time": settings.TRACK_TIME,
         "mobile_grid_layout": user.mobile_grid_layout,
+        "progress_card_layout": user.progress_card_layout,
         "summary": {
             "catch_up": sections["catch_up"],
             "catch_up_shows": sections["catch_up_shows"],
@@ -288,7 +310,12 @@ class HomeEpisodeSerializer(serializers.Serializer):
 
     season_number = serializers.IntegerField()
     episode_number = serializers.IntegerField()
-    title = serializers.CharField(allow_null=True)
+    title = serializers.CharField(
+        allow_null=True, help_text="Null when unknown or the same as the show's."
+    )
+    runtime_label = serializers.CharField(
+        allow_null=True, help_text='The episode\'s length, such as "46m".'
+    )
 
 
 class HomeCheckTargetSerializer(serializers.Serializer):
@@ -319,8 +346,16 @@ class HomeInProgressCardSerializer(serializers.Serializer):
     check = HomeCheckTargetSerializer(
         allow_null=True, help_text="Null when there is no episode to mark."
     )
-    time_left = serializers.CharField(allow_null=True)
-    episodes_left = serializers.IntegerField(allow_null=True)
+    time_left = serializers.CharField(
+        allow_null=True,
+        help_text=(
+            'All of a show\'s episodes left, such as "16h 40m" or "1d 7h"; an '
+            "estimate when some episodes have no stored runtime."
+        ),
+    )
+    episodes_left = serializers.IntegerField(
+        allow_null=True, help_text="A show's released episodes left to watch."
+    )
     remaining_seconds = serializers.IntegerField(allow_null=True)
     remaining_label = serializers.CharField(allow_null=True)
     is_rewatch = serializers.BooleanField()
@@ -410,6 +445,12 @@ class HomeScreenSerializer(serializers.Serializer):
     )
     mobile_grid_layout = serializers.CharField(
         help_text='Poster cards per row on phones: "compact" (3) or "comfortable" (2).'
+    )
+    progress_card_layout = serializers.CharField(
+        help_text=(
+            'Where the In Progress cards put their check: "title" (beside the '
+            'title) or "picture" (on the picture).'
+        )
     )
     summary = HomeSummarySerializer()
     in_progress = HomeInProgressCardSerializer(many=True)

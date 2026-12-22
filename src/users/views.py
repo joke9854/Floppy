@@ -78,6 +78,7 @@ from users.models import (
     ImportModeChoices,
     MediaCardSubtitleDisplayChoices,
     MobileGridLayoutChoices,
+    ProgressCardLayoutChoices,
     RatingScaleChoices,
     ScrobbleWatchedPercentChoices,
     SessionDurationChoices,
@@ -989,6 +990,7 @@ def preferences(request):
         activity_history_view = request.POST.get("activity_history_view")
         game_logging_style = request.POST.get("game_logging_style")
         mobile_grid_layout = request.POST.get("mobile_grid_layout")
+        progress_card_layout = request.POST.get("progress_card_layout")
         media_card_subtitle_display = request.POST.get("media_card_subtitle_display")
         title_display_preference = request.POST.get("title_display_preference")
         top_talent_sort_by = request.POST.get("top_talent_sort_by")
@@ -1107,6 +1109,13 @@ def preferences(request):
         ):
             request.user.mobile_grid_layout = mobile_grid_layout
             fields_to_update.append("mobile_grid_layout")
+
+        if (
+            progress_card_layout in ProgressCardLayoutChoices.values
+            and request.user.progress_card_layout != progress_card_layout
+        ):
+            request.user.progress_card_layout = progress_card_layout
+            fields_to_update.append("progress_card_layout")
 
         if (
             media_card_subtitle_display

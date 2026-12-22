@@ -31,6 +31,7 @@ _CHOICE_PREFERENCE_FIELDS = (
     "duration_format",
     "game_logging_style",
     "mobile_grid_layout",
+    "progress_card_layout",
     "media_card_subtitle_display",
     "title_display_preference",
     "top_talent_sort_by",
@@ -124,6 +125,7 @@ class UserPreferencesValuesSerializer(serializers.Serializer):
     duration_format = serializers.CharField()
     game_logging_style = serializers.CharField()
     mobile_grid_layout = serializers.CharField()
+    progress_card_layout = serializers.CharField()
     media_card_subtitle_display = serializers.CharField()
     title_display_preference = serializers.CharField()
     top_talent_sort_by = serializers.CharField()

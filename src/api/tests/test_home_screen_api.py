@@ -1,6 +1,7 @@
 from datetime import timedelta
 from http import HTTPStatus as HTTP  # noqa: N814
 
+from django.core.cache import cache
 from django.test import Client, override_settings
 from django.urls import reverse
 
@@ -34,6 +35,7 @@ class HomeScreenAccessTests(InProgressFixtures):
             {
                 "track_time": True,
                 "mobile_grid_layout": "compact",
+                "progress_card_layout": "title",
                 "summary": {"catch_up": 0, "catch_up_shows": 0, "airing_count": 0},
                 "in_progress": [],
                 "in_progress_kinds": [],
@@ -94,8 +96,10 @@ class HomeScreenInProgressTests(InProgressFixtures):
         self.assertIn("/season/1/episode/2", card["url"])
         self.assertEqual(card["remaining_seconds"], 1500)
         self.assertEqual(card["remaining_label"], "25m")
-        # The resume time replaces the episodes-left count, as on the card.
-        self.assertIsNone(card["episodes_left"])
+        self.assertEqual(card["episodes_left"], 3)
+        # No runtime is stored for this show, so no total is made up.
+        self.assertIsNone(card["time_left"])
+        self.assertIsNone(card["episode"]["runtime_label"])
         self.assertIsNone(card["backdrop"])
         self.assertTrue(card["poster"])
 
@@ -107,6 +111,92 @@ class HomeScreenInProgressTests(InProgressFixtures):
         self.assertEqual(card["episode"]["episode_number"], 2)
         self.assertIsNone(card["remaining_seconds"])
         self.assertEqual(card["episodes_left"], 2)
+
+    def _runtimes(self, media_id, runtimes):
+        for number, minutes in runtimes.items():
+            episode = self._episode_item(media_id, number)
+            episode.runtime_minutes = minutes
+            episode.save(update_fields=["runtime_minutes"])
+
+    def test_a_show_sums_its_unwatched_episodes(self):
+        self._show("3", Status.IN_PROGRESS.value, released=4, watched=[1])
+        self._runtimes("3", {1: 99, 2: 46, 3: 50, 4: 54})
+
+        card = self.client.get(URL).json()["in_progress"][0]
+
+        self.assertEqual(card["episode"]["runtime_label"], "46m")
+        self.assertEqual(card["episodes_left"], 3)
+        self.assertEqual(card["time_left"], "2h 30m")
+
+    def test_episodes_without_a_runtime_count_as_the_average(self):
+        self._show("4", Status.IN_PROGRESS.value, released=4, watched=[1])
+        # 999998 marks an aired episode whose runtime is unknown.
+        self._runtimes("4", {2: 40, 3: 50, 4: 999998})
+
+        card = self.client.get(URL).json()["in_progress"][0]
+
+        self.assertEqual(card["time_left"], "2h 15m")
+
+    def test_the_part_already_played_is_not_left(self):
+        self._show(
+            "5",
+            Status.IN_PROGRESS.value,
+            released=3,
+            watched=[1],
+            part_watched=2,
+            part_position=1200,
+            part_duration=3000,
+        )
+        self._runtimes("5", {2: 50, 3: 50})
+
+        card = self.client.get(URL).json()["in_progress"][0]
+
+        self.assertEqual(card["remaining_label"], "30m")
+        self.assertEqual(card["time_left"], "1h 20m")
+
+    def test_replaying_a_watched_episode_leaves_the_total_alone(self):
+        self._show(
+            "6",
+            Status.IN_PROGRESS.value,
+            released=3,
+            watched=[1, 2],
+            part_watched=1,
+            part_position=1200,
+            part_duration=3000,
+        )
+        self._runtimes("6", {1: 50, 2: 50, 3: 50})
+
+        card = self.client.get(URL).json()["in_progress"][0]
+
+        self.assertEqual(card["episode"]["episode_number"], 1)
+        self.assertEqual(card["time_left"], "50m")
+
+    def test_a_day_or_more_reads_in_days(self):
+        self._show("7", Status.IN_PROGRESS.value, released=40, watched=[1])
+        self._runtimes("7", dict.fromkeys(range(2, 41), 48))
+
+        card = self.client.get(URL).json()["in_progress"][0]
+
+        self.assertEqual(card["time_left"], "1d 7h")
+
+    def test_an_episode_named_after_its_show_has_no_name(self):
+        self._show("8", Status.IN_PROGRESS.value, released=2, watched=[1])
+        episode = self._episode_item("8", 2)
+
+        card = self.client.get(URL).json()["in_progress"][0]
+        self.assertIsNone(card["episode"]["title"])
+
+        episode.title = "Gray Matter"
+        episode.save(update_fields=["title"])
+        cache.clear()
+        card = self.client.get(URL).json()["in_progress"][0]
+        self.assertEqual(card["episode"]["title"], "Gray Matter")
+
+    def test_the_card_layout_is_the_users_choice(self):
+        self.user.progress_card_layout = "picture"
+        self.user.save(update_fields=["progress_card_layout"])
+
+        self.assertEqual(self.client.get(URL).json()["progress_card_layout"], "picture")
 
     def test_both_kinds_present_lists_both_for_the_filter(self):
         self._movie("630", Status.IN_PROGRESS.value, position=1800, duration=7200)

@@ -8,6 +8,7 @@ const POSTER = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
 const emptyHome = {
 	track_time: true,
 	mobile_grid_layout: 'compact',
+	progress_card_layout: 'title',
 	summary: { catch_up: 0, catch_up_shows: 0, airing_count: 0 },
 	in_progress: [],
 	in_progress_kinds: [],
@@ -47,7 +48,7 @@ const progressCard = (key: number, kind: 'movie' | 'show', title: string) => ({
 	poster_srcset: '',
 	backdrop: null,
 	progress_percent: 40,
-	episode: kind === 'show' ? { season_number: 2, episode_number: 5, title: 'The One' } : null,
+	episode: kind === 'show' ? { season_number: 2, episode_number: 5, title: 'The One', runtime_label: '46m' } : null,
 	check:
 		kind === 'show'
 			? {
@@ -58,7 +59,7 @@ const progressCard = (key: number, kind: 'movie' | 'show', title: string) => ({
 					library_media_type: 'tv'
 				}
 			: null,
-	time_left: null,
+	time_left: kind === 'show' ? '2h 18m' : null,
 	episodes_left: kind === 'show' ? 3 : null,
 	remaining_seconds: kind === 'movie' ? 5400 : null,
 	remaining_label: kind === 'movie' ? '1h 30m' : null,
@@ -115,6 +116,32 @@ describe('/next Home', () => {
 		await expect.element(page.getByText('Yesterday')).toBeVisible();
 		await expect.element(page.getByText('Tue 1 Dec')).toBeVisible();
 		await expect.element(page.getByText('Premiere', { exact: true })).toBeVisible();
+	});
+
+	it('puts the times on the progress bar and reads them out in full', async () => {
+		renderHome({ ...emptyHome, in_progress: [progressCard(1, 'show', 'Friends'), progressCard(2, 'movie', 'Heat')] });
+
+		await expect.element(page.getByText('46m', { exact: true })).toBeVisible();
+		await expect.element(page.getByText('3 left · 2h 18m')).toBeInTheDocument();
+		await expect.element(page.getByText('Next episode: 46m.')).toBeInTheDocument();
+		await expect.element(page.getByText('3 episodes left, 2h 18m in all')).toBeInTheDocument();
+		await expect.element(page.getByText('1h 30m left')).toBeVisible();
+	});
+
+	it.each([
+		['title', '.ct-progress-foot'],
+		['picture', '.ct-progress-frame']
+	])('puts the check where the user chose: %s', async (layout, place) => {
+		renderHome({
+			...emptyHome,
+			progress_card_layout: layout,
+			in_progress: [progressCard(1, 'show', 'Friends'), progressCard(2, 'movie', 'Heat')]
+		});
+
+		const check = page.getByRole('button', { name: 'Mark Friends S2 E5 watched' });
+		await expect.element(check).toBeVisible();
+		expect(check.element().closest(place)).not.toBeNull();
+		expect(document.querySelectorAll('.ct-check')).toHaveLength(1);
 	});
 
 	describe('poster card actions', () => {

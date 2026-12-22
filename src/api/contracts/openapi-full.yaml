@@ -24904,8 +24904,14 @@ components:
         title:
           type: string
           nullable: true
+          description: Null when unknown or the same as the show's.
+        runtime_label:
+          type: string
+          nullable: true
+          description: The episode's length, such as "46m".
       required:
       - episode_number
+      - runtime_label
       - season_number
       - title
     HomeGroup:
@@ -24962,9 +24968,12 @@ components:
         time_left:
           type: string
           nullable: true
+          description: All of a show's episodes left, such as "16h 40m" or "1d 7h";
+            an estimate when some episodes have no stored runtime.
         episodes_left:
           type: integer
           nullable: true
+          description: A show's released episodes left to watch.
         remaining_seconds:
           type: integer
           nullable: true
@@ -25129,6 +25138,10 @@ components:
           type: string
           description: 'Poster cards per row on phones: "compact" (3) or "comfortable"
             (2).'
+        progress_card_layout:
+          type: string
+          description: 'Where the In Progress cards put their check: "title" (beside
+            the title) or "picture" (on the picture).'
         summary:
           $ref: '#/components/schemas/HomeSummary'
         in_progress:
@@ -25162,6 +25175,7 @@ components:
       - in_progress
       - in_progress_kinds
       - mobile_grid_layout
+      - progress_card_layout
       - recent
       - statuses
       - summary
@@ -30265,6 +30279,8 @@ components:
         game_logging_style:
           type: string
         mobile_grid_layout:
+          type: string
+        progress_card_layout:
           type: string
         media_card_subtitle_display:
           type: string
@@ -38148,6 +38164,8 @@ components:
           type: string
         mobile_grid_layout:
           type: string
+        progress_card_layout:
+          type: string
         media_card_subtitle_display:
           type: string
         title_display_preference:
@@ -38236,6 +38254,7 @@ components:
       - obfuscate_episodes
       - pinned_watch_providers
       - progress_bar
+      - progress_card_layout
       - quick_season_update_mobile
       - rating_scale
       - scrobble_watched_percent

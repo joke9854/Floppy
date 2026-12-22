@@ -54,6 +54,9 @@ export const t = {
 	airingCount: (count: number) => `${count} airing this week`,
 	episodesLeft: (count: number) => `${count} left`,
 	timeLeft: (time: string) => `${time} left`,
+	episodeLength: (time: string) => `Next episode: ${time}.`,
+	showLeft: (episodes: number, time: string | null) =>
+		`${episodes} ${episodes === 1 ? 'episode' : 'episodes'} left` + (time ? `, ${time} in all` : ''),
 	markWatched: (title: string, season: number, episode: number) => `Mark ${title} S${season} E${episode} watched`,
 
 	// Library (P4-B), worded as the Django Library.

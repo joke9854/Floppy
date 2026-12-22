@@ -91,6 +91,12 @@ def build_preferences(request) -> dict:
                     _choices(user_models.MobileGridLayoutChoices.choices),
                 ),
                 _select(
+                    "progress_card_layout",
+                    _("In Progress Cards"),
+                    _("Where the check sits on Home."),
+                    _choices(user_models.ProgressCardLayoutChoices.choices),
+                ),
+                _select(
                     "media_card_subtitle_display",
                     _("Card Subtitles"),
                     _("When subtitles appear."),
@@ -197,6 +203,7 @@ def build_preferences(request) -> dict:
         "date_format": user.date_format,
         "time_format": user.time_format,
         "mobile_grid_layout": user.mobile_grid_layout,
+        "progress_card_layout": user.progress_card_layout,
         "media_card_subtitle_display": user.media_card_subtitle_display,
         "progress_bar": _bit(user.progress_bar),
         "title_display_preference": user.title_display_preference,

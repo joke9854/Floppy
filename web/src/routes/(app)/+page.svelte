@@ -122,7 +122,7 @@
 				<!-- Keyed by the episode too: once a watch is saved the card names
 				     the next episode, a new card with a fresh check. -->
 				{#each inProgress as card (`${card.key}:${card.episode?.season_number}:${card.episode?.episode_number}`)}
-					<ProgressCard {card} trackTime={home.track_time} onsaved={refreshSoon} />
+					<ProgressCard {card} layout={home.progress_card_layout} trackTime={home.track_time} onsaved={refreshSoon} />
 				{/each}
 			</Row>
 		</section>
