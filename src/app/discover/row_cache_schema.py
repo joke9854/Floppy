@@ -10,7 +10,7 @@ from app.discover.artwork import (
     _is_missing_image,
     _supports_provider_artwork_hydration,
 )
-from app.discover.service_helpers import MAX_ITEMS_PER_ROW
+from app.discover.service_helpers import VISIBLE_ITEMS_PER_ROW
 from app.discover.trakt_candidates import (
     MOVIE_CANON_ROW_SCHEMA_VERSION,
     MOVIE_COMING_SOON_ROW_SCHEMA_VERSION,
@@ -66,7 +66,7 @@ def _row_requires_artwork_rebuild(
         "all_time_greats_unseen",
         "coming_soon",
     }:
-        return any(_is_missing_image(item) for item in row.items[:MAX_ITEMS_PER_ROW])
+        return any(_is_missing_image(item) for item in row.items[:VISIBLE_ITEMS_PER_ROW])
 
     if (
         row_definition.source == "provider"
@@ -74,7 +74,7 @@ def _row_requires_artwork_rebuild(
     ):
         return any(
             _supports_provider_artwork_hydration(item) and _is_missing_image(item)
-            for item in row.items[:MAX_ITEMS_PER_ROW]
+            for item in row.items[:VISIBLE_ITEMS_PER_ROW]
         )
     return False
 

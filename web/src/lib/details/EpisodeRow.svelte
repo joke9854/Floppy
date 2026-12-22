@@ -69,7 +69,7 @@
 			class={['ct-fade-img', episode.blurred && !revealed && !done && 'is-blurred']}
 			src={episode.still}
 			srcset={episode.still_srcset || undefined}
-			sizes={episode.still_srcset ? '(min-width: 640px) 112px, 80px' : undefined}
+			sizes={episode.still_srcset ? '(min-width: 1024px) 192px, (min-width: 640px) 112px, 80px' : undefined}
 			width="300"
 			height="169"
 			loading="lazy"

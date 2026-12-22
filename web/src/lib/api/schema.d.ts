@@ -796,6 +796,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/discover/row/{media_type}/{row_key}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description A Discover row's full list, 24 titles at a time: the row's own titles first, then more from its source (Trakt, TMDB and the other providers). Rows ranked from the user's library end with what they ranked. A page can hold fewer titles, or none, and still have a `cursor`. Built by the Django page's own builder, so it shows what the page shows. Like the page, the read can store metadata it resolves, so integration tokens cannot call it. */
+        get: operations["getDiscoverRowPage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/discover/screen/": {
         parameters: {
             query?: never;
@@ -6360,6 +6377,17 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** @description A page of a Discover row's full list; `cursor` reads the next ("" at the end). */
+        DiscoverRowPage: {
+            key: string;
+            title: string;
+            media_type: string;
+            media_type_label: string;
+            square: boolean;
+            cards: components["schemas"]["DiscoverScreenCard"][];
+            cursor: string;
+            action_url: string;
+        };
         /** @description Discover rows for a media type. */
         DiscoverRows: {
             media_type: string;
@@ -6427,6 +6455,8 @@ export interface components {
         DiscoverScreenRow: {
             key: string;
             title: string;
+            /** @description The page with the row's full list, when it holds more than the row shows. */
+            see_all: string;
             square: boolean;
             empty_message: string;
             cards: components["schemas"]["DiscoverScreenCard"][];
@@ -10175,8 +10205,12 @@ export interface components {
             last_active: string | null;
             revoke_url: string;
         };
-        /** @description Appearance: post `detail_layouts` back with the sidebar choices. */
+        /** @description Appearance: post `detail_layouts` back with the sidebar and card choices. */
         SettingsAppearance: {
+            card_fields: components["schemas"]["SettingsPreferenceField"][];
+            card_values: {
+                [key: string]: string;
+            };
             sidebar_style: string;
             floating_sidebar: string;
             sidebar_styles: components["schemas"]["SettingsChoice"][];
@@ -15305,6 +15339,56 @@ export interface operations {
             };
             /** @description The token does not hold the scope this operation requires. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+        };
+    };
+    getDiscoverRowPage: {
+        parameters: {
+            query?: {
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                media_type: string;
+                row_key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscoverRowPage"];
+                };
+            };
+            /** @description Credentials are missing, invalid, or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            /** @description The token does not hold the scope this operation requires. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -196,9 +196,10 @@ def _openlibrary_trending_candidates(
     row_key: str,
     source_reason: str,
     limit: int = 100,
+    page: int = 1,
 ) -> list[CandidateItem]:
     endpoint = f"/trending/{period}.json"
-    params = {"limit": min(max(limit, 1), 100), "page": 1}
+    params = {"limit": min(max(limit, 1), 100), "page": page}
 
     def fetcher() -> list[dict]:
         payload = services.api_request(
@@ -268,6 +269,7 @@ def _openlibrary_coming_soon_candidates(
     row_key: str,
     source_reason: str,
     limit: int = 100,
+    page: int = 1,
 ) -> list[CandidateItem]:
     endpoint = "/search.json"
     today = timezone.localdate()
@@ -277,7 +279,7 @@ def _openlibrary_coming_soon_candidates(
         "q": f"publish_year:{current_year} OR publish_year:{next_year}",
         "sort": "new",
         "limit": min(max(limit, 1), 100),
-        "page": 1,
+        "page": page,
         "fields": "title,key,edition_key,cover_i,first_publish_year,publish_year,subject",
     }
 
@@ -360,6 +362,7 @@ def _comicvine_volume_candidates(
     row_key: str,
     source_reason: str,
     limit: int = 100,
+    page: int = 1,
 ) -> list[CandidateItem]:
     endpoint = "/volumes/"
     params = {
@@ -368,7 +371,7 @@ def _comicvine_volume_candidates(
         "field_list": "id,name,image,start_year,count_of_issues,date_last_updated",
         "sort": sort,
         "limit": min(max(limit, 1), 100),
-        "offset": 0,
+        "offset": (page - 1) * limit,
     }
 
     def fetcher() -> list[dict]:
@@ -759,6 +762,7 @@ def _lastfm_top_tracks_candidates(
     row_key: str,
     source_reason: str,
     limit: int = 100,
+    page: int = 1,
 ) -> list[CandidateItem]:
     if not credentials.get("lastfm", "api_key"):
         return []
@@ -770,6 +774,8 @@ def _lastfm_top_tracks_candidates(
         "format": "json",
         "limit": min(max(limit, 1), 200),
     }
+    if page > 1:
+        params["page"] = page
 
     def fetcher() -> list[dict]:
         payload = services.api_request(
@@ -844,6 +850,7 @@ def _mal_ranking_candidates(
     row_key: str,
     source_reason: str,
     limit: int = 100,
+    page: int = 1,
 ) -> list[CandidateItem]:
     endpoint = f"/{media_type}/ranking"
     params = {
@@ -851,6 +858,8 @@ def _mal_ranking_candidates(
         "limit": min(max(limit, 1), 100),
         "fields": "media_type,start_date,genres,mean,num_scoring_users,main_picture,alternative_titles",
     }
+    if page > 1:
+        params["offset"] = (page - 1) * params["limit"]
     if settings.MAL_NSFW:
         params["nsfw"] = "true"
 
@@ -921,6 +930,7 @@ def _mal_manga_ranking_candidates(
     row_key: str,
     source_reason: str,
     limit: int = 100,
+    page: int = 1,
 ) -> list[CandidateItem]:
     return _mal_ranking_candidates(
         media_type=MediaTypes.MANGA.value,
@@ -928,6 +938,7 @@ def _mal_manga_ranking_candidates(
         row_key=row_key,
         source_reason=source_reason,
         limit=limit,
+        page=page,
     )
 
 
@@ -937,6 +948,7 @@ def _mal_anime_ranking_candidates(
     row_key: str,
     source_reason: str,
     limit: int = 100,
+    page: int = 1,
 ) -> list[CandidateItem]:
     return _mal_ranking_candidates(
         media_type=MediaTypes.ANIME.value,
@@ -944,10 +956,13 @@ def _mal_anime_ranking_candidates(
         row_key=row_key,
         source_reason=source_reason,
         limit=limit,
+        page=page,
     )
 
 
-def _mal_anime_fallback_candidates(row_key: str) -> list[CandidateItem]:
+def _mal_anime_fallback_candidates(
+    row_key: str, *, page: int = 1
+) -> list[CandidateItem]:
     ranking_by_row = {
         "trending_right_now": ("airing", "MAL airing ranking"),
         "all_time_greats_unseen": ("bypopularity", "MAL popular ranking"),
@@ -963,8 +978,9 @@ def _mal_anime_fallback_candidates(row_key: str) -> list[CandidateItem]:
         row_key=row_key,
         source_reason=source_reason,
         limit=100,
+        **({"page": page} if page > 1 else {}),
     )
-    if candidates or row_key != "coming_soon":
+    if candidates or page > 1 or row_key != "coming_soon":
         return candidates
 
     return _mal_anime_ranking_candidates(
@@ -982,7 +998,10 @@ def _igdb_games_candidates(
     row_key: str,
     source_reason: str,
     limit: int = 100,
+    page: int = 1,
 ) -> list[CandidateItem]:
+    if page > 1:
+        query = f"{query} offset {(page - 1) * limit};"
     params = {"query": query, "limit": min(max(limit, 1), 100)}
 
     def fetcher() -> list[dict]:
@@ -1041,18 +1060,26 @@ def _igdb_games_candidates(
     return candidates[:limit]
 
 
-def _provider_row_candidates(media_type: str, row_key: str) -> list[CandidateItem]:
+def _provider_row_candidates(
+    media_type: str, row_key: str, *, page: int = 1
+) -> list[CandidateItem]:
+    """Return one page of a provider row; a source without pages has only the first."""
+    if page > 1 and media_type in {MediaTypes.BOARDGAME.value, MediaTypes.PODCAST.value}:
+        return []
+    later = {"page": page} if page > 1 else {}
     if row_key == "trending_right_now":
         if media_type == MediaTypes.MOVIE.value:
-            return TRAKT_ADAPTER.movie_watched_weekly(limit=100)
+            return TRAKT_ADAPTER.movie_watched_weekly(limit=100, **later)
         if media_type == MediaTypes.TV.value:
             return TRAKT_ADAPTER.show_watched_weekly(
                 limit=100,
+                **later,
                 media_type=MediaTypes.TV.value,
             )
         if media_type == MediaTypes.ANIME.value:
             return TRAKT_ADAPTER.show_watched_weekly(
                 limit=100,
+                **later,
                 media_type=MediaTypes.ANIME.value,
                 trakt_genres=["anime"],
             )
@@ -1062,6 +1089,7 @@ def _provider_row_candidates(media_type: str, row_key: str) -> list[CandidateIte
                 row_key=row_key,
                 source_reason="MAL ranking",
                 limit=100,
+                **later,
             )
         if media_type == MediaTypes.GAME.value:
             recent_cutoff = int((timezone.now() - timedelta(days=90)).timestamp())
@@ -1076,6 +1104,7 @@ def _provider_row_candidates(media_type: str, row_key: str) -> list[CandidateIte
                 row_key=row_key,
                 source_reason="IGDB recent popular",
                 limit=100,
+                **later,
             )
         if media_type == MediaTypes.BOOK.value:
             return _openlibrary_trending_candidates(
@@ -1083,6 +1112,7 @@ def _provider_row_candidates(media_type: str, row_key: str) -> list[CandidateIte
                 row_key=row_key,
                 source_reason="Open Library trending",
                 limit=100,
+                **later,
             )
         if media_type == MediaTypes.COMIC.value:
             return _comicvine_volume_candidates(
@@ -1090,6 +1120,7 @@ def _provider_row_candidates(media_type: str, row_key: str) -> list[CandidateIte
                 row_key=row_key,
                 source_reason="Comic Vine recently active",
                 limit=100,
+                **later,
             )
         if media_type == MediaTypes.BOARDGAME.value:
             return _bgg_hot_candidates(
@@ -1108,20 +1139,21 @@ def _provider_row_candidates(media_type: str, row_key: str) -> list[CandidateIte
                 row_key=row_key,
                 source_reason="Last.fm chart top tracks",
                 limit=100,
+                **later,
             )
 
     if row_key == "all_time_greats_unseen":
         if media_type == MediaTypes.MOVIE.value:
-            return TRAKT_ADAPTER.movie_popular(page=1, limit=TRAKT_POPULAR_PAGE_SIZE)
+            return TRAKT_ADAPTER.movie_popular(page=page, limit=TRAKT_POPULAR_PAGE_SIZE)
         if media_type == MediaTypes.TV.value:
             return TRAKT_ADAPTER.show_popular(
-                page=1,
+                page=page,
                 limit=TRAKT_POPULAR_PAGE_SIZE,
                 media_type=MediaTypes.TV.value,
             )
         if media_type == MediaTypes.ANIME.value:
             return TRAKT_ADAPTER.show_popular(
-                page=1,
+                page=page,
                 limit=TRAKT_POPULAR_PAGE_SIZE,
                 media_type=MediaTypes.ANIME.value,
                 trakt_genres=["anime"],
@@ -1132,6 +1164,7 @@ def _provider_row_candidates(media_type: str, row_key: str) -> list[CandidateIte
                 row_key=row_key,
                 source_reason="MAL popular ranking",
                 limit=100,
+                **later,
             )
         if media_type == MediaTypes.GAME.value:
             return _igdb_games_candidates(
@@ -1145,6 +1178,7 @@ def _provider_row_candidates(media_type: str, row_key: str) -> list[CandidateIte
                 row_key=row_key,
                 source_reason="IGDB all-time popular",
                 limit=100,
+                **later,
             )
         if media_type == MediaTypes.BOOK.value:
             return _openlibrary_trending_candidates(
@@ -1152,6 +1186,7 @@ def _provider_row_candidates(media_type: str, row_key: str) -> list[CandidateIte
                 row_key=row_key,
                 source_reason="Open Library monthly popular",
                 limit=100,
+                **later,
             )
         if media_type == MediaTypes.COMIC.value:
             return _comicvine_volume_candidates(
@@ -1159,6 +1194,7 @@ def _provider_row_candidates(media_type: str, row_key: str) -> list[CandidateIte
                 row_key=row_key,
                 source_reason="Comic Vine long-running volumes",
                 limit=100,
+                **later,
             )
         if media_type == MediaTypes.BOARDGAME.value:
             return _bgg_hot_candidates(
@@ -1177,22 +1213,23 @@ def _provider_row_candidates(media_type: str, row_key: str) -> list[CandidateIte
                 row_key=row_key,
                 source_reason="Last.fm chart top tracks",
                 limit=100,
+                **later,
             )
 
     if row_key == "coming_soon":
         if media_type == MediaTypes.MOVIE.value:
             return TRAKT_ADAPTER.movie_anticipated(
-                page=1, limit=TRAKT_POPULAR_PAGE_SIZE
+                page=page, limit=TRAKT_POPULAR_PAGE_SIZE
             )
         if media_type == MediaTypes.TV.value:
             return TRAKT_ADAPTER.show_anticipated(
-                page=1,
+                page=page,
                 limit=TRAKT_POPULAR_PAGE_SIZE,
                 media_type=MediaTypes.TV.value,
             )
         if media_type == MediaTypes.ANIME.value:
             return TRAKT_ADAPTER.show_anticipated(
-                page=1,
+                page=page,
                 limit=TRAKT_POPULAR_PAGE_SIZE,
                 media_type=MediaTypes.ANIME.value,
                 trakt_genres=["anime"],
@@ -1203,14 +1240,16 @@ def _provider_row_candidates(media_type: str, row_key: str) -> list[CandidateIte
                 row_key=row_key,
                 source_reason="MAL upcoming ranking",
                 limit=100,
+                **later,
             )
-            if candidates:
+            if candidates or page > 1:
                 return candidates
             return _mal_manga_ranking_candidates(
                 ranking_type="manga",
                 row_key=row_key,
                 source_reason="MAL upcoming fallback",
                 limit=100,
+                **later,
             )
         if media_type == MediaTypes.GAME.value:
             now_ts = int(timezone.now().timestamp())
@@ -1225,34 +1264,40 @@ def _provider_row_candidates(media_type: str, row_key: str) -> list[CandidateIte
                 row_key=row_key,
                 source_reason="IGDB upcoming releases",
                 limit=100,
+                **later,
             )
         if media_type == MediaTypes.BOOK.value:
             candidates = _openlibrary_coming_soon_candidates(
                 row_key=row_key,
                 source_reason="Open Library upcoming releases",
                 limit=100,
+                **later,
             )
-            if candidates:
+            if candidates or page > 1:
                 return candidates
             return _openlibrary_trending_candidates(
                 period="daily",
                 row_key=row_key,
                 source_reason="Open Library upcoming fallback",
                 limit=100,
+                **later,
             )
         if media_type == MediaTypes.COMIC.value:
+            if page > 1:
+                return []
             candidates = _comicvine_coming_soon_volume_candidates(
                 row_key=row_key,
                 source_reason="Comic Vine upcoming issues",
                 limit=100,
             )
-            if candidates:
+            if candidates or page > 1:
                 return candidates
             return _comicvine_volume_candidates(
                 sort="date_last_updated:desc",
                 row_key=row_key,
                 source_reason="Comic Vine upcoming fallback",
                 limit=100,
+                **later,
             )
         if media_type == MediaTypes.BOARDGAME.value:
             return _bgg_hot_candidates(
@@ -1267,17 +1312,20 @@ def _provider_row_candidates(media_type: str, row_key: str) -> list[CandidateIte
                 limit=100,
             )
         if media_type == MediaTypes.MUSIC.value:
+            if page > 1:
+                return []
             candidates = _musicbrainz_coming_soon_recording_candidates(
                 row_key=row_key,
                 source_reason="MusicBrainz upcoming releases",
                 limit=100,
             )
-            if candidates:
+            if candidates or page > 1:
                 return candidates
             return _lastfm_top_tracks_candidates(
                 row_key=row_key,
                 source_reason="Last.fm upcoming fallback",
                 limit=100,
+                **later,
             )
 
     return []

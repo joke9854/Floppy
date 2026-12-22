@@ -6,6 +6,7 @@ from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from api.details_screen import _backdrop
 from app import backdrops, image_cache
 from app.models import Item, MediaTypes, Sources
 from app.providers import credentials, fanart
@@ -276,6 +277,27 @@ class FanartDetailPageTests(TestCase):
         self.assertIn(POSTER, html)
         self.assertIn('id="ct-detail-title"', html)
         self.assertIn(LOGO, html)
+
+    def test_the_web_shell_waits_for_fanart_rather_than_show_tmdbs_backdrop(self):
+        """TMDB's cached backdrop would stay: the page keeps the first one it gets."""
+        cache.set("tmdb_backdrop_movie_238", "https://image.tmdb.org/t/p/w1280/tmdb.jpg")
+
+        self.assertIsNone(_backdrop(MOVIE, allow_network=False))
+
+        data = {"moviebackground": [{"url": BACKGROUND, "lang": "", "likes": "1"}]}
+        with patch("app.providers.services.api_request", return_value=data):
+            self.assertEqual(_backdrop(MOVIE, allow_network=True), BACKGROUND)
+        self.assertEqual(_backdrop(MOVIE, allow_network=False), BACKGROUND)
+
+    def test_the_web_shell_shows_tmdbs_backdrop_when_fanart_has_none(self):
+        tmdb = "https://image.tmdb.org/t/p/w1280/tmdb.jpg"
+        cache.set("tmdb_backdrop_movie_238", tmdb)
+        cache.set("fanart_v3_tmdb_movies_238", {})
+        self.assertEqual(_backdrop(MOVIE, allow_network=False), tmdb)
+
+        cache.delete("fanart_v3_tmdb_movies_238")
+        with override_settings(FANART_API_KEY=""):
+            self.assertEqual(_backdrop(MOVIE, allow_network=False), tmdb)
 
     @override_settings(FANART_API_KEY="")
     def test_without_a_key_the_page_is_unchanged(self):

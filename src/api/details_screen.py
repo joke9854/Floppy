@@ -135,8 +135,15 @@ def _image(value, size: str) -> str:
 
 
 def _backdrop(media, *, allow_network: bool) -> str | None:
-    """Return the hero backdrop: fanart.tv's background, else the provider's."""
-    fanart = app_tags.ct_fanart(media, allow_network=allow_network) or {}
+    """Return the hero backdrop: fanart.tv's background, else the provider's.
+
+    None while fanart.tv has not been asked yet: the page keeps the first
+    backdrop it gets, so the provider's would stay in fanart.tv's place. The
+    sections ask, and bring one or the other.
+    """
+    fanart = app_tags.ct_fanart(media, allow_network=allow_network)
+    if fanart is None:
+        return None
     return fanart.get("background") or app_tags.ct_detail_backdrop(
         media, allow_network=allow_network
     )
@@ -907,7 +914,7 @@ def _episode(
         "display_number": episode.get("display_episode_number") or number,
         "title": _text(episode.get("title")),
         "still": _image(image, "w300"),
-        "still_srcset": app_tags.tmdb_srcset(image, "w185,w300") or "",
+        "still_srcset": app_tags.tmdb_srcset(image, "w185,w300,w500") or "",
         "placeholder": image == settings.IMG_NONE,
         "air_date": _text(user_tags.user_date_format(air_date, user))
         if air_date

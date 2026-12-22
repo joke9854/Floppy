@@ -57,7 +57,12 @@ from .details_screen import (
     DetailTrailersSerializer,
     build_detail_screen,
 )
-from .discover_screen import DiscoverScreenSerializer, build_discover_screen
+from .discover_screen import (
+    DiscoverRowPageSerializer,
+    DiscoverScreenSerializer,
+    build_discover_row,
+    build_discover_screen,
+)
 from .episode_ordering_screen import (
     EpisodeOrderingScreenSerializer,
     build_episode_ordering_screen,
@@ -861,6 +866,29 @@ class DiscoverScreenView(drf_views.APIView):
         """Return the discover screen."""
         data = build_discover_screen(request._request)
         return Response(DiscoverScreenSerializer(data).data, status=HTTP.OK)
+
+
+class DiscoverRowPageView(drf_views.APIView):
+    """A Discover row's full list for the web app (its See All page)."""
+
+    @extend_schema(
+        operation_id="getDiscoverRowPage",
+        description=(
+            "A Discover row's full list, 24 titles at a time: the row's own "
+            "titles first, then more from its source (Trakt, TMDB and the other "
+            "providers). Rows ranked from the user's library end with what they "
+            "ranked. A page can hold fewer titles, or none, and still have a "
+            "`cursor`." + _NOTE
+        ),
+        parameters=[OpenApiParameter("cursor", str, required=False)],
+        responses={200: DiscoverRowPageSerializer, 404: DetailErrorSerializer},
+    )
+    def get(self, request, media_type, row_key):
+        """Return a page of the row's list."""
+        data = build_discover_row(request._request, media_type, row_key)
+        if data is None:
+            return Response({"detail": "No such row."}, status=HTTP.NOT_FOUND)
+        return Response(DiscoverRowPageSerializer(data).data, status=HTTP.OK)
 
 
 class SearchScreenView(drf_views.APIView):

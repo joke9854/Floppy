@@ -17,6 +17,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 from rest_framework import serializers
 
+from app.discover import row_list, tab_cache
 from app.templatetags import app_tags
 
 SQUARE_TYPES = {"music", "podcast"}
@@ -95,15 +96,41 @@ def _row(row, user, *, active: str, show_more: bool) -> dict:
         )
     else:
         empty = _("No items matched this row right now.")
+    # The All tab has a row per type under the same key.
+    media_type = items[0].media_type if active == "all" and items else active
     return {
         "key": str(row.key),
         "title": str(row.title),
+        "see_all": f"/discover/{media_type}/{row.key}" if row_list.has_more(row, media_type) else "",
         "square": bool(items) and items[0].media_type in SQUARE_TYPES,
         "empty_message": empty,
         "cards": [
             _card(candidate, user, row_key=row.key, active=active, show_more=show_more)
             for candidate in items
         ],
+    }
+
+
+def build_discover_row(request, media_type: str, row_key: str) -> dict | None:
+    """Return a page of a row's full list (its See All page), or None."""
+    user = request.user
+    if media_type == "all" or tab_cache.resolve_media_type_for_user(user, media_type) != media_type:
+        return None
+    page = row_list.get_list_page(user, media_type, row_key, request.GET.get("cursor", ""))
+    if page is None:
+        return None
+    return {
+        "key": row_key,
+        "title": _(page.row.title),
+        "media_type": media_type,
+        "media_type_label": str(app_tags.media_type_readable_plural(media_type)),
+        "square": media_type in SQUARE_TYPES,
+        "cards": [
+            _card(candidate, user, row_key=row_key, active=media_type, show_more=False)
+            for candidate in page.items
+        ],
+        "cursor": page.cursor,
+        "action_url": reverse("discover_action"),
     }
 
 
@@ -246,9 +273,26 @@ class DiscoverScreenRowSerializer(serializers.Serializer):
 
     key = serializers.CharField()
     title = serializers.CharField()
+    see_all = serializers.CharField(
+        allow_blank=True,
+        help_text="The page with the row's full list, when it holds more than the row shows.",
+    )
     square = serializers.BooleanField()
     empty_message = serializers.CharField()
     cards = DiscoverScreenCardSerializer(many=True)
+
+
+class DiscoverRowPageSerializer(serializers.Serializer):
+    """A page of a Discover row's full list; `cursor` reads the next ("" at the end)."""
+
+    key = serializers.CharField()
+    title = serializers.CharField()
+    media_type = serializers.CharField()
+    media_type_label = serializers.CharField()
+    square = serializers.BooleanField()
+    cards = DiscoverScreenCardSerializer(many=True)
+    cursor = serializers.CharField(allow_blank=True)
+    action_url = serializers.CharField()
 
 
 class DiscoverScreenSlideSerializer(serializers.Serializer):

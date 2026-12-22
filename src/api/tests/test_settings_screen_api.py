@@ -158,6 +158,32 @@ class SettingsScreenTests(TestCase):
         bad = self.client.post(appearance["save_url"], {"sidebar_style": "sideways"}, **JSON)
         self.assertEqual(bad.status_code, 400)
 
+    def test_appearance_saves_the_card_options(self):
+        chosen = {
+            "mobile_grid_layout": "comfortable",
+            "progress_card_layout": "picture",
+            "media_card_subtitle_display": "always",
+            "progress_bar": "0",
+            "title_display_preference": "original",
+        }
+        appearance = self._screen("appearance")["appearance"]
+        self.assertEqual([field["name"] for field in appearance["card_fields"]], list(chosen))
+        for field in appearance["card_fields"]:
+            if field["kind"] == "select":
+                self.assertIn(chosen[field["name"]], [choice["value"] for choice in field["choices"]])
+
+        layouts = json.dumps(appearance["detail_layouts"])
+        self.client.post(appearance["save_url"], {"detail_layouts": layouts, **chosen}, **JSON)
+        self.assertEqual(self._screen("appearance")["appearance"]["card_values"], chosen)
+
+        # Left out, or not on offer: what is stored stays.
+        self.client.post(
+            appearance["save_url"],
+            {"detail_layouts": layouts, "mobile_grid_layout": "huge"},
+            **JSON,
+        )
+        self.assertEqual(self._screen("appearance")["appearance"]["card_values"], chosen)
+
     def test_about(self):
         about = self._screen("about")["about"]
         self.assertTrue(about["version"])

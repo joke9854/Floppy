@@ -174,7 +174,10 @@ def _appearance(request) -> dict:
     from users.models import FloatingSidebarChoices, SidebarStyleChoices
 
     user = request.user
+    card_fields, card_values = preferences_screen.build_card_look(user)
     return {
+        "card_fields": card_fields,
+        "card_values": card_values,
         "sidebar_style": user.sidebar_style,
         "floating_sidebar": user.floating_sidebar,
         "sidebar_styles": [
@@ -325,8 +328,10 @@ class SettingsChoiceSerializer(serializers.Serializer):
 
 
 class SettingsAppearanceSerializer(serializers.Serializer):
-    """Appearance: post `detail_layouts` back with the sidebar choices."""
+    """Appearance: post `detail_layouts` back with the sidebar and card choices."""
 
+    card_fields = preferences_screen.SettingsPreferenceFieldSerializer(many=True)
+    card_values = serializers.DictField(child=serializers.CharField(allow_blank=True))
     sidebar_style = serializers.CharField()
     floating_sidebar = serializers.CharField()
     sidebar_styles = SettingsChoiceSerializer(many=True)

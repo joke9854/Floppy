@@ -77,14 +77,16 @@ class TraktDiscoverAdapter:
         else:
             return normalized_payload
 
-    def movie_watched_weekly(self, *, limit: int = 100) -> list[CandidateItem]:
+    def movie_watched_weekly(
+        self, *, limit: int = 100, page: int = 1
+    ) -> list[CandidateItem]:
         """Return Trakt watched-weekly movies normalized to Discover candidates."""
         if limit <= 0:
             return []
 
         params = {
             "extended": "full",
-            "page": 1,
+            "page": page,
             "limit": min(max(limit, 25), 100),
         }
         payload = self._cache_request(
@@ -363,6 +365,7 @@ class TraktDiscoverAdapter:
         limit: int = 100,
         media_type: str = MediaTypes.TV.value,
         trakt_genres: list[str] | None = None,
+        page: int = 1,
     ) -> list[CandidateItem]:
         """Return Trakt watched-weekly shows normalized to Discover candidates."""
         if limit <= 0:
@@ -370,7 +373,7 @@ class TraktDiscoverAdapter:
 
         params = {
             "extended": "full",
-            "page": 1,
+            "page": page,
             "limit": min(max(limit, 25), 100),
         }
         genres_param = self._normalized_trakt_genres(trakt_genres)

@@ -30,7 +30,10 @@ from app.models import (
 if TYPE_CHECKING:
     from app.discover.schemas import CandidateItem
 
+# The window the ranking tunes (diversity, comfort phases, quotas): not how many show.
 MAX_ITEMS_PER_ROW = 12
+# How many titles a row shows.
+VISIBLE_ITEMS_PER_ROW = 20
 MAX_LEAD_CAST_MEMBERS = 3
 
 BEHAVIOR_FIRST_MEDIA_TYPES = {

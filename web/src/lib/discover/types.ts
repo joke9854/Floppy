@@ -2,6 +2,7 @@ import type { components } from '#lib/api/client.ts';
 
 export type DiscoverScreen = components['schemas']['DiscoverScreen'];
 export type DiscoverCard = components['schemas']['DiscoverScreenCard'];
+export type DiscoverRowPage = components['schemas']['DiscoverRowPage'];
 export type DiscoverSlide = components['schemas']['DiscoverScreenSlide'];
 export type DiscoverAction = components['schemas']['DiscoverScreenAction'];
 
@@ -10,6 +11,12 @@ export function discoverQuery(mediaType: string, showMore = false): string {
 	const params = new URLSearchParams({ media_type: mediaType });
 	if (showMore) params.set('show_more', '1');
 	return `?${params}`;
+}
+
+/** A page of a row's full list: the first one, or the one a `cursor` reads. */
+export function rowApiPath(mediaType: string, row: string, cursor = ''): string {
+	const path = `/api/v1/discover/row/${encodeURIComponent(mediaType)}/${encodeURIComponent(row)}/`;
+	return cursor ? `${path}?cursor=${encodeURIComponent(cursor)}` : path;
 }
 
 /** The form fields a quick action posts to `/discover/action`. */

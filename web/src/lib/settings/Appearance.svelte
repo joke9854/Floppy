@@ -1,12 +1,13 @@
 <script lang="ts">
 	import { invalidate } from '$app/navigation';
 	import { djangoForm } from '#lib/csrf.ts';
+	import PreferenceField from './PreferenceField.svelte';
 	import { st } from './strings.ts';
 	import { readAnswer, type SettingsScreen } from './types.ts';
 
 	/**
 	 * Appearance (appearance.html): the desktop sidebar style and, when
-	 * floating, how it shows its labels. The page's detail-layout editor is
+	 * floating, how it shows its labels, then how cards look. The page's detail-layout editor is
 	 * hidden there too; its saved layouts post back unchanged.
 	 */
 	let { screen }: { screen: SettingsScreen } = $props();
@@ -16,6 +17,8 @@
 	let style = $state(screen.appearance!.sidebar_style);
 	// svelte-ignore state_referenced_locally
 	let floating = $state(screen.appearance!.floating_sidebar);
+	// svelte-ignore state_referenced_locally
+	let cards = $state<Record<string, string>>({ ...screen.appearance!.card_values });
 	let status = $state('');
 	let failed = $state(false);
 	let busy = $state(false);
@@ -33,6 +36,7 @@
 					{
 						sidebar_style: style,
 						floating_sidebar: floating,
+						...cards,
 						detail_layouts: JSON.stringify(appearance.detail_layouts)
 					},
 					{ json: true }
@@ -91,6 +95,17 @@
 				<p class="ct-settings-note">{floatingHint}</p>
 			</fieldset>
 		{/if}
+	</section>
+	<section class="ct-settings-section">
+		<div>
+			<h2>{st.cards}</h2>
+			<p class="ct-settings-note">{st.cardsNote}</p>
+		</div>
+		<div class="ct-settings-prefs">
+			{#each appearance.card_fields as field (field.name)}
+				<PreferenceField {field} bind:value={cards[field.name]!} />
+			{/each}
+		</div>
 	</section>
 	<div class="ct-settings-section">
 		<div class="ct-settings-actions is-split">

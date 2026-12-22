@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 import logging
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from typing import TYPE_CHECKING
 
 from django.conf import settings
+from django.core.cache import cache
 
 from app.discover.adapters import TMDB_ADAPTER
-from app.discover.service_helpers import MAX_ITEMS_PER_ROW
+from app.discover.providers.tmdb_adapter import tmdb_base_params
+from app.discover.service_helpers import VISIBLE_ITEMS_PER_ROW
 from app.models import Item, MediaTypes, Sources
 from app.providers import services
 
@@ -16,6 +20,9 @@ if TYPE_CHECKING:
     from app.discover.schemas import CandidateItem, RowDefinition, RowResult
 
 logger = logging.getLogger(__name__)
+
+POSTER_TTL_SECONDS = 60 * 60 * 24 * 7
+POSTER_WORKERS = 8
 
 ROW_CACHE_TTL_SECONDS = 60 * 60
 ROW_CACHE_TTL_LOCAL_SECONDS = 60 * 30
@@ -61,7 +68,7 @@ def _hydrate_provider_ranked_artwork(
     candidates: list[CandidateItem],
     *,
     allow_remote: bool = True,
-    hydrate_limit: int = MAX_ITEMS_PER_ROW,
+    hydrate_limit: int = VISIBLE_ITEMS_PER_ROW,
 ) -> None:
     """Hydrate missing artwork for top provider-ranked boardgame/music candidates."""
     display_candidates = [
@@ -125,7 +132,7 @@ def _hydrate_trakt_ranked_artwork(
     candidates: list[CandidateItem],
     *,
     allow_remote: bool = True,
-    hydrate_limit: int = MAX_ITEMS_PER_ROW,
+    hydrate_limit: int = VISIBLE_ITEMS_PER_ROW,
 ) -> None:
     """Hydrate missing artwork for displayed Trakt-ranked TMDB candidates."""
     provider_media_type = _provider_media_type_for_artwork(media_type)
@@ -187,6 +194,51 @@ def _hydrate_trakt_ranked_artwork(
             candidate.image = image
 
 
+def hydrate_list_posters(media_type: str, candidates: list[CandidateItem]) -> None:
+    """Fill in the missing posters of one page of a See All list.
+
+    Trakt sends no pictures, and a reader waits for this: TMDB's small title
+    record is read for several titles at once, not each one's full metadata.
+    Board games and music use what is already stored.
+    """
+    _hydrate_provider_ranked_artwork(
+        candidates, allow_remote=False, hydrate_limit=len(candidates)
+    )
+    _hydrate_trakt_ranked_artwork(
+        media_type, candidates, allow_remote=False, hydrate_limit=len(candidates)
+    )
+    provider_type = _provider_media_type_for_artwork(media_type)
+    missing = {
+        f"discover_poster_v1_{provider_type}_{candidate.media_id}": candidate
+        for candidate in candidates
+        if _is_missing_image(candidate) and candidate.source == TMDB_ADAPTER.provider
+    }
+    if provider_type is None or not missing:
+        return
+
+    posters = cache.get_many(list(missing))
+    wanted = [key for key in missing if key not in posters]
+    if wanted:
+        # The key and, with the first read, the proxy setting come from the
+        # database: both here, so the workers only wait on TMDB.
+        params = tmdb_base_params()
+
+        def read(key):
+            return TMDB_ADAPTER.poster(provider_type, missing[key].media_id, params)
+
+        fetched = {wanted[0]: read(wanted[0])}
+        with ThreadPoolExecutor(max_workers=POSTER_WORKERS) as pool:
+            reads = {key: pool.submit(copy_context().run, read, key) for key in wanted[1:]}
+            fetched.update({key: future.result() for key, future in reads.items()})
+        # None is a failed read, asked again next time; "" is no poster.
+        fetched = {key: poster for key, poster in fetched.items() if poster is not None}
+        cache.set_many(fetched, POSTER_TTL_SECONDS)
+        posters.update(fetched)
+    for key, poster in posters.items():
+        if poster:
+            missing[key].image = poster
+
+
 def hydrate_visible_row_artwork(
     row: RowResult,
     *,
@@ -195,13 +247,13 @@ def hydrate_visible_row_artwork(
     """Hydrate missing artwork for currently visible row items.
 
     This is used by the optimistic Discover tab-cache patching path so a
-    reserve item promoted into the visible 12 can render with poster artwork
+    reserve item promoted into the visible ones can render with poster artwork
     immediately instead of waiting for a later full row rebuild.
     """
     if not row.items:
         return
 
-    if not any(_is_missing_image(item) for item in row.items[:MAX_ITEMS_PER_ROW]):
+    if not any(_is_missing_image(item) for item in row.items[:VISIBLE_ITEMS_PER_ROW]):
         return
 
     effective_media_type = next(

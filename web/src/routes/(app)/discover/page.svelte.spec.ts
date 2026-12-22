@@ -50,6 +50,7 @@ const screen: DiscoverScreen = {
 		{
 			key: 'trending',
 			title: 'Trending Right Now',
+			see_all: '/discover/movie/trending',
 			square: false,
 			empty_message: '',
 			cards: [card('movie:1', 'First Film'), card('movie:2', 'Second Film')]

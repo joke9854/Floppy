@@ -888,6 +888,7 @@ def appearance(request):
                 "detail_page_layouts",
                 "sidebar_style",
                 "floating_sidebar",
+                *_update_card_look(request.user, request.POST),
             ]
         )
         if wants_json:
@@ -904,6 +905,30 @@ def appearance(request):
         ),
     }
     return render(request, "users/appearance.html", context)
+
+
+def _update_card_look(user, data) -> list[str]:
+    """Set the card options a form posted, and return the changed field names.
+
+    A field the form leaves out, or an unknown value, keeps what is stored.
+    """
+    options = {
+        "mobile_grid_layout": MobileGridLayoutChoices,
+        "progress_card_layout": ProgressCardLayoutChoices,
+        "media_card_subtitle_display": MediaCardSubtitleDisplayChoices,
+        "title_display_preference": TitleDisplayPreferenceChoices,
+    }
+    posted = {
+        field: data[field]
+        for field, choices in options.items()
+        if data.get(field) in choices.values
+    }
+    if "progress_bar" in data:
+        posted["progress_bar"] = data["progress_bar"] == "1"
+    changed = [field for field, value in posted.items() if getattr(user, field) != value]
+    for field in changed:
+        setattr(user, field, posted[field])
+    return changed
 
 
 def preference_choices(user) -> dict:
@@ -989,10 +1014,6 @@ def preferences(request):
         time_format = request.POST.get("time_format")
         activity_history_view = request.POST.get("activity_history_view")
         game_logging_style = request.POST.get("game_logging_style")
-        mobile_grid_layout = request.POST.get("mobile_grid_layout")
-        progress_card_layout = request.POST.get("progress_card_layout")
-        media_card_subtitle_display = request.POST.get("media_card_subtitle_display")
-        title_display_preference = request.POST.get("title_display_preference")
         top_talent_sort_by = request.POST.get("top_talent_sort_by")
         rating_scale = request.POST.get("rating_scale")
         hide_completed_recommendations_raw = request.POST.get(
@@ -1003,7 +1024,6 @@ def preferences(request):
             field: request.POST.get(field)
             for field in ("obfuscate_episodes", "hide_episode_overviews")
         }
-        progress_bar_raw = request.POST.get("progress_bar")
         # Read these as None-when-absent: a form that posts only some fields
         # must not reset the preferences the user never touched.
         _qsu_raw = request.POST.get("quick_season_update_mobile")
@@ -1101,39 +1121,7 @@ def preferences(request):
                 request.user.id, game_logging_style, debounce_seconds=0
             )
 
-        if (
-            mobile_grid_layout
-            and mobile_grid_layout
-            in [choice[0] for choice in MobileGridLayoutChoices.choices]
-            and request.user.mobile_grid_layout != mobile_grid_layout
-        ):
-            request.user.mobile_grid_layout = mobile_grid_layout
-            fields_to_update.append("mobile_grid_layout")
-
-        if (
-            progress_card_layout in ProgressCardLayoutChoices.values
-            and request.user.progress_card_layout != progress_card_layout
-        ):
-            request.user.progress_card_layout = progress_card_layout
-            fields_to_update.append("progress_card_layout")
-
-        if (
-            media_card_subtitle_display
-            and media_card_subtitle_display
-            in [choice[0] for choice in MediaCardSubtitleDisplayChoices.choices]
-            and request.user.media_card_subtitle_display != media_card_subtitle_display
-        ):
-            request.user.media_card_subtitle_display = media_card_subtitle_display
-            fields_to_update.append("media_card_subtitle_display")
-
-        if (
-            title_display_preference
-            and title_display_preference
-            in [choice[0] for choice in TitleDisplayPreferenceChoices.choices]
-            and request.user.title_display_preference != title_display_preference
-        ):
-            request.user.title_display_preference = title_display_preference
-            fields_to_update.append("title_display_preference")
+        fields_to_update += _update_card_look(request.user, request.POST)
 
         if (
             top_talent_sort_by
@@ -1175,12 +1163,6 @@ def preferences(request):
             if raw is not None and getattr(request.user, field) != (raw == "1"):
                 setattr(request.user, field, raw == "1")
                 fields_to_update.append(field)
-
-        if progress_bar_raw is not None:
-            progress_bar = progress_bar_raw == "1"
-            if request.user.progress_bar != progress_bar:
-                request.user.progress_bar = progress_bar
-                fields_to_update.append("progress_bar")
 
         if (
             quick_season_update_mobile is not None

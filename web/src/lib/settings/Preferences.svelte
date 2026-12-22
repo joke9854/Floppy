@@ -6,11 +6,12 @@
 	import Save from '@lucide/svelte/icons/save';
 	import { invalidate } from '$app/navigation';
 	import { djangoForm } from '#lib/csrf.ts';
+	import PreferenceField from './PreferenceField.svelte';
 	import { st } from './strings.ts';
 	import { preferencesForm, readAnswer, type SettingsAutoPauseRule, type SettingsScreen } from './types.ts';
 
 	/**
-	 * Preferences (preferences.html): the display, language and tracking
+	 * Preferences (preferences.html): the date, language and tracking
 	 * preferences and the auto-pause rules. The labels and options come from
 	 * the server; every value posts back, as on the Django page.
 	 */
@@ -92,25 +93,7 @@
 			</div>
 			<div class="ct-settings-prefs">
 				{#each section.fields as field (field.name)}
-					<div class={['ct-settings-pref', field.kind === 'switch' && 'is-switch']}>
-						<span><label for="pref-{field.name}">{field.label}</label><small>{field.note}</small></span>
-						{#if field.kind === 'switch'}
-							<input
-								id="pref-{field.name}"
-								class="ct-switch"
-								type="checkbox"
-								role="switch"
-								checked={values[field.name] === '1'}
-								onchange={(event) => (values[field.name] = event.currentTarget.checked ? '1' : '0')}
-							/>
-						{:else}
-							<select id="pref-{field.name}" class="ct-settings-select" bind:value={values[field.name]}>
-								{#each field.choices as choice (choice.value)}
-									<option value={choice.value}>{choice.label}{choice.hint ? ` — ${choice.hint}` : ''}</option>
-								{/each}
-							</select>
-						{/if}
-					</div>
+					<PreferenceField {field} bind:value={values[field.name]!} />
 				{/each}
 			</div>
 			{#if section.fields.some((field) => field.name === 'watch_provider_region') && !preferences.tmdb_lists_loaded}

@@ -851,7 +851,7 @@ class DiscoverServiceTests(TestCase):
         "app.discover.provider_candidates.TRAKT_ADAPTER.movie_popular", return_value=[]
     )
     @patch("app.discover.provider_candidates.TRAKT_ADAPTER.movie_watched_weekly")
-    def test_trending_row_overfetches_filters_and_caps_to_twelve(
+    def test_trending_row_overfetches_filters_and_caps_to_the_visible_count(
         self,
         mock_trending,
         _mock_popular,
@@ -870,7 +870,7 @@ class DiscoverServiceTests(TestCase):
                 title=f"Movie {index}",
                 image=f"https://example.com/{index}.jpg",
             )
-            for index in range(1, 21)
+            for index in range(1, 41)
         ]
         mock_trending.return_value = candidates
 
@@ -895,7 +895,7 @@ class DiscoverServiceTests(TestCase):
         trending_row = next(row for row in rows if row.key == "trending_right_now")
 
         mock_trending.assert_called_once_with(limit=100)
-        self.assertEqual(len(trending_row.items), 12)
+        self.assertEqual(len(trending_row.items), 20)
         self.assertTrue(
             all(item.media_id not in {"1", "2", "3"} for item in trending_row.items)
         )
@@ -1350,11 +1350,11 @@ class DiscoverServiceTests(TestCase):
         canon_row = next(row for row in rows if row.key == "all_time_greats_unseen")
         canon_ids = {item.media_id for item in canon_row.items}
 
-        self.assertEqual(len(canon_row.items), 12)
+        self.assertEqual(len(canon_row.items), 20)
         self.assertIn("89", canon_ids)
         self.assertIn("90", canon_ids)
         self.assertIn("100", canon_ids)
-        self.assertNotIn("101", canon_ids)
+        self.assertNotIn("109", canon_ids)
 
     @patch("app.discover.service.get_or_compute_taste_profile", return_value={})
     @patch("app.discover.service.TMDB_ADAPTER.top_rated", return_value=[])

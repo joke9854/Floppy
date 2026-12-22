@@ -16,7 +16,7 @@ from app.discover.filters import (
 )
 from app.discover.scoring import score_candidates
 from app.discover.service_helpers import (
-    MAX_ITEMS_PER_ROW,
+    VISIBLE_ITEMS_PER_ROW,
     _model_for_media_type,
 )
 from app.models import MediaTypes, Status
@@ -122,7 +122,7 @@ def _trakt_ranked_candidates(
                 candidates.append(candidate)
 
         filtered_candidates = exclude_tracked_items(candidates, blocked_identities)
-        if len(filtered_candidates) >= MAX_ITEMS_PER_ROW and first_success_pull is None:
+        if len(filtered_candidates) >= VISIBLE_ITEMS_PER_ROW and first_success_pull is None:
             first_success_pull = len(candidates)
 
         if len(page_candidates) < TRAKT_POPULAR_PAGE_SIZE:
@@ -130,7 +130,7 @@ def _trakt_ranked_candidates(
 
         if (
             len(candidates) >= required_pull
-            and len(filtered_candidates) < MAX_ITEMS_PER_ROW
+            and len(filtered_candidates) < VISIBLE_ITEMS_PER_ROW
         ):
             required_pull = _clamp_adaptive_pull_target(
                 required_pull + TRAKT_POPULAR_PULL_STEP
@@ -144,7 +144,7 @@ def _trakt_ranked_candidates(
     if not filtered_candidates:
         filtered_candidates = exclude_tracked_items(candidates, blocked_identities)
 
-    if len(filtered_candidates) >= MAX_ITEMS_PER_ROW:
+    if len(filtered_candidates) >= VISIBLE_ITEMS_PER_ROW:
         next_pull_target = first_success_pull or len(candidates)
     else:
         next_pull_target = max(required_pull, len(candidates))

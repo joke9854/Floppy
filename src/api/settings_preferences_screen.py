@@ -58,6 +58,45 @@ def _switch(name, label, note) -> dict:
     return {"name": name, "label": label, "note": note, "kind": "switch", "choices": []}
 
 
+def build_card_look(user) -> tuple[list[dict], dict[str, str]]:
+    """Return Appearance's card fields and their values, in the form's strings."""
+    fields = [
+        _select(
+            "mobile_grid_layout",
+            _("Mobile Grid"),
+            _("Mobile column count."),
+            _choices(user_models.MobileGridLayoutChoices.choices),
+        ),
+        _select(
+            "progress_card_layout",
+            _("In Progress Cards"),
+            _("Where the check sits on Home."),
+            _choices(user_models.ProgressCardLayoutChoices.choices),
+        ),
+        _select(
+            "media_card_subtitle_display",
+            _("Card Subtitles"),
+            _("When subtitles appear."),
+            _choices(user_models.MediaCardSubtitleDisplayChoices.choices),
+        ),
+        _switch("progress_bar", _("Progress Bar"), _("Show progress on cards.")),
+        _select(
+            "title_display_preference",
+            _("Title Display"),
+            _("Card title style."),
+            _choices(user_models.TitleDisplayPreferenceChoices.choices),
+        ),
+    ]
+    values = {
+        "mobile_grid_layout": user.mobile_grid_layout,
+        "progress_card_layout": user.progress_card_layout,
+        "media_card_subtitle_display": user.media_card_subtitle_display,
+        "progress_bar": _bit(user.progress_bar),
+        "title_display_preference": user.title_display_preference,
+    }
+    return fields, values
+
+
 def build_preferences(request) -> dict:
     """Return the Preferences page: sections of fields, values, auto-pause."""
     from users.views import preference_choices
@@ -74,8 +113,8 @@ def build_preferences(request) -> dict:
     ]
     sections = [
         {
-            "title": _("Display & Layout"),
-            "note": _("Control content display."),
+            "title": _("Dates & Statistics"),
+            "note": _("How dates and lists read."),
             "fields": [
                 _select("date_format", _("Date Format"), _("How dates appear."), _choices(date_formats, _DATE_HINTS)),
                 _select(
@@ -83,31 +122,6 @@ def build_preferences(request) -> dict:
                     _("Time Format"),
                     _("How times appear."),
                     _choices(user_models.TimeFormatChoices.choices, _TIME_HINTS),
-                ),
-                _select(
-                    "mobile_grid_layout",
-                    _("Mobile Grid"),
-                    _("Mobile column count."),
-                    _choices(user_models.MobileGridLayoutChoices.choices),
-                ),
-                _select(
-                    "progress_card_layout",
-                    _("In Progress Cards"),
-                    _("Where the check sits on Home."),
-                    _choices(user_models.ProgressCardLayoutChoices.choices),
-                ),
-                _select(
-                    "media_card_subtitle_display",
-                    _("Card Subtitles"),
-                    _("When subtitles appear."),
-                    _choices(user_models.MediaCardSubtitleDisplayChoices.choices),
-                ),
-                _switch("progress_bar", _("Progress Bar"), _("Show progress on cards.")),
-                _select(
-                    "title_display_preference",
-                    _("Title Display"),
-                    _("Card title style."),
-                    _choices(user_models.TitleDisplayPreferenceChoices.choices),
                 ),
                 _select(
                     "top_talent_sort_by",
@@ -202,11 +216,6 @@ def build_preferences(request) -> dict:
     values = {
         "date_format": user.date_format,
         "time_format": user.time_format,
-        "mobile_grid_layout": user.mobile_grid_layout,
-        "progress_card_layout": user.progress_card_layout,
-        "media_card_subtitle_display": user.media_card_subtitle_display,
-        "progress_bar": _bit(user.progress_bar),
-        "title_display_preference": user.title_display_preference,
         "top_talent_sort_by": user.top_talent_sort_by,
         "watch_provider_region": user.watch_provider_region,
         "metadata_language": user.metadata_language,

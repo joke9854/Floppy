@@ -2715,6 +2715,63 @@ paths:
                 $ref: '#/components/schemas/DetailError'
           description: The token does not hold the scope this operation requires.
       x-required-scope: catalog:write
+  /api/v1/discover/row/{media_type}/{row_key}/:
+    get:
+      operationId: getDiscoverRowPage
+      description: 'A Discover row''s full list, 24 titles at a time: the row''s own
+        titles first, then more from its source (Trakt, TMDB and the other providers).
+        Rows ranked from the user''s library end with what they ranked. A page can
+        hold fewer titles, or none, and still have a `cursor`. Built by the Django
+        page''s own builder, so it shows what the page shows. Like the page, the read
+        can store metadata it resolves, so integration tokens cannot call it.'
+      parameters:
+      - in: query
+        name: cursor
+        schema:
+          type: string
+      - in: path
+        name: media_type
+        schema:
+          type: string
+          pattern: ^[a-z]+$
+        required: true
+      - in: path
+        name: row_key
+        schema:
+          type: string
+          pattern: ^[a-z_]+$
+        required: true
+      tags:
+      - api
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscoverRowPage'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Credentials are missing, invalid, or expired.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: The token does not hold the scope this operation requires.
+      x-required-scope: none (session or account token only)
   /api/v1/discover/screen/:
     get:
       operationId: getDiscoverScreen
@@ -23521,6 +23578,38 @@ components:
       - source_state
       - title
       - why
+    DiscoverRowPage:
+      type: object
+      description: A page of a Discover row's full list; `cursor` reads the next (""
+        at the end).
+      properties:
+        key:
+          type: string
+        title:
+          type: string
+        media_type:
+          type: string
+        media_type_label:
+          type: string
+        square:
+          type: boolean
+        cards:
+          type: array
+          items:
+            $ref: '#/components/schemas/DiscoverScreenCard'
+        cursor:
+          type: string
+        action_url:
+          type: string
+      required:
+      - action_url
+      - cards
+      - cursor
+      - key
+      - media_type
+      - media_type_label
+      - square
+      - title
     DiscoverRows:
       type: object
       description: Discover rows for a media type.
@@ -23705,6 +23794,10 @@ components:
           type: string
         title:
           type: string
+        see_all:
+          type: string
+          description: The page with the row's full list, when it holds more than
+            the row shows.
         square:
           type: boolean
         empty_message:
@@ -23717,6 +23810,7 @@ components:
       - cards
       - empty_message
       - key
+      - see_all
       - square
       - title
     DiscoverScreenSlide:
@@ -32577,8 +32671,17 @@ components:
       - scopes
     SettingsAppearance:
       type: object
-      description: 'Appearance: post `detail_layouts` back with the sidebar choices.'
+      description: 'Appearance: post `detail_layouts` back with the sidebar and card
+        choices.'
       properties:
+        card_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/SettingsPreferenceField'
+        card_values:
+          type: object
+          additionalProperties:
+            type: string
         sidebar_style:
           type: string
         floating_sidebar:
@@ -32597,6 +32700,8 @@ components:
         save_url:
           type: string
       required:
+      - card_fields
+      - card_values
       - detail_layouts
       - floating_choices
       - floating_sidebar

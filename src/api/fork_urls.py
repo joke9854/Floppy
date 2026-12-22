@@ -263,6 +263,11 @@ urlpatterns = [
         name="api_discover_screen",
     ),
     re_path(
+        r"^discover/row/(?P<media_type>[a-z]+)/(?P<row_key>[a-z_]+)/?$",
+        fork_views_details.DiscoverRowPageView.as_view(),
+        name="api_discover_row",
+    ),
+    re_path(
         r"^calendar/screen/?$",
         fork_views_details.CalendarScreenView.as_view(),
         name="api_calendar_screen",

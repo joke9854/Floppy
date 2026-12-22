@@ -34,6 +34,8 @@ GENRE_MAP_TTL = 60 * 60 * 24
 # instead of near-guaranteeing whatever page 1 happens to contain.
 RELATED_MAX_PAGES = 2
 GENRE_DISCOVERY_MAX_PAGES = 2
+# A list row's read: 60 titles, enough to show 20 after the tracked ones go.
+LIST_PAGES = 3
 
 
 class TMDbDiscoverAdapter:
@@ -85,12 +87,13 @@ class TMDbDiscoverAdapter:
         ttl_seconds: int,
         max_pages: int,
         limit: int,
+        first_page: int = 1,
     ) -> list[dict]:
         """Fetch and merge multiple pages of a TMDB list endpoint, deduped by id."""
         merged: list[dict] = []
         seen_ids: set = set()
         total_pages: int | None = None
-        for page in range(1, max_pages + 1):
+        for page in range(first_page, first_page + max_pages):
             if total_pages is not None and page > total_pages:
                 break
             payload = self._cache_request(
@@ -112,10 +115,38 @@ class TMDbDiscoverAdapter:
                 break
         return merged[:limit]
 
+    def _list_results(
+        self, endpoint: str, params: dict, *, ttl_seconds: int, limit: int, page: int
+    ) -> list[dict]:
+        """Return one read of a list: ``LIST_PAGES`` of TMDB's pages."""
+        return self._paginated_raw_results(
+            endpoint,
+            params,
+            ttl_seconds=ttl_seconds,
+            max_pages=LIST_PAGES,
+            limit=limit,
+            first_page=(page - 1) * LIST_PAGES + 1,
+        )
+
     def _poster_url(self, path: str | None) -> str:
         if path:
             return f"https://image.tmdb.org/t/p/w500{path}"
         return settings.IMG_NONE
+
+    def poster(self, media_type: str, media_id: str, params: dict) -> str | None:
+        """Return a title's poster, "" when it has none, or None on a failed read."""
+        try:
+            response = services.api_request(
+                self.provider,
+                "GET",
+                f"{TMDB_BASE_URL}/{media_type}/{media_id}",
+                params=params,
+            )
+        except Exception as error:  # best effort: the card keeps its placeholder
+            logger.info("discover_tmdb_poster_failed media_id=%s error=%s", media_id, error)
+            return None
+        path = response.get("poster_path")
+        return self._poster_url(path) if path else ""
 
     def _normalize_results(
         self, media_type: str, results: list[dict], *, row_key: str
@@ -191,38 +222,46 @@ class TMDbDiscoverAdapter:
             row_key="trending",
         )
 
-    def top_rated(self, media_type: str, *, limit: int = 50) -> list[CandidateItem]:
+    def top_rated(
+        self, media_type: str, *, limit: int = 50, page: int = 1
+    ) -> list[CandidateItem]:
         """Return the top rated."""
         if media_type not in {MediaTypes.MOVIE.value, MediaTypes.TV.value}:
             return []
-        payload = self._cache_request(
+        results = self._list_results(
             f"/{media_type}/top_rated",
             {},
             ttl_seconds=TOP_RATED_TTL,
+            limit=limit,
+            page=page,
         )
         return self._normalize_results(
             media_type,
-            payload.get("results", [])[:limit],
+            results,
             row_key="top_rated",
         )
 
-    def upcoming(self, media_type: str, *, limit: int = 50) -> list[CandidateItem]:
+    def upcoming(
+        self, media_type: str, *, limit: int = 50, page: int = 1
+    ) -> list[CandidateItem]:
         """Return the upcoming."""
         if media_type == MediaTypes.MOVIE.value:
-            payload = self._cache_request(
+            results = self._list_results(
                 "/movie/upcoming",
                 {},
                 ttl_seconds=UPCOMING_TTL,
+                limit=limit,
+                page=page,
             )
             return self._normalize_results(
                 media_type,
-                payload.get("results", [])[:limit],
+                results,
                 row_key="upcoming",
             )
 
         if media_type == MediaTypes.TV.value:
             today = date.today().isoformat()  # noqa: DTZ011  # provider filter uses a plain calendar date
-            payload = self._cache_request(
+            results = self._list_results(
                 "/discover/tv",
                 {
                     "sort_by": "popularity.desc",
@@ -230,38 +269,46 @@ class TMDbDiscoverAdapter:
                     "include_null_first_air_dates": "false",
                 },
                 ttl_seconds=UPCOMING_TTL,
+                limit=limit,
+                page=page,
             )
             return self._normalize_results(
                 media_type,
-                payload.get("results", [])[:limit],
+                results,
                 row_key="upcoming",
             )
 
         return []
 
-    def current_cycle(self, media_type: str, *, limit: int = 50) -> list[CandidateItem]:
+    def current_cycle(
+        self, media_type: str, *, limit: int = 50, page: int = 1
+    ) -> list[CandidateItem]:
         """Return the current cycle."""
         if media_type == MediaTypes.MOVIE.value:
-            payload = self._cache_request(
+            results = self._list_results(
                 "/movie/now_playing",
                 {},
                 ttl_seconds=CURRENT_CYCLE_TTL,
+                limit=limit,
+                page=page,
             )
             return self._normalize_results(
                 media_type,
-                payload.get("results", [])[:limit],
+                results,
                 row_key="current_cycle",
             )
 
         if media_type == MediaTypes.TV.value:
-            payload = self._cache_request(
+            results = self._list_results(
                 "/tv/on_the_air",
                 {},
                 ttl_seconds=CURRENT_CYCLE_TTL,
+                limit=limit,
+                page=page,
             )
             return self._normalize_results(
                 media_type,
-                payload.get("results", [])[:limit],
+                results,
                 row_key="current_cycle",
             )
 

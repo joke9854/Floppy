@@ -8,23 +8,19 @@
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import Search from '@lucide/svelte/icons/search';
 	import { openPalette } from '#lib/search/palette.svelte.ts';
-	import X from '@lucide/svelte/icons/x';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import { untrack } from 'svelte';
-	import { SvelteSet } from 'svelte/reactivity';
 	import { goto, invalidate } from '$app/navigation';
 	import { djangoForm } from '#lib/csrf.ts';
+	import { detailLink } from '#lib/details/link.ts';
+	import { DiscoverActions } from '#lib/discover/actions.svelte.ts';
 	import DiscoverCard from '#lib/discover/DiscoverCard.svelte';
 	import Hero from '#lib/discover/Hero.svelte';
 	import HiddenView from '#lib/discover/HiddenView.svelte';
 	import ListsDialog from '#lib/discover/ListsDialog.svelte';
+	import Toast from '#lib/discover/Toast.svelte';
 	import { dc } from '#lib/discover/strings.ts';
-	import {
-		actionFields,
-		discoverQuery,
-		rebuildDone,
-		type DiscoverAction,
-		type DiscoverScreen
-	} from '#lib/discover/types.ts';
+	import { discoverQuery, rebuildDone, type DiscoverScreen } from '#lib/discover/types.ts';
 	import Row from '#lib/home/Row.svelte';
 	import { BASE } from '#lib/paths.ts';
 	import type { PageProps } from './$types';
@@ -46,31 +42,26 @@
 	// Changes only with the type or show_more, not when the same rows reload.
 	const view = $derived(`${screen.media_type}:${screen.show_more}`);
 
-	let busy = $state('');
 	let listsUrl = $state<string | null>(null);
 	let unhiding = $state<number | null>(null);
 	let refreshing = $state(false);
 	let refreshedNote = $state(false);
-	let toast = $state<{ message: string; undo?: string; key?: string } | null>(null);
 	// Items hidden or planned here: they leave the rows and the hero as soon as
 	// the action is saved, as the Django page swaps the row in, while the
 	// screen reloads behind (a rebuild can take long).
-	const removed = new SvelteSet<string>();
+	const actions = new DiscoverActions(
+		() => screen,
+		() => invalidate('floppy:discover')
+	);
+	const removed = actions.removed;
 	const rows = $derived(
 		screen.rows.map((row) => ({ ...row, cards: row.cards.filter((card) => !removed.has(card.key)) }))
 	);
 	const slides = $derived(screen.hero.filter((slide) => !removed.has(slide.key)));
 	let loadingMore = $state(false);
-	let toastTimer: ReturnType<typeof setTimeout> | undefined;
 	let sentinel = $state<HTMLDivElement>();
 	let moreMenu = $state<HTMLDetailsElement>();
 	let actionsMenu = $state<HTMLDetailsElement>();
-
-	function showToast(message: string, undo?: string, key?: string) {
-		clearTimeout(toastTimer);
-		toast = { message, undo, key };
-		toastTimer = setTimeout(() => (toast = null), 8000);
-	}
 
 	function closeMenus() {
 		if (moreMenu) moreMenu.open = false;
@@ -83,45 +74,6 @@
 		goto(`${BASE}/discover${discoverQuery(value)}`, { reset: value === 'hidden' });
 	}
 
-	async function post(fields: Record<string, string>): Promise<{ message?: string; undo_token?: string } | null> {
-		try {
-			const response = await djangoForm(screen.action_url, fields, { json: true });
-			if (!response.ok) throw new Error(String(response.status));
-			return await response.json();
-		} catch {
-			showToast(dc.failed);
-			return null;
-		}
-	}
-
-	async function act(action: 'planning' | 'dismiss', key: string, itemKey: string, fields: DiscoverAction) {
-		if (busy) return;
-		busy = key;
-		const body = await post(actionFields(action, fields));
-		busy = '';
-		if (!body) return;
-		removed.add(itemKey);
-		showToast(body.message ?? '', body.undo_token, itemKey);
-		invalidate('floppy:discover');
-	}
-
-	async function undo(token: string, key?: string) {
-		clearTimeout(toastTimer);
-		toast = null;
-		const body = await post({
-			action: 'undo',
-			undo_token: token,
-			active_media_type: screen.media_type,
-			show_more: screen.show_more ? '1' : '0',
-			discover_debug: '0'
-		});
-		if (body) {
-			if (key) removed.delete(key);
-			showToast(body.message ?? '');
-			invalidate('floppy:discover');
-		}
-	}
-
 	async function unhide(itemId: number) {
 		unhiding = itemId;
 		try {
@@ -129,9 +81,9 @@
 			if (!response.ok) throw new Error(String(response.status));
 			const body = await response.json();
 			await invalidate('floppy:discover');
-			showToast(body.message ?? '');
+			actions.show(body.message ?? '');
 		} catch {
-			showToast(dc.failed);
+			actions.show(dc.failed);
 		}
 		unhiding = null;
 	}
@@ -211,7 +163,7 @@
 			});
 			if (!response.ok) throw new Error(String(response.status));
 		} catch {
-			showToast(dc.failed);
+			actions.show(dc.failed);
 			return;
 		}
 		watchRefresh(true);
@@ -337,21 +289,34 @@
 
 		{#if screen.rows.length}
 			{#if slides.length}
-				<Hero {slides} {busy} onplan={(slide) => act('planning', slide.key, slide.key, slide.action)} />
+				<Hero
+					{slides}
+					busy={actions.busy}
+					onplan={(slide) => actions.act('planning', slide.key, slide.key, slide.action)}
+				/>
 			{/if}
 			<div class="ct-discover-rows">
 				<!-- All repeats row keys (one Trending Right Now per type): rows go by position. -->
 				{#each rows as row, index}
 					<section aria-labelledby="discover-row-{index}">
-						<h2 class="ct-discover-row-title" id="discover-row-{index}">{row.title}</h2>
+						<div class="ct-row-head">
+							<h2 class="ct-discover-row-title" id="discover-row-{index}">{row.title}</h2>
+							{#if row.see_all}
+								<a {...detailLink(row.see_all)} class="ct-row-link" aria-label="{dc.seeAll}: {row.title}">
+									{dc.seeAll}
+									<ChevronRight class="size-4" aria-hidden="true" />
+								</a>
+							{/if}
+						</div>
 						{#if row.cards.length}
 							<Row labelledby="discover-row-{index}">
 								{#each row.cards as card, position (position)}
 									<DiscoverCard
 										{card}
 										square={row.square}
-										busy={busy === `${index}:${card.key}`}
-										onaction={(action, target) => act(action, `${index}:${target.key}`, target.key, target.action)}
+										busy={actions.busy === `${index}:${card.key}`}
+										onaction={(action, target) =>
+											actions.act(action, `${index}:${target.key}`, target.key, target.action)}
 										onlists={(target) => (listsUrl = target.lists_url)}
 									/>
 								{/each}
@@ -383,16 +348,4 @@
 
 <ListsDialog bind:url={listsUrl} />
 
-{#if toast}
-	<div class="ct-discover-toast" role="status">
-		<p>{toast.message}</p>
-		{#if toast.undo}
-			{@const token = toast.undo}
-			{@const key = toast.key}
-			<button type="button" class="ct-discover-toast__undo" onclick={() => undo(token, key)}>{dc.undo}</button>
-		{/if}
-		<button type="button" class="ct-discover-toast__close" aria-label={dc.dismiss} onclick={() => (toast = null)}>
-			<X class="size-4" aria-hidden="true" />
-		</button>
-	</div>
-{/if}
+<Toast {actions} />

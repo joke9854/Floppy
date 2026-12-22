@@ -203,6 +203,8 @@ const WEB_DETAIL = [
 	/^\/collection\/?(\?|$)/,
 	// Discover (P4-G), any type.
 	/^\/discover\/?(\?|$)/,
+	// A Discover row's See All page: /discover/<type>/<row>.
+	/^\/discover\/[a-z]+\/[a-z_]+\/?$/,
 	// Statistics (P4-H), any range, and its Monthly recap (P4-O3), any month.
 	/^\/statistics\/?(\?|$)/,
 	/^\/statistics\/recap\/?(\?|$)/,

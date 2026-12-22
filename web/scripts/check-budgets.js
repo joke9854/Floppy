@@ -134,6 +134,15 @@ const PAGES = [
 		budgetKb: 150
 	},
 	{
+		name: 'Discover See All with the shell',
+		routes: [
+			'src/routes/+layout.svelte',
+			'src/routes/(app)/+layout.svelte',
+			'src/routes/(app)/discover/[type]/[row]/+page.svelte'
+		],
+		budgetKb: 150
+	},
+	{
 		name: 'List Add New Item with the shell',
 		routes: [
 			'src/routes/+layout.svelte',

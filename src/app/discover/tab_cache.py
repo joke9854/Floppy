@@ -20,6 +20,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 
 from app.discover.registry import ALL_MEDIA_KEY, DISCOVER_MEDIA_TYPES
 from app.discover.schemas import CandidateItem, RowResult
+from app.discover.service_helpers import VISIBLE_ITEMS_PER_ROW
 from app.log_safety import exception_summary
 from app.models import (
     DiscoverApiCache,
@@ -53,7 +54,7 @@ DISCOVER_PRIORITY_REFRESH_DEBOUNCE_SECONDS = 0
 DISCOVER_PRIORITY_REFRESH_COUNTDOWN = 0
 DISCOVER_WARM_SIBLING_DEBOUNCE_SECONDS = 60
 DISCOVER_WARM_SIBLING_COUNTDOWN = 10
-DISCOVER_VISIBLE_ITEMS_PER_ROW = 12
+DISCOVER_VISIBLE_ITEMS_PER_ROW = VISIBLE_ITEMS_PER_ROW
 DISCOVER_TASK_PRIORITY_INTERACTIVE = getattr(
     settings,
     "CELERY_TASK_PRIORITY_INTERACTIVE",

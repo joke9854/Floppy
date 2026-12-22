@@ -148,6 +148,7 @@ describe('detail links', () => {
 		expect(detailHref('/search/id', '/next')).toBe('/search/id');
 		expect(detailHref('/discover?media_type=movie', '/next')).toBe('/next/discover?media_type=movie');
 		expect(detailHref('/discover/rows', '/next')).toBe('/discover/rows');
+		expect(detailHref('/discover/movie/coming_soon', '/next')).toBe('/next/discover/movie/coming_soon');
 		expect(detailHref('/statistics?start-date=all&end-date=all', '/next')).toBe(
 			'/next/statistics?start-date=all&end-date=all'
 		);

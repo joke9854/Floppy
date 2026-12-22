@@ -50,6 +50,8 @@ export const st = {
 	sidebar: 'Sidebar',
 	sidebarNote: 'Floating applies on screens 1024 px and wider; phones always use the bottom tab bar.',
 	floating: 'Floating behaviour',
+	cards: 'Cards',
+	cardsNote: 'How titles look on Home, in the Library and in your lists.',
 	appearance: 'Appearance',
 	saveAppearance: 'Save appearance',
 	appearanceSaved: 'Appearance updated',

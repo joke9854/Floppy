@@ -77,6 +77,7 @@ from app.discover.service_helpers import (
     COMFORT_PHASE_POOL_MIN_BACKFILL,
     COMFORT_RECENT_HISTORY_TAG_WINDOW_DAYS,
     MAX_ITEMS_PER_ROW,
+    VISIBLE_ITEMS_PER_ROW,
     _activity_filter_query,
     _activity_ordering,
     _calibrate_display_score,
@@ -113,7 +114,8 @@ ROW_CANDIDATE_BUFFER_MULTIPLIER = 5
 TOP_PICKS_MAX_ANCHORS = 5
 TOP_PICKS_PLANNING_MAX_VISIBLE = 6
 TOP_PICKS_PROVIDER_MIN_VISIBLE = 4
-ARTWORK_HYDRATION_ITEMS_PER_ROW = MAX_ITEMS_PER_ROW * 2
+# A few past the visible ones, for the titles a Hide moves up.
+ARTWORK_HYDRATION_ITEMS_PER_ROW = VISIBLE_ITEMS_PER_ROW + 4
 FIVE_ROW_DISCOVER_KEYS = {
     "trending_right_now",
     "all_time_greats_unseen",
@@ -963,20 +965,22 @@ def _prepare_row_from_candidates(
 
 
 def _trakt_row_provider_fallback_candidates(
-    media_type: str, row_key: str
+    media_type: str, row_key: str, *, page: int = 1
 ) -> list[CandidateItem]:
+    # Page 1 is the row's own read; later pages feed its See All list.
+    later = {"page": page} if page > 1 else {}
     if media_type == MediaTypes.ANIME.value:
-        return _mal_anime_fallback_candidates(row_key)
+        return _mal_anime_fallback_candidates(row_key, **later)
 
     if media_type not in {MediaTypes.MOVIE.value, MediaTypes.TV.value}:
         return []
 
     if row_key == "trending_right_now":
-        return TMDB_ADAPTER.current_cycle(media_type, limit=100)
+        return TMDB_ADAPTER.current_cycle(media_type, limit=100, **later)
     if row_key == "all_time_greats_unseen":
-        return TMDB_ADAPTER.top_rated(media_type, limit=100)
+        return TMDB_ADAPTER.top_rated(media_type, limit=100, **later)
     if row_key == "coming_soon":
-        return TMDB_ADAPTER.upcoming(media_type, limit=100)
+        return TMDB_ADAPTER.upcoming(media_type, limit=100, **later)
     return []
 
 
@@ -1394,7 +1398,7 @@ def get_discover_rows(
         if all_time_row:
             deduped_items = dedupe_candidates(row.items, seen_identities=set())
             seen_identities.update(
-                item.identity() for item in deduped_items[:MAX_ITEMS_PER_ROW]
+                item.identity() for item in deduped_items[:VISIBLE_ITEMS_PER_ROW]
             )
         else:
             deduped_items = dedupe_candidates(
@@ -1406,7 +1410,7 @@ def get_discover_rows(
             media_type
             in {MediaTypes.MOVIE.value, MediaTypes.TV.value, MediaTypes.ANIME.value}
             and row_definition.key == "coming_soon"
-            and len(deduped_items) < MAX_ITEMS_PER_ROW
+            and len(deduped_items) < VISIBLE_ITEMS_PER_ROW
             and dedupe_removed > 0
         ):
             seen_identities.clear()
@@ -1426,8 +1430,8 @@ def get_discover_rows(
             )
             dedupe_removed = before_count - len(deduped_items)
 
-        row.items = deduped_items[:MAX_ITEMS_PER_ROW]
-        row.reserve_items = deduped_items[MAX_ITEMS_PER_ROW:]
+        row.items = deduped_items[:VISIBLE_ITEMS_PER_ROW]
+        row.reserve_items = deduped_items[VISIBLE_ITEMS_PER_ROW:]
         filtered_count = before_count - len(row.items)
         match_signal, match_signal_details = _row_match_signal_with_details(
             row_definition.key,

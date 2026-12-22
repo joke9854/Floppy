@@ -147,6 +147,19 @@
 	opacity: 1;
 }
 
+/* The width of an episode's picture; its row, overview and skeleton follow it. */
+.ct-ep-row,
+.ct-ep-skeleton {
+	--ct-ep-still: 112px;
+}
+
+@media (min-width: 1024px) {
+	.ct-ep-row,
+	.ct-ep-skeleton {
+		--ct-ep-still: 192px;
+	}
+}
+
 .ct-ep-row {
 	display: flex;
 	flex-wrap: wrap;
@@ -167,7 +180,7 @@
 .ct-ep-still {
 	position: relative;
 	flex: none;
-	width: 112px;
+	width: var(--ct-ep-still);
 	overflow: hidden;
 	border-radius: 8px;
 	aspect-ratio: 16 / 9;
@@ -306,14 +319,15 @@ a.ct-ep-title:hover {
 
 .ct-ep-overview {
 	flex: 0 0 100%;
-	padding: 12px max(0px, calc(100% - 914px)) 4px 154px;
+	/* Under the title, 760px of text at most. */
+	padding: 12px max(0px, calc(100% - var(--ct-ep-still) - 802px)) 4px calc(var(--ct-ep-still) + 42px);
 	color: var(--color-text-secondary);
 	font-size: 14px;
 	line-height: 1.5;
 }
 
 .ct-ep-skeleton {
-	height: 88px;
+	height: calc(var(--ct-ep-still) * 9 / 16 + 24px);
 	background-color: rgb(255 255 255 / 3%);
 	animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
@@ -322,13 +336,14 @@ a.ct-ep-title:hover {
 	box-shadow: inset 0 0.9px 0 rgb(255 255 255 / 7%);
 }
 @media (max-width: 639px) {
+	.ct-ep-row,
+	.ct-ep-skeleton {
+		--ct-ep-still: 80px;
+	}
+
 	.ct-ep-row {
 		gap: 0 12px;
 		padding: 10px 12px;
-	}
-
-	.ct-ep-still {
-		width: 80px;
 	}
 
 	.ct-ep-sub {
