@@ -193,9 +193,9 @@ jobs:
             # since B6, music included), and a type the API has no Library for
             # goes to the Django page.
             library_page=$(curl -fsS -b "$jar" "$base/library/movie")
-            grep -Fq 'class="ct-library-bar"' <<<"$library_page"
+            grep -Fq 'class="ct-library-head"' <<<"$library_page"
             music_page=$(curl -fsS -b "$jar" "$base/library/music")
-            grep -Fq 'class="ct-library-bar"' <<<"$music_page"
+            grep -Fq 'class="ct-library-head"' <<<"$music_page"
             test "$(curl -s -o /dev/null -w '%{redirect_url}' -b "$jar" "$base/library/episode")" = "$base/medialist/episode"
             library_ms=$(median_ms -b "$jar" "$base/library/movie")
             # v2 P4-C1: types without a web detail page keep their Django page. At
