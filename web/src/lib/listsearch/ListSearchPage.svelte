@@ -12,6 +12,7 @@
 	import Preview from './Preview.svelte';
 	import { ls } from './strings.ts';
 	import { listSearchQuery, type ListSearchResult, type ListSearchScreen } from './types.ts';
+	import { fadeIn } from '#lib/media/fade.ts';
 
 	/**
 	 * A list's Add New Item or Add Recommendation page (P4-M3b/c), as the
@@ -116,7 +117,7 @@
 								class="ct-listsearch-card__frame"
 								class:is-square={result.media_type === 'music' || result.media_type === 'podcast'}
 							>
-								<img src={result.image} alt="" loading="lazy" decoding="async" />
+								<img class="ct-fade-img" src={result.image} alt="" loading="lazy" decoding="async" use:fadeIn />
 								{#if result.status_label}
 									<span class="ct-listsearch-card__status" data-status={result.status}>{result.status_label}</span>
 								{/if}

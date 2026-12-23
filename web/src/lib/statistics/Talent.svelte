@@ -5,6 +5,7 @@
 	import { detailLink } from '#lib/details/link.ts';
 	import { cs } from './chart-strings.ts';
 	import type { StatisticsScreen } from './types.ts';
+	import { fadeIn } from '#lib/media/fade.ts';
 
 	type Talent = components['schemas']['StatisticsTalent'];
 	type Bar = components['schemas']['StatisticsTalentBar'];
@@ -133,7 +134,14 @@
 			{#if talent.featured}
 				{@const person = talent.featured}
 				<div class="ct-stats-person">
-					{#if person.image}<img src={person.image} alt="" loading="lazy" decoding="async" />{/if}
+					{#if person.image}<img
+							class="ct-fade-img"
+							src={person.image}
+							alt=""
+							loading="lazy"
+							decoding="async"
+							use:fadeIn
+						/>{/if}
 					<div>
 						<p class="ct-stats-person__name">{person.name}</p>
 						<p class="ct-stats-person__counts">
@@ -202,7 +210,7 @@
 				{#each talent.strip.items as entry, index (index)}
 					<a {...detailLink(entry.href)} class="ct-stats-poster">
 						{#if entry.image}
-							<img src={entry.image} alt={entry.title} loading="lazy" decoding="async" />
+							<img class="ct-fade-img" src={entry.image} alt={entry.title} loading="lazy" decoding="async" use:fadeIn />
 						{:else}
 							<span class="ct-stats-poster__blank" aria-hidden="true"></span>
 						{/if}

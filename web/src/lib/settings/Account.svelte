@@ -9,6 +9,8 @@
 	import { djangoForm } from '#lib/csrf.ts';
 	import { st } from './strings.ts';
 	import { readAnswer, type SettingsScreen } from './types.ts';
+	import StatusText from './StatusText.svelte';
+	import { trackUnsaved } from './unsaved.svelte.ts';
 
 	/**
 	 * Account (account.html): the username and password forms, and the
@@ -62,6 +64,8 @@
 			busy = '';
 		}
 	}
+
+	trackUnsaved(() => username !== account.username || Object.values(passwords).some(Boolean));
 
 	let shown = $state<Record<string, boolean>>({});
 
@@ -148,14 +152,21 @@
 
 <section class="ct-settings-section">
 	<h2><UserIcon class="ct-settings-icon" aria-hidden="true" />{st.profile}</h2>
-	<form class="ct-settings-rows" onsubmit={saveUsername}>
+	<form class="ct-settings-form" onsubmit={saveUsername}>
 		<label class="ct-settings-field">
 			{st.username}
-			<input name="username" autocomplete="username" required bind:value={username} disabled={account.is_demo} />
+			<input
+				name="username"
+				autocomplete="username"
+				required
+				aria-invalid={usernameErrors.length ? 'true' : undefined}
+				bind:value={username}
+				disabled={account.is_demo}
+			/>
 			{#each usernameErrors as message (message)}<small class="ct-settings-error">{message}</small>{/each}
 		</label>
 		<div class="ct-settings-actions">
-			{#if usernameStatus}<span class="ct-settings-status" role="status">{usernameStatus}</span>{/if}
+			<StatusText text={usernameStatus} />
 			<button type="submit" class="ct-settings-button is-primary" disabled={busy !== '' || account.is_demo}>
 				<Save class="size-4" aria-hidden="true" />{st.saveChanges}
 			</button>
@@ -165,7 +176,7 @@
 
 <section class="ct-settings-section">
 	<h2><Lock class="ct-settings-icon" aria-hidden="true" />{st.changePassword}</h2>
-	<form class="ct-settings-rows" onsubmit={savePassword}>
+	<form class="ct-settings-form is-password" onsubmit={savePassword}>
 		{#each fields as field (field.name)}
 			<label class="ct-settings-field">
 				{field.label}
@@ -175,6 +186,7 @@
 						name={field.name}
 						autocomplete={field.autocomplete}
 						required
+						aria-invalid={passwordErrors[field.name]?.length ? 'true' : undefined}
 						bind:value={passwords[field.name]}
 					/>
 					<button
@@ -196,7 +208,7 @@
 		{/each}
 		{#each passwordErrors.__all__ ?? [] as message (message)}<small class="ct-settings-error">{message}</small>{/each}
 		<div class="ct-settings-actions">
-			{#if passwordStatus}<span class="ct-settings-status" role="status">{passwordStatus}</span>{/if}
+			<StatusText text={passwordStatus} />
 			<button type="submit" class="ct-settings-button is-primary" disabled={busy !== ''}>
 				<Save class="size-4" aria-hidden="true" />{st.updatePassword}
 			</button>
@@ -247,7 +259,7 @@
 			</div>
 			{#if setup.qr}<img src={setup.qr} alt={st.qrAlt} width="168" height="168" />{/if}
 		</div>
-		<form class="ct-settings-rows" onsubmit={verify}>
+		<form class="ct-settings-form" onsubmit={verify}>
 			<label class="ct-settings-field">
 				{st.authenticatorCode}
 				<input
@@ -276,14 +288,14 @@
 				{#each freshCodes as value (value)}<li>{value}</li>{/each}
 			</ul>
 		{/if}
-		<form class="ct-settings-rows" onsubmit={regenerate}>
+		<form class="ct-settings-form" onsubmit={regenerate}>
 			<label class="ct-settings-field">
 				{st.currentPassword}
 				<input type="password" autocomplete="current-password" required bind:value={regenPassword} />
 				{#each regenErrors as message (message)}<small class="ct-settings-error">{message}</small>{/each}
 			</label>
 			<div class="ct-settings-actions">
-				{#if recoveryStatus}<span class="ct-settings-status" role="status">{recoveryStatus}</span>{/if}
+				<StatusText text={recoveryStatus} />
 				<button type="submit" class="ct-settings-button is-primary" disabled={recoveryBusy}>
 					{st.regenerateCodes}
 				</button>

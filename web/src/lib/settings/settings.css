@@ -10,6 +10,7 @@
 	.ct-settings {
 		grid-template-columns: 220px minmax(0, 1fr);
 		align-items: start;
+		gap: 32px;
 	}
 }
 
@@ -48,7 +49,7 @@
 
 .ct-settings-nav a:hover,
 .ct-settings-nav a[aria-current='page'] {
-	background-color: rgb(255 255 255 / 8%);
+	background-color: var(--color-fill);
 	color: var(--color-text);
 }
 
@@ -111,8 +112,10 @@
 	}
 }
 
+/* Grids below count their columns by this column's width, not the window's. */
 .ct-settings-page {
 	display: flex;
+	container: settings / inline-size;
 	min-width: 0;
 	flex-direction: column;
 	gap: 20px;
@@ -172,6 +175,76 @@
 	}
 }
 
+/* The integration panels' plain forms. */
+:where(.ct-settings-section) form:not([class]) {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+/* Account's short forms: half-width fields, with the button beside a single one. */
+.ct-settings-form {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+@container settings (min-width: 560px) {
+	.ct-settings-form {
+		display: grid;
+		align-items: start;
+		gap: 14px;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.ct-settings-form > .ct-settings-error {
+		grid-column: 1 / -1;
+	}
+
+	/* The saved message is first in the page but shows after the button. */
+	.ct-settings-form > .ct-settings-actions {
+		flex-direction: row-reverse;
+		justify-content: flex-end;
+		padding-top: calc(1lh + 6px);
+		font-size: 14px;
+	}
+
+	.ct-settings-form.is-password > :first-child {
+		grid-column: 1 / -1;
+		width: calc(50% - 7px);
+	}
+
+	.ct-settings-form.is-password > .ct-settings-actions {
+		grid-column: 1 / -1;
+		padding-top: 0;
+	}
+}
+
+@media (min-width: 1024px) {
+	/* A save form's cards sit as far apart as every other page's. */
+	.ct-settings-page > form.ct-settings-rows {
+		gap: 20px;
+	}
+
+	.ct-settings-section > .ct-settings-note,
+	.ct-settings-section > div > h2 + .ct-settings-note {
+		max-width: 72ch;
+		text-wrap: pretty;
+	}
+
+	.ct-settings-more > summary small {
+		text-wrap: pretty;
+	}
+
+	.ct-settings-empty {
+		text-wrap: balance;
+	}
+
+	.ct-settings-more > summary > .ct-settings-link {
+		flex: none;
+	}
+}
+
 .ct-settings-section h3 {
 	color: var(--color-text);
 	font-size: 15px;
@@ -186,6 +259,7 @@
 
 .ct-settings-field {
 	display: flex;
+	min-width: 0;
 	flex-direction: column;
 	gap: 6px;
 	color: var(--color-text-secondary);
@@ -198,12 +272,17 @@
 .ct-settings-search input {
 	min-height: 40px;
 	padding: 8px 12px;
-	border: 1px solid rgb(255 255 255 / 12%);
+	border: 1px solid var(--color-field-border);
 	border-radius: 10px;
-	background-color: var(--color-bg, rgb(0 0 0 / 20%));
+	background-color: var(--color-field);
 	color: var(--color-text);
 	color-scheme: dark;
 	font-weight: 400;
+}
+
+.ct-settings-field select {
+	width: 100%;
+	min-width: 0;
 }
 
 .ct-settings-field textarea {
@@ -213,7 +292,7 @@
 }
 
 .ct-settings-error {
-	color: rgb(254 205 211);
+	color: var(--color-error);
 	font-size: 13px;
 	font-weight: 400;
 }
@@ -222,6 +301,8 @@
 	display: flex;
 	align-items: flex-start;
 	gap: 12px;
+	padding-block: 4px;
+	margin-block: -4px;
 	cursor: pointer;
 }
 
@@ -267,7 +348,7 @@
 	justify-content: center;
 	gap: 6px;
 	padding-inline: 16px;
-	border: 1px solid rgb(255 255 255 / 10%);
+	border: 1px solid var(--color-outline);
 	border-radius: 10px;
 	background-color: var(--color-surface-hover);
 	color: var(--color-text);
@@ -293,17 +374,44 @@
 	font-size: 14px;
 }
 
+.ct-settings-link:hover {
+	color: var(--color-link-hover);
+}
+
+/* A link that stands alone (a row's action, "more"): tall enough to tap. */
+.ct-settings-row > .ct-settings-link,
+button.ct-settings-link {
+	display: inline-flex;
+	min-width: 28px;
+	min-height: 32px;
+	flex: none;
+	align-items: center;
+	align-self: center;
+	justify-content: center;
+	gap: 4px;
+	cursor: pointer;
+}
+
+button.ct-settings-link {
+	align-self: flex-start;
+}
+
 .ct-settings-status {
 	color: var(--color-text-secondary);
 	font-size: 13px;
 }
 
+/* Kept on the page while empty (StatusText), out of the row's gaps. */
+.ct-settings-status:empty {
+	position: absolute;
+}
+
 .ct-settings-status.is-error {
-	color: rgb(254 205 211);
+	color: var(--color-error);
 }
 
 .ct-settings-status.is-on {
-	color: rgb(134 239 172);
+	color: var(--color-success);
 }
 
 .ct-settings-actions.is-start {
@@ -373,15 +481,15 @@
 
 .ct-settings-divided {
 	padding-top: 16px;
-	border-top: 1px solid rgb(255 255 255 / 8%);
+	border-top: 1px solid var(--color-outline);
 }
 
 .ct-settings-warning {
 	padding: 10px 12px;
-	border: 1px solid rgb(245 158 11 / 30%);
+	border: 1px solid color-mix(in srgb, var(--color-status-dirty) 30%, transparent);
 	border-radius: 10px;
-	background-color: rgb(245 158 11 / 10%);
-	color: rgb(253 230 138);
+	background-color: color-mix(in srgb, var(--color-status-dirty) 10%, transparent);
+	color: var(--color-warning);
 	font-size: 13px;
 }
 
@@ -415,7 +523,7 @@
 	display: flex;
 	gap: 12px;
 	padding: 14px;
-	border: 1px solid rgb(255 255 255 / 10%);
+	border: 1px solid var(--color-outline);
 	border-radius: 12px;
 	cursor: pointer;
 }
@@ -452,7 +560,7 @@
 	flex-direction: column;
 	justify-content: space-evenly;
 	padding-right: 8px;
-	border-right: 1px solid rgb(255 255 255 / 10%);
+	border-right: 1px solid var(--color-outline);
 }
 
 .ct-appearance-preview__bar i {
@@ -467,7 +575,7 @@
 	padding: 6px 0;
 	border: 0;
 	border-radius: 6px;
-	background-color: rgb(255 255 255 / 6%);
+	background-color: var(--color-fill);
 }
 
 .ct-appearance-preview.is-floating .ct-appearance-preview__bar i {
@@ -499,6 +607,7 @@
 
 .ct-settings-segments {
 	display: inline-flex;
+	align-self: flex-start;
 	flex-wrap: wrap;
 	gap: 2px;
 	padding: 4px;
@@ -540,7 +649,7 @@
 	gap: 12px;
 	padding: 8px 10px;
 	border-radius: 10px;
-	background-color: rgb(255 255 255 / 4%);
+	background-color: var(--color-fill-faint);
 	color: var(--color-text);
 	font-size: 14px;
 }
@@ -576,7 +685,7 @@
 }
 
 .ct-settings-row button.is-icon:hover:not(:disabled) {
-	background-color: rgb(255 255 255 / 8%);
+	background-color: var(--color-fill);
 	color: var(--color-text);
 }
 
@@ -635,7 +744,7 @@
 }
 
 .ct-settings-toggle + .ct-settings-toggle {
-	border-top: 1px solid rgb(255 255 255 / 6%);
+	border-top: 1px solid var(--color-outline);
 }
 
 .ct-settings-toggle > svg {
@@ -686,7 +795,7 @@
 .ct-settings-code {
 	padding: 1px 5px;
 	border-radius: 6px;
-	background-color: rgb(255 255 255 / 8%);
+	background-color: var(--color-fill);
 	font-family: ui-monospace, monospace;
 	font-size: 12px;
 	overflow-wrap: anywhere;
@@ -701,7 +810,15 @@
 	gap: 8px 16px;
 	padding: 10px 12px;
 	border-radius: 10px;
-	background-color: rgb(255 255 255 / 4%);
+	background-color: var(--color-fill-faint);
+}
+
+.ct-settings-pref.is-switch {
+	cursor: pointer;
+}
+
+.ct-settings-pref b {
+	font-weight: inherit;
 }
 
 .ct-settings-pref > span {
@@ -727,9 +844,9 @@
 	min-height: 40px;
 	max-width: 100%;
 	padding: 8px 12px;
-	border: 1px solid rgb(255 255 255 / 12%);
+	border: 1px solid var(--color-field-border);
 	border-radius: 10px;
-	background-color: var(--color-bg, rgb(0 0 0 / 20%));
+	background-color: var(--color-field);
 	color: var(--color-text);
 	color-scheme: dark;
 	font-size: 14px;
@@ -762,7 +879,7 @@
 
 .ct-settings-badge {
 	padding: 2px 8px;
-	border: 1px solid rgb(255 255 255 / 12%);
+	border: 1px solid var(--color-outline);
 	border-radius: 999px;
 	color: var(--color-text-secondary);
 	font-size: 12px;
@@ -770,16 +887,16 @@
 }
 
 .ct-settings-badge.is-on {
-	border-color: rgb(16 185 129 / 35%);
-	background-color: rgb(16 185 129 / 12%);
-	color: rgb(110 231 183);
+	border-color: color-mix(in srgb, var(--color-success) 35%, transparent);
+	background-color: color-mix(in srgb, var(--color-success) 12%, transparent);
+	color: var(--color-success);
 }
 
 /* A library's provider (metadata.html's amber pill). */
 .ct-settings-badge.is-provider {
-	border-color: rgb(245 158 11 / 35%);
-	background-color: rgb(245 158 11 / 12%);
-	color: rgb(252 211 77);
+	border-color: color-mix(in srgb, var(--color-status-dirty) 35%, transparent);
+	background-color: color-mix(in srgb, var(--color-status-dirty) 12%, transparent);
+	color: var(--color-warning);
 }
 
 .ct-settings-more > summary > .ct-settings-badge {
@@ -803,15 +920,15 @@
 }
 
 .ct-settings-button.is-danger {
-	border-color: rgb(244 63 94 / 40%);
-	background-color: rgb(244 63 94 / 15%);
-	color: rgb(254 205 211);
+	border-color: color-mix(in srgb, var(--color-danger) 40%, transparent);
+	background-color: color-mix(in srgb, var(--color-danger) 15%, transparent);
+	color: var(--color-error);
 }
 
 /* Expandable rows: a provider's keys, a crash report's trace */
 .ct-settings-more {
 	border-radius: 10px;
-	background-color: rgb(255 255 255 / 4%);
+	background-color: var(--color-fill-faint);
 }
 
 .ct-settings-more > summary {
@@ -879,11 +996,17 @@
 .ct-settings-dialog {
 	width: min(28rem, calc(100vw - 2rem));
 	padding: 20px;
-	border: 1px solid rgb(255 255 255 / 10%);
+	border: 1px solid var(--color-outline);
 	border-radius: 16px;
 	margin: auto;
 	background-color: var(--color-surface);
 	color: var(--color-text);
+}
+
+.ct-settings-dialog h2 {
+	color: var(--color-text);
+	font-size: 17px;
+	font-weight: 700;
 }
 
 .ct-settings-dialog::backdrop {
@@ -916,9 +1039,9 @@
 	min-height: 40px;
 	flex: 1;
 	padding: 8px 12px;
-	border: 1px solid rgb(255 255 255 / 12%);
+	border: 1px solid var(--color-field-border);
 	border-radius: 10px;
-	background-color: var(--color-bg, rgb(0 0 0 / 20%));
+	background-color: var(--color-field);
 	color: var(--color-text);
 	color-scheme: dark;
 	font-family: ui-monospace, monospace;
@@ -941,7 +1064,7 @@
 }
 
 .ct-settings-copy button.is-icon:hover {
-	background-color: rgb(255 255 255 / 8%);
+	background-color: var(--color-fill);
 	color: var(--color-text);
 }
 
@@ -985,7 +1108,7 @@
 	}
 }
 
-@media (min-width: 1024px) {
+@container settings (min-width: 720px) {
 	.ct-import-grid {
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
@@ -993,15 +1116,16 @@
 
 .ct-import-tile {
 	display: grid;
+	width: 100%;
 	height: 100%;
 	align-content: start;
 	align-items: center;
 	gap: 4px 8px;
 	grid-template-columns: 22px minmax(0, 1fr);
 	padding: 10px 12px;
-	border: 1px solid rgb(255 255 255 / 8%);
+	border: 1px solid var(--color-outline);
 	border-radius: 12px;
-	background-color: rgb(255 255 255 / 4%);
+	background-color: var(--color-fill-faint);
 	color: var(--color-text);
 	cursor: pointer;
 	font-size: 14px;
@@ -1010,7 +1134,7 @@
 }
 
 .ct-import-tile:hover {
-	background-color: rgb(255 255 255 / 8%);
+	background-color: var(--color-fill);
 }
 
 .ct-import-tile small {
@@ -1054,8 +1178,8 @@
 	height: 16px;
 	place-items: center;
 	border-radius: 999px;
-	background-color: rgb(16 185 129 / 30%);
-	color: rgb(110 231 183);
+	background-color: color-mix(in srgb, var(--color-success) 30%, transparent);
+	color: var(--color-success);
 }
 
 /* The Import dialog's blocks (head, texts, forms, panels) one under another. */
@@ -1093,7 +1217,7 @@
 }
 
 .ct-import-close:hover {
-	background-color: rgb(255 255 255 / 8%);
+	background-color: var(--color-fill);
 	color: var(--color-text);
 }
 
@@ -1139,9 +1263,9 @@
 	display: grid;
 	gap: 8px;
 	padding: 12px;
-	border: 1px solid rgb(99 102 241 / 30%);
+	border: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
 	border-radius: 8px;
-	background-color: rgb(99 102 241 / 10%);
+	background-color: color-mix(in srgb, var(--color-accent) 10%, transparent);
 	color: var(--color-text-secondary);
 	font-size: 13px;
 }
@@ -1152,15 +1276,15 @@
 }
 
 .ct-import-history.is-done {
-	color: rgb(110 231 183);
+	color: var(--color-success);
 }
 
 .ct-import-history.is-error {
-	color: rgb(254 205 211);
+	color: var(--color-error);
 }
 
 .ct-import-history.is-active {
-	color: rgb(252 211 77);
+	color: var(--color-warning);
 }
 
 /* Import dialogs (K3): Plex libraries, Arr instances, Storyteller code */
@@ -1183,7 +1307,7 @@
 	display: grid;
 	gap: 4px;
 	padding: 10px 0;
-	border-top: 1px solid rgb(255 255 255 / 8%);
+	border-top: 1px solid var(--color-outline);
 }
 
 .ct-import-code {
@@ -1207,7 +1331,7 @@
 	}
 }
 
-@media (min-width: 1024px) {
+@container settings (min-width: 720px) {
 	.ct-settings-tiles {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
@@ -1247,7 +1371,9 @@
 .ct-settings-tile__label {
 	display: flex;
 	min-width: 0;
+	min-height: 36px;
 	flex: 1;
+	align-self: stretch;
 	align-items: center;
 	gap: 8px;
 	color: var(--color-text);
@@ -1319,6 +1445,11 @@
 	.ct-settings-tile__grip {
 		display: none;
 	}
+
+	.ct-settings-tile__move button {
+		width: 36px;
+		height: 44px;
+	}
 }
 
 /* Preferences: field cards, two columns from tablet width (preferences.html). */
@@ -1330,10 +1461,6 @@
 @media (min-width: 768px) {
 	.ct-settings-prefs {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
-	.ct-settings-prefs > :last-child:nth-child(odd) {
-		grid-column: 1 / -1;
 	}
 }
 
@@ -1352,6 +1479,7 @@
 .ct-settings-prefs .ct-settings-pref .ct-settings-select {
 	width: 100%;
 	max-width: none;
+	text-overflow: ellipsis;
 }
 
 .ct-settings-prefs .ct-settings-pref.is-switch {
@@ -1372,11 +1500,24 @@
 	align-items: center;
 	gap: 12px;
 	padding: 10px 12px 10px 14px;
-	border: 1px solid rgb(255 255 255 / 10%);
+	border: 1px solid var(--color-outline);
 	border-radius: 14px;
 	background-color: color-mix(in srgb, var(--color-surface) 92%, transparent);
 	box-shadow: 0 10px 30px rgb(0 0 0 / 45%);
 	backdrop-filter: blur(12px);
+	opacity: 0;
+	transition:
+		opacity var(--motion-short) var(--ease-standard),
+		translate var(--motion-short) var(--ease-standard),
+		visibility var(--motion-short);
+	translate: 0 8px;
+	visibility: hidden;
+}
+
+.ct-settings-savebar.is-shown {
+	opacity: 1;
+	translate: none;
+	visibility: visible;
 }
 
 @media (min-width: 768px) {
@@ -1390,11 +1531,11 @@
 	height: 8px;
 	flex: none;
 	border-radius: 999px;
-	background-color: rgb(74 222 128);
+	background-color: var(--color-status-clean);
 }
 
 .ct-settings-savebar.is-dirty .ct-settings-savebar__dot {
-	background-color: rgb(251 191 36);
+	background-color: var(--color-status-dirty);
 }
 
 .ct-settings-savebar p {
@@ -1412,7 +1553,7 @@
 }
 
 .ct-settings-savebar .is-error {
-	color: rgb(254 205 211);
+	color: var(--color-error);
 }
 
 /* A blue-tinted action (the Django pages' Connect / Set up buttons). */
@@ -1444,7 +1585,7 @@
 	justify-content: space-between;
 	gap: 14px;
 	padding: 14px;
-	border: 1px solid rgb(255 255 255 / 6%);
+	border: 1px solid var(--color-outline);
 	border-radius: 14px;
 	background-color: var(--color-surface-strong);
 }
@@ -1477,7 +1618,7 @@
 	flex: none;
 	place-items: center;
 	border-radius: 999px;
-	background-color: rgb(255 255 255 / 6%);
+	background-color: var(--color-fill);
 }
 
 .ct-settings-card__foot {
@@ -1519,7 +1660,7 @@
 	height: 28px;
 	padding-inline: 12px;
 	border-radius: 999px;
-	background-color: rgb(255 255 255 / 6%);
+	background-color: var(--color-fill);
 	color: var(--color-text-secondary);
 	cursor: pointer;
 	font-size: 12px;
@@ -1532,7 +1673,7 @@
 
 .ct-settings-chip[aria-pressed='true'] {
 	background-color: var(--color-accent);
-	color: #fff;
+	color: var(--color-accent-contrast);
 }
 
 /* FileButton: the picker as one full-width button. */
@@ -1558,7 +1699,7 @@
 	}
 }
 
-@media (min-width: 1024px) {
+@container settings (min-width: 720px) {
 	.ct-settings-switches {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
@@ -1649,7 +1790,7 @@
 	align-items: flex-start;
 	gap: 8px;
 	padding: 12px 14px;
-	border: 1px solid rgb(255 255 255 / 10%);
+	border: 1px solid var(--color-outline);
 	border-radius: 12px;
 }
 
@@ -1682,8 +1823,8 @@
 }
 
 .ct-settings-caches button:hover:not(:disabled) {
-	background-color: rgb(244 63 94 / 15%);
-	color: rgb(254 205 211);
+	background-color: color-mix(in srgb, var(--color-danger) 15%, transparent);
+	color: var(--color-error);
 }
 
 /* A field and its button on one row (the danger zone's picker). */
@@ -1735,7 +1876,7 @@
 	margin-top: 4px;
 	padding: 1px 6px;
 	border-radius: 6px;
-	background-color: rgb(255 255 255 / 6%);
+	background-color: var(--color-fill);
 	color: var(--color-text-secondary);
 	font-family: ui-monospace, monospace;
 	font-size: 11px;
@@ -1745,4 +1886,71 @@
 	color: var(--color-text-muted);
 	font-family: ui-monospace, monospace;
 	font-size: 12px;
+}
+
+/* Keyboard focus, in the site's colour. The chips scroll, so theirs stays inside. */
+.ct-settings :is(a, button, input, select, textarea, summary):focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 2px;
+}
+
+.ct-settings-chips a:focus-visible {
+	outline-offset: -2px;
+}
+
+/* These draw their label, not their input. */
+.ct-settings-segments label:has(:focus-visible),
+.ct-settings-option:has(:focus-visible) {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 2px;
+}
+
+.ct-settings-option input:focus-visible {
+	outline: none;
+}
+
+/* Fingers: taller controls, and fields large enough that iOS does not zoom in. */
+@media (pointer: coarse) {
+	.ct-settings-chips a,
+	.ct-settings-segments label,
+	.ct-settings-card__foot .ct-settings-button,
+	.ct-settings-chip {
+		display: inline-flex;
+		height: 40px;
+		align-items: center;
+	}
+
+	.ct-settings-button,
+	.ct-settings-row > .ct-settings-link,
+	button.ct-settings-link {
+		min-height: 44px;
+	}
+
+	.ct-settings-row > .ct-settings-link,
+	.ct-settings-row button.is-icon,
+	.ct-settings-copy button.is-icon,
+	.ct-settings-secret button,
+	.ct-settings-caches button,
+	.ct-import-close {
+		min-width: 44px;
+		min-height: 44px;
+	}
+
+	.ct-settings-secret button {
+		right: 0;
+	}
+
+	.ct-settings-check,
+	.ct-import-check-row {
+		padding-block: 12px;
+		margin-block: -6px;
+	}
+
+	.ct-settings-field :is(input, select, textarea),
+	.ct-settings-search input,
+	.ct-settings-select,
+	.ct-settings-weeks input {
+		min-height: 44px;
+		font-size: 16px;
+	}
 }

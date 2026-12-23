@@ -327,29 +327,6 @@
 	font-weight: 600;
 }
 
-/* Progress: an inset rounded line inside the poster. */
-.ct-library-progress {
-	position: absolute;
-	right: 10px;
-	bottom: 10px;
-	left: 10px;
-	height: 3px;
-	overflow: hidden;
-	border-radius: 999px;
-	background-color: rgb(255 255 255 / 22%);
-}
-
-.ct-library-progress > span {
-	display: block;
-	height: 100%;
-	border-radius: inherit;
-	background-color: #fff;
-}
-
-.ct-library-progress.is-paused > span {
-	opacity: 0.45;
-}
-
 .ct-library-more {
 	display: flex;
 	justify-content: center;

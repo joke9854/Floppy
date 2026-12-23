@@ -83,7 +83,16 @@
 							{#each group.rows as person (person.id)}
 								<a class="ct-media-person" {...detailLink(person.url)}>
 									{#if person.image}
-										<img src={person.image} alt="" width="40" height="40" loading="lazy" decoding="async" />
+										<img
+											class="ct-fade-img"
+											src={person.image}
+											alt=""
+											width="40"
+											height="40"
+											loading="lazy"
+											decoding="async"
+											use:fadeIn
+										/>
 									{:else}
 										<span class="ct-media-person__blank"><ArtBlank type="music" /></span>
 									{/if}

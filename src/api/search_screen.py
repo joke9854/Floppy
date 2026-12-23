@@ -20,6 +20,8 @@ from app.search_views import build_command_palette, build_media_search_context
 from app.templatetags import app_tags
 from users.templatetags import user_tags
 
+from .search_history import SearchHistoryEntrySerializer, history_rows
+
 
 def _get(obj, key, default=None):
     """Read a field from a provider dict or a model instance."""
@@ -259,6 +261,7 @@ def build_search_screen(request) -> dict:
             "rows": result_rows,
         },
         "music": _music(context, user) if is_music else None,
+        "history": history_rows(user),
     }
 
 
@@ -300,6 +303,7 @@ def build_search_palette(request) -> dict:
             }
             for match in context["library"]
         ],
+        "history": [] if context["query"] else history_rows(request.user),
     }
 
 
@@ -430,6 +434,7 @@ class SearchScreenSerializer(serializers.Serializer):
     local = SearchLocalSerializer()
     results = SearchResultsSerializer()
     music = SearchMusicSerializer(allow_null=True)
+    history = SearchHistoryEntrySerializer(many=True)
 
 
 class PalettePageSerializer(serializers.Serializer):
@@ -459,3 +464,6 @@ class SearchPaletteSerializer(serializers.Serializer):
     media_type_label = serializers.CharField()
     pages = PalettePageSerializer(many=True)
     library = PaletteLibrarySerializer(many=True)
+    history = SearchHistoryEntrySerializer(
+        many=True, help_text="The user's past searches; empty once something is typed."
+    )

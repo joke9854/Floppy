@@ -5,6 +5,7 @@ from . import (
     cinetrack_crash_report_views,
     fork_views_details,
     fork_views_search_id,
+    search_history,
     views,
 )
 from .episode_order_views import EpisodeOrderView
@@ -196,6 +197,16 @@ urlpatterns = [
         r"^search/palette/?$",
         fork_views_details.SearchPaletteView.as_view(),
         name="api_search_palette",
+    ),
+    re_path(
+        r"^search/history/?$",
+        search_history.SearchHistoryView.as_view(),
+        name="api_search_history",
+    ),
+    re_path(
+        r"^search/history/(?P<entry_id>\d+)/?$",
+        search_history.SearchHistoryEntryView.as_view(),
+        name="api_search_history_entry",
     ),
     re_path(
         r"^search/(?P<media_type>[^/]+)/?$",

@@ -1,11 +1,13 @@
 from datetime import timedelta
 from http import HTTPStatus as HTTP  # noqa: N814
+from unittest.mock import ANY, patch
 
+from django.conf import settings
 from django.core.cache import cache
 from django.test import Client, override_settings
 from django.urls import reverse
 
-from app.models import Status
+from app.models import Episode, Item, Movie, Status
 from app.tests.test_home_sections import HomeSectionsTests, InProgressFixtures
 from events.models import Event
 from integrations.models import IntegrationToken
@@ -240,6 +242,84 @@ class HomeScreenSectionsTests(HomeSectionsTests):
 
         self.assertEqual([card["title"] for card in body["recent"]], ["Friends"])
         self.assertTrue(body["recent"][0]["subtitle"])
+
+    def test_recently_watched_show_carries_its_last_episode_and_still(self):
+        still = "https://image.tmdb.org/t/p/original/still.jpg"
+        last = (
+            Episode.objects.filter(related_season=self.season, end_date__isnull=False)
+            .select_related("item")
+            .order_by("-end_date")
+            .first()
+        )
+        Item.objects.filter(pk=last.item_id).update(image=still)
+
+        card = self.client.get(URL).json()["recent"][0]
+
+        self.assertEqual(
+            card["episode_label"], f"S{last.item.season_number} E{last.item.episode_number}"
+        )
+        self.assertIn("still.jpg", card["landscape"])
+        self.assertIn("w500", card["landscape"])
+        self.assertIn("780w", card["landscape_srcset"])
+
+    def test_recently_watched_without_a_still_uses_the_backdrop_then_the_poster(self):
+        poster = "https://image.tmdb.org/t/p/w500/season.jpg"
+        # Floppy can store the season's poster on an episode it got no still for.
+        Item.objects.filter(pk=self.season_item.pk).update(image=poster)
+        Item.objects.filter(media_type="episode").update(image=poster)
+
+        with patch("app.templatetags.app_tags.ct_card_backdrop", return_value=None):
+            card = self.client.get(URL).json()["recent"][0]
+        self.assertIsNone(card["landscape"])
+        self.assertEqual(card["landscape_srcset"], "")
+
+        backdrop = "https://image.tmdb.org/t/p/w1280/backdrop.jpg"
+        with patch("app.templatetags.app_tags.ct_card_backdrop", return_value=backdrop):
+            card = self.client.get(URL).json()["recent"][0]
+        self.assertIn("backdrop.jpg", card["landscape"])
+
+    def test_recently_watched_reads_a_missing_still_from_the_cached_season(self):
+        Item.objects.filter(media_type="episode").update(image=settings.IMG_NONE)
+        with (
+            patch("app.providers.tmdb.get_cached_seasons", return_value=({}, [1])),
+            patch("app.tasks.fetch_tmdb_seasons.delay") as fetch,
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            card = self.client.get(URL).json()["recent"][0]
+            self.client.get(URL)
+        fetch.assert_called_once()
+
+        season, episode = (int(part[1:]) for part in card["episode_label"].split())
+        self.assertEqual(fetch.call_args.args[1], [season])
+        payload = {
+            f"season/{season}": {
+                "episodes": [{"episode_number": episode, "still_path": "/cached.jpg"}]
+            }
+        }
+        with patch("app.providers.tmdb.get_cached_seasons", return_value=(payload, [])):
+            card = self.client.get(URL).json()["recent"][0]
+        self.assertIn("cached.jpg", card["landscape"])
+
+    def test_recently_watched_movie_uses_its_landscape_poster(self):
+        item = Item.objects.create(
+            media_id="238",
+            source="tmdb",
+            media_type="movie",
+            title="The Godfather",
+            image="https://image.tmdb.org/t/p/w500/poster.jpg",
+        )
+        Movie.objects.create(
+            item=item, user=self.user, status=Status.COMPLETED.value, end_date=self.now
+        )
+        thumb = "https://assets.fanart.tv/fanart/thumb.jpg"
+
+        with patch("api.home_screen.fanart.cached", return_value=thumb) as cached:
+            cards = self.client.get(URL).json()["recent"]
+
+        card = next(card for card in cards if card["media_type"] == "movie")
+        self.assertIn("thumb.jpg", card["landscape"])
+        self.assertIsNone(card["episode_label"])
+        cached.assert_any_call(ANY, "landscape")
 
     def test_recently_watched_card_carries_its_status_menu_and_lists(self):
         body = self.client.get(URL).json()

@@ -9,13 +9,18 @@
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import User from '@lucide/svelte/icons/user';
 	import { BASE } from '#lib/paths.ts';
+	import StatusChip from '#lib/home/StatusChip.svelte';
 	import { STATUS_LOOKS } from '#lib/media/status.ts';
 	import RotateCw from '@lucide/svelte/icons/rotate-cw';
 	import { detailHref, reloadFor } from '#lib/shell/nav.ts';
 	import { sr } from '#lib/search/strings.ts';
 	import { searchQuery, sourceLabel, type SearchRow } from '#lib/search/types.ts';
 	import { openTrack } from '#lib/track/open.svelte.ts';
+	import { afterNavigate } from '$app/navigation';
+	import { recordSearch, type PastSearch } from '#lib/search/history.ts';
+	import RecentSearches from '#lib/search/RecentSearches.svelte';
 	import type { PageProps } from './$types';
+	import { fadeIn } from '#lib/media/fade.ts';
 
 	/**
 	 * Search (P4-M1), as the Django page (app/search.html): the field, the
@@ -43,11 +48,34 @@
 		`${BASE}/search${searchQuery({ q: screen.query, ...params })}`;
 	const withSource = $derived(screen.source);
 
-	/** A music card's status (a slug, "in-progress") as the Library badge draws it. */
-	const statusLook = (slug: string | null | undefined) => {
-		const entry = slug ? Object.entries(STATUS_LOOKS).find(([, look]) => look.slug === slug) : undefined;
-		return entry ? { ...entry[1], label: entry[0] } : null;
+	// The history, shown while the field is empty.
+	let changed = $state.raw<{ for: typeof screen; history: PastSearch[] } | null>(null);
+	const past = {
+		get history() {
+			return changed?.for === screen ? changed.history : screen.history;
+		},
+		set history(history: PastSearch[]) {
+			changed = { for: screen, history };
+		}
 	};
+	let typed = $state<string | null>(null);
+	const showPast = $derived(!(typed ?? screen.query).trim() && past.history.length > 0);
+
+	// A search counts once its results are on screen; coming back to one does not.
+	afterNavigate(({ type }) => {
+		typed = null;
+		const shown = screen;
+		if (type === 'popstate' || !shown.query.trim()) return;
+		recordSearch(shown.query, shown.media_type).then(
+			(history) => (changed = { for: shown, history }),
+			// Not recorded: the results matter more.
+			() => {}
+		);
+	});
+
+	/** The status a music card's slug ("in-progress") stands for. */
+	const statusOf = (slug: string | null) =>
+		slug ? Object.keys(STATUS_LOOKS).find((status) => STATUS_LOOKS[status]!.slug === slug) : null;
 </script>
 
 <svelte:head><title>Search - Floppy</title></svelte:head>
@@ -57,13 +85,14 @@
 	<div class="ct-search-row">
 		<a href={link} data-sveltekit-reload={reloadFor(link)} class="ct-search-row__link">
 			<img
-				class="ct-search-row__poster"
+				class="ct-search-row__poster ct-fade-img"
 				src={item.image}
 				alt=""
 				width="44"
 				height="64"
 				loading="lazy"
 				decoding="async"
+				use:fadeIn
 			/>
 			<span class="ct-search-row__text">
 				<span class="ct-search-row__title">{item.title}</span>
@@ -111,23 +140,17 @@
 	local?: boolean;
 })}
 	{@const link = opts.url ? (opts.local ? detailHref(opts.url) : opts.url) : null}
-	{@const look = statusLook(opts.status)}
 	{#snippet body()}
 		<span class="ct-search-card__art" style:display="block">
 			{#if opts.image}
-				<img src={opts.image} alt="" loading="lazy" decoding="async" />
+				<img class="ct-fade-img" src={opts.image} alt="" loading="lazy" decoding="async" use:fadeIn />
 			{:else}
 				<!-- No artwork: a person or a disc, as the Django cards. -->
 				{@const Placeholder = opts.square ? Disc3 : User}
 				<Placeholder class="ct-search-card__placeholder" aria-hidden="true" />
 			{/if}
-			{#if look}
-				<span class="ct-search-badge" data-status={look.slug} title={look.label}>
-					<look.icon class="size-[13px]" strokeWidth={2.5} aria-hidden="true" />
-					<span class="sr-only">{look.label}</span>
-				</span>
-			{/if}
 		</span>
+		{#if opts.status !== undefined}<StatusChip status={statusOf(opts.status)} />{/if}
 		<span class="ct-search-card__body" style:display="block">
 			<span class="ct-search-card__title">{opts.title}</span>
 			{#if opts.score}<span class="ct-search-card__score">★ {opts.score}</span>{/if}
@@ -165,6 +188,7 @@
 				aria-label={sr.title}
 				autocomplete="off"
 				autofocus={!screen.query}
+				oninput={(event) => (typed = event.currentTarget.value)}
 			/>
 			<input type="hidden" name="media_type" value={screen.media_type} />
 			{#if withSource}<input type="hidden" name="source" value={withSource} />{/if}
@@ -207,6 +231,8 @@
 			</a>
 		</div>
 	{/if}
+
+	{#if showPast}<RecentSearches bind:history={past.history} />{/if}
 
 	{#if music}
 		{#if music.local_artists.rows.length || music.local_albums.rows.length}
@@ -362,7 +388,7 @@
 		{/if}
 	{/if}
 
-	{#if empty && !screen.error}
+	{#if empty && !screen.error && !(showPast && !screen.query)}
 		<div class="ct-search-empty">
 			<div class="ct-search-empty__icon"><SearchIcon class="size-8" aria-hidden="true" /></div>
 			{#if screen.query}

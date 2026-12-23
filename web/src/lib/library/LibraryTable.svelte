@@ -4,6 +4,7 @@
 	import { detailLink } from '#lib/details/link.ts';
 	import { lt } from './menu-strings.ts';
 	import type { LibraryCard, LibraryScreen } from './query.ts';
+	import { fadeIn } from '#lib/media/fade.ts';
 
 	/**
 	 * The Library's table layout (B3), as the Django table draws it: the
@@ -57,7 +58,16 @@
 						{@const cell = cells.get(column.key)}
 						<td class={[`is-${column.key}`, column.align === 'center' && 'is-center']}>
 							{#if column.role === 'image'}
-								<img alt="" src={card.poster} width="40" height="60" loading="lazy" decoding="async" />
+								<img
+									class="ct-fade-img"
+									alt=""
+									src={card.poster}
+									width="40"
+									height="60"
+									loading="lazy"
+									decoding="async"
+									use:fadeIn
+								/>
 							{:else if column.role === 'title'}
 								<span class="ct-table-title">
 									<a {...detailLink(card.url)}>{card.title}</a>

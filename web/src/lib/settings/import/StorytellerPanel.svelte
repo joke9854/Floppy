@@ -4,6 +4,7 @@
 	import { postForm } from '../integrations/actions.ts';
 	import { type SavedAnswer, type SettingsImport, when } from '../types.ts';
 	import { getJson } from './plex.ts';
+	import StatusText from '../StatusText.svelte';
 
 	/** Storyteller (import_data.html's dialog): connect, approve on the server (polled), then Sync now / Disconnect. */
 	let {
@@ -163,6 +164,6 @@
 				Connect Storyteller
 			</button>
 		</div>
-		{#if busy}<p class="ct-settings-note" role="status">Checking with the server…</p>{/if}
+		<StatusText text={busy ? 'Checking with the server…' : ''} />
 	</form>
 {/if}

@@ -5,6 +5,8 @@
 	import { postForm } from './actions.ts';
 	import CopyField from './CopyField.svelte';
 	import LibraryPicker from './LibraryPicker.svelte';
+	import StatusText from '../StatusText.svelte';
+	import { trackEdits } from '../unsaved.svelte.ts';
 
 	/** Plex: usernames, webhook libraries, sharing the webhook, received shares, status and setup. */
 	let { integrations }: { integrations: SettingsIntegrations } = $props();
@@ -12,18 +14,18 @@
 	const allValues = $derived(plex.libraries.map((library) => library.value));
 
 	const local = {
-		title: 'Plex Integration',
+		title: 'Plex integration',
 		note: 'Connect Plex to automatically track your watching progress.',
-		usernames: 'Plex Usernames',
+		usernames: 'Plex usernames',
 		usernamesNote:
 			'This username (or several, comma-separated) will be used to filter which events are sent to your webhook.',
 		usernamesPh: 'username1, username2, username3',
-		save: 'Save Changes',
-		libraries: 'Plex Webhook Libraries',
+		save: 'Save changes',
+		libraries: 'Plex webhook libraries',
 		librariesNote: 'Choose which Plex libraries are accepted by your webhook. All libraries are selected by default.',
 		noneNote: 'With none selected, every library is accepted.',
 		connectFirst: 'Connect Plex from the Import page to load your available libraries.',
-		share: 'Share Plex Webhook',
+		share: 'Share Plex webhook',
 		shareNote:
 			"Share this server's webhook with another Floppy user without sharing your Plex token. The recipient must enable the share before events are recorded.",
 		shareConnect: 'Connect Plex from the Import page before sharing its webhook.',
@@ -34,10 +36,10 @@
 		current: 'Current shares',
 		enabled: 'Enabled by recipient',
 		waiting: 'Waiting for recipient opt-in',
-		revoke: 'Revoke Access',
+		revoke: 'Revoke access',
 		cancel: 'Cancel',
-		received: 'Shared Plex Webhooks',
-		webhookStatus: 'Webhook Status'
+		received: 'Shared Plex webhooks',
+		webhookStatus: 'Webhook status'
 	};
 
 	let busy = $state('');
@@ -47,6 +49,8 @@
 	let usernames = $state(integrations.plex.usernames);
 	// svelte-ignore state_referenced_locally
 	let webhookLibs = $state<string[]>([...integrations.plex.selected_libraries]);
+	const usernameEdits = trackEdits(() => usernames);
+	const libraryEdits = trackEdits(() => [...webhookLibs].sort());
 	let recipient = $state('');
 	let shareUsername = $state('');
 	// svelte-ignore state_referenced_locally
@@ -82,12 +86,12 @@
 
 	function saveUsernames(event: SubmitEvent) {
 		event.preventDefault();
-		return post('usernames', plex.urls.usernames, { plex_usernames: usernames });
+		return post('usernames', plex.urls.usernames, { plex_usernames: usernames }, usernameEdits.sending());
 	}
 
 	function saveLibraries(event: SubmitEvent) {
 		event.preventDefault();
-		return post('libraries', plex.urls.libraries, { plex_webhook_libraries: webhookLibs });
+		return post('libraries', plex.urls.libraries, { plex_webhook_libraries: webhookLibs }, libraryEdits.sending());
 	}
 
 	function createShare(event: SubmitEvent) {
@@ -131,9 +135,7 @@
 </script>
 
 {#snippet status(key: string)}
-	{#if notice?.key === key}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">
-			{notice.text}
-		</span>{/if}
+	<StatusText text={notice?.key === key ? notice.text : ''} failed={notice?.failed} />
 {/snippet}
 
 <section class="ct-settings-section">
@@ -288,7 +290,7 @@
 								enabled: share.enabled ? '0' : '1'
 							})}
 					>
-						{share.enabled ? 'Turn Off' : 'Turn On'}
+						{share.enabled ? 'Turn off' : 'Turn on'}
 					</button>
 				</li>
 			{/each}
@@ -317,7 +319,7 @@
 		{/if}
 	</div>
 
-	<h3>Setup Instructions</h3>
+	<h3>Setup instructions</h3>
 	<ol class="ct-settings-steps">
 		<li>You will need a Plex Pass subscription to use webhooks.</li>
 		<li>In Plex, go to <strong>Settings &gt; Server &gt; Network</strong> and enable Webhooks.</li>

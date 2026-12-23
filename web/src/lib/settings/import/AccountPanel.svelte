@@ -4,6 +4,7 @@
 	import { st } from '../strings.ts';
 	import { type SavedAnswer, type SettingsImport, when } from '../types.ts';
 	import { type ImportAccount, sharedFields } from './sources.ts';
+	import StatusText from '../StatusText.svelte';
 
 	/**
 	 * A connect-once account source (Last.fm, Koito, Xbox, PSN, Pocket Casts,
@@ -116,7 +117,7 @@
 				{account.connectButton}
 			</button>
 		</div>
-		{#if busy}<p class="ct-settings-note" role="status">Checking with the provider…</p>{/if}
+		<StatusText text={busy ? 'Checking with the provider…' : ''} />
 	</form>
 	{#if account.footnote}<p class="ct-settings-note">{account.footnote}</p>{/if}
 {:else}

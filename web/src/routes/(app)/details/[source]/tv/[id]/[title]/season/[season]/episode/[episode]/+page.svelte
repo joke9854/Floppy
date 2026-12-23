@@ -100,7 +100,7 @@
 <main class="ct-detail" data-poster-accent-scope use:lazyAccent={episode.poster}>
 	{#if episode.backdrop}
 		<div class="ct-detail-backdrop" aria-hidden="true">
-			<img src={episode.backdrop} alt="" decoding="async" />
+			<img class="ct-fade-img is-plain" src={episode.backdrop} alt="" decoding="async" use:fadeIn />
 		</div>
 	{/if}
 	<div class="mx-auto max-w-[1920px] px-4 md:px-8">

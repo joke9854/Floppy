@@ -4,6 +4,7 @@
 	import { when, type SettingsIntegrations } from '../types.ts';
 	import { postForm } from './actions.ts';
 	import CopyField from './CopyField.svelte';
+	import StatusText from '../StatusText.svelte';
 
 	/** Stremio: the scrobbler addon install, install credentials and catalog status. */
 	let { integrations }: { integrations: SettingsIntegrations } = $props();
@@ -56,21 +57,19 @@
 </script>
 
 {#snippet status(key: string)}
-	{#if notice?.key === key}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">
-			{notice.text}
-		</span>{/if}
+	<StatusText text={notice?.key === key ? notice.text : ''} failed={notice?.failed} />
 {/snippet}
 
 <section class="ct-settings-section">
 	<div>
-		<h2>Stremio Integration</h2>
+		<h2>Stremio integration</h2>
 		<p class="ct-settings-note">
 			Install the Floppy Scrobbler addon in Stremio to mark movies and episodes as in progress the moment playback
 			starts. Pair it with the Stremio import on the <a href={stremio.import_url} data-sveltekit-reload>Import page</a>,
 			which syncs watched state from your Stremio library every 2 hours.
 		</p>
 	</div>
-	<h3>Setup Instructions</h3>
+	<h3>Setup instructions</h3>
 	<ol class="ct-settings-steps">
 		<li>
 			Copy your personal addon URL:
@@ -163,7 +162,7 @@
 	</form>
 
 	{#if stremio.readiness.length}
-		<h3>Catalog Status</h3>
+		<h3>Catalog status</h3>
 		<ul class="ct-settings-rows">
 			{#each stremio.readiness as item (item.noun + item.list_name)}
 				<li class="ct-settings-row">

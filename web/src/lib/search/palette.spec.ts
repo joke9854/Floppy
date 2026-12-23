@@ -40,7 +40,8 @@ describe('paletteOptions', () => {
 		media_type: 'movie',
 		media_type_label: 'Movies',
 		pages: [{ group: 'Go to', title: 'Home', url: '/' }],
-		library: [{ title: 'The Godfather', subtitle: 'Movie', image: null, url: '/details/tmdb/movie/238/the-godfather' }]
+		library: [{ title: 'The Godfather', subtitle: 'Movie', image: null, url: '/details/tmdb/movie/238/the-godfather' }],
+		history: []
 	};
 
 	it('lists library matches, then pages, then the online search', () => {
@@ -52,6 +53,18 @@ describe('paletteOptions', () => {
 		]);
 		expect(options[1].group).toBe('Go to');
 		expect(new Set(options.map((o) => o.id)).size).toBe(3);
+	});
+
+	it('starts with the latest past searches, each in the type it was searched in', () => {
+		const history = Array.from({ length: 9 }, (_, i) => ({
+			id: i + 1,
+			query: `title ${i}`,
+			media_type: 'book',
+			media_type_label: 'Books'
+		}));
+		const options = paletteOptions({ ...results, query: '', library: [], history }, 'Search online', '/next');
+		expect(options.map((o) => o.kind)).toEqual([...Array(6).fill('past'), 'page']);
+		expect(options[0]).toMatchObject({ past: 1, subtitle: 'Books', href: '/next/search?q=title+0&media_type=book' });
 	});
 
 	it('leaves out the online search until something is typed', () => {

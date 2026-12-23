@@ -89,7 +89,7 @@ export function plexStatusLabel(state: string): string {
 
 export function plexPrimaryLabel(mode: string, watchlistEnabled: boolean): string {
 	if (mode === 'update_collection') return 'Update';
-	if (mode === 'watchlist') return watchlistEnabled ? 'Sync Now' : 'Enable Sync';
+	if (mode === 'watchlist') return watchlistEnabled ? 'Sync now' : 'Enable sync';
 	return 'Import';
 }
 

@@ -18,8 +18,9 @@ from django.conf import settings
 from django.urls import reverse
 from rest_framework import serializers
 
-from app import helpers
+from app import backdrops, helpers
 from app.models import Item, MediaTypes, Status
+from app.providers import fanart
 from app.templatetags import app_tags
 
 HOURS_PER_DAY = 24
@@ -234,14 +235,40 @@ def _release(entry, user, poster_size: str, actions: dict | None = None) -> dict
     }
 
 
+def _landscape(entry, user) -> tuple[str | None, str]:
+    """Return a Recently Watched card's wide picture and its srcset.
+
+    A show's is the still of the episode watched last, a movie's its landscape
+    poster (fanart.tv). Without one it is the backdrop; (None, "") while there
+    is none of these, so the card shows the poster, cropped. Cache only.
+    """
+    episode = entry.watched_episode
+    image = None
+    if episode:
+        image = episode.still or backdrops.cached_episode_still(
+            entry.item, episode.season_number, episode.episode_number, user
+        )
+    elif entry.item.media_type == MediaTypes.MOVIE.value:
+        image = fanart.cached(entry.item, "landscape")
+    image = image or app_tags.ct_card_backdrop(entry.item)
+    if not image:
+        return None, ""
+    return (
+        app_tags.image_url(app_tags.tmdb_size(image, "w500")),
+        app_tags.tmdb_srcset(image, "w300,w500,w780"),
+    )
+
+
 def _recent_card(entry, user) -> dict:
-    """One Recently Watched poster card, as ct/poster_card.html renders it."""
+    """One Recently Watched card: a wide picture with the title under it."""
     item, media = entry.item, entry.media
     if item.media_type == MediaTypes.SEASON.value:
         title = app_tags.season_card_title(item)
     else:
         title = app_tags.display_title(item, user)
-    poster, srcset = _poster(item, "w342", "w185,w342")
+    poster, srcset = _poster(item, "w342", "w185,w342,w500")
+    landscape, landscape_srcset = _landscape(entry, user)
+    episode = entry.watched_episode
     progress = None
     if media is not None and user.progress_bar:
         status = getattr(media, "aggregated_status", None) or getattr(media, "status", None)
@@ -269,6 +296,11 @@ def _recent_card(entry, user) -> dict:
         "url": app_tags.media_url(item),
         "poster": poster,
         "poster_srcset": srcset,
+        "landscape": landscape,
+        "landscape_srcset": landscape_srcset,
+        "episode_label": (
+            f"S{episode.season_number} E{episode.episode_number}" if episode else None
+        ),
         "subtitle": subtitle,
         "status": getattr(media, "status", None) if media is not None else None,
         "progress": progress,
@@ -281,7 +313,7 @@ def build_home_screen(user) -> dict:
     from app import home_sections
 
     sections = home_sections.build_home_sections(user)
-    app_tags.ct_prefetch_posters(sections["in_progress"], "item")
+    app_tags.ct_prefetch_posters([*sections["in_progress"], *sections["recent"]], "item")
     airing = [entry for column in sections["airing"] for entry in column]
     coming_actions = _coming_soon_actions(user, sections["coming_soon"])
     return {
@@ -410,7 +442,7 @@ class HomeCardProgressSerializer(serializers.Serializer):
 
 
 class HomeRecentCardSerializer(serializers.Serializer):
-    """A Recently Watched poster card."""
+    """A Recently Watched card."""
 
     key = serializers.IntegerField()
     media_type = serializers.CharField()
@@ -418,6 +450,17 @@ class HomeRecentCardSerializer(serializers.Serializer):
     url = serializers.CharField()
     poster = serializers.CharField()
     poster_srcset = serializers.CharField(allow_blank=True)
+    landscape = serializers.CharField(
+        allow_null=True,
+        help_text=(
+            "The still of the episode watched last, a movie's landscape poster, "
+            "or the backdrop; null shows the poster."
+        ),
+    )
+    landscape_srcset = serializers.CharField(allow_blank=True)
+    episode_label = serializers.CharField(
+        allow_null=True, help_text='The episode watched last, "S2 E5"; null for a movie.'
+    )
     subtitle = serializers.CharField(
         allow_blank=True, help_text='When it was watched ("Today", "2 Nov"), else the year.'
     )

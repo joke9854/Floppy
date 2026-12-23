@@ -81,6 +81,16 @@
 	/* A title page sets this from its poster; the accent otherwise. */
 	--poster-accent: var(--color-accent);
 
+	/* Quiet fills and hairlines over any surface, and form fields. The field
+	   border is 3:1 against the surfaces fields sit on (WCAG 1.4.11). */
+	--color-fill-faint: rgb(255 255 255 / 4%);
+	--color-fill: rgb(255 255 255 / 8%);
+	--color-outline: rgb(255 255 255 / 10%);
+	--color-field: rgb(0 0 0 / 20%);
+	--color-field-border: #807f8c;
+	--color-success: #6ee7b7;
+	--color-danger: #f43f5e;
+
 	font-family: var(--font-sans);
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;

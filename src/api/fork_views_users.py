@@ -32,6 +32,7 @@ _CHOICE_PREFERENCE_FIELDS = (
     "game_logging_style",
     "mobile_grid_layout",
     "progress_card_layout",
+    "status_icon_style",
     "media_card_subtitle_display",
     "title_display_preference",
     "top_talent_sort_by",
@@ -126,6 +127,7 @@ class UserPreferencesValuesSerializer(serializers.Serializer):
     game_logging_style = serializers.CharField()
     mobile_grid_layout = serializers.CharField()
     progress_card_layout = serializers.CharField()
+    status_icon_style = serializers.CharField()
     media_card_subtitle_display = serializers.CharField()
     title_display_preference = serializers.CharField()
     top_talent_sort_by = serializers.CharField()
@@ -241,6 +243,14 @@ class UserSidebarSerializer(serializers.Serializer):
     mobile_grid_layout = serializers.CharField(
         read_only=True,
         help_text="Posters across on phones: compact (3) or comfortable (2).",
+    )
+    status_icon_style = serializers.CharField(
+        read_only=True,
+        help_text="How a title's status shows on its poster: pill, tab, line or top_tab.",
+    )
+    progress_bar = serializers.BooleanField(
+        read_only=True,
+        help_text="Whether posters show the title's progress.",
     )
 
 
@@ -474,6 +484,8 @@ class UserSidebarView(drf_views.APIView):
                 "sidebar_style": request.user.sidebar_style,
                 "floating_sidebar": request.user.floating_sidebar,
                 "mobile_grid_layout": request.user.mobile_grid_layout,
+                "status_icon_style": request.user.status_icon_style,
+                "progress_bar": request.user.progress_bar,
             },
             status=HTTP.OK,
         )

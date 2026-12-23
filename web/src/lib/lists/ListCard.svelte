@@ -3,6 +3,7 @@
 	import { detailHref } from '#lib/shell/nav.ts';
 	import { ls } from './strings.ts';
 	import type { ListCard } from './types.ts';
+	import { fadeIn } from '#lib/media/fade.ts';
 
 	/**
 	 * A list card (ct_list_card.html): a strip of the first four posters, the
@@ -17,7 +18,7 @@
 <article class="ct-list-card">
 	<a {href} class="ct-list-card__cover" tabindex="-1" aria-hidden="true">
 		{#each card.covers as poster, index (index)}
-			<img src={poster} alt="" loading="lazy" decoding="async" />
+			<img class="ct-fade-img" src={poster} alt="" loading="lazy" decoding="async" use:fadeIn />
 		{:else}
 			<span class="ct-list-card__blank"></span>
 		{/each}

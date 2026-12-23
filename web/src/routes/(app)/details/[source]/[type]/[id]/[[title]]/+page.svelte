@@ -216,9 +216,19 @@
 	// fanart.tv's poster and title logo, from the cache or once the sections fetched them.
 	const fanartPoster = $derived(shell.fanart_poster ?? sections?.fanart_poster ?? null);
 	const logo = $derived(shell.logo ?? sections?.logo ?? null);
-	let logoLoaded = $state(false);
-	// The poster that would not load: its type's icon takes its place.
+	// The logo on screen, or that would not load: by its address, as the page
+	// keeps its state from one title to the next.
+	let logoShown = $state('');
+	let logoBroken = $state('');
+	const titleLogo = $derived(logo && logo !== logoBroken ? logo : null);
+	// The posters that would not load: fanart.tv's gives way to the provider's,
+	// and that one to its type's icon.
+	let brokenFanart = $state('');
 	let brokenPoster = $state('');
+	const overPoster = $derived(fanartPoster && fanartPoster !== brokenFanart ? fanartPoster : null);
+	// fanart.tv's poster from the cache needs no other under it. One that comes
+	// with the sections fades in over the provider's.
+	const basePoster = $derived(!data.shell.fanart_poster || !overPoster);
 
 	// Trailers load on their own (the page's ?fragment=trailers), TMDB titles only.
 	let trailers = $state.raw<{ for: DetailShell; list: DetailTrailer[] } | null>(null);
@@ -282,6 +292,20 @@
 
 <svelte:window onkeydown={shortcut} />
 
+<!-- The sections while they load: two rows, a heading and its posters each. -->
+{#snippet waiting()}
+	<div class="ct-detail-sections" aria-busy="true">
+		{#each [0, 1] as row (row)}
+			<div class="ct-row-skeleton" aria-hidden="true">
+				<span></span>
+				<div>
+					{#each { length: 12 } as _, i (i)}<span></span>{/each}
+				</div>
+			</div>
+		{/each}
+	</div>
+{/snippet}
+
 {#if playing}
 	<!-- Loaded on first play: kept out of the page's first load (bundle budget). -->
 	{#await import('#lib/details/TrailerPlayer.svelte') then player}
@@ -321,7 +345,7 @@
 <main class="ct-detail" data-poster-accent-scope use:lazyAccent={shell.poster}>
 	{#if backdrop}
 		<div class="ct-detail-backdrop" aria-hidden="true">
-			<img src={backdrop} alt="" decoding="async" fetchpriority="high" />
+			<img class="ct-fade-img is-plain" src={backdrop} alt="" decoding="async" fetchpriority="high" use:fadeIn />
 		</div>
 	{/if}
 	<div class="mx-auto max-w-[1920px] px-4 md:px-8">
@@ -331,34 +355,39 @@
 
 		<div class="ct-detail-hero ct-title-hero">
 			<div class="ct-detail-poster">
-				{#if (fanartPoster ?? shell.poster) === brokenPoster}
+				{#if basePoster && shell.poster === brokenPoster}
 					{#await import('#lib/details/ArtBlank.svelte') then { default: ArtBlank }}
 						<ArtBlank type={shell.media_type} label={shell.title} />
 					{/await}
-				{:else if fanartPoster}
-					<img
-						alt={shell.title}
-						class="ct-fade-img"
-						src={fanartPoster}
-						width="1000"
-						height="1426"
-						decoding="async"
-						fetchpriority="high"
-						use:fadeIn={() => (brokenPoster = fanartPoster ?? shell.poster)}
-					/>
 				{:else}
-					<img
-						alt={shell.title}
-						class="ct-fade-img"
-						src={shell.poster}
-						srcset={shell.poster_srcset || undefined}
-						sizes={shell.poster_srcset ? '(min-width: 768px) 360px, 200px' : undefined}
-						width="500"
-						height="750"
-						decoding="async"
-						fetchpriority="high"
-						use:fadeIn={() => (brokenPoster = fanartPoster ?? shell.poster)}
-					/>
+					<div class="ct-detail-art">
+						{#if basePoster}
+							<img
+								alt={shell.title}
+								class="ct-fade-img"
+								src={shell.poster}
+								srcset={shell.poster_srcset || undefined}
+								sizes={shell.poster_srcset ? '(min-width: 768px) 360px, 200px' : undefined}
+								width="500"
+								height="750"
+								decoding="async"
+								fetchpriority="high"
+								use:fadeIn={() => (brokenPoster = shell.poster)}
+							/>
+						{/if}
+						{#if overPoster}
+							<img
+								alt={basePoster ? '' : shell.title}
+								class={['ct-fade-img', basePoster && 'is-plain']}
+								src={overPoster}
+								width="1000"
+								height="1426"
+								decoding="async"
+								fetchpriority="high"
+								use:fadeIn={() => (brokenFanart = overPoster ?? '')}
+							/>
+						{/if}
+					</div>
 				{/if}
 				{#if sections?.plays.length}
 					<!-- The watched badge and its history panel: loaded with the sections. -->
@@ -373,21 +402,28 @@
 				{/if}
 			</div>
 			<div class="ct-detail-identity">
-				<h1 class="ct-detail-title">
-					{#if logo}
-						<!-- The text holds the place until fanart.tv's logo has loaded. -->
-						<span class:sr-only={logoLoaded}>{shell.title}</span>
+				<!-- The text shows until fanart.tv's logo has loaded, in the space the logo takes. -->
+				<h1
+					class={[
+						'ct-detail-title',
+						(titleLogo || data.shell.art_pending) && 'is-logo-size',
+						titleLogo && 'has-logo',
+						titleLogo && titleLogo === logoShown && 'is-logo-shown'
+					]}
+				>
+					<span class="ct-detail-title__text">{shell.title}</span>
+					{#if titleLogo}
 						<img
 							alt=""
 							aria-hidden="true"
-							class="ct-detail-title__logo"
-							class:hidden={!logoLoaded}
-							src={logo}
+							class="ct-detail-title__logo ct-fade-img is-plain"
+							src={titleLogo}
+							width="800"
+							height="310"
 							decoding="async"
-							onload={() => (logoLoaded = true)}
+							onload={() => (logoShown = titleLogo ?? '')}
+							use:fadeIn={() => (logoBroken = titleLogo ?? '')}
 						/>
-					{:else}
-						{shell.title}
 					{/if}
 				</h1>
 				<p class="ct-detail-meta">
@@ -642,9 +678,7 @@
 		</div>
 
 		{#if sections === undefined}
-			<div class="ct-detail-sections" aria-busy="true">
-				<div class="ct-sections-skeleton"></div>
-			</div>
+			{@render waiting()}
 		{:else if sections === null}
 			<p class="rounded-ct-md bg-surface px-4 py-10 text-center text-muted" role="status">
 				{dt.sectionsFailed}
@@ -652,9 +686,7 @@
 		{:else}
 			<!-- Loaded with the sections: the page's first load is the hero alone (bundle budget). -->
 			{#await import('#lib/details/Sections.svelte')}
-				<div class="ct-detail-sections" aria-busy="true">
-					<div class="ct-sections-skeleton"></div>
-				</div>
+				{@render waiting()}
 			{:then view}
 				<view.default
 					{sections}
@@ -664,6 +696,7 @@
 					{current}
 					trailers={trailerList}
 					trackTime={shell.track_time}
+					statuses={shell.tracking?.statuses ?? []}
 					onpick={pickSeason}
 					onmore={showMore}
 					onsaved={refresh}

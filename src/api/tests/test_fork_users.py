@@ -122,6 +122,8 @@ class SidebarTests(FloppyApiTestCase):
         """The web Library's grid follows the user's posters-across setting."""
         listed = self.call_api("get", "api_user_sidebar", headers=self.auth_headers).json()
         self.assertEqual(listed["mobile_grid_layout"], "compact")
+        self.assertEqual(listed["status_icon_style"], "pill")
+        self.assertIs(listed["progress_bar"], self.user1.progress_bar)
 
         self.user1.mobile_grid_layout = "comfortable"
         self.user1.save()

@@ -10,6 +10,8 @@
 	import { djangoForm } from '#lib/csrf.ts';
 	import { st } from './strings.ts';
 	import { readAnswer, type SettingsScreen } from './types.ts';
+	import StatusText from './StatusText.svelte';
+	import { trackUnsaved } from './unsaved.svelte.ts';
 
 	/**
 	 * Advanced (advanced.html): logs and bug reports, external image caching
@@ -22,14 +24,14 @@
 
 	const local = {
 		title: 'Advanced',
-		logs: 'Logs & Bug Reports',
+		logs: 'Logs & bug reports',
 		logsNote:
 			'Download recent application logs with tokens, passwords, and API keys automatically redacted — safe to attach to a bug report. If this Floppy instance is shared with other users, the logs may still include their activity, just not their secrets.',
 		logsAdminOnly:
 			'The logs cover every account on this instance, so only an administrator can download them. The server owner can make an account an administrator with: manage.py promote_superuser USERNAME',
-		downloadLogs: 'Download Sanitized Logs',
-		bugReport: 'File a Bug Report',
-		images: 'External Image Caching',
+		downloadLogs: 'Download sanitized logs',
+		bugReport: 'File a bug report',
+		images: 'External image caching',
 		imagesNote: (days: number) =>
 			`Proxy artwork from approved metadata providers through Floppy so browsers and API clients do not need direct access to those providers. Cached images use disk space: one unused for ${days} days is removed, and a copy older than ${days} days is downloaded again overnight so changed artwork shows up.`,
 		cachedImages: 'Cached images',
@@ -43,20 +45,20 @@
 		keepFor: 'Keep for',
 		days: (days: number) => `${days} days`,
 		save: 'Save',
-		clearImages: 'Clear Image Cache',
+		clearImages: 'Clear image cache',
 		clearImagesBody: 'Every cached provider image is removed; they are fetched again as pages need them.',
 		imagesAdminOnly: 'Only a superuser can change this setting or clear the cache.',
-		caches: 'Cache Management',
+		caches: 'Cache management',
 		cachesNote:
 			'Floppy caches computed pages (History, Statistics, Discover) and provider search results so they load fast. If one looks stale or wrong, clearing it forces a rebuild from your actual data — nothing about your library, watch history, ratings, or lists is touched by any of these.',
 		clear: 'Clear',
-		clearAll: 'Clear All Caches',
+		clearAll: 'Clear all caches',
 		cancel: 'Cancel',
-		danger: 'Danger Zone',
+		danger: 'Danger zone',
 		dangerNote:
 			'Permanently delete every tracked entry for one media type in your account, including its progress, ratings, notes, and history. This cannot be undone.',
 		typeToDelete: 'Media type to delete',
-		deleteType: 'Delete Selected Type',
+		deleteType: 'Delete selected type',
 		sure: 'Are you sure?',
 		sureBody: (label: string) =>
 			`You are about to permanently delete every tracked ${label} entry in your account. This removes its progress, ratings, notes, and history.`,
@@ -112,8 +114,8 @@
 			['The private application hop remains internal and is not changed by this setting.', '']
 		],
 		typeDelete: 'Type DELETE to confirm.',
-		deleteForever: 'Permanently Delete',
-		proxy: 'TMDB Proxy',
+		deleteForever: 'Permanently delete',
+		proxy: 'TMDB proxy',
 		configured: 'Configured',
 		notConfigured: 'Not configured',
 		proxyNote: 'If TMDB is blocked from this server, route TMDB requests through a proxy (HTTP or SOCKS5).',
@@ -123,7 +125,7 @@
 	type Confirm = { key: string; title: string; lines: string[]; action: string; url: string; danger?: boolean };
 	const cacheText: Record<string, { title: string; lines: string[] }> = {
 		search: {
-			title: 'Clear Search Cache?',
+			title: 'Clear Search cache?',
 			lines: [
 				'This is the one shared cache here — clearing it affects every user on this Floppy instance, not just you.',
 				'No data is lost — this only affects search/lookup results, not your library.',
@@ -131,7 +133,7 @@
 			]
 		},
 		history: {
-			title: 'Clear History Cache?',
+			title: 'Clear History cache?',
 			lines: [
 				'Only affects your own account.',
 				'Your watch history itself is not touched — this only clears the cached, day-by-day rendering of it.',
@@ -139,7 +141,7 @@
 			]
 		},
 		statistics: {
-			title: 'Clear Statistics Cache?',
+			title: 'Clear Statistics cache?',
 			lines: [
 				'Only affects your own account.',
 				'No underlying data is touched — only the cached charts/totals.',
@@ -147,7 +149,7 @@
 			]
 		},
 		discover: {
-			title: 'Clear Discover Cache?',
+			title: 'Clear Discover cache?',
 			lines: [
 				'Only affects your own account.',
 				'Your recommendation rows and taste profile get recomputed from scratch — rows may look different or take a moment to repopulate.',
@@ -156,7 +158,7 @@
 		}
 	};
 	const clearAllText = {
-		title: 'Clear All Caches?',
+		title: 'Clear all caches?',
 		lines: [
 			'This runs all four clears above at once: Search (instance-wide) plus your History, Statistics, and Discover caches.',
 			'Search results go stale for every user on this instance until re-fetched.',
@@ -206,13 +208,16 @@
 
 	// The server port (server_port.html): superusers save or reset it.
 	const port = $derived(advanced.server_port);
+	const storedPort = () => String(port.saved_port ?? port.effective_port ?? port.default_port);
 	// svelte-ignore state_referenced_locally
-	let portValue = $state(
-		String(
-			screen.advanced!.server_port.saved_port ??
-				screen.advanced!.server_port.effective_port ??
-				screen.advanced!.server_port.default_port
-		)
+	let portValue = $state(storedPort());
+
+	trackUnsaved(
+		() =>
+			imagesOn !== advanced.image_cache.enabled ||
+			imageDays !== String(advanced.image_cache.days) ||
+			proxy.trim() !== '' ||
+			String(portValue) !== storedPort()
 	);
 
 	async function postPort(action: 'save' | 'reset') {
@@ -235,7 +240,10 @@
 					: (body.errors?.port?.[0] ?? body.errors?.__all__?.[0] ?? st.failed),
 				failed: !saved
 			};
-			if (saved) await invalidate('floppy:settings');
+			if (saved) {
+				await invalidate('floppy:settings');
+				portValue = storedPort();
+			}
 		} catch {
 			notice = { key: 'port', text: st.failed, failed: true };
 		} finally {
@@ -277,9 +285,7 @@
 </script>
 
 {#snippet status(key: string)}
-	{#if notice?.key === key}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">
-			{notice.text}
-		</span>{/if}
+	<StatusText text={notice?.key === key ? notice.text : ''} failed={notice?.failed} />
 {/snippet}
 
 <section class="ct-settings-section">

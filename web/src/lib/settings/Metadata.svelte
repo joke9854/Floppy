@@ -8,6 +8,8 @@
 	import { djangoForm } from '#lib/csrf.ts';
 	import { st } from './strings.ts';
 	import { readAnswer, type SettingsProvider, type SettingsScreen } from './types.ts';
+	import StatusText from './StatusText.svelte';
+	import { trackUnsaved } from './unsaved.svelte.ts';
 
 	/**
 	 * Metadata (metadata.html): which provider each library uses, and the
@@ -27,10 +29,10 @@
 		onHost: 'on the host running the container',
 		whereInstalled: 'where Floppy is installed',
 		promoteAfter: 'Then sign out and back in. Add --list to see every account first.',
-		providers: 'Metadata Providers',
-		providersNote: 'Which provider supplies metadata for each library.',
+		providers: 'Provider for each library',
+		providersNote: 'Where each library gets its titles, posters and details.',
 		provider: 'Provider',
-		animeLibrary: 'Anime Library',
+		animeLibrary: 'Anime library',
 		notConfigured: 'Not configured',
 		noSwitch: "This library doesn't have a switchable default yet — configure a provider below to make it available.",
 		save: 'Save',
@@ -127,14 +129,19 @@
 		void post(`${provider.slug}:personal`, provider.urls.personal, body);
 	}
 
+	trackUnsaved(
+		() =>
+			metadata.libraries.some((library) => picked[library.media_type] !== library.current_provider) ||
+			animeMode !== metadata.anime_library_mode ||
+			Object.values(typed).some((form) => Object.values(form).some((value) => value?.trim()))
+	);
+
 	const hasTyped = (provider: SettingsProvider, form: 'instance' | 'personal') =>
 		Object.values(typed[`${provider.slug}:${form}`] ?? {}).some((value) => value.trim());
 </script>
 
 {#snippet status(key: string)}
-	{#if notice?.key === key}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">
-			{notice.text}
-		</span>{/if}
+	<StatusText text={notice?.key === key ? notice.text : ''} failed={notice?.failed} />
 {/snippet}
 
 {#if metadata.promote}

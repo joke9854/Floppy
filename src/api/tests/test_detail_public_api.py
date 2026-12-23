@@ -83,6 +83,7 @@ class PublicTitlePageTests(TestCase):
         self.assertEqual(sections["plays"], [])
         self.assertEqual(sections["owner_notes"], [])
         self.assertEqual([card["title"] for card in sections["recommendations"]], ["The Sequel"])
+        self.assertIsNone(sections["recommendations"][0]["actions"])
 
     def test_signed_out_show_and_its_season_have_no_checks(self, _metadata_mock):
         TV.objects.create(

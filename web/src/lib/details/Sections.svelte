@@ -5,7 +5,6 @@
 	import Info from '@lucide/svelte/icons/info';
 	import Play from '@lucide/svelte/icons/play';
 	import { page } from '$app/state';
-	import StatusChip from '#lib/home/StatusChip.svelte';
 	import { fadeIn } from '#lib/media/fade.ts';
 	import { t } from '#lib/strings.ts';
 	import { dt } from '#lib/details/strings.ts';
@@ -18,6 +17,7 @@
 		type DetailIssue,
 		type DetailSeason,
 		type DetailSections,
+		type DetailShell,
 		type DetailTrailer
 	} from './api.ts';
 	import EpisodeRow from './EpisodeRow.svelte';
@@ -27,6 +27,7 @@
 	import Owned from './Owned.svelte';
 	import { detailLink, genreLink } from './link.ts';
 	import PeopleRail from './PeopleRail.svelte';
+	import TitleCard from './TitleCard.svelte';
 
 	/**
 	 * The detail page below the hero (ct/detail_secondary.html), loaded with
@@ -42,6 +43,7 @@
 		current,
 		trailers,
 		trackTime,
+		statuses,
 		onpick,
 		onmore,
 		onsaved,
@@ -55,12 +57,37 @@
 		current: { season: DetailSeason | null; selected: number | null; loading: boolean; failed: boolean };
 		trailers: DetailTrailer[];
 		trackTime: boolean;
+		/** The status menu's choices; none on a public view. */
+		statuses: NonNullable<DetailShell['tracking']>['statuses'];
 		onpick: (season: number) => void;
 		onmore: () => void;
 		onsaved: () => void;
 		oninfo: (season: number) => void;
 		onplay: (key: string) => void;
 	} = $props();
+
+	// The lists dialog's data: undefined until a card first opens it.
+	let listsUrl = $state<string | null | undefined>();
+
+	// The poster rows, read again after one of their cards changed. Only the
+	// rows: the season on screen and the rest of the page stay as they are.
+	let reread = $state.raw<{ for: DetailSections; sections: DetailSections } | null>(null);
+	const rows = $derived(reread?.for === sections ? reread.sections : sections);
+
+	async function cardChanged(card: DetailCard) {
+		const from = sections;
+		// The page's own title, in its collection: the hero shows its status too.
+		if (card.url.includes(`/${source}/${mediaType}/${mediaId}/`)) onsaved();
+		try {
+			// A title just added is another entry now: its next change needs the new actions.
+			const response = await fetch(detailApiPath(mediaType, source, mediaId, 'sections'), {
+				credentials: 'same-origin'
+			});
+			if (response.ok && from === sections) reread = { for: from, sections: await response.json() };
+		} catch {
+			// The card shows the picked status; its row catches up on the next load.
+		}
+	}
 
 	// Covers or Text season pills (detail_secondary.html): the Django page's
 	// own choice in localStorage, else covers from md up and text on phones.
@@ -374,7 +401,7 @@
 				{/if}
 			</section>
 		{:else if key === 'related'}
-			{#each sections.related as list (list.name)}
+			{#each rows.related as list (list.name)}
 				<section aria-label={list.name}>
 					<div class="ct-row-head"><h2 class="ct-row-title">{list.name}</h2></div>
 					<Row rowClass="ct-detail-rail" label={list.name}>
@@ -419,13 +446,13 @@
 					{/each}
 				</Row>
 			</section>
-		{:else if key === 'recommendations' && sections.recommendations.length}
+		{:else if key === 'recommendations' && rows.recommendations.length}
 			<section aria-labelledby="ct-more-title">
 				<div class="ct-row-head">
 					<h2 class="ct-row-title" id="ct-more-title">{dt.moreLikeThis}</h2>
 				</div>
 				<Row rowClass="ct-detail-rail" labelledby="ct-more-title">
-					{#each sections.recommendations as card (card.url)}
+					{#each rows.recommendations as card (card.url)}
 						{@render poster(card)}
 					{/each}
 				</Row>
@@ -497,27 +524,11 @@
 </div>
 
 {#snippet poster(card: DetailCard)}
-	<article class="ct-poster-card" data-media-type={card.media_type}>
-		<a {...detailLink(card.url)} class="ct-poster-link">
-			<span class="ct-poster-frame">
-				<img
-					alt={card.title}
-					class="ct-poster-img ct-fade-img"
-					src={card.poster}
-					srcset={card.poster_srcset || undefined}
-					sizes={card.poster_srcset ? '176px' : undefined}
-					width="342"
-					height="513"
-					loading="lazy"
-					decoding="async"
-					use:fadeIn
-				/>
-			</span>
-			<span class="ct-poster-title">{card.title}</span>
-			<span class="ct-poster-sub">{card.subtitle}</span>
-		</a>
-		{#if card.status}
-			<StatusChip status={card.status} />
-		{/if}
-	</article>
+	<TitleCard {card} {statuses} onlists={(url) => (listsUrl = url)} onchanged={cardChanged} />
 {/snippet}
+
+{#if listsUrl !== undefined}
+	{#await import('#lib/discover/ListsDialog.svelte') then { default: ListsDialog }}
+		<ListsDialog bind:url={listsUrl} />
+	{/await}
+{/if}

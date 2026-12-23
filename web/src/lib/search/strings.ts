@@ -24,7 +24,12 @@ export const sr = {
 	noMatches: (q: string) =>
 		`We couldn't find any matches for "${q}". Try checking your spelling or using different keywords.`,
 	startTitle: 'Search',
-	startBody: 'Type a title and press Enter.'
+	startBody: 'Type a title and press Enter.',
+	recent: 'Recent searches',
+	clearAll: 'Clear all',
+	removeSearch: 'Remove from history',
+	removeSearchNamed: (q: string) => `Remove “${q}” from history`,
+	historyFailed: 'Could not change the search history. Try again.'
 };
 
 /** The search palette's strings (P4-M2), as the Django palette words them. */

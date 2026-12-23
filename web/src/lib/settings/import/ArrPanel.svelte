@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { postForm } from '../integrations/actions.ts';
 	import { type SavedAnswer, type SettingsImport, when } from '../types.ts';
+	import StatusText from '../StatusText.svelte';
 
 	/** Radarr and Sonarr (import_data.html's dialogs): one row per instance, and a form to add another. */
 	let {
@@ -63,7 +64,7 @@
 				aria-label={`Sync ${instance.name} now`}
 				onclick={() => act('sync', instance.id)}
 			>
-				Sync Now
+				Sync now
 			</button>
 			<button
 				type="button"
@@ -103,8 +104,8 @@
 	</label>
 	<div class="ct-settings-actions">
 		<button type="submit" class="ct-settings-button is-primary" disabled={busy || blank}>
-			{list.length ? 'Add Instance' : `Connect ${name}`}
+			{list.length ? 'Add instance' : `Connect ${name}`}
 		</button>
 	</div>
-	{#if busy}<p class="ct-settings-note" role="status">Checking with the server…</p>{/if}
+	<StatusText text={busy ? 'Checking with the server…' : ''} />
 </form>

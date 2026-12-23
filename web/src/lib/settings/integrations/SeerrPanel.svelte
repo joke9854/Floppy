@@ -4,6 +4,8 @@
 	import type { SettingsIntegrations } from '../types.ts';
 	import { postForm } from './actions.ts';
 	import CopyField from './CopyField.svelte';
+	import StatusText from '../StatusText.svelte';
+	import { trackEdits } from '../unsaved.svelte.ts';
 
 	/** Seerr: auto-add settings, the per-user webhook and the optional global webhook. */
 	let { integrations }: { integrations: SettingsIntegrations } = $props();
@@ -34,10 +36,13 @@
 	// svelte-ignore state_referenced_locally
 	let defaultStatus = $state(integrations.seerr.default_added_status);
 
+	const edits = trackEdits(() => [enabled, triggers, usernames, defaultStatus]);
+
 	async function save(event: SubmitEvent) {
 		event.preventDefault();
 		busy = true;
 		notice = null;
+		const sent = edits.sending();
 		try {
 			const answer = await postForm(seerr.save_url, {
 				jellyseerr_enabled: enabled,
@@ -49,7 +54,10 @@
 				text: answer.saved ? answer.message || st.saved : (answer.message ?? st.failed),
 				failed: !answer.saved
 			};
-			if (answer.saved) await invalidate('floppy:settings');
+			if (answer.saved) {
+				sent();
+				await invalidate('floppy:settings');
+			}
 		} catch {
 			notice = { text: st.failed, failed: true };
 		} finally {
@@ -60,11 +68,11 @@
 
 <section class="ct-settings-section">
 	<div>
-		<h2>Seerr Integration</h2>
+		<h2>Seerr integration</h2>
 		<p class="ct-settings-note">Use a Seerr webhook to automatically add requested/approved media into Floppy.</p>
 	</div>
 
-	<h3>Seerr Settings</h3>
+	<h3>Seerr settings</h3>
 	<form onsubmit={save}>
 		<label class="ct-settings-field">
 			Auto-add requested media
@@ -99,16 +107,14 @@
 			</select>
 		</label>
 		<div class="ct-settings-actions">
-			{#if notice}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">
-					{notice.text}
-				</span>{/if}
+			<StatusText text={notice?.text} failed={notice?.failed} />
 			<button type="submit" class="ct-settings-button is-primary" disabled={busy || integrations.is_demo}>
-				Save Changes
+				Save changes
 			</button>
 		</div>
 	</form>
 
-	<h3>Setup Instructions</h3>
+	<h3>Setup instructions</h3>
 	<ol class="ct-settings-steps">
 		<li>In Seerr, go to <strong>Settings &gt; Notifications &gt; Webhook</strong>.</li>
 		<li>Create a webhook with method <strong>POST</strong> and content type <strong>application/json</strong>.</li>
@@ -133,7 +139,7 @@
 {#if seerr.global_enabled}
 	<section class="ct-settings-section">
 		<div>
-			<h2>Global Webhook (multi-user households)</h2>
+			<h2>Global webhook (multi-user households)</h2>
 			<p class="ct-settings-note">
 				Seerr only supports one webhook per instance. If multiple Floppy users share the same Seerr/Overseerr instance,
 				point Seerr at this single global URL instead of a per-user one. Floppy matches each incoming request's

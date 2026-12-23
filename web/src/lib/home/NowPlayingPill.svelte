@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { fadeIn } from '#lib/media/fade.ts';
 	import { t } from '#lib/strings.ts';
 	import { playbackClock, playbackLeft, playbackPosition, type NowPlaying } from './playback.ts';
 
@@ -63,7 +64,15 @@
 		>
 			<span class="ct-now-playing__still">
 				{#if playing.display_image}
-					<img alt="" src={playing.display_image} width="100" height="56" decoding="async" />
+					<img
+						class="ct-fade-img"
+						alt=""
+						src={playing.display_image}
+						width="100"
+						height="56"
+						decoding="async"
+						use:fadeIn
+					/>
 				{/if}
 			</span>
 			<span class="ct-now-playing__text">

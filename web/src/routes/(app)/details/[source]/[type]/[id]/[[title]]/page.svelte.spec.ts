@@ -18,6 +18,7 @@ const shell = (overrides: object = {}) => ({
 	backdrop: null,
 	fanart_poster: null,
 	logo: null,
+	art_pending: false,
 	links: [{ title: 'Links', links: [{ label: 'IMDb', url: 'https://imdb.test/tt1', logo: null, fallback: 'IMDB' }] }],
 	meta: {
 		type_label: 'TV Show',
@@ -134,6 +135,23 @@ const sections = {
 	authors: [],
 	studios: [],
 	genres: []
+};
+
+const TRACKING = {
+	status: null,
+	status_url: '/media_save',
+	status_fields: {},
+	statuses: [],
+	score: null,
+	score_url: null,
+	scale_max: 10,
+	lists_url: '',
+	tags_url: '',
+	sync_url: '',
+	sync_fields: {},
+	collection: true,
+	history_url: '',
+	delete_plays: null
 };
 
 const renderDetail = (shellOverrides: object = {}, sectionsValue: object | null = sections) =>
@@ -359,6 +377,53 @@ describe('/next detail page', () => {
 		await expect.element(page.getByText('This entry maps to TVDB Season 1.')).toBeVisible();
 		await expect.element(page.getByRole('button', { name: /as watched/ })).not.toBeInTheDocument();
 		await expect.element(page.getByRole('button', { name: 'Track' })).toBeVisible();
+	});
+
+	it('changes a More Like This card, and dims it once completed', async () => {
+		const card = (status: string | null, status_url: string, status_fields: object) => ({
+			media_type: 'movie',
+			title: 'The Sequel',
+			url: '/details/tmdb/movie/240/the-sequel',
+			poster: POSTER,
+			poster_srcset: '',
+			subtitle: '1974',
+			status,
+			actions: { status, status_url, status_fields, lists_url: '' }
+		});
+		const withCard = (value: object) => ({ ...sections, sections: ['recommendations'], recommendations: [value] });
+		const posts: [string, string][] = [];
+		document.cookie = 'csrftoken=test';
+		vi.stubGlobal('fetch', async (path: string, init?: RequestInit) => {
+			if (init?.method === 'POST') {
+				posts.push([path, String(init.body)]);
+				return new Response('{"saved":true}');
+			}
+			if (path.endsWith('/trailers/')) return new Response('{"trailers":[]}');
+			if (!path.includes('/sections/')) return new Response('', { status: 404 });
+			// The rows read again: the title is an entry of its own now.
+			return new Response(
+				JSON.stringify(
+					withCard(card(posts.length > 1 ? 'Completed' : 'Planning', '/media_status', { instance_id: '7' }))
+				)
+			);
+		});
+		const statuses = ['Completed', 'Planning'].map((value) => ({ value, label: value }));
+		renderDetail({ tracking: { ...TRACKING, statuses } }, withCard(card(null, '/media_save', { media_id: '240' })));
+
+		await page.getByRole('button', { name: 'Add to tracker: The Sequel' }).click();
+		await page.getByRole('menuitem', { name: 'Planning' }).click();
+		await vi.waitFor(() => expect(posts[0]?.[0]).toBe('/media_save'));
+
+		const menu = page.getByRole('button', { name: /Planning.*The Sequel/ });
+		await expect.element(menu).toBeEnabled();
+		const card_ = () => document.querySelector('.ct-detail-rail .ct-poster-card')!;
+		expect(card_().classList.contains('is-watched')).toBe(false);
+		await menu.click();
+		await page.getByRole('menuitem', { name: 'Completed' }).click();
+		// The entry just added is changed, not added again.
+		await vi.waitFor(() => expect(posts[1]?.[0]).toBe('/media_status'));
+		expect(posts[1][1]).toContain('instance_id=7');
+		await vi.waitFor(() => expect(card_().classList.contains('is-watched')).toBe(true));
 	});
 
 	it('says when the sections could not load', async () => {

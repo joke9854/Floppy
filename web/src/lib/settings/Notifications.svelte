@@ -6,12 +6,14 @@
 	import BellRing from '@lucide/svelte/icons/bell-ring';
 	import CalendarDays from '@lucide/svelte/icons/calendar-days';
 	import Search from '@lucide/svelte/icons/search';
-	import Save from '@lucide/svelte/icons/save';
 	import Hint from '#lib/ui/Hint.svelte';
 	import { invalidate } from '$app/navigation';
 	import { djangoForm, djangoWrite } from '#lib/csrf.ts';
 	import { BASE } from '#lib/paths.ts';
+	import SaveBar from './SaveBar.svelte';
+	import StatusText from './StatusText.svelte';
 	import { st } from './strings.ts';
+	import { trackEdits } from './unsaved.svelte.ts';
 	import { notificationsForm, readAnswer, type SettingsItem, type SettingsScreen } from './types.ts';
 
 	/**
@@ -32,7 +34,11 @@
 	let errors = $state<Record<string, string[]>>({});
 	let status = $state('');
 	let failed = $state(false);
+	let testStatus = $state('');
+	let testFailed = $state(false);
+	let excludeFailed = $state(false);
 	let busy = $state<'' | 'save' | 'test'>('');
+	const edits = trackEdits(() => values);
 
 	let query = $state('');
 	let results = $state<SettingsItem[] | null>(null);
@@ -50,6 +56,7 @@
 		event.preventDefault();
 		busy = 'save';
 		status = '';
+		const sent = edits.sending();
 		try {
 			const answer = await readAnswer(
 				await djangoForm(notifications.urls.save, notificationsForm(values), { json: true })
@@ -57,7 +64,10 @@
 			errors = answer.errors ?? {};
 			failed = !answer.saved;
 			status = answer.saved ? st.notificationsSaved : (Object.values(errors).flat()[0] ?? st.failed);
-			if (answer.saved) await invalidate('floppy:settings');
+			if (answer.saved) {
+				sent();
+				await invalidate('floppy:settings');
+			}
 		} catch {
 			failed = true;
 			status = st.failed;
@@ -68,15 +78,15 @@
 
 	async function test() {
 		busy = 'test';
-		status = '';
+		testStatus = '';
 		try {
 			const response = await djangoWrite(notifications.urls.test, 'POST');
 			const body = (await response.json().catch(() => ({}))) as { detail?: string };
-			failed = !response.ok;
-			status = response.ok ? st.testSent : (body.detail ?? st.failed);
+			testFailed = !response.ok;
+			testStatus = response.ok ? st.testSent : (body.detail ?? st.failed);
 		} catch {
-			failed = true;
-			status = st.failed;
+			testFailed = true;
+			testStatus = st.failed;
 		} finally {
 			busy = '';
 		}
@@ -102,6 +112,7 @@
 
 	async function setExcluded(item: SettingsItem, excluded: boolean) {
 		changing = item.id;
+		excludeFailed = false;
 		try {
 			const response = await djangoWrite(notifications.urls.exclusions, excluded ? 'POST' : 'DELETE', {
 				item_id: item.id
@@ -110,15 +121,14 @@
 			if (excluded) results = (results ?? []).filter((row) => row.id !== item.id);
 			await invalidate('floppy:settings');
 		} catch {
-			failed = true;
-			status = st.failed;
+			excludeFailed = true;
 		} finally {
 			changing = null;
 		}
 	}
 </script>
 
-<form class="ct-settings-rows" onsubmit={save}>
+<form id="ct-notifications-form" class="ct-settings-rows" onsubmit={save}>
 	<section class="ct-settings-section">
 		<div>
 			<h2><Bell class="ct-settings-icon" aria-hidden="true" />{st.notifications}</h2>
@@ -134,6 +144,7 @@
 				rows="5"
 				wrap="off"
 				spellcheck="false"
+				aria-invalid={errors.notification_urls?.length ? 'true' : undefined}
 				placeholder={st.apprisePlaceholder}
 				bind:value={values.notification_urls}></textarea>
 			{#each errors.notification_urls ?? [] as message (message)}<small class="ct-settings-error">
@@ -162,16 +173,11 @@
 				</label>
 			{/each}
 		</div>
-		<div class="ct-settings-actions is-split">
+		<div class="ct-settings-actions is-start">
 			<button type="button" class="ct-settings-button" disabled={busy !== ''} onclick={test}>
 				<Bell class="size-4" aria-hidden="true" />{st.testNotifications}
 			</button>
-			<div class="ct-settings-actions">
-				{#if status}<span class={['ct-settings-status', failed && 'is-error']} role="status">{status}</span>{/if}
-				<button type="submit" class="ct-settings-button is-primary" disabled={busy !== ''}>
-					<Save class="size-4" aria-hidden="true" />{st.saveSettings}
-				</button>
-			</div>
+			<StatusText text={testStatus} failed={testFailed} />
 		</div>
 	</section>
 </form>
@@ -213,6 +219,7 @@
 			<p class="ct-settings-note">{st.noMatches}</p>
 		{/if}
 	{/if}
+	<StatusText text={excludeFailed ? st.failed : ''} failed />
 	<h3>{st.currentlyExcluded}</h3>
 	{#if notifications.excluded.length}
 		<ul class="ct-settings-rows">
@@ -238,3 +245,12 @@
 </section>
 
 <p><a class="ct-settings-link" href="{BASE}/settings/rss">{st.rssFeeds}</a></p>
+
+<SaveBar
+	form="ct-notifications-form"
+	dirty={edits.dirty}
+	label={st.saveSettings}
+	{status}
+	{failed}
+	busy={busy !== ''}
+/>

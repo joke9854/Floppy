@@ -58,6 +58,7 @@ class PreferencesScreenTests(SettingsJ2Base):
         "time_format",
         "mobile_grid_layout",
         "progress_card_layout",
+        "status_icon_style",
         "media_card_subtitle_display",
         "progress_bar",
         "title_display_preference",
@@ -100,6 +101,7 @@ class PreferencesScreenTests(SettingsJ2Base):
         self.user.rating_scale = "5"
         self.user.progress_bar = False
         self.user.progress_card_layout = "picture"
+        self.user.status_icon_style = "tab"
         self.user.obfuscate_episodes = True
         self.user.session_duration = 604800
         self.user.scrobble_watched_percent = 75
@@ -122,6 +124,23 @@ class PreferencesScreenTests(SettingsJ2Base):
         self.assertEqual(response.status_code, 200, response.content[:300])
         self.assertTrue(response.json()["saved"])
         self.assertEqual(self._row(), before)
+
+    def test_wording_is_the_webs_in_english_and_djangos_in_german(self):
+        _tmdb_lists(self)
+
+        def shown(language):
+            self.user.ui_language = language
+            self.user.save()
+            sections = self._screen("preferences")["preferences"]["sections"]
+            fields = {field["name"]: field for section in sections for field in section["fields"]}
+            return fields["date_format"]["label"], fields["watch_provider_region"]["note"], fields["ui_language"]["label"]
+
+        self.assertEqual(
+            shown("en"),
+            ("Date format", "The country Floppy looks up streaming services for.", "UI language"),
+        )
+        german = shown("de")
+        self.assertEqual(german[:2], ("Datumsformat", "Region für Streaminganbieter."))
 
     def test_a_stored_value_the_list_lacks_still_shows(self):
         _tmdb_lists(self)

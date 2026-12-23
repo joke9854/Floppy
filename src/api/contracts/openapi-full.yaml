@@ -15750,6 +15750,114 @@ paths:
                 $ref: '#/components/schemas/DetailError'
           description: Credentials are missing, invalid, or expired.
       x-required-scope: catalog:read
+  /api/v1/search/history/:
+    post:
+      operationId: recordSearch
+      description: Puts a search at the top of the user's history (the web app posts
+        it once the results are on screen). The same title moves up instead of showing
+        twice. Answers with the history. Web app only.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchHistoryRecord'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SearchHistoryRecord'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SearchHistoryRecord'
+        required: true
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchHistory'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Credentials are missing, invalid, or expired.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: The token does not hold the scope this operation requires.
+      x-required-scope: none (session or account token only)
+    delete:
+      operationId: clearSearchHistory
+      description: Deletes the user's whole search history. Web app only.
+      tags:
+      - api
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchHistory'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Credentials are missing, invalid, or expired.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: The token does not hold the scope this operation requires.
+      x-required-scope: none (session or account token only)
+  /api/v1/search/history/{entry_id}/:
+    delete:
+      operationId: deleteSearchHistoryEntry
+      description: Deletes one search from the user's history; one that is already
+        gone is no error. Answers with the history. Web app only.
+      parameters:
+      - in: path
+        name: entry_id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - api
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchHistory'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: Credentials are missing, invalid, or expired.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+          description: The token does not hold the scope this operation requires.
+      x-required-scope: none (session or account token only)
   /api/v1/search/id/:
     get:
       operationId: api_v1_search_id_retrieve
@@ -22162,7 +22270,13 @@ components:
           type: string
           nullable: true
           description: The user's status, for the chip.
+        actions:
+          allOf:
+          - $ref: '#/components/schemas/HomeCardActions'
+          nullable: true
+          description: Null on a public view, or for a card with no title to act on.
       required:
+      - actions
       - media_type
       - poster
       - poster_srcset
@@ -23022,6 +23136,10 @@ components:
           type: string
           nullable: true
           description: fanart.tv's title logo.
+        art_pending:
+          type: boolean
+          description: 'fanart.tv has not been asked yet: the sections may still bring
+            a logo.'
         links:
           type: array
           items:
@@ -23074,6 +23192,7 @@ components:
             GET details/<type>/<source>/<id>/graphs/.'
       required:
       - action
+      - art_pending
       - backdrop
       - episode_ordering_url
       - fanart_poster
@@ -25107,7 +25226,7 @@ components:
         * `show` - show
     HomeRecentCard:
       type: object
-      description: A Recently Watched poster card.
+      description: A Recently Watched card.
       properties:
         key:
           type: integer
@@ -25121,6 +25240,17 @@ components:
           type: string
         poster_srcset:
           type: string
+        landscape:
+          type: string
+          nullable: true
+          description: The still of the episode watched last, a movie's landscape
+            poster, or the backdrop; null shows the poster.
+        landscape_srcset:
+          type: string
+        episode_label:
+          type: string
+          nullable: true
+          description: The episode watched last, "S2 E5"; null for a movie.
         subtitle:
           type: string
           description: When it was watched ("Today", "2 Nov"), else the year.
@@ -25135,7 +25265,10 @@ components:
           $ref: '#/components/schemas/HomeCardActions'
       required:
       - actions
+      - episode_label
       - key
+      - landscape
+      - landscape_srcset
       - media_type
       - poster
       - poster_srcset
@@ -30376,6 +30509,8 @@ components:
           type: string
         progress_card_layout:
           type: string
+        status_icon_style:
+          type: string
         media_card_subtitle_display:
           type: string
         title_display_preference:
@@ -32042,6 +32177,46 @@ components:
       required:
       - pagination
       - results
+    SearchHistory:
+      type: object
+      description: The user's past searches, newest first.
+      properties:
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchHistoryEntry'
+      required:
+      - history
+    SearchHistoryEntry:
+      type: object
+      description: A past search.
+      properties:
+        id:
+          type: integer
+        query:
+          type: string
+        media_type:
+          type: string
+          description: The type it was last searched in; blank when unknown.
+        media_type_label:
+          type: string
+      required:
+      - id
+      - media_type
+      - media_type_label
+      - query
+    SearchHistoryRecord:
+      type: object
+      description: A search to put in the history.
+      properties:
+        query:
+          type: string
+          maxLength: 200
+        media_type:
+          type: string
+          default: ''
+      required:
+      - query
     SearchIdResponse:
       type: object
       description: Every item the id names; empty when it names nothing.
@@ -32266,7 +32441,13 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PaletteLibrary'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchHistoryEntry'
+          description: The user's past searches; empty once something is typed.
       required:
+      - history
       - library
       - media_type
       - media_type_label
@@ -32390,8 +32571,13 @@ components:
           allOf:
           - $ref: '#/components/schemas/SearchMusic'
           nullable: true
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchHistoryEntry'
       required:
       - error
+      - history
       - local
       - media_type
       - music
@@ -38271,6 +38457,8 @@ components:
           type: string
         progress_card_layout:
           type: string
+        status_icon_style:
+          type: string
         media_card_subtitle_display:
           type: string
         title_display_preference:
@@ -38367,6 +38555,7 @@ components:
       - sidebar_style
       - statistics_compare_mode
       - stats_split_tv_anime
+      - status_icon_style
       - studio_sort_by
       - time_format
       - title_display_preference
@@ -38401,12 +38590,23 @@ components:
           type: string
           readOnly: true
           description: 'Posters across on phones: compact (3) or comfortable (2).'
+        status_icon_style:
+          type: string
+          readOnly: true
+          description: 'How a title''s status shows on its poster: pill, tab, line
+            or top_tab.'
+        progress_bar:
+          type: boolean
+          readOnly: true
+          description: Whether posters show the title's progress.
       required:
       - floating_sidebar
       - library
       - media_types
       - mobile_grid_layout
+      - progress_bar
       - sidebar_style
+      - status_icon_style
     UserSidebarUpdateResponse:
       type: object
       description: User fields changed by a sidebar update.

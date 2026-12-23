@@ -3,6 +3,7 @@
 	import type { components } from '#lib/api/client.ts';
 	import { dt } from '#lib/details/strings.ts';
 	import PeopleRail from './PeopleRail.svelte';
+	import { fadeIn } from '#lib/media/fade.ts';
 
 	type Info = components['schemas']['DetailSeasonInfo'];
 
@@ -13,7 +14,15 @@
 <div class="ct-season-info">
 	<div class="ct-season-info__head">
 		{#if info.poster}
-			<img alt="" class="ct-season-info__poster" src={info.poster} width="185" height="278" decoding="async" />
+			<img
+				alt=""
+				class="ct-season-info__poster ct-fade-img"
+				src={info.poster}
+				width="185"
+				height="278"
+				decoding="async"
+				use:fadeIn
+			/>
 		{/if}
 		<div>
 			<h2 class="ct-season-info__title">{title}</h2>

@@ -8,6 +8,7 @@
 	import { openTrack } from '#lib/track/open.svelte.ts';
 	import { ht } from './strings.ts';
 	import type { HistoryEntry } from './types.ts';
+	import { fadeIn } from '#lib/media/fade.ts';
 
 	/**
 	 * One play (P4-E), as ct/history_row.html: its local time, poster, title,
@@ -25,12 +26,13 @@
 	<a class="ct-history-main" href={href || undefined} data-sveltekit-reload={reloadFor(href) || undefined}>
 		<img
 			alt=""
-			class={['ct-history-poster', entry.square && 'is-square']}
+			class={['ct-fade-img', 'ct-history-poster', entry.square && 'is-square']}
 			src={entry.poster}
 			width="48"
 			height={entry.square ? 48 : 72}
 			loading="lazy"
 			decoding="async"
+			use:fadeIn
 		/>
 		<span class="ct-history-text">
 			<span class="ct-history-title">{entry.title}</span>

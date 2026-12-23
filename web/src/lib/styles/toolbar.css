@@ -338,7 +338,7 @@
 	background-color: var(--color-accent);
 }
 
-/* The status badge holds a Library card's top-left corner: these sit top-right. */
+/* A status can sit on a Library card's top edge, at the left: these sit top-right. */
 .ct-library-card .ct-card-menu {
 	right: 8px;
 	left: auto;
@@ -349,12 +349,16 @@
 	left: auto;
 }
 
-/* With a mouse the hover buttons run down the right edge: the pill goes under the badge. */
+/* With a mouse the hover buttons run down the right edge: the pill goes on the
+   left, under a status that sits on the top edge. */
 @media (hover: hover) {
 	.ct-library-card .ct-next-ep {
-		top: 44px;
 		right: auto;
 		left: 8px;
+	}
+
+	.ct-library-card:has([data-look='top_tab'][data-status]) .ct-next-ep {
+		top: 34px;
 	}
 }
 

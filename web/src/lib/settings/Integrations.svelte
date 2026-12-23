@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { setupHref } from '#lib/setup/href.ts';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
-	import { invalidate, pushState } from '$app/navigation';
+	import { invalidate, goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import ApiPanel from './integrations/ApiPanel.svelte';
 	import EmbyPanel from './integrations/EmbyPanel.svelte';
@@ -16,6 +16,7 @@
 	import { postForm } from './integrations/actions.ts';
 	import { st } from './strings.ts';
 	import type { SettingsScreen } from './types.ts';
+	import StatusText from './StatusText.svelte';
 
 	/**
 	 * Integrations (integrations.html): the card grid, one panel per service,
@@ -41,7 +42,7 @@
 		ignore: 'Ignore',
 		remove: 'Remove',
 		onboarding: "You're setting this up as part of guided setup. Finish here, then continue the wizard.",
-		continue: 'Continue Guided Setup'
+		continue: 'Continue guided setup'
 	};
 	const tags = ['grid', 'api', 'jellyfin', 'plex', 'emby', 'kodi', 'stremio', 'seerr', 'nuvio', 'sync', 'all'];
 
@@ -49,28 +50,20 @@
 		const tag = url.searchParams.get('open') ?? 'grid';
 		return tags.includes(tag) ? tag : 'grid';
 	};
-	// svelte-ignore state_referenced_locally
-	let open = $state(tagOf(page.url));
-	// A link to ?open= (Nuvio's "app tokens") navigates; follow it. A refresh
-	// after a save keeps the same search, so it does not reset the panel.
-	const search = $derived(page.url.search);
-	$effect(() => {
-		open = tagOf(new URL(search, window.location.origin));
-	});
+	const open = $derived(tagOf(page.url));
 	const onboarding = $derived(Boolean(page.url.searchParams.get('onboarding')));
 	const show = (...panels: string[]) => panels.includes(open);
 
 	let busy = $state(false);
 	let notice = $state<{ text: string; failed: boolean } | null>(null);
 
+	// A navigation, so Back and LeaveGuard treat a panel as the page it looks like.
 	function openPanel(tag: string) {
 		const url = new URL(page.url.href);
 		if (tag === 'grid') url.searchParams.delete('open');
 		else url.searchParams.set('open', tag);
 		url.hash = '';
-		open = tag;
-		pushState(url, { open: tag });
-		window.scrollTo(0, 0);
+		return goto(url);
 	}
 
 	function stateText(card: { key: string; state: string; count: number }) {
@@ -103,8 +96,6 @@
 		}
 	}
 </script>
-
-<svelte:window onpopstate={() => (open = tagOf(new URL(window.location.href)))} />
 
 {#snippet group(title: string, section: string)}
 	<section class="ct-settings-section">
@@ -189,9 +180,7 @@
 				</li>
 			{/each}
 		</ul>
-		{#if notice}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">
-				{notice.text}
-			</span>{/if}
+		<StatusText text={notice?.text} failed={notice?.failed} />
 	</section>
 {/if}
 
@@ -214,12 +203,7 @@
 				</li>
 			{/each}
 		</ul>
-		{#if notice && !integrations.matches.review.length}<span
-				class={['ct-settings-status', notice.failed && 'is-error']}
-				role="status"
-			>
-				{notice.text}
-			</span>{/if}
+		<StatusText text={integrations.matches.review.length ? '' : notice?.text} failed={notice?.failed} />
 	</section>
 {/if}
 

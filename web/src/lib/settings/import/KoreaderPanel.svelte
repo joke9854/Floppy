@@ -2,6 +2,7 @@
 	import { postForm } from '../integrations/actions.ts';
 	import { type SavedAnswer, type SettingsImport, when } from '../types.ts';
 	import { sharedFields, standardImportsDisabled } from './sources.ts';
+	import StatusText from '../StatusText.svelte';
 
 	/** KOReader (import_data.html's dialog): connect a sync server, then settings, Sync now and Disconnect. */
 	let {
@@ -273,9 +274,9 @@
 		</label>
 		<div class="ct-settings-actions">
 			<button type="submit" class="ct-settings-button is-primary" disabled={busy || off || blank}>
-				Connect &amp; Import
+				Connect &amp; import
 			</button>
 		</div>
-		{#if busy}<p class="ct-settings-note" role="status">Checking with the server…</p>{/if}
+		<StatusText text={busy ? 'Checking with the server…' : ''} />
 	</form>
 {/if}

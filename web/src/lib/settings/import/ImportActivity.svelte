@@ -6,6 +6,7 @@
 	import { postForm } from '../integrations/actions.ts';
 	import { st } from '../strings.ts';
 	import { when, type SettingsImportActivity } from '../types.ts';
+	import StatusText from '../StatusText.svelte';
 
 	/**
 	 * The Import page's activity panel: periodic imports, the last 7 days of
@@ -132,21 +133,23 @@
 </script>
 
 {#snippet status(section: string)}
-	{#if notice?.section === section}<p class={['ct-settings-status', notice.failed && 'is-error']} role="status">
-			{notice.text}
-		</p>{/if}
+	<StatusText text={notice?.section === section ? notice.text : ''} failed={notice?.failed} />
 {/snippet}
 
 {#snippet logo(source: { name: string; logo: string })}
-	{#if source.logo}<img src={source.logo} alt="" class="ct-import-row-logo" />{:else}<FileUp
-			class="size-5"
-			aria-hidden="true"
-		/>{/if}
+	{#if source.logo}<img
+			src={source.logo}
+			alt=""
+			width="32"
+			height="32"
+			loading="lazy"
+			class="ct-import-row-logo"
+		/>{:else}<FileUp class="size-5" aria-hidden="true" />{/if}
 {/snippet}
 
 <section class="ct-settings-section">
 	<div>
-		<h2><Clock class="ct-settings-icon" aria-hidden="true" />Active Periodic Imports</h2>
+		<h2><Clock class="ct-settings-icon" aria-hidden="true" />Active periodic imports</h2>
 		<p class="ct-settings-note">
 			Automated imports that run on a schedule. These will continue to sync your media until disabled.
 		</p>
@@ -161,8 +164,8 @@
 						<small>{schedule.schedule}</small>
 						{#if schedule.username}<small>Username: {schedule.username}</small>{/if}
 						<small>Mode: {schedule.mode}</small>
-						<small>{scheduleStamp('Last Import', schedule.last_run)}</small>
-						<small>{scheduleStamp('Next Import', schedule.next_run)}</small>
+						<small>{scheduleStamp('Last import', schedule.last_run)}</small>
+						<small>{scheduleStamp('Next import', schedule.next_run)}</small>
 					</span>
 					<button
 						type="button"
@@ -187,7 +190,7 @@
 
 <section class="ct-settings-section">
 	<div>
-		<h2><History class="ct-settings-icon" aria-hidden="true" />Import History</h2>
+		<h2><History class="ct-settings-icon" aria-hidden="true" />Import history</h2>
 		<p class="ct-settings-note">Showing import activity from the last 7 days.</p>
 	</div>
 	{#if activity.results.length}
@@ -263,7 +266,7 @@
 
 {#if activity.runs.length}
 	<section class="ct-settings-section">
-		<h2>Recent Import Runs</h2>
+		<h2>Recent import runs</h2>
 		<ul class="ct-settings-rows">
 			{#each activity.runs as run (run.id)}
 				<li class="ct-settings-row ct-import-activity-row">
@@ -323,7 +326,7 @@
 {#if activity.source_media.length}
 	<section class="ct-settings-section">
 		<div>
-			<h2>Imported Media by Source</h2>
+			<h2>Imported media by source</h2>
 			<p class="ct-settings-note">
 				Permanently delete everything of a media type imported from one source, e.g. before re-importing from a
 				different source.

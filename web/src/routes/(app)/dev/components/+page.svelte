@@ -138,6 +138,7 @@
 				current={noSeason}
 				trailers={[]}
 				trackTime={false}
+				statuses={[]}
 				onpick={() => {}}
 				onmore={() => {}}
 				onsaved={() => {}}

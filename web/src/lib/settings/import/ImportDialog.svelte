@@ -18,6 +18,7 @@
 	import StorytellerPanel from './StorytellerPanel.svelte';
 	import TraktPanel from './TraktPanel.svelte';
 	import { postUpload } from './upload.ts';
+	import StatusText from '../StatusText.svelte';
 
 	/**
 	 * One source's import dialog (import_data.html's per-source forms). Every
@@ -162,7 +163,7 @@
 >
 	{#if source}
 		<div class="ct-import-dialog-head">
-			{#if tile?.logo}<img src={tile.logo} alt="" class="ct-import-logo" />{:else}<FileUp
+			{#if tile?.logo}<img src={tile.logo} alt="" width="32" height="32" class="ct-import-logo" />{:else}<FileUp
 					class="size-6"
 					aria-hidden="true"
 				/>{/if}
@@ -279,7 +280,7 @@
 									target="_blank"
 									rel="noopener noreferrer"
 								>
-									MDBList Preferences<span class="sr-only"> {st.newTab}</span>
+									MDBList preferences<span class="sr-only"> {st.newTab}</span>
 								</a>. Connecting also enables list sync from the Lists page.
 							</p>
 						{/if}
@@ -295,7 +296,7 @@
 					{:else if source.kind === 'hardcover'}
 						{#if data.hardcover_key_saved}<p class="ct-settings-note">A personal Hardcover key is saved.</p>{/if}
 						<label class="ct-settings-field">
-							Hardcover API Key
+							Hardcover API key
 							<input
 								type="password"
 								name="hardcover_api_key"
@@ -327,6 +328,6 @@
 				</form>
 			{/key}
 		{/if}
-		{#if notice}<p class={['ct-settings-status', notice.failed && 'is-error']} role="status">{notice.text}</p>{/if}
+		<StatusText text={notice?.text} failed={notice?.failed} />
 	{/if}
 </dialog>

@@ -117,7 +117,7 @@ export type ImportSource = {
 	account?: ImportAccount;
 };
 
-const consoleSync = ({ frequency }: ImportAccountContext) => (frequency === 'once' ? 'Sync Now' : 'Schedule Sync');
+const consoleSync = ({ frequency }: ImportAccountContext) => (frequency === 'once' ? 'Sync now' : 'Schedule sync');
 const consoleText =
 	(name: string) =>
 	({ frequency }: ImportAccountContext) =>
@@ -133,7 +133,7 @@ export const IMPORT_SOURCES: Record<string, ImportSource> = {
 		url: 'yamtrack',
 		kind: 'file',
 		description: 'Import a Floppy backup (media + lists)',
-		files: [{ name: 'yamtrack_csv', label: 'Select CSV File', accept: '.csv' }],
+		files: [{ name: 'yamtrack_csv', label: 'Select CSV file', accept: '.csv' }],
 		docs: true
 	},
 	yamtrack_native: {
@@ -141,7 +141,7 @@ export const IMPORT_SOURCES: Record<string, ImportSource> = {
 		url: 'yamtrack',
 		kind: 'file',
 		description: 'Import a CSV exported from Yamtrack (media + lists)',
-		files: [{ name: 'yamtrack_csv', label: 'Select CSV File', accept: '.csv' }],
+		files: [{ name: 'yamtrack_csv', label: 'Select CSV file', accept: '.csv' }],
 		docs: true
 	},
 	clz: {
@@ -150,42 +150,42 @@ export const IMPORT_SOURCES: Record<string, ImportSource> = {
 		kind: 'file',
 		description:
 			'Import a CLZ CSV or XML export. Columns Floppy has no built-in home for become custom collection fields.',
-		files: [{ name: 'clz_export', label: 'Select CLZ Export', accept: '.csv,.txt,.xml' }]
+		files: [{ name: 'clz_export', label: 'Select CLZ export', accept: '.csv,.txt,.xml' }]
 	},
 	hltb: {
 		key: 'hltb',
 		url: 'hltb',
 		kind: 'file',
 		description: 'Import games',
-		files: [{ name: 'hltb_csv', label: 'Select CSV File', accept: '.csv' }]
+		files: [{ name: 'hltb_csv', label: 'Select CSV file', accept: '.csv' }]
 	},
 	grouvee: {
 		key: 'grouvee',
 		url: 'grouvee',
 		kind: 'file',
 		description: 'Import games',
-		files: [{ name: 'grouvee_json', label: 'Select File', accept: '.json,.zip' }]
+		files: [{ name: 'grouvee_json', label: 'Select file', accept: '.json,.zip' }]
 	},
 	imdb: {
 		key: 'imdb',
 		url: 'imdb',
 		kind: 'file',
 		description: 'Import movies and TV shows from your ratings',
-		files: [{ name: 'imdb_csv', label: 'Select CSV File', accept: '.csv' }]
+		files: [{ name: 'imdb_csv', label: 'Select CSV file', accept: '.csv' }]
 	},
 	goodreads: {
 		key: 'goodreads',
 		url: 'goodreads',
 		kind: 'file',
 		description: 'Import from Goodreads backup',
-		files: [{ name: 'goodreads_csv', label: 'Select CSV File', accept: '.csv' }]
+		files: [{ name: 'goodreads_csv', label: 'Select CSV file', accept: '.csv' }]
 	},
 	hardcover: {
 		key: 'hardcover',
 		url: 'hardcover',
 		kind: 'hardcover',
 		description: 'Import from Hardcover export (Account -> Export Data)',
-		files: [{ name: 'hardcover_csv', label: 'Select CSV File', accept: '.csv' }],
+		files: [{ name: 'hardcover_csv', label: 'Select CSV file', accept: '.csv' }],
 		placeholder: 'Optional — also settable in Settings > Metadata',
 		button: 'Save'
 	},
@@ -194,7 +194,7 @@ export const IMPORT_SOURCES: Record<string, ImportSource> = {
 		url: 'storygraph',
 		kind: 'file',
 		description: 'Import from StoryGraph export (Profile -> Manage Account -> Export StoryGraph Library)',
-		files: [{ name: 'storygraph_csv', label: 'Select CSV File', accept: '.csv' }]
+		files: [{ name: 'storygraph_csv', label: 'Select CSV file', accept: '.csv' }]
 	},
 	tvtime: {
 		key: 'tvtime',
@@ -205,13 +205,13 @@ export const IMPORT_SOURCES: Record<string, ImportSource> = {
 		files: [
 			{
 				name: 'tvtime_shows_csv',
-				label: 'Select CSV File',
+				label: 'Select CSV file',
 				accept: '.csv',
 				title: 'Shows CSV (tracking-prod-records.csv)'
 			},
 			{
 				name: 'tvtime_movies_csv',
-				label: 'Select CSV File',
+				label: 'Select CSV file',
 				accept: '.csv',
 				title: 'Movies CSV (tracking-prod-records-v2.csv)'
 			}
@@ -240,7 +240,7 @@ export const IMPORT_SOURCES: Record<string, ImportSource> = {
 		url: 'simkl',
 		kind: 'simkl',
 		description: 'Import TV shows, movies and anime',
-		button: 'Connect with Simkl & Import'
+		button: 'Connect with Simkl & import'
 	},
 	steam: {
 		key: 'steam',
@@ -270,7 +270,7 @@ export const IMPORT_SOURCES: Record<string, ImportSource> = {
 			connectFields: [
 				{
 					name: 'lastfm_username',
-					label: 'Last.fm Username',
+					label: 'Last.fm username',
 					type: 'text',
 					placeholder: 'your_username',
 					required: true
@@ -296,12 +296,12 @@ export const IMPORT_SOURCES: Record<string, ImportSource> = {
 			connectFields: [
 				{
 					name: 'base_url',
-					label: 'Koito Server URL',
+					label: 'Koito server URL',
 					type: 'url',
 					placeholder: 'https://koito.example.com',
 					required: true
 				},
-				{ name: 'api_key', label: 'API Key', type: 'password', placeholder: 'Koito API key', required: true }
+				{ name: 'api_key', label: 'API key', type: 'password', placeholder: 'Koito API key', required: true }
 			],
 			connectButton: 'Connect Koito',
 			connectPostsShared: false,
@@ -408,14 +408,14 @@ export const IMPORT_SOURCES: Record<string, ImportSource> = {
 				{ name: 'username', label: 'Username', type: 'text', placeholder: 'Your GPodder username', required: true },
 				{
 					name: 'password',
-					label: 'Password / App Password',
+					label: 'Password / app password',
 					type: 'password',
 					placeholder: 'Your password or app password',
 					required: true
 				},
 				{
 					name: 'device_filter',
-					label: 'Optional Device Filter',
+					label: 'Optional device filter',
 					type: 'text',
 					placeholder: 'antenna-pod-device',
 					required: false
@@ -471,7 +471,7 @@ export const IMPORT_SOURCES: Record<string, ImportSource> = {
 			disconnected: () =>
 				'Connect with your Stremio email and password. Only an API key is stored; your password is never saved.',
 			connected: () => 'Sync watched movies and episodes from your Stremio library every 2 hours.',
-			syncLabel: () => 'Sync Now'
+			syncLabel: () => 'Sync now'
 		}
 	},
 	audiobookshelf: {
@@ -484,7 +484,7 @@ export const IMPORT_SOURCES: Record<string, ImportSource> = {
 				{ name: 'base_url', label: 'Base URL', type: 'url', placeholder: 'https://abs.example.com', required: true },
 				{
 					name: 'api_token',
-					label: 'API Token',
+					label: 'API token',
 					type: 'password',
 					placeholder: 'Audiobookshelf API token',
 					required: true

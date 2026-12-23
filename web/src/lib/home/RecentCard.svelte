@@ -9,8 +9,10 @@
 	type Choice = components['schemas']['HomeStatusChoice'];
 
 	/**
-	 * A Recently Watched poster card: crisp poster, title, when it was
-	 * watched, and the status menu and custom lists over the poster.
+	 * A Recently Watched card: a wide picture (the episode's still, a movie's
+	 * landscape poster; the poster, cropped, when there is none), the title,
+	 * the episode and when it was watched, and the status menu and custom
+	 * lists over the picture. It shows no progress: In Progress does.
 	 */
 	let {
 		card,
@@ -23,34 +25,29 @@
 		onlists: (url: string) => void;
 		onchanged: () => void;
 	} = $props();
+
+	const srcset = $derived(card.landscape ? card.landscape_srcset : card.poster_srcset);
 </script>
 
-<article class="ct-poster-card" data-media-type={card.media_type}>
+<article class="ct-poster-card is-landscape" data-media-type={card.media_type}>
 	<a {...detailLink(card.url)} class="ct-poster-link">
 		<span class="ct-poster-frame">
 			<img
 				alt={card.title}
-				class="ct-poster-img ct-fade-img"
-				src={card.poster}
-				srcset={card.poster_srcset || undefined}
-				sizes={card.poster_srcset ? '176px' : undefined}
-				width="342"
-				height="513"
+				class={['ct-poster-img ct-fade-img', !card.landscape && 'is-poster']}
+				src={card.landscape ?? card.poster}
+				srcset={srcset || undefined}
+				sizes={srcset ? '(min-width: 1024px) 272px, 232px' : undefined}
+				width="500"
+				height={card.landscape ? 281 : 750}
 				loading="lazy"
 				decoding="async"
 				use:fadeIn
 			/>
-			{#if card.progress}
-				<span class={['ct-progress-line', card.progress.paused && 'is-paused']} aria-hidden="true">
-					<span style:width="{card.progress.percent}%"></span>
-				</span>
-			{/if}
 		</span>
-		<span class="ct-poster-title">{card.title}</span>
-		<span class="ct-poster-sub">{card.subtitle}</span>
-	</a>
-	{#if card.status}
 		<StatusChip status={card.status} />
-	{/if}
+		<span class="ct-poster-title">{card.title}</span>
+		<span class="ct-poster-sub">{[card.episode_label, card.subtitle].filter(Boolean).join(' · ')}</span>
+	</a>
 	<CardActions actions={card.actions} {statuses} title={card.title} {onlists} {onchanged} />
 </article>

@@ -29,6 +29,8 @@ ART_TYPES = {
         "logo": ("hdmovielogo", "movielogo"),
         "poster": ("movieposter",),
         "background": ("moviebackground",),
+        # A landscape poster: the title over wide art.
+        "landscape": ("moviethumb",),
     },
     "tv": {
         "logo": ("hdtvlogo", "clearlogo"),
@@ -76,7 +78,7 @@ def _payload(item, slot) -> dict:
 
 def _key(media, kind) -> str:
     """Return the cache key for a title: its page's own source and id."""
-    return f"fanart_v3_{media.get('source')}_{kind}_{media.get('media_id')}"
+    return f"fanart_v4_{media.get('source')}_{kind}_{media.get('media_id')}"
 
 
 def _memo() -> dict | None:
@@ -114,7 +116,7 @@ def prefetch(items, slot="poster") -> None:
 
 
 def cached(item, slot) -> str | None:
-    """Return a card's cached fanart.tv logo, poster or background, or None.
+    """Return a card's cached fanart.tv art for one slot (ART_TYPES), or None.
 
     Cache only, for grids and rows: a miss is fetched in the background so a
     later render has it.
@@ -200,7 +202,7 @@ def _pick(images, *, any_language=False) -> str | None:
 
 
 def _parse(kind, data) -> dict:
-    """Reduce a fanart.tv response to {logo, poster, background} URLs."""
+    """Reduce a fanart.tv response to its best URL per art slot."""
     art = {}
     for slot, types in ART_TYPES[kind].items():
         for art_type in types:
@@ -212,7 +214,7 @@ def _parse(kind, data) -> dict:
 
 
 def artwork(media, *, allow_network=True) -> dict | None:
-    """Return a title's fanart.tv {logo, poster, background}, or None.
+    """Return a title's fanart.tv art by slot ({logo, poster, background, landscape}), or None.
 
     ``{}`` means fanart.tv has nothing for it (or is not configured, or the
     title has no id it files art under). ``None`` is a cache miss that

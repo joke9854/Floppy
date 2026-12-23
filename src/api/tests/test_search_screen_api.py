@@ -228,6 +228,14 @@ class SearchScreenTests(TestCase):
         self.assertEqual(self.user.last_search_type, "book")
 
     @patch("app.providers.services.search")
+    def test_nothing_typed_asks_no_provider(self, mock_search):
+        for media_type in ("music", "movie"):
+            body = self._screen(f"?media_type={media_type}")
+            self.assertEqual(body["results"]["rows"], [])
+            self.assertIsNone(body["error"])
+        mock_search.assert_not_called()
+
+    @patch("app.providers.services.search")
     def test_music_groups(self, mock_search):
         artist = Artist.objects.create(name="Pentatonix")
         album = Album.objects.create(

@@ -160,6 +160,7 @@ class SettingsScreenTests(TestCase):
 
     def test_appearance_saves_the_card_options(self):
         chosen = {
+            "status_icon_style": "line",
             "mobile_grid_layout": "comfortable",
             "progress_card_layout": "picture",
             "media_card_subtitle_display": "always",

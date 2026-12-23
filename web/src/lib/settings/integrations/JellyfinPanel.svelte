@@ -4,6 +4,8 @@
 	import { when, type SettingsIntegrations } from '../types.ts';
 	import { postFile, postForm } from './actions.ts';
 	import CopyField from './CopyField.svelte';
+	import StatusText from '../StatusText.svelte';
+	import { trackEdits } from '../unsaved.svelte.ts';
 
 	/** Jellyfin: the official and unofficial webhook setups and the Floppy to Jellyfin connection. */
 	let { integrations }: { integrations: SettingsIntegrations } = $props();
@@ -37,13 +39,13 @@
 	const repoUrl = 'https://raw.githubusercontent.com/shemanaev/jellyfin-plugin-repo/master/manifest.json';
 
 	const local = {
-		officialTitle: 'Jellyfin Integration (Official Repo)',
+		officialTitle: 'Jellyfin integration (official repo)',
 		officialNote:
 			'Connect Jellyfin to automatically track your watching progress. Use this method if your server has access to the official Jellyfin plugin repository.',
-		unofficialTitle: 'Jellyfin Integration (Unofficial Repo)',
+		unofficialTitle: 'Jellyfin integration (unofficial repo)',
 		unofficialNote:
 			'An alternative setup using an unofficial webhook plugin from a community repository. Use this method if the official Jellyfin plugin repository is not accessible from your server.',
-		setup: 'Setup Instructions',
+		setup: 'Setup instructions',
 		webhookUrl: 'Jellyfin webhook URL',
 		template: 'Jellyfin JSON template',
 		events: 'Webhook Events',
@@ -54,7 +56,7 @@
 		unplayed: 'Process MarkUnplayed events',
 		unplayedHelp:
 			'Remove watched progress when it is manually marked unplayed in Jellyfin. This event can delete media from Floppy.',
-		saveChanges: 'Save Changes',
+		saveChanges: 'Save changes',
 		title: 'Floppy → Jellyfin',
 		connected: 'Connected',
 		disconnected: 'Disconnected',
@@ -79,8 +81,8 @@
 		pushUnwatched: 'Push unwatched status to Jellyfin',
 		scheduled: 'Sync on a schedule (hourly)',
 		instant: 'Instant push after playback events',
-		saveSettings: 'Save Settings',
-		syncNow: 'Sync Now',
+		saveSettings: 'Save settings',
+		syncNow: 'Sync now',
 		edit: 'Edit connection',
 		disconnect: 'Disconnect',
 		sure: 'Disconnect Jellyfin? Floppy stops syncing with it.',
@@ -114,6 +116,8 @@
 	let scheduled = $state(integrations.jellyfin.account?.scheduled_push_enabled ?? false);
 	// svelte-ignore state_referenced_locally
 	let instant = $state(integrations.jellyfin.account?.instant_push_enabled ?? false);
+	const eventEdits = trackEdits(() => [markPlayed, markUnplayed]);
+	const syncEdits = trackEdits(() => [pullOn, pushPlayed, pushUnplayed, scheduled, instant]);
 	let editing = $state(false);
 	let confirming = $state(false);
 	// svelte-ignore state_referenced_locally
@@ -149,10 +153,15 @@
 
 	function saveEvents(event: SubmitEvent) {
 		event.preventDefault();
-		return post('events', jellyfin.urls.events, {
-			...(markPlayed ? { jellyfin_mark_played_enabled: 'on' } : {}),
-			...(markUnplayed ? { jellyfin_mark_unplayed_enabled: 'on' } : {})
-		});
+		return post(
+			'events',
+			jellyfin.urls.events,
+			{
+				...(markPlayed ? { jellyfin_mark_played_enabled: 'on' } : {}),
+				...(markUnplayed ? { jellyfin_mark_unplayed_enabled: 'on' } : {})
+			},
+			eventEdits.sending()
+		);
 	}
 
 	function saveSettings(event: SubmitEvent) {
@@ -163,7 +172,7 @@
 		if (pushUnplayed) fields.push_unwatched_enabled = 'on';
 		if (scheduled) fields.scheduled_push_enabled = 'on';
 		if (instant) fields.instant_push_enabled = 'on';
-		return post('settings', jellyfin.urls.settings, fields);
+		return post('settings', jellyfin.urls.settings, fields, syncEdits.sending());
 	}
 
 	function connect(event: SubmitEvent) {
@@ -197,9 +206,7 @@
 </script>
 
 {#snippet status(key: string)}
-	{#if notice?.key === key}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">
-			{notice.text}
-		</span>{/if}
+	<StatusText text={notice?.key === key ? notice.text : ''} failed={notice?.failed} />
 {/snippet}
 
 <section class="ct-settings-section">
@@ -250,7 +257,7 @@
 		<li>
 			From the Plugin Catalog, install the
 			<a href="https://github.com/shemanaev/jellyfin-plugin-webhooks" target="_blank" rel="noopener noreferrer">
-				Unofficial Webhooks plugin<span class="sr-only"> {st.newTab}</span>
+				Unofficial webhooks plugin<span class="sr-only"> {st.newTab}</span>
 			</a>.
 		</li>
 		<li>

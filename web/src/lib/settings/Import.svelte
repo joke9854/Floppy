@@ -13,6 +13,7 @@
 	import { postForm } from './integrations/actions.ts';
 	import { st } from './strings.ts';
 	import type { SettingsScreen } from './types.ts';
+	import StatusText from './StatusText.svelte';
 
 	/**
 	 * Import (import_data.html): the import preferences, a tile grid of sources
@@ -76,20 +77,20 @@
 		</p>
 		<div class="ct-settings-actions" style="justify-content: flex-start">
 			<!-- The web's setup (P4-P6) re-reads the queue, so this source drops off once connected. -->
-			<a class="ct-settings-button is-primary" href={setupHref(urls.onboarding)}>Continue Guided Setup</a>
+			<a class="ct-settings-button is-primary" href={setupHref(urls.onboarding)}>Continue guided setup</a>
 		</div>
 	</section>
 {/if}
 
 <section class="ct-settings-section">
 	<div>
-		<h2><Settings2 class="ct-settings-icon" aria-hidden="true" />Import Settings</h2>
-		<p class="ct-settings-note">Configure your import preferences.</p>
+		<h2><Settings2 class="ct-settings-icon" aria-hidden="true" />Import settings</h2>
+		<p class="ct-settings-note">How often imports run, and what they may change. Saved as you change them.</p>
 	</div>
 	<div class="ct-settings-inset">
 		<div class="ct-settings-pair">
 			<label class="ct-settings-field">
-				Import Frequency
+				Import frequency
 				<select bind:value={frequency} disabled={data.is_demo || saving} onchange={save}>
 					{#each data.settings.frequency_choices as choice (choice.value)}<option
 							value={choice.value}
@@ -100,7 +101,7 @@
 				</select>
 			</label>
 			<label class="ct-settings-field">
-				Import Mode
+				Import mode
 				<select bind:value={mode} disabled={data.is_demo || saving} onchange={save}>
 					{#each data.settings.mode_choices as choice (choice.value)}<option value={choice.value} title={choice.hint}>
 							{choice.label}
@@ -109,19 +110,19 @@
 			</label>
 			{#if frequency !== 'once'}
 				<label class="ct-settings-field">
-					Import Time
+					Import time
 					<input type="time" bind:value={time} disabled={data.is_demo || saving} onchange={save} />
 				</label>
 			{/if}
 		</div>
 		{#if modeHint}<small class="ct-settings-note">{modeHint}</small>{/if}
 	</div>
-	{#if notice}<p class={['ct-settings-status', notice.failed && 'is-error']} role="status">{notice.text}</p>{/if}
+	<StatusText text={notice?.text} failed={notice?.failed} />
 </section>
 
 <section class="ct-settings-section">
 	<div class="ct-settings-actions is-split">
-		<h2><Database class="ct-settings-icon" aria-hidden="true" />Import Sources</h2>
+		<h2><Database class="ct-settings-icon" aria-hidden="true" />Import sources</h2>
 		<a class="ct-settings-button" href={setupHref(urls.restart_setup)}>Run guided setup</a>
 	</div>
 	<p class="ct-settings-note">
@@ -153,7 +154,14 @@
 			<li>
 				{#snippet body()}
 					<span class="ct-import-tile-logo">
-						{#if tile.logo}<img src={tile.logo} alt="" />{:else}<FileUp class="size-5" aria-hidden="true" />{/if}
+						{#if tile.logo}<img
+								src={tile.logo}
+								alt=""
+								width="22"
+								height="22"
+								loading="lazy"
+								decoding="async"
+							/>{:else}<FileUp class="size-5" aria-hidden="true" />{/if}
 					</span>
 					<span class="ct-import-tile-name">
 						{tile.name}
@@ -174,7 +182,7 @@
 			<li>
 				<a class="ct-import-tile" href={urls.template} download>
 					<span class="ct-import-tile-logo"><Download class="size-5" aria-hidden="true" /></span>
-					<span class="ct-import-tile-name">Import Template</span>
+					<span class="ct-import-tile-name">Import template</span>
 					<small>Download a starter template, then re-upload it to your library.</small>
 				</a>
 			</li>

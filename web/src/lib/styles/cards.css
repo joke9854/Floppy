@@ -57,9 +57,10 @@
 	display: flex;
 	gap: 24px;
 	overflow-x: auto;
-	/* Room for a poster's 3px lift, which the row would clip. */
-	margin-top: -4px;
-	padding: 4px 0 12px;
+	/* Room for a poster's 3px lift and a status over its top edge, which the
+	   row would clip. */
+	margin-top: -12px;
+	padding: 12px 0;
 	scrollbar-width: none;
 	overscroll-behavior-x: contain;
 }
@@ -147,6 +148,25 @@
 	flex: none;
 }
 
+/* Recently Watched: wide pictures. */
+.ct-poster-card.is-landscape {
+	width: 232px;
+}
+
+@media (min-width: 1024px) {
+	.ct-poster-card.is-landscape {
+		width: 272px;
+	}
+}
+
+.is-landscape .ct-poster-frame {
+	aspect-ratio: 16 / 9;
+}
+
+.is-landscape .ct-poster-img.is-poster {
+	object-position: center 22%;
+}
+
 .ct-poster-link {
 	display: block;
 	border-radius: var(--radius-ct-sm);
@@ -199,23 +219,50 @@
 	line-height: 1.3;
 }
 
-.ct-progress-line {
+/* A poster card's quick actions over the poster's top-right corner (Home, the
+   detail page's rows), as Discover's: shown on hover or keyboard focus with a
+   mouse (and while the status menu is open), always on touch screens. */
+.ct-home-card-actions {
 	position: absolute;
-	right: 0;
-	bottom: 0;
-	left: 0;
-	height: 3px;
-	overflow: hidden;
-	background-color: rgb(74 78 87 / 85%);
+	top: 6px;
+	right: 6px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	opacity: 0;
+	transition: opacity var(--motion-short) var(--ease-standard);
 }
 
-.ct-progress-line > span {
-	display: block;
-	height: 100%;
-	background-color: var(--poster-accent, var(--color-accent));
-	transition: width var(--motion-progress) var(--ease-standard);
+.ct-poster-card:hover .ct-home-card-actions,
+.ct-poster-card:focus-within .ct-home-card-actions,
+.ct-home-card-actions.is-open {
+	opacity: 1;
 }
 
-.ct-progress-line.is-paused > span {
-	opacity: 0.45;
+@media (hover: none) {
+	.ct-home-card-actions {
+		opacity: 1;
+	}
+}
+
+.ct-home-card-action {
+	display: grid;
+	width: 32px;
+	height: 32px;
+	place-items: center;
+	border: 1px solid rgb(255 255 255 / 14%);
+	border-radius: 999px;
+	background-color: rgb(20 16 14 / 55%);
+	color: #fff;
+	cursor: pointer;
+	backdrop-filter: blur(12px) saturate(1.4);
+}
+
+.ct-home-card-action:hover {
+	background-color: rgb(20 16 14 / 75%);
+}
+
+.ct-home-card-action:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 2px;
 }

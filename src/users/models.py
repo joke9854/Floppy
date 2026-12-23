@@ -365,6 +365,15 @@ class ProgressCardLayoutChoices(models.TextChoices):
     PICTURE = "picture", _("Check on the picture")
 
 
+class StatusIconStyleChoices(models.TextChoices):
+    """How a title's status shows on its poster."""
+
+    PILL = "pill", _("Pill")
+    TAB = "tab", _("Tab")
+    LINE = "line", _("Line")
+    TOP_TAB = "top_tab", _("Top tab")
+
+
 class SidebarStyleChoices(models.TextChoices):
     """CineTrack desktop sidebar: full-height attached or a floating bar."""
 
@@ -1259,6 +1268,12 @@ class User(AbstractUser):
         default=ProgressCardLayoutChoices.TITLE,
         choices=ProgressCardLayoutChoices.choices,
         help_text="Where Home's In Progress cards put their check",
+    )
+    status_icon_style = models.CharField(
+        max_length=20,
+        default=StatusIconStyleChoices.PILL,
+        choices=StatusIconStyleChoices.choices,
+        help_text="How a title's status shows on its poster",
     )
     quick_season_update_mobile = models.CharField(
         max_length=20,
@@ -2264,6 +2279,28 @@ class UserRecoveryCode(models.Model):
         """Mark this code as used."""
         self.used_at = timezone.now()
         self.save(update_fields=["used_at"])
+
+
+class SearchHistoryEntry(models.Model):
+    """A title the user searched for, with the media type it was last searched in."""
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="search_history",
+    )
+    query = models.CharField(max_length=200)
+    media_type = models.CharField(max_length=20, blank=True, default="")
+    searched_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        """Newest first."""
+
+        ordering = ["-searched_at", "-id"]
+
+    def __str__(self):
+        """Return the user and the search."""
+        return f"{self.user}: {self.query}"
 
 
 class CineTrackCrashReport(models.Model):

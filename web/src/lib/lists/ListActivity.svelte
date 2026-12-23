@@ -9,6 +9,7 @@
 	import { detailLink } from '#lib/details/link.ts';
 	import Dialog from '#lib/ui/Dialog.svelte';
 	import { ld } from './strings.ts';
+	import { fadeIn } from '#lib/media/fade.ts';
 
 	/** A list's Activity History (list_activity.html, the latest 100) as a dialog on the list page. */
 	let { open = $bindable(false), url }: { open?: boolean; url: string } = $props();
@@ -67,7 +68,7 @@
 					</div>
 					{#if row.item}
 						<a {...detailLink(row.item.href)} class="ct-list-dialog__poster is-small">
-							<img src={row.item.image} alt="" loading="lazy" />
+							<img class="ct-fade-img" src={row.item.image} alt="" loading="lazy" use:fadeIn />
 						</a>
 					{/if}
 				</li>

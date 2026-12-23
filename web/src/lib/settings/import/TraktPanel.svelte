@@ -96,7 +96,7 @@
 	</form>
 {:else if choice === 'private'}
 	<div class="ct-import-info">
-		<p><strong>Private Profile Import (OAuth)</strong></p>
+		<p><strong>Private profile import (OAuth)</strong></p>
 		<ol>
 			<li>
 				Create a Trakt application at
@@ -106,7 +106,7 @@
 					target="_blank"
 					rel="noopener noreferrer"
 				>
-					Trakt API Apps <ExternalLink class="inline size-4" aria-hidden="true" /><span class="sr-only">
+					Trakt API apps <ExternalLink class="inline size-4" aria-hidden="true" /><span class="sr-only">
 						{st.newTab}
 					</span>
 				</a>.
@@ -130,7 +130,7 @@
 	</div>
 	<OAuthForm
 		action={data.urls.trakt_oauth}
-		button="Connect with Trakt & Import"
+		button="Connect with Trakt & import"
 		disabled={standardOff}
 		{frequency}
 		{time}
@@ -148,7 +148,7 @@
 	{#key nonce}
 		<form onsubmit={importExport}>
 			<FileButton
-				label="Select Export File"
+				label="Select export file"
 				accept=".zip,.json,.csv"
 				multiple
 				disabled={exportOff || busy}

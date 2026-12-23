@@ -23,9 +23,9 @@
 		libraries.length === 0
 			? 'No libraries available'
 			: allSelected
-				? 'All Libraries'
+				? 'All libraries'
 				: selected.length === 0
-					? 'No Libraries'
+					? 'No libraries'
 					: `${selected.length} selected`
 	);
 
@@ -40,7 +40,7 @@
 		<summary aria-label="{label}: {summary}">{summary}</summary>
 		<div>
 			<div class="ct-settings-actions is-split">
-				<strong>Plex Libraries</strong>
+				<strong>Plex libraries</strong>
 				<button
 					type="button"
 					class="ct-settings-button"

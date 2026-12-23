@@ -3,11 +3,12 @@
 	import Languages from '@lucide/svelte/icons/languages';
 	import Activity from '@lucide/svelte/icons/activity';
 	import ChartColumn from '@lucide/svelte/icons/chart-column';
-	import Save from '@lucide/svelte/icons/save';
 	import { invalidate } from '$app/navigation';
 	import { djangoForm } from '#lib/csrf.ts';
 	import PreferenceField from './PreferenceField.svelte';
+	import SaveBar from './SaveBar.svelte';
 	import { st } from './strings.ts';
+	import { trackEdits } from './unsaved.svelte.ts';
 	import { preferencesForm, readAnswer, type SettingsAutoPauseRule, type SettingsScreen } from './types.ts';
 
 	/**
@@ -21,7 +22,7 @@
 	const local = {
 		automation: 'Automation',
 		automationNote: 'Manage automated rules.',
-		autoPause: 'Library Management',
+		autoPause: 'Library management',
 		autoPauseNote: 'Pause in-progress items.',
 		noRules: 'No auto-pause rules yet. Add one to get started.',
 		enabledAdd: 'Enabled. Add another rule',
@@ -29,12 +30,8 @@
 		library: 'Library',
 		weeks: 'weeks',
 		remove: 'Remove',
-		save: 'Save Preferences',
-		allSaved: 'All changes saved',
-		upToDate: 'Your preferences are up to date.',
-		unsaved: 'Unsaved changes',
-		saveToApply: 'Save to apply them.',
-		saved: 'Preferences updated successfully.',
+		save: 'Save preferences',
+		saved: 'Preferences updated.',
 		tmdbDown: 'TMDB did not answer, so the region and language lists are incomplete; saving keeps your current ones.'
 	};
 
@@ -46,11 +43,7 @@
 	let failed = $state(false);
 	let busy = $state(false);
 
-	// The sticky bar says whether anything changed since the last save.
-	const snapshot = () => JSON.stringify([values, rules]);
-	// svelte-ignore state_referenced_locally
-	let savedSnapshot = $state(snapshot());
-	const dirty = $derived(snapshot() !== savedSnapshot);
+	const edits = trackEdits(() => [values, rules]);
 	const SECTION_ICONS = [Settings, Languages, Activity];
 
 	const usedLibraries = $derived(new Set(rules.map((rule) => rule.library)));
@@ -64,6 +57,7 @@
 		event.preventDefault();
 		busy = true;
 		status = '';
+		const sent = edits.sending();
 		try {
 			const answer = await readAnswer(
 				await djangoForm(preferences.save_url, preferencesForm(values, rules), { json: true })
@@ -71,7 +65,7 @@
 			failed = !answer.saved;
 			status = answer.saved ? local.saved : (answer.message ?? st.failed);
 			if (answer.saved) {
-				savedSnapshot = snapshot();
+				sent();
 				await invalidate('floppy:settings');
 			}
 		} catch {
@@ -137,22 +131,5 @@
 		{/if}
 	</section>
 
-	<!-- preferences.html's sticky save bar: what changed, and Save. -->
-	<div class={['ct-settings-savebar', dirty && 'is-dirty']}>
-		<span class="ct-settings-savebar__dot" aria-hidden="true"></span>
-		<p>
-			{#if preferences.is_demo}
-				<b>{st.demo}</b>
-			{:else if status && failed}
-				<b class="is-error" role="status">{status}</b>
-			{:else if dirty}
-				<b>{local.unsaved}</b><small>{local.saveToApply}</small>
-			{:else}
-				<b role="status">{status || local.allSaved}</b><small>{local.upToDate}</small>
-			{/if}
-		</p>
-		<button type="submit" class="ct-settings-button is-primary" disabled={busy || preferences.is_demo}>
-			<Save class="size-4" aria-hidden="true" />{local.save}
-		</button>
-	</div>
+	<SaveBar dirty={edits.dirty} label={local.save} {status} {failed} {busy} demo={preferences.is_demo} />
 </form>

@@ -2,6 +2,7 @@
 	import { csrfToken } from '#lib/csrf.ts';
 	import { BASE } from '#lib/paths.ts';
 	import { st } from '../strings.ts';
+	import StatusText from '../StatusText.svelte';
 
 	/**
 	 * A real form submit that leaves for a provider's sign-in (Simkl, Trakt and
@@ -59,5 +60,5 @@
 	<input type="hidden" name="csrfmiddlewaretoken" value={token} />
 	<button type="submit" class="ct-settings-button is-primary" disabled={busy || disabled}>{button}</button>
 	{#if note}<p class="ct-settings-note">{note}</p>{/if}
-	{#if failed}<p class="ct-settings-status is-error" role="status">{st.failed}</p>{/if}
+	<StatusText text={failed ? st.failed : ''} failed />
 </form>

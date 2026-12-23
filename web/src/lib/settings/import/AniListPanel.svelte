@@ -42,7 +42,7 @@
 {#if priv}
 	<OAuthForm
 		action={data.urls.anilist_oauth}
-		button="Connect with AniList & Import"
+		button="Connect with AniList & import"
 		disabled={standardOff}
 		{frequency}
 		{time}

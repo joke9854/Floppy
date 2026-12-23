@@ -6,6 +6,7 @@
 	import { detailLink } from '#lib/details/link.ts';
 	import Dialog from '#lib/ui/Dialog.svelte';
 	import { ld } from './strings.ts';
+	import { fadeIn } from '#lib/media/fade.ts';
 
 	/**
 	 * A list's recommendations (list_recommendations.html) as a dialog on the
@@ -76,7 +77,9 @@
 		<ul class="ct-list-dialog__rows">
 			{#each rows as row (row.id)}
 				<li class={[busy === row.id && 'is-busy']}>
-					<a {...detailLink(row.href)} class="ct-list-dialog__poster"><img src={row.image} alt="" loading="lazy" /></a>
+					<a {...detailLink(row.href)} class="ct-list-dialog__poster">
+						<img class="ct-fade-img" src={row.image} alt="" loading="lazy" use:fadeIn />
+					</a>
 					<div class="ct-list-dialog__body">
 						<a {...detailLink(row.href)} class="ct-list-dialog__title">{row.title}</a>
 						<span class="ct-list-dialog__meta">{row.media_type} · {ld.recommendedBy} {row.recommender}</span>

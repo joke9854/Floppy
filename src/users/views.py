@@ -83,6 +83,7 @@ from users.models import (
     ScrobbleWatchedPercentChoices,
     SessionDurationChoices,
     SidebarStyleChoices,
+    StatusIconStyleChoices,
     TimeFormatChoices,
     TitleDisplayPreferenceChoices,
     TopTalentSortChoices,
@@ -915,6 +916,7 @@ def _update_card_look(user, data) -> list[str]:
     options = {
         "mobile_grid_layout": MobileGridLayoutChoices,
         "progress_card_layout": ProgressCardLayoutChoices,
+        "status_icon_style": StatusIconStyleChoices,
         "media_card_subtitle_display": MediaCardSubtitleDisplayChoices,
         "title_display_preference": TitleDisplayPreferenceChoices,
     }

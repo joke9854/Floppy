@@ -12,6 +12,7 @@
 		type ListSearchMode,
 		type ListSearchResult
 	} from './types.ts';
+	import { fadeIn } from '#lib/media/fade.ts';
 
 	/**
 	 * The preview dialog's body (lists/components/add_item_preview_modal.html
@@ -92,7 +93,7 @@
 {:else}
 	<div class="ct-listsearch-preview">
 		<div class="ct-listsearch-preview__head">
-			<img src={preview.image} alt={preview.title} class="ct-listsearch-preview__poster" />
+			<img src={preview.image} alt={preview.title} class="ct-listsearch-preview__poster ct-fade-img" use:fadeIn />
 			<div class="min-w-0 flex-1">
 				<h3 class="ct-listsearch-preview__title">{preview.title}</h3>
 				<p class="ct-listsearch-preview__meta">{preview.media_type_label}</p>

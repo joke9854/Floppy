@@ -2,6 +2,7 @@
 	import type { components } from '#lib/api/client.ts';
 	import { detailLink } from '#lib/details/link.ts';
 	import { st } from './strings.ts';
+	import { fadeIn } from '#lib/media/fade.ts';
 
 	type Highlights = components['schemas']['StatisticsScreenHighlights'];
 	type Play = components['schemas']['StatisticsScreenPlay'];
@@ -34,7 +35,14 @@
 			{#if card.play}
 				<a {...detailLink(card.play.href)} class="ct-highlight">
 					{#if card.play.image}
-						<img src={card.play.image} alt={card.play.title} loading="lazy" decoding="async" />
+						<img
+							class="ct-fade-img"
+							src={card.play.image}
+							alt={card.play.title}
+							loading="lazy"
+							decoding="async"
+							use:fadeIn
+						/>
 					{:else}
 						<span class="ct-highlight__blank"></span>
 					{/if}

@@ -3,6 +3,7 @@
 	import { djangoForm } from '#lib/csrf.ts';
 	import { st } from './strings.ts';
 	import { readAnswer, when, type SettingsScreen } from './types.ts';
+	import StatusText from './StatusText.svelte';
 
 	/**
 	 * Connected apps (connected_apps.html): signed-in installs (sign one out),
@@ -59,7 +60,7 @@
 		<h2>{local.signedIn}</h2>
 		<p class="ct-settings-note">{local.signedInNote}</p>
 	</div>
-	{#if notice}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">{notice.text}</span>{/if}
+	<StatusText text={notice?.text} failed={notice?.failed} />
 	{#if apps.sessions.length}
 		<ul class="ct-settings-rows">
 			{#each apps.sessions as session (session.id)}

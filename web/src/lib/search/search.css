@@ -94,6 +94,61 @@
 	outline-offset: 2px;
 }
 
+/* Past searches (RecentSearches.svelte). */
+.ct-recent-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+}
+
+.ct-recent-clear {
+	padding: 4px 8px;
+	border-radius: 8px;
+	color: var(--color-link);
+	cursor: pointer;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.ct-recent-clear:hover {
+	color: var(--color-link-hover);
+}
+
+.ct-recent-row {
+	padding-right: 8px;
+	color: var(--color-muted);
+}
+
+.ct-recent-row .ct-search-row__link {
+	gap: 14px;
+	padding-block: 14px;
+}
+
+.ct-recent-row .ct-search-row__title {
+	flex: 1;
+}
+
+.ct-recent-remove {
+	display: grid;
+	width: 40px;
+	height: 40px;
+	flex: none;
+	place-items: center;
+	border-radius: 999px;
+	color: var(--color-muted);
+	cursor: pointer;
+}
+
+.ct-recent-remove:hover {
+	background-color: var(--color-surface-hover);
+	color: var(--color-text);
+}
+
+:is(.ct-recent-clear, .ct-recent-remove):focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: -2px;
+}
+
 .ct-search-notice {
 	display: flex;
 	flex-wrap: wrap;
@@ -412,11 +467,12 @@
 }
 
 .ct-search-card {
+	position: relative;
 	display: block;
-	overflow: hidden;
 	border-radius: 8px;
 	background-color: var(--color-surface);
 	color: var(--color-text);
+	--ct-status-radius: 0px;
 	transition: box-shadow var(--motion-short) var(--ease-standard);
 }
 
@@ -428,6 +484,8 @@ a.ct-search-card:hover {
 	position: relative;
 	width: 100%;
 	aspect-ratio: 2 / 3;
+	overflow: hidden;
+	border-radius: 8px 8px 0 0;
 	background-color: var(--color-surface-alt);
 }
 
@@ -448,44 +506,6 @@ a.ct-search-card:hover {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
-}
-
-/* Status: the Library card's badge (library.css .ct-status-badge). */
-.ct-search-badge {
-	position: absolute;
-	top: 8px;
-	right: 8px;
-	display: grid;
-	width: 26px;
-	height: 26px;
-	place-items: center;
-	border-radius: 999px;
-	background-color: var(--color-surface-strong);
-	box-shadow:
-		0 0 0 1.5px rgb(255 255 255 / 85%),
-		0 3px 8px rgb(0 0 0 / 35%);
-	color: #fff;
-}
-
-.ct-search-badge[data-status='completed'] {
-	background-color: var(--color-ct-completed);
-}
-
-.ct-search-badge[data-status='in-progress'] {
-	background-color: var(--color-ct-watching);
-}
-
-.ct-search-badge[data-status='planning'] {
-	background-color: var(--color-ct-planned);
-	color: #1c1a17;
-}
-
-.ct-search-badge[data-status='paused'] {
-	background-color: var(--color-ct-paused);
-}
-
-.ct-search-badge[data-status='dropped'] {
-	background-color: var(--color-ct-dropped);
 }
 
 .ct-search-card__body {

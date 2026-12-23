@@ -9,7 +9,9 @@ so the screen returns every field as the exact string the form posts
 from __future__ import annotations
 
 from django.urls import reverse
+from django.utils.translation import get_language
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy as _lazy
 from rest_framework import serializers
 
 from users import models as user_models
@@ -32,6 +34,12 @@ _TIME_HINTS = {
     "hh_mm": "18:45",
     "hh_mm_ss": "18:45:00",
 }
+_STATUS_ICON_HINTS = {
+    "pill": _lazy("Small dark pill on the bottom edge."),
+    "tab": _lazy("Colour tab rising from the bottom edge."),
+    "line": _lazy("Icon on a line that shows your progress."),
+    "top_tab": _lazy("Colour tab over the top edge."),
+}
 _GAME_HINTS = {
     "sessions": "new entry per play; exact history",
     "repeats": "update one entry; spreads time across range",
@@ -41,7 +49,7 @@ _GAME_HINTS = {
 def _choices(pairs, hints=None) -> list[dict]:
     hints = hints or {}
     return [
-        {"value": str(value), "label": str(label), "hint": hints.get(str(value), "")}
+        {"value": str(value), "label": str(label), "hint": str(hints.get(str(value), ""))}
         for value, label in pairs
     ]
 
@@ -50,17 +58,34 @@ def _bit(value) -> str:
     return "1" if value else "0"
 
 
+def _english(text: str, better: str) -> str:
+    """Return the web's wording in English, or the Django page's translation."""
+    return better if (get_language() or "en").startswith("en") else text
+
+
+def _heading(text: str) -> str:
+    """Return the Django page's label in sentence case, as the web writes them."""
+    first, *rest = text.split(" ")
+    return _english(text, " ".join([first, *(word if word.isupper() else word.lower() for word in rest)]))
+
+
 def _select(name, label, note, choices) -> dict:
-    return {"name": name, "label": label, "note": note, "kind": "select", "choices": choices}
+    return {"name": name, "label": _heading(label), "note": note, "kind": "select", "choices": choices}
 
 
 def _switch(name, label, note) -> dict:
-    return {"name": name, "label": label, "note": note, "kind": "switch", "choices": []}
+    return {"name": name, "label": _heading(label), "note": note, "kind": "switch", "choices": []}
 
 
 def build_card_look(user) -> tuple[list[dict], dict[str, str]]:
     """Return Appearance's card fields and their values, in the form's strings."""
     fields = [
+        _select(
+            "status_icon_style",
+            _("Status icon"),
+            _("How a title's status shows on its poster."),
+            _choices(user_models.StatusIconStyleChoices.choices, _STATUS_ICON_HINTS),
+        ),
         _select(
             "mobile_grid_layout",
             _("Mobile Grid"),
@@ -88,6 +113,7 @@ def build_card_look(user) -> tuple[list[dict], dict[str, str]]:
         ),
     ]
     values = {
+        "status_icon_style": user.status_icon_style,
         "mobile_grid_layout": user.mobile_grid_layout,
         "progress_card_layout": user.progress_card_layout,
         "media_card_subtitle_display": user.media_card_subtitle_display,
@@ -113,7 +139,7 @@ def build_preferences(request) -> dict:
     ]
     sections = [
         {
-            "title": _("Dates & Statistics"),
+            "title": _heading(_("Dates & Statistics")),
             "note": _("How dates and lists read."),
             "fields": [
                 _select("date_format", _("Date Format"), _("How dates appear."), _choices(date_formats, _DATE_HINTS)),
@@ -132,41 +158,49 @@ def build_preferences(request) -> dict:
             ],
         },
         {
-            "title": _("Language & Metadata"),
+            "title": _heading(_("Language & Metadata")),
             "note": _("Manage languages and providers."),
             "fields": [
                 _select(
                     "watch_provider_region",
                     _("Provider Region"),
-                    _("Provider region."),
+                    _english(_("Provider region."), "The country Floppy looks up streaming services for."),
                     _choices(choices["watch_provider_regions"]),
                 ),
                 _select(
                     "metadata_language",
                     _("Metadata Language"),
-                    _("Metadata language."),
+                    _english(_("Metadata language."), "The language of titles and descriptions."),
                     _choices(choices["metadata_language_choices"]),
                 ),
                 _select(
                     "ui_language",
                     _("UI Language"),
-                    _("Interface display language."),
+                    _english(_("Interface display language."), "The language of Floppy's own menus and buttons."),
                     _choices(user_models.UiLanguageChoices.choices),
                 ),
             ],
         },
         {
-            "title": _("Tracking & Interaction"),
+            "title": _heading(_("Tracking & Interaction")),
             "note": _("Control how Floppy tracks and interacts with your activity."),
             "fields": [
-                _switch("hide_completed_recommendations", _("Hide Completed"), _("Hide completed items.")),
+                _switch(
+                    "hide_completed_recommendations",
+                    _("Hide Completed"),
+                    _english(_("Hide completed items."), "Leave titles you completed out of recommendations."),
+                ),
                 _select(
                     "rating_scale",
                     _("Rating Scale"),
                     _("Choose whether ratings use a 1-5 or 1-10 scale."),
                     _choices(user_models.RatingScaleChoices.choices),
                 ),
-                _switch("hide_zero_rating", _("Hide Zero Ratings"), _("Hide zero-value ratings.")),
+                _switch(
+                    "hide_zero_rating",
+                    _("Hide Zero Ratings"),
+                    _english(_("Hide zero-value ratings."), "Show no rating instead of a score of 0."),
+                ),
                 _switch(
                     "obfuscate_episodes",
                     _("Blur Unwatched Episode Images"),
@@ -180,7 +214,7 @@ def build_preferences(request) -> dict:
                 _select(
                     "quick_season_update_mobile",
                     _("Home Buttons"),
-                    _("Home card actions."),
+                    _english(_("Home card actions."), "Which quick actions Home's cards show."),
                     _choices(user_models.QuickSeasonUpdateChoices.choices),
                 ),
                 _select(
@@ -198,7 +232,7 @@ def build_preferences(request) -> dict:
                 _select(
                     "session_duration",
                     _("Session Duration"),
-                    _("Sign-in timeout."),
+                    _english(_("Sign-in timeout."), "How long you stay signed in."),
                     _choices(user_models.SessionDurationChoices.choices),
                 ),
                 _select(

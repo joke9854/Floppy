@@ -20,6 +20,7 @@
 		toggleLibrary
 	} from './plex.ts';
 	import { sharedFields } from './sources.ts';
+	import StatusText from '../StatusText.svelte';
 
 	/** Plex (import_data.html's Plex dialog): connect, then import with live status and libraries. */
 	let {
@@ -152,7 +153,7 @@
 			Import Plex watch/listen history. Comma-separate username(s) to filter events sent to your webhook.
 		</p>
 	{/if}
-	{#if liveError}<p class="ct-settings-status is-error" role="status">{liveError}</p>{/if}
+	<StatusText text={liveError} failed />
 	{#if watchlist && plex.watchlist_last_error}
 		<p class="ct-settings-status is-error"><strong>Last watchlist sync error:</strong> {plex.watchlist_last_error}</p>
 	{/if}
@@ -242,7 +243,7 @@
 					disabled={busy}
 					onclick={() => post(urls.plex_disable_watchlist)}
 				>
-					Disable Watchlist Sync
+					Disable watchlist sync
 				</button>
 			{/if}
 			<button

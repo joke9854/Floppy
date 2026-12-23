@@ -4,6 +4,7 @@
 	import { when, type SettingsIntegrations } from '../types.ts';
 	import { postForm } from './actions.ts';
 	import CopyField from './CopyField.svelte';
+	import StatusText from '../StatusText.svelte';
 
 	/** Legacy API key, app tokens and connected apps (spec 6-8). */
 	let { integrations }: { integrations: SettingsIntegrations } = $props();
@@ -101,9 +102,7 @@
 </script>
 
 {#snippet status(key: string)}
-	{#if notice?.key === key}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">
-			{notice.text}
-		</span>{/if}
+	<StatusText text={notice?.key === key ? notice.text : ''} failed={notice?.failed} />
 {/snippet}
 
 <section class="ct-settings-section">

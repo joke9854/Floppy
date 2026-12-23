@@ -1,5 +1,9 @@
 import { BASE } from '#lib/paths.ts';
 import { detailHref, libraryHref } from '#lib/shell/nav.ts';
+import type { PastSearch } from './history.ts';
+
+/** How many past searches the palette lists; the Search page has them all. */
+const PAST = 6;
 
 /**
  * The search palette (P4-M2): GET /api/v1/search/palette/, the Django
@@ -25,16 +29,19 @@ export interface PaletteResults {
 	media_type_label: string;
 	pages: PalettePage[];
 	library: PaletteMatch[];
+	history: PastSearch[];
 }
 
 export type PaletteOption = {
 	id: string;
-	kind: 'library' | 'page' | 'online';
+	kind: 'past' | 'library' | 'page' | 'online';
 	group: string | null;
 	title: string;
 	subtitle: string | null;
 	image: string | null;
 	href: string;
+	/** A past search's own id. */
+	past?: number;
 };
 
 export function paletteUrl(query: string, mediaType: string): string {
@@ -64,20 +71,32 @@ export function onlineHref(query: string, mediaType: string, base: string = BASE
 }
 
 /**
- * The palette's options in order, as the Django palette lists them: library
- * matches, then the pages by group, then the online search once something is
+ * The palette's options in order: past searches until something is typed, then,
+ * as the Django palette lists them, library matches, then the pages by group, then the online search once something is
  * typed.
  */
 export function paletteOptions(results: PaletteResults, onlineLabel: string, base: string = BASE): PaletteOption[] {
-	const options: PaletteOption[] = results.library.map((match, i) => ({
-		id: `ct-palette-library-${i}`,
-		kind: 'library',
+	const options: PaletteOption[] = results.history.slice(0, PAST).map((search) => ({
+		id: `ct-palette-past-${search.id}`,
+		kind: 'past',
 		group: null,
-		title: match.title,
-		subtitle: match.subtitle,
-		image: match.image,
-		href: paletteHref(match.url, base)
+		title: search.query,
+		subtitle: search.media_type_label,
+		image: null,
+		href: onlineHref(search.query, search.media_type, base),
+		past: search.id
 	}));
+	results.library.forEach((match, i) =>
+		options.push({
+			id: `ct-palette-library-${i}`,
+			kind: 'library',
+			group: null,
+			title: match.title,
+			subtitle: match.subtitle,
+			image: match.image,
+			href: paletteHref(match.url, base)
+		})
+	);
 	results.pages.forEach((page, i) =>
 		options.push({
 			id: `ct-palette-page-${i}`,

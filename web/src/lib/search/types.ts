@@ -2,6 +2,8 @@
  * The Search screen (P4-M1): GET /api/v1/search/screen/, the Django Search
  * page's own context. Typed here until the generated client is refreshed.
  */
+import type { PastSearch } from './history.ts';
+
 export interface SearchOption {
 	value: string;
 	label: string;
@@ -55,6 +57,7 @@ export interface SearchScreen {
 	local: { total: number; limit: number; rows: SearchRow[] };
 	results: { page: number; total_pages: number; total_results: number; pages: (number | null)[]; rows: SearchRow[] };
 	music: SearchMusic | null;
+	history: PastSearch[];
 }
 
 /** The page's query string: empty values and page 1 are left out. */

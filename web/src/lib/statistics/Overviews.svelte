@@ -6,6 +6,7 @@
 	import Hint from '#lib/ui/Hint.svelte';
 	import StackedBars from './StackedBars.svelte';
 	import type { StatisticsScreen } from './types.ts';
+	import { fadeIn } from '#lib/media/fade.ts';
 
 	/**
 	 * H3: each type's Activity Overview (the page's *_activity_overview and
@@ -74,7 +75,7 @@
 								<li>
 									<span class="ct-stats-ranked__rank">{index + 1}</span>
 									{#if entry.image}
-										<img src={entry.image} alt="" loading="lazy" decoding="async" />
+										<img class="ct-fade-img" src={entry.image} alt="" loading="lazy" decoding="async" use:fadeIn />
 									{:else if thumbs || isTitle(entry.href)}
 										<span class="ct-stats-ranked__blank" aria-hidden="true"><Video class="size-5" /></span>
 									{/if}
@@ -111,7 +112,7 @@
 			{#each screen.board_games as entry, index (index)}
 				<a {...linkFor(entry.href)} class="ct-stats-poster">
 					{#if entry.image}
-						<img src={entry.image} alt={entry.title} loading="lazy" decoding="async" />
+						<img class="ct-fade-img" src={entry.image} alt={entry.title} loading="lazy" decoding="async" use:fadeIn />
 					{:else}
 						<span class="ct-stats-poster__blank" aria-hidden="true"></span>
 					{/if}

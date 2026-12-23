@@ -3423,6 +3423,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/search/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Puts a search at the top of the user's history (the web app posts it once the results are on screen). The same title moves up instead of showing twice. Answers with the history. Web app only. */
+        post: operations["recordSearch"];
+        /** @description Deletes the user's whole search history. Web app only. */
+        delete: operations["clearSearchHistory"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search/history/{entry_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Deletes one search from the user's history; one that is already gone is no error. Answers with the history. Web app only. */
+        delete: operations["deleteSearchHistoryEntry"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/search/id/": {
         parameters: {
             query?: never;
@@ -5848,6 +5883,8 @@ export interface components {
             subtitle: string;
             /** @description The user's status, for the chip. */
             status: string | null;
+            /** @description Null on a public view, or for a card with no title to act on. */
+            actions: components["schemas"]["HomeCardActions"] | null;
         };
         /** @description The Collection section: counts and owned copies. */
         DetailCollection: {
@@ -6160,6 +6197,8 @@ export interface components {
             fanart_poster: string | null;
             /** @description fanart.tv's title logo. */
             logo: string | null;
+            /** @description fanart.tv has not been asked yet: the sections may still bring a logo. */
+            art_pending: boolean;
             links: components["schemas"]["DetailLinkSection"][];
             meta: components["schemas"]["DetailMeta"];
             scores: components["schemas"]["DetailScore"][];
@@ -6989,7 +7028,7 @@ export interface components {
          * @enum {string}
          */
         HomeInProgressCardKindEnum: "movie" | "show";
-        /** @description A Recently Watched poster card. */
+        /** @description A Recently Watched card. */
         HomeRecentCard: {
             key: number;
             media_type: string;
@@ -6997,6 +7036,11 @@ export interface components {
             url: string;
             poster: string;
             poster_srcset: string;
+            /** @description The still of the episode watched last, a movie's landscape poster, or the backdrop; null shows the poster. */
+            landscape: string | null;
+            landscape_srcset: string;
+            /** @description The episode watched last, "S2 E5"; null for a movie. */
+            episode_label: string | null;
             /** @description When it was watched ("Today", "2 Nov"), else the year. */
             subtitle: string;
             status: string | null;
@@ -9289,6 +9333,7 @@ export interface components {
             game_logging_style?: string;
             mobile_grid_layout?: string;
             progress_card_layout?: string;
+            status_icon_style?: string;
             media_card_subtitle_display?: string;
             title_display_preference?: string;
             top_talent_sort_by?: string;
@@ -9973,6 +10018,24 @@ export interface components {
             pagination: components["schemas"]["Pagination"];
             results: components["schemas"]["SearchResult"][];
         };
+        /** @description The user's past searches, newest first. */
+        SearchHistory: {
+            history: components["schemas"]["SearchHistoryEntry"][];
+        };
+        /** @description A past search. */
+        SearchHistoryEntry: {
+            id: number;
+            query: string;
+            /** @description The type it was last searched in; blank when unknown. */
+            media_type: string;
+            media_type_label: string;
+        };
+        /** @description A search to put in the history. */
+        SearchHistoryRecord: {
+            query: string;
+            /** @default  */
+            media_type: string;
+        };
         /** @description Every item the id names; empty when it names nothing. */
         SearchIdResponse: {
             results: components["schemas"]["SearchIdResult"][];
@@ -10056,6 +10119,8 @@ export interface components {
             media_type_label: string;
             pages: components["schemas"]["PalettePage"][];
             library: components["schemas"]["PaletteLibrary"][];
+            /** @description The user's past searches; empty once something is typed. */
+            history: components["schemas"]["SearchHistoryEntry"][];
         };
         /** @description Fields guaranteed by every provider search result. */
         SearchResult: {
@@ -10099,6 +10164,7 @@ export interface components {
             local: components["schemas"]["SearchLocal"];
             results: components["schemas"]["SearchResults"];
             music: components["schemas"]["SearchMusic"] | null;
+            history: components["schemas"]["SearchHistoryEntry"][];
         };
         /** @description The Search screen's Track. */
         SearchTrack: {
@@ -12452,6 +12518,7 @@ export interface components {
             game_logging_style: string;
             mobile_grid_layout: string;
             progress_card_layout: string;
+            status_icon_style: string;
             media_card_subtitle_display: string;
             title_display_preference: string;
             top_talent_sort_by: string;
@@ -12499,6 +12566,10 @@ export interface components {
             readonly floating_sidebar: string;
             /** @description Posters across on phones: compact (3) or comfortable (2). */
             readonly mobile_grid_layout: string;
+            /** @description How a title's status shows on its poster: pill, tab, line or top_tab. */
+            readonly status_icon_style: string;
+            /** @description Whether posters show the title's progress. */
+            readonly progress_bar: boolean;
         };
         /** @description User fields changed by a sidebar update. */
         UserSidebarUpdateResponse: {
@@ -27195,6 +27266,125 @@ export interface operations {
                 };
             };
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+        };
+    };
+    recordSearch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchHistoryRecord"];
+                "application/x-www-form-urlencoded": components["schemas"]["SearchHistoryRecord"];
+                "multipart/form-data": components["schemas"]["SearchHistoryRecord"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchHistory"];
+                };
+            };
+            /** @description Credentials are missing, invalid, or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            /** @description The token does not hold the scope this operation requires. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+        };
+    };
+    clearSearchHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchHistory"];
+                };
+            };
+            /** @description Credentials are missing, invalid, or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            /** @description The token does not hold the scope this operation requires. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+        };
+    };
+    deleteSearchHistoryEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchHistory"];
+                };
+            };
+            /** @description Credentials are missing, invalid, or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailError"];
+                };
+            };
+            /** @description The token does not hold the scope this operation requires. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

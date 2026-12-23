@@ -8,10 +8,10 @@
 
 <section class="ct-settings-section">
 	<div>
-		<h2>Emby Integration</h2>
+		<h2>Emby integration</h2>
 		<p class="ct-settings-note">Connect Emby to automatically track your watching progress.</p>
 	</div>
-	<h3>Setup Instructions</h3>
+	<h3>Setup instructions</h3>
 	<ol class="ct-settings-steps">
 		<li>In Emby, go to <strong>Settings &gt; Notifications</strong>.</li>
 		<li>Click <strong>Add Notification</strong>.</li>

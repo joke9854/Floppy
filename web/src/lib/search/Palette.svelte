@@ -1,14 +1,19 @@
 <script lang="ts">
 	import { Dialog } from 'bits-ui';
+	import Clock from '@lucide/svelte/icons/clock';
 	import SearchIcon from '@lucide/svelte/icons/search';
-	import { goto } from '$app/navigation';
+	import X from '@lucide/svelte/icons/x';
+	import { goto, invalidate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { BASE } from '#lib/paths.ts';
 	import { isAppHref } from '#lib/shell/nav.ts';
+	import { notify } from '#lib/track/open.svelte.ts';
+	import { clearSearches, deleteSearch, type PastSearch } from './history.ts';
 	import { palette } from './palette.svelte.ts';
 	import { onlineHref, paletteOptions, paletteUrl, type PaletteOption, type PaletteResults } from './palette.ts';
-	import { pl } from './strings.ts';
+	import { pl, sr } from './strings.ts';
 	import './palette.css';
+	import { fadeIn } from '#lib/media/fade.ts';
 
 	/**
 	 * The shell's search palette (P4-M2), as the Django shell's Ctrl/Cmd+K
@@ -89,7 +94,27 @@
 		list?.querySelector(`#${id}`)?.scrollIntoView({ block: 'nearest' });
 	}
 
+	async function changePast(answer: Promise<PastSearch[]>) {
+		try {
+			const history = await answer;
+			if (results) results = { ...results, history };
+			active = Math.min(active, options.length - 1);
+			// The Search page under the palette lists the same history.
+			if (page.url.pathname === `${BASE}/search` && !page.url.searchParams.get('q')) invalidate('floppy:search');
+		} catch {
+			notify(sr.historyFailed);
+		}
+		// The pressed button may be gone: keep the keyboard in the palette.
+		input?.focus();
+	}
+
 	function keydown(event: KeyboardEvent) {
+		const past = options[active]?.past;
+		if (event.key === 'Delete' && past !== undefined && !query) {
+			event.preventDefault();
+			changePast(deleteSearch(past));
+			return;
+		}
 		if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
 			event.preventDefault();
 			move(event.key === 'ArrowDown' ? 1 : -1);
@@ -111,10 +136,10 @@
 	function heading(i: number): string | null {
 		const option = options[i];
 		if (option.kind === 'online') return null;
-		const group = option.kind === 'library' ? pl.library : option.group;
+		const name = (entry: PaletteOption) =>
+			entry.kind === 'library' ? pl.library : entry.kind === 'past' ? sr.recent : entry.group;
 		const previous = options[i - 1];
-		const previousGroup = previous ? (previous.kind === 'library' ? pl.library : previous.group) : null;
-		return group !== previousGroup ? group : null;
+		return !previous || name(option) !== name(previous) ? name(option) : null;
 	}
 </script>
 
@@ -153,40 +178,67 @@
 				{#each options as option, i (option.id)}
 					{@const group = heading(i)}
 					{#if group}
-						<div class="ct-palette__group" role="presentation">{group}</div>
-					{/if}
-					<a
-						href={option.href}
-						id={option.id}
-						role="option"
-						aria-selected={i === active}
-						class="ct-palette__option"
-						class:ct-palette__online={option.kind === 'online'}
-						onmousemove={() => (active = i)}
-						onclick={(event) => clicked(event, option)}
-					>
-						{#if option.kind === 'library'}
-							{#if option.image}
-								<img
-									src={option.image}
-									alt=""
-									loading="lazy"
-									decoding="async"
-									width="28"
-									height="42"
-									class="ct-palette__poster"
-								/>
-							{:else}
-								<span class="ct-palette__poster" aria-hidden="true"></span>
+						<div class="ct-palette__group" role="presentation">
+							{group}
+							{#if option.kind === 'past'}
+								<button type="button" class="ct-palette__clear" onclick={() => changePast(clearSearches())}>
+									{sr.clearAll}
+								</button>
 							{/if}
-						{:else if option.kind === 'online'}
-							<SearchIcon class="size-4 shrink-0" aria-hidden="true" />
-						{/if}
-						<span class="min-w-0 flex-1">
-							<span class="block truncate">{option.title}</span>
-							{#if option.subtitle}<span class="ct-palette__meta">{option.subtitle}</span>{/if}
-						</span>
-					</a>
+						</div>
+					{/if}
+					{#snippet entry()}<a
+							href={option.href}
+							id={option.id}
+							role="option"
+							aria-selected={i === active}
+							class="ct-palette__option"
+							class:ct-palette__online={option.kind === 'online'}
+							onmousemove={() => (active = i)}
+							onclick={(event) => clicked(event, option)}
+						>
+							{#if option.kind === 'library'}
+								{#if option.image}
+									<img
+										src={option.image}
+										alt=""
+										loading="lazy"
+										decoding="async"
+										width="28"
+										height="42"
+										class="ct-palette__poster ct-fade-img"
+										use:fadeIn
+									/>
+								{:else}
+									<span class="ct-palette__poster" aria-hidden="true"></span>
+								{/if}
+							{:else if option.kind === 'online'}
+								<SearchIcon class="size-4 shrink-0" aria-hidden="true" />
+							{:else if option.kind === 'past'}
+								<Clock class="size-4 shrink-0" aria-hidden="true" />
+							{/if}
+							<span class="min-w-0 flex-1">
+								<span class="block truncate">{option.title}</span>
+								{#if option.subtitle}<span class="ct-palette__meta">{option.subtitle}</span>{/if}
+							</span>
+						</a>{/snippet}
+					{#if option.past !== undefined}
+						{@const id = option.past}
+						<div class="ct-palette__past" role="presentation">
+							{@render entry()}
+							<button
+								type="button"
+								class="ct-palette__remove"
+								title={sr.removeSearch}
+								aria-label={sr.removeSearchNamed(option.title)}
+								onclick={() => changePast(deleteSearch(id))}
+							>
+								<X class="size-4" aria-hidden="true" />
+							</button>
+						</div>
+					{:else}
+						{@render entry()}
+					{/if}
 				{/each}
 				{#if failed}
 					<p class="ct-palette__empty">{pl.failed}</p>

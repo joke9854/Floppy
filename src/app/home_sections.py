@@ -12,6 +12,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import NamedTuple
 
 from django.apps import apps
+from django.conf import settings
 from django.core.cache import cache
 from django.db.models import Count, Max, Q
 from django.urls import reverse
@@ -66,6 +67,14 @@ RECENT_EPISODE_SCAN = 300
 HOME_CARD_UNREAD_ITEM_FIELDS = ("watch_providers",)
 
 
+class WatchedEpisode(NamedTuple):
+    """The episode a Recently Watched card names, and its still when it has one."""
+
+    season_number: int
+    episode_number: int
+    still: str | None
+
+
 @dataclass
 class HomeRowEntry:
     """One Home card: a tracked (or untracked) item and its media record."""
@@ -78,6 +87,8 @@ class HomeRowEntry:
     subtitle_override: object | None = None
     # Movies in In Progress: the resume position as a percentage of the runtime.
     resume_percent: int | None = None
+    # Shows in Recently Watched: the episode watched last.
+    watched_episode: WatchedEpisode | None = None
 
 
 class _PartWatched(NamedTuple):
@@ -741,13 +752,27 @@ def _media_lookup_for_items(
     return lookup
 
 
+def _watched_episode(episode, media) -> WatchedEpisode | None:
+    """Return the episode a Recently Watched card names, with its own still.
+
+    An episode whose still Floppy never got can hold its show's or season's
+    poster, which is not a picture of the episode.
+    """
+    item = episode.item
+    if item is None or item.season_number is None or item.episode_number is None:
+        return None
+    posters = {settings.IMG_NONE, media.item.image, episode.related_season.item.image}
+    still = item.image if item.image and item.image not in posters else None
+    return WatchedEpisode(item.season_number, item.episode_number, still)
+
+
 def _recently_watched(user) -> list[HomeRowEntry]:
     """Return the latest watch of each show and movie, newest first."""
     # Keyed by title, so a show appears once with its latest episode's time.
-    watched: dict[tuple[str, int], tuple[datetime, object]] = {}
+    watched: dict[tuple[str, int], tuple[datetime, object, WatchedEpisode | None]] = {}
     episodes = (
         Episode.objects.filter(related_season__user=user, end_date__isnull=False)
-        .select_related("related_season__item", "related_season__related_tv__item")
+        .select_related("item", "related_season__item", "related_season__related_tv__item")
         .order_by("-end_date")[:RECENT_EPISODE_SCAN]
     )
     for episode in episodes:
@@ -759,7 +784,10 @@ def _recently_watched(user) -> list[HomeRowEntry]:
             # card's status chip from querying every season on each render
             # (the value is pickled with the cached sections).
             media.__dict__["end_date"] = episode.end_date
-        watched.setdefault(("tv", media.item_id), (episode.end_date, media))
+        watched.setdefault(
+            ("tv", media.item_id),
+            (episode.end_date, media, _watched_episode(episode, media)),
+        )
         if len(watched) >= RECENT_LIMIT:
             break
     movies = (
@@ -769,7 +797,7 @@ def _recently_watched(user) -> list[HomeRowEntry]:
         .order_by("-end_date")[:RECENT_LIMIT]
     )
     for movie in movies:
-        watched.setdefault(("movie", movie.item_id), (movie.end_date, movie))
+        watched.setdefault(("movie", movie.item_id), (movie.end_date, movie, None))
     recent = sorted(watched.values(), key=lambda pair: pair[0], reverse=True)
     return [
         HomeRowEntry(
@@ -777,8 +805,9 @@ def _recently_watched(user) -> list[HomeRowEntry]:
             media=media,
             show_progress_controls=False,
             subtitle_override=timezone.localtime(watched_at).date(),
+            watched_episode=episode,
         )
-        for watched_at, media in recent[:RECENT_LIMIT]
+        for watched_at, media, episode in recent[:RECENT_LIMIT]
     ]
 
 
@@ -823,7 +852,7 @@ def _catch_up(user, now: datetime) -> tuple[int, int]:
 
 
 def _sections_cache_key(user, today) -> str:
-    return f"{HOME_ROW_CACHE_PREFIX}_{user.id}_v6_sections_{today.isoformat()}"
+    return f"{HOME_ROW_CACHE_PREFIX}_{user.id}_v7_sections_{today.isoformat()}"
 
 
 def _in_progress_section(user) -> dict:

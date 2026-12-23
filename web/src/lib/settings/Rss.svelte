@@ -14,10 +14,10 @@
 	const local = {
 		intro:
 			"Turn a Discover row backed by external metadata (Trakt and other providers) into a feed you can subscribe to, or paste into Radarr's or Sonarr's RSS List import.",
-		mediaType: 'Media Type',
+		mediaType: 'Media type',
 		row: 'Row',
-		skipPlanning: 'Skip Planning',
-		skipCollected: 'Skip Collected',
+		skipPlanning: 'Skip planning',
+		skipCollected: 'Skip collected',
 		feedUrl: 'Feed URL',
 		empty: 'No items matched this row right now.',
 		footA:

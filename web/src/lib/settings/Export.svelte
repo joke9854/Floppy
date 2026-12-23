@@ -12,6 +12,7 @@
 	import { djangoForm } from '#lib/csrf.ts';
 	import { st } from './strings.ts';
 	import { downloadName, readAnswer, when, type SettingsScreen } from './types.ts';
+	import StatusText from './StatusText.svelte';
 
 	/**
 	 * Export (export_data.html): the CSV export, once or on a schedule (the
@@ -22,7 +23,7 @@
 	const exportPage = $derived(screen.export!);
 
 	const local = {
-		title: 'Export Data',
+		title: 'Export data',
 		intro:
 			'Export your media, ratings, and lists as CSV, or create a recurring export schedule and download the initial CSV immediately. This is a data export, not a database backup — it does not restore your account, integrations, or preferences.',
 		savesTo: 'Scheduled exports save to:',
@@ -33,43 +34,43 @@
 		snapshots: (count: number) =>
 			`${count} ${count === 1 ? 'snapshot' : 'snapshots'} there now. This is the file to restore from if the database itself is damaged.`,
 		snapshotOff: 'Disabled — set DB_SNAPSHOT_ENABLED=true to turn database snapshots on.',
-		frequency: 'Export Frequency',
-		time: 'Export Time (server time)',
-		content: 'Export Content',
+		frequency: 'Export frequency',
+		time: 'Export time (server time)',
+		content: 'Export content',
 		contentNote:
 			'Keep at least one media type, Custom Lists, or Collection enabled. Keep every media type and both additional content options enabled for a full export.',
 		lists: 'Custom Lists',
 		collection: 'Collection',
 		exportOnce: 'Export as CSV',
-		exportSchedule: 'Export as CSV and Save Schedule',
+		exportSchedule: 'Export as CSV and save schedule',
 		needOne: 'Select at least one media type, Custom Lists, or Collection to export.',
 		downloaded: 'Export downloaded.',
 		scheduled: 'Export downloaded and the schedule saved.',
-		others: 'Export for Other Websites',
+		others: 'Export for other websites',
 		othersNote:
 			'Unlike the export above, these exports are trimmed and reshaped to match what a specific external site expects.',
 		letterboxd: "Watched movies with ratings and diary dates, ready for Letterboxd's CSV import.",
-		schedules: 'Active Scheduled Exports',
+		schedules: 'Active scheduled exports',
 		noSchedules: 'No scheduled exports configured',
 		noSchedulesNote: 'Set up a schedule above to automatically export your data',
-		allTypes: 'Media Types: All',
-		noneTypes: 'Media Types: None (Lists/Collection only)',
+		allTypes: 'Media types: all',
+		noneTypes: 'Media types: none (lists/collection only)',
 		included: 'Included',
 		excluded: 'Excluded',
-		lastBackup: 'Last Backup:',
-		nextBackup: 'Next Backup:',
+		lastBackup: 'Last backup:',
+		nextBackup: 'Next backup:',
 		never: 'Never',
 		deleteSchedule: 'Delete schedule',
-		history: 'Export History',
+		history: 'Export history',
 		historyNote: 'Showing export activity from the last 7 days.',
 		noHistory: 'No exports in the last 7 days',
 		noHistoryNote: 'Set up a schedule to see the history here',
-		csvExport: 'CSV Export'
+		csvExport: 'CSV export'
 	};
 	const frequencies = [
-		{ value: 'once', label: 'Export Once' },
-		{ value: 'daily', label: 'Every Day' },
-		{ value: '2days', label: 'Every 2 Days' },
+		{ value: 'once', label: 'Export once' },
+		{ value: 'daily', label: 'Every day' },
+		{ value: '2days', label: 'Every 2 days' },
 		{ value: 'weekly', label: 'Weekly' }
 	];
 	const statusLabel: Record<string, string> = {
@@ -147,9 +148,7 @@
 </script>
 
 {#snippet status(key: string)}
-	{#if notice?.key === key}<span class={['ct-settings-status', notice.failed && 'is-error']} role="status">
-			{notice.text}
-		</span>{/if}
+	<StatusText text={notice?.key === key ? notice.text : ''} failed={notice?.failed} />
 {/snippet}
 
 <form class="ct-settings-section" onsubmit={runExport}>

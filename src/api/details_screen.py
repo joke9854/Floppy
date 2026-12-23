@@ -32,7 +32,7 @@ from app.templatetags import app_tags
 from users.appearance import resolved_detail_layouts
 from users.templatetags import user_tags
 
-from .home_screen import HomeCheckTargetSerializer
+from .home_screen import HomeCardActionsSerializer, HomeCheckTargetSerializer
 
 # The types whose page the web also draws (P4-L1): books, manga, games, comics
 # and board games share one set of sections beside the movie and show page.
@@ -626,6 +626,7 @@ def build_detail_shell(request, context) -> dict:
         or "",
         "backdrop": _backdrop(media, allow_network=False),
         **_fanart(media, allow_network=False),
+        "art_pending": app_tags.ct_fanart(media, allow_network=False) is None,
         "links": _links(context),
         "meta": _meta(context),
         "scores": _scores(context),
@@ -709,7 +710,35 @@ def build_detail_graphs(context) -> dict:
     }
 
 
-def _card(entry, user) -> dict:
+def _card_actions(item, media, user) -> dict | None:
+    """Return a poster card's status menu and custom lists, as Home's cards have.
+
+    None on a public view, and for a card that names no title to act on.
+    """
+    media_id, source, media_type = (
+        app_tags._ct_value(item, key) for key in ("media_id", "source", "media_type")
+    )
+    if not user.is_authenticated or not (media_id and source and media_type):
+        return None
+    if media is not None:
+        status_url = reverse("media_status")
+        fields = {"media_type": media.item.media_type, "instance_id": str(media.id)}
+    else:
+        status_url = reverse("media_save")
+        fields = {
+            "media_id": str(media_id),
+            "source": str(source),
+            "media_type": str(media_type),
+        }
+    return {
+        "status": getattr(media, "status", None) or None,
+        "status_url": status_url,
+        "status_fields": fields,
+        "lists_url": str(app_tags.media_view_url("lists_modal", item) or ""),
+    }
+
+
+def _card(entry, user, *, public=False) -> dict:
     """Return a related list's or More Like This's poster card (ct/poster_card.html)."""
     item = entry.get("item") if isinstance(entry, dict) and "item" in entry else entry
     media = entry.get("media") if isinstance(entry, dict) else None
@@ -725,6 +754,7 @@ def _card(entry, user) -> dict:
         "poster_srcset": app_tags.tmdb_srcset(image) or "",
         "subtitle": released.strftime("%Y") if released else "",
         "status": status or None,
+        "actions": None if public else _card_actions(item, media, user),
     }
 
 
@@ -1242,6 +1272,7 @@ def build_detail_sections(request, context) -> dict:
         ]
         if selected is not None:
             season = build_detail_season(request, context, selected)
+    public = bool(context.get("public_view"))
     related = []
     for name, items in (media.get("related") or {}).items():
         if name in ("seasons", "recommendations") or not items:
@@ -1249,7 +1280,7 @@ def build_detail_sections(request, context) -> dict:
         related.append(
             {
                 "name": name.replace("_", " ").title(),
-                "cards": [_card(entry, user) for entry in items],
+                "cards": [_card(entry, user, public=public) for entry in items],
             }
         )
     cast_row = context.get("cast_row") or {}
@@ -1260,7 +1291,6 @@ def build_detail_sections(request, context) -> dict:
         app_tags.ct_character_images({"request": request}, media) if cast_row.get("total") else {}
     )
     recommendations = (context.get("recommendations_row") or {}).get("items") or []
-    public = bool(context.get("public_view"))
     l1 = media_type in L1_TYPES
     authors = _authors(context) if l1 else []
     studios = _studios(context) if l1 else []
@@ -1292,7 +1322,7 @@ def build_detail_sections(request, context) -> dict:
         else [],
         "cast_view_all_url": cast_row.get("view_all_url") or None,
         "people_more": _people_more(context),
-        "recommendations": [_card(entry, user) for entry in recommendations]
+        "recommendations": [_card(entry, user, public=public) for entry in recommendations]
         if (media.get("related") or {}).get("recommendations")
         else [],
         "info": _info(context, user, authors=authors, studios=studios),
@@ -1628,6 +1658,9 @@ class DetailShellSerializer(serializers.Serializer):
         allow_null=True, help_text="fanart.tv's poster, shown in place of `poster`."
     )
     logo = serializers.CharField(allow_null=True, help_text="fanart.tv's title logo.")
+    art_pending = serializers.BooleanField(
+        help_text="fanart.tv has not been asked yet: the sections may still bring a logo."
+    )
     links = DetailLinkSectionSerializer(many=True)
     meta = DetailMetaSerializer()
     scores = DetailScoreSerializer(many=True)
@@ -1763,6 +1796,9 @@ class DetailCardSerializer(serializers.Serializer):
     subtitle = serializers.CharField(allow_blank=True)
     status = serializers.CharField(
         allow_null=True, help_text="The user's status, for the chip."
+    )
+    actions = HomeCardActionsSerializer(
+        allow_null=True, help_text="Null on a public view, or for a card with no title to act on."
     )
 
 

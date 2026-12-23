@@ -12,6 +12,7 @@
 	import Users from '@lucide/svelte/icons/users';
 	import { ABOUT_RESOURCES, st } from './strings.ts';
 	import type { SettingsScreen } from './types.ts';
+	import StatusText from './StatusText.svelte';
 
 	/**
 	 * About (about.html): the description, installing the PWA, project links,
@@ -23,35 +24,35 @@
 
 	const specs = $derived([
 		{
-			name: 'API Reference',
+			name: 'API reference',
 			purpose: 'Interactive index, tasks, authentication recipes, and curl cheat sheets',
-			format: 'HTML Docs',
+			format: 'HTML docs',
 			href: about.urls.docs,
 			download: ''
 		},
 		{
-			name: 'Verified API Schema',
+			name: 'Verified API schema',
 			purpose: 'Reviewed 41-operation subset for stable integrations and MCP grounding',
 			format: 'OpenAPI 3.0.3 (YAML)',
 			href: about.urls.openapi,
 			download: 'openapi.yaml'
 		},
 		{
-			name: 'Domain Context (JSON-LD)',
+			name: 'Domain context (JSON-LD)',
 			purpose: 'Semantic RDF / schema.org vocabulary mapping for Floppy entities',
 			format: 'JSON-LD 1.1',
 			href: about.urls.jsonld,
 			download: 'context.jsonld'
 		},
 		{
-			name: 'Full Diagnostic API Schema',
+			name: 'Full diagnostic API schema',
 			purpose: 'Dynamically generated OpenAPI schema covering all active routes on this instance',
 			format: 'Live OpenAPI (YAML)',
 			href: about.urls.schema,
 			download: 'openapi-live.yaml'
 		},
 		{
-			name: 'Asynchronous Channels (AsyncAPI)',
+			name: 'Asynchronous channels (AsyncAPI)',
 			purpose: 'Inbound webhook routes, Celery queues, and worker concurrency profiles',
 			format: 'AsyncAPI 3.0.0 (JSON)',
 			href: about.urls.asyncapi,
@@ -62,29 +63,29 @@
 	const providers = [
 		{
 			name: 'The Movie Database (TMDB)',
-			media: 'Movies, TV Shows, Seasons, Episodes & Cast/Crew Credits',
+			media: 'Movies, TV shows, seasons, episodes & cast/crew credits',
 			href: 'https://www.themoviedb.org/'
 		},
-		{ name: 'IGDB', media: 'Video Games, Platforms, Developers & Publishers', href: 'https://www.igdb.com/' },
+		{ name: 'IGDB', media: 'Video games, platforms, developers & publishers', href: 'https://www.igdb.com/' },
 		{
 			name: 'MusicBrainz',
-			media: 'Music Releases, Artists, Discographies & Tracklists',
+			media: 'Music releases, artists, discographies & tracklists',
 			href: 'https://musicbrainz.org/'
 		},
 		{
 			name: 'Hardcover & Open Library',
-			media: 'Books, Authors, Editions & Page Counts',
+			media: 'Books, authors, editions & page counts',
 			href: 'https://hardcover.app/'
 		},
 		{
 			name: 'JustWatch',
-			media: 'Streaming, Rent & Buy Availability Across Regions',
+			media: 'Streaming, rent & buy availability across regions',
 			href: 'https://www.justwatch.com/'
 		},
-		{ name: 'OpenSubtitles', media: 'Multilingual Subtitles Synchronization', href: 'https://www.opensubtitles.com/' },
+		{ name: 'OpenSubtitles', media: 'Multilingual subtitles synchronization', href: 'https://www.opensubtitles.com/' },
 		{
 			name: 'Pocket Casts',
-			media: 'Podcast RSS Directories, Episode Feeds & Artwork',
+			media: 'Podcast RSS directories, episode feeds & artwork',
 			href: 'https://pocketcasts.com/'
 		}
 	];
@@ -148,7 +149,7 @@
 	{#if canInstall}<div>
 			<button type="button" class="ct-settings-button is-primary" onclick={install}>{st.install}</button>
 		</div>{/if}
-	{#if installStatus}<p class="ct-settings-status" role="status">{installStatus}</p>{/if}
+	<StatusText text={installStatus} />
 	<p class="ct-settings-note">{st.installSteps}</p>
 	<p class="ct-settings-note">
 		{st.installPhone}
@@ -203,7 +204,7 @@
 </section>
 
 <section class="ct-settings-section">
-	<h2><Database class="ct-settings-icon" aria-hidden="true" />Metadata & Attributions</h2>
+	<h2><Database class="ct-settings-icon" aria-hidden="true" />Metadata & attributions</h2>
 	<ul class="ct-settings-rows">
 		{#each providers as provider (provider.name)}
 			<li class="ct-settings-row">
@@ -220,7 +221,7 @@
 	<h2><Scale class="ct-settings-icon" aria-hidden="true" />{st.license}</h2>
 	<ul class="ct-settings-rows">
 		<li class="ct-settings-row">
-			<span>Floppy Application<small>GNU Affero General Public License v3.0 (AGPL-3.0)</small></span>
+			<span>Floppy application<small>GNU Affero General Public License v3.0 (AGPL-3.0)</small></span>
 			<a
 				class="ct-settings-link"
 				href="https://github.com/dannyvfilms/Floppy/blob/release/LICENSE"
@@ -231,14 +232,14 @@
 			</a>
 		</li>
 		<li class="ct-settings-row">
-			<span>Upstream Heritage<small>Yamtrack (Original codebase fork; CSV exports supported)</small></span>
+			<span>Upstream heritage<small>Yamtrack (Original codebase fork; CSV exports supported)</small></span>
 			<a
 				class="ct-settings-link"
 				href="https://github.com/FuzzyGrim/Yamtrack"
 				target="_blank"
 				rel="noopener noreferrer"
 			>
-				Upstream Repo<span class="sr-only">{st.newTab}</span>
+				Upstream repo<span class="sr-only">{st.newTab}</span>
 			</a>
 		</li>
 	</ul>

@@ -15,7 +15,7 @@
 
 	/**
 	 * A Library card (A3): the crisp poster (square for music and podcasts)
-	 * with a status badge and an inset progress line, then the title with the
+	 * with a status badge that shows the progress on hover, then the title with the
 	 * user's rating, the subtitle ("S2 E5 next" or the status) and the value
 	 * the list is sorted by. B5 adds the card's actions (Edit tracking, Add to
 	 * list, History): the page's hover buttons with a mouse, a "⋯" menu on
@@ -92,6 +92,7 @@
 				{/if}
 				<span class="ct-select-mark" aria-hidden="true"></span>
 			</span>
+			<StatusChip status={card.status} progress={card.progress} />
 			{@render heading()}
 		</button>
 	{:else}
@@ -115,12 +116,8 @@
 						use:fadeIn={artFailed}
 					/>
 				{/if}
-				{#if card.progress}
-					<span class={['ct-library-progress', card.progress.paused && 'is-paused']} aria-hidden="true">
-						<span style:width="{card.progress.percent}%"></span>
-					</span>
-				{/if}
 			</span>
+			<StatusChip status={card.status} progress={card.progress} />
 			{@render heading()}
 			{#if card.detail}<span class="ct-library-detail">{card.detail}</span>{/if}
 		</a>
@@ -166,9 +163,6 @@
 				<Ellipsis class="size-4" aria-hidden="true" />
 			</button>
 		{/if}
-	{/if}
-	{#if card.status}
-		<StatusChip status={card.status} />
 	{/if}
 </article>
 

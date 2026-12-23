@@ -16,6 +16,9 @@ from django.db import transaction
 
 from app.models import MediaTypes, Sources
 
+# How long a season stays queued for its episodes' stills before another try.
+STILL_SEASON_FETCH_SECONDS = 60 * 60
+
 # Episodes and seasons share their show's media_id, and TMDB files anime under
 # /tv, so all three resolve against the show-level backdrop.
 _SHOW_LEVEL_TYPES = (
@@ -172,3 +175,41 @@ def _fetch(getter, *args) -> str | None:
         return _usable(getter(*args))
     except Exception:  # deliberate best-effort; failure is non-fatal here
         return None
+
+
+def cached_episode_still(item, season_number, episode_number, user=None):
+    """Return a TMDB episode's still from its cached season, or None.
+
+    An episode synced from a client can be stored without its still. A season
+    that isn't cached is fetched in the background, at most once an hour, and
+    the next Home shows it.
+    """
+    from app.providers import tmdb
+    from app.services import metadata_resolution
+
+    if item.source != Sources.TMDB.value:
+        return None
+    language = metadata_resolution.metadata_language_default(user, item)
+    cached, _missing = tmdb.get_cached_seasons(item.media_id, [season_number], language)
+    season = cached.get(f"season/{season_number}")
+    if season:
+        for episode in season.get("episodes") or []:
+            if episode.get("episode_number") == episode_number:
+                still = episode.get("still_path")
+                return tmdb.get_image_url(still) if still else None
+        return None
+
+    lock_key = f"episode_still_season_queued_{item.media_id}_{language}_{season_number}"
+
+    def enqueue():
+        if not cache.add(lock_key, True, STILL_SEASON_FETCH_SECONDS):
+            return
+        from app.tasks import fetch_tmdb_seasons
+
+        try:
+            fetch_tmdb_seasons.delay(item.media_id, [season_number], language)
+        except Exception:  # deliberate best-effort; the card keeps the backdrop
+            cache.delete(lock_key)
+
+    transaction.on_commit(enqueue)
+    return None

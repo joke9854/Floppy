@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Plus from '@lucide/svelte/icons/plus';
 	import { detailLink } from '#lib/details/link.ts';
+	import { fadeIn } from '#lib/media/fade.ts';
 	import { dc } from './strings.ts';
 	import type { DiscoverSlide } from './types.ts';
 
@@ -54,7 +55,7 @@
 			>
 				<img
 					alt=""
-					class="ct-discover-hero__art"
+					class="ct-discover-hero__art ct-fade-img is-plain"
 					src={slide.backdrop}
 					srcset={slide.backdrop_srcset || undefined}
 					sizes={slide.backdrop_srcset ? '(min-width: 768px) 80vw, 100vw' : undefined}
@@ -63,12 +64,21 @@
 					decoding="async"
 					fetchpriority={index === 0 ? 'high' : undefined}
 					loading={index === 0 ? undefined : 'lazy'}
+					use:fadeIn
 				/>
 				<div class="ct-discover-hero__fade" aria-hidden="true"></div>
 				<div class="ct-discover-hero__body">
 					<a {...detailLink(slide.href)} class={['ct-discover-hero__title', slide.logo && 'has-logo']}>
 						{#if slide.logo}
-							<img alt={slide.title} src={slide.logo} width="800" height="310" decoding="async" />
+							<img
+								class="ct-fade-img is-plain"
+								alt={slide.title}
+								src={slide.logo}
+								width="800"
+								height="310"
+								decoding="async"
+								use:fadeIn
+							/>
 						{:else}
 							{slide.title}
 						{/if}

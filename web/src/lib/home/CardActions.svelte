@@ -13,7 +13,7 @@
 	type Choice = components['schemas']['HomeStatusChoice'];
 
 	/**
-	 * A Home poster card's quick actions over the poster's top-right corner,
+	 * A poster card's quick actions (Home, and the detail page's rows) over the poster's top-right corner,
 	 * as Discover's (shown on hover or keyboard focus with a mouse, always on
 	 * touch screens): the status menu, the detail page's quick menu (one post
 	 * changes only the status), and the custom lists dialog.
@@ -29,7 +29,8 @@
 		statuses: Choice[];
 		title: string;
 		onlists: (url: string) => void;
-		onchanged: () => void;
+		/** After a change is saved, with the new status. The menu stays off until it is done. */
+		onchanged: (status: string) => unknown;
 	} = $props();
 
 	let open = $state(false);
@@ -52,7 +53,8 @@
 			const body = await response.json().catch(() => ({}));
 			if (!response.ok || body.saved === false) throw new Error(body.error ?? '');
 			notify(body.message ?? '');
-			onchanged();
+			// Saved: a page that could not reload catches up on its next load.
+			await Promise.resolve(onchanged(value)).catch(() => {});
 		} catch (error) {
 			picked = null;
 			notify((error instanceof Error && error.message) || t.cardActionFailed);

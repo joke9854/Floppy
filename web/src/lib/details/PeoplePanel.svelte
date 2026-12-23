@@ -4,6 +4,7 @@
 	import { detailLink } from './link.ts';
 	import SidePanel from './SidePanel.svelte';
 	import { dt } from './strings.ts';
+	import { fadeIn } from '#lib/media/fade.ts';
 
 	type People = components['schemas']['DetailPeople'];
 	type Tab = 'characters' | 'cast' | 'crew';
@@ -66,7 +67,16 @@
 			onclick={url ? () => (open = false) : undefined}
 		>
 			<span class="ct-people-panel__photo">
-				{#if picture}<img src={picture} alt="" width="48" height="72" loading="lazy" decoding="async" />{/if}
+				{#if picture}<img
+						class="ct-fade-img"
+						src={picture}
+						alt=""
+						width="48"
+						height="72"
+						loading="lazy"
+						decoding="async"
+						use:fadeIn
+					/>{/if}
 			</span>
 			<span class="ct-people-panel__text">
 				<span class="ct-people-panel__name">{name}</span>

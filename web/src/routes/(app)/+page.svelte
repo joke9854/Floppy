@@ -10,7 +10,7 @@
 	import AiringRow from '#lib/home/AiringRow.svelte';
 	import NowPlayingPill from '#lib/home/NowPlayingPill.svelte';
 	import ComingCard from '#lib/home/ComingCard.svelte';
-	import PosterCard from '#lib/home/PosterCard.svelte';
+	import RecentCard from '#lib/home/RecentCard.svelte';
 	import ProgressCard from '#lib/home/ProgressCard.svelte';
 	import Row from '#lib/home/Row.svelte';
 	import { BASE } from '#lib/paths.ts';
@@ -156,7 +156,7 @@
 			</div>
 			<Row labelledby="ct-recent-title">
 				{#each home.recent as card (card.key)}
-					<PosterCard {card} statuses={home.statuses} onlists={openLists} onchanged={refresh} />
+					<RecentCard {card} statuses={home.statuses} onlists={openLists} onchanged={refresh} />
 				{/each}
 			</Row>
 		</section>

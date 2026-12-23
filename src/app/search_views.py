@@ -331,16 +331,21 @@ def build_media_search_context(request):
 
     search_page = 1 if media_type == MediaTypes.MUSIC.value else page
     provider_error_label = None
+    no_results = {"page": 1, "total_results": 0, "total_pages": 0, "results": []}
     try:
-        with services.interactive_request_scope():
-            data = services.search(
-                media_type,
-                query,
-                search_page,
-                source,
-                user=request.user,
-                language=metadata_resolution.metadata_language_default(request.user),
-            )
+        # Nothing typed yet: a provider can refuse an empty search (MusicBrainz).
+        if query.strip():
+            with services.interactive_request_scope():
+                data = services.search(
+                    media_type,
+                    query,
+                    search_page,
+                    source,
+                    user=request.user,
+                    language=metadata_resolution.metadata_language_default(request.user),
+                )
+        else:
+            data = no_results
     except services.ProviderAPIError as exc:
         logger.warning(
             "Search failed for media_type=%s query=%s: %s",
@@ -349,7 +354,7 @@ def build_media_search_context(request):
             exception_summary(exc),
         )
         provider_error_label = exc.provider_label
-        data = {"page": 1, "total_results": 0, "total_pages": 0, "results": []}
+        data = no_results
 
     if media_type == MediaTypes.MUSIC.value:
         return {

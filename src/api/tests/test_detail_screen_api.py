@@ -319,6 +319,38 @@ class DetailScreenApiTests(TestCase):
         self.assertEqual(sections["plays"], [])
         self.assertNotIn("Your Plays", self._movie_page("?fragment=secondary"))
 
+    def test_a_recommended_card_adds_the_title_then_changes_its_status(self, _metadata_mock):
+        def actions():
+            sections = self._api("api_detail_sections", "movie", "tmdb", "238")
+            return sections["recommendations"][0]["actions"]
+
+        untracked = actions()
+        self.assertIsNone(untracked["status"])
+        self.assertEqual(untracked["status_url"], reverse("media_save"))
+        self.assertEqual(
+            untracked["status_fields"],
+            {"media_id": "240", "source": "tmdb", "media_type": "movie"},
+        )
+        self.assertIn("240", untracked["lists_url"])
+
+        saved = self.client.post(
+            untracked["status_url"],
+            {**untracked["status_fields"], "status": Status.PLANNING.value},
+            headers={"accept": "application/json"},
+        )
+        self.assertEqual(saved.status_code, 200, saved.content[:300])
+
+        tracked = actions()
+        self.assertEqual(tracked["status"], Status.PLANNING.value)
+        self.assertEqual(tracked["status_url"], reverse("media_status"))
+        self.client.post(
+            tracked["status_url"],
+            {**tracked["status_fields"], "status": Status.COMPLETED.value},
+            headers={"accept": "application/json"},
+        )
+        self.assertEqual(actions()["status"], Status.COMPLETED.value)
+        self.assertEqual(Movie.objects.filter(user=self.user, item__media_id="240").count(), 1)
+
     def test_sections_are_the_pages(self, _metadata_mock):
         sections = self._api("api_detail_sections", "movie", "tmdb", "238")
         page = self._movie_page("?fragment=secondary")

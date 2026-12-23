@@ -22,6 +22,7 @@
 	import ChoiceMenu from '#lib/library/ChoiceMenu.svelte';
 	import { BASE } from '#lib/paths.ts';
 	import type { PageProps } from './$types';
+	import { fadeIn } from '#lib/media/fade.ts';
 
 	/**
 	 * Collection (P4-O2), as the Django page (app/collection_list.html): the
@@ -232,7 +233,7 @@
 						<tr>
 							<td>
 								<a {...detailLink(entry.url)} class="ct-collection-page__title">
-									<img src={entry.poster} alt="" loading="lazy" decoding="async" />
+									<img class="ct-fade-img" src={entry.poster} alt="" loading="lazy" decoding="async" use:fadeIn />
 									<span>{entry.title}</span>
 									{#if entry.completeness?.is_partial}
 										<span

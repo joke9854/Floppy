@@ -2,6 +2,7 @@
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import { dc } from './strings.ts';
 	import type { DiscoverScreen } from './types.ts';
+	import { fadeIn } from '#lib/media/fade.ts';
 
 	/**
 	 * Hidden from Discover (the page's P3b view): what the user hid, with
@@ -32,7 +33,7 @@
 			{#each screen.hidden as entry (entry.item_id)}
 				<li class="ct-hidden-row">
 					{#if entry.poster}
-						<img src={entry.poster} alt="" class="ct-hidden-poster" loading="lazy" />
+						<img src={entry.poster} alt="" class="ct-hidden-poster ct-fade-img" loading="lazy" use:fadeIn />
 					{:else}
 						<span class="ct-hidden-poster" aria-hidden="true"></span>
 					{/if}

@@ -2,7 +2,10 @@
 	import { invalidate } from '$app/navigation';
 	import { djangoForm } from '#lib/csrf.ts';
 	import PreferenceField from './PreferenceField.svelte';
+	import SaveBar from './SaveBar.svelte';
+	import StatusIconField from './StatusIconField.svelte';
 	import { st } from './strings.ts';
+	import { trackEdits } from './unsaved.svelte.ts';
 	import { readAnswer, type SettingsScreen } from './types.ts';
 
 	/**
@@ -22,13 +25,16 @@
 	let status = $state('');
 	let failed = $state(false);
 	let busy = $state(false);
+	const edits = trackEdits(() => [style, floating, cards]);
 
+	const statusIcon = $derived(appearance.card_fields.find((field) => field.name === 'status_icon_style'));
 	const floatingHint = $derived(appearance.floating_choices.find((choice) => choice.value === floating)?.hint ?? '');
 
 	async function save(event: SubmitEvent) {
 		event.preventDefault();
 		busy = true;
 		status = '';
+		const sent = edits.sending();
 		try {
 			const answer = await readAnswer(
 				await djangoForm(
@@ -44,7 +50,10 @@
 			);
 			failed = !answer.saved;
 			status = answer.saved ? st.appearanceSaved : (answer.message ?? st.failed);
-			if (answer.saved) await invalidate('floppy:settings');
+			if (answer.saved) {
+				sent();
+				await invalidate('floppy:settings');
+			}
 		} catch {
 			failed = true;
 			status = st.failed;
@@ -101,24 +110,12 @@
 			<h2>{st.cards}</h2>
 			<p class="ct-settings-note">{st.cardsNote}</p>
 		</div>
+		{#if statusIcon}<StatusIconField field={statusIcon} bind:value={cards[statusIcon.name]!} />{/if}
 		<div class="ct-settings-prefs">
-			{#each appearance.card_fields as field (field.name)}
+			{#each appearance.card_fields.filter((field) => field !== statusIcon) as field (field.name)}
 				<PreferenceField {field} bind:value={cards[field.name]!} />
 			{/each}
 		</div>
 	</section>
-	<div class="ct-settings-section">
-		<div class="ct-settings-actions is-split">
-			<div>
-				<p class="ct-settings-field">{st.appearance}</p>
-				<p class="ct-settings-note">{appearance.is_demo ? st.demo : st.changesAfterSaving}</p>
-			</div>
-			<div class="ct-settings-actions">
-				{#if status}<span class={['ct-settings-status', failed && 'is-error']} role="status">{status}</span>{/if}
-				<button type="submit" class="ct-settings-button is-primary" disabled={busy || appearance.is_demo}>
-					{st.saveAppearance}
-				</button>
-			</div>
-		</div>
-	</div>
+	<SaveBar dirty={edits.dirty} label={st.saveAppearance} {status} {failed} {busy} demo={appearance.is_demo} />
 </form>

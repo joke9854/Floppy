@@ -6,8 +6,12 @@
 }
 
 .ct-hint > button {
+	/* 28px to tap, 14px in the line. */
 	display: grid;
+	padding: 7px;
+	margin: -7px;
 	place-items: center;
+	border-radius: 999px;
 	color: var(--color-text-muted);
 	cursor: help;
 }

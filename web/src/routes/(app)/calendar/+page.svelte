@@ -28,6 +28,7 @@
 	import { BASE } from '#lib/paths.ts';
 	import { MEDIA_ICONS, detailHref, reloadFor } from '#lib/shell/nav.ts';
 	import type { PageProps } from './$types';
+	import { fadeIn } from '#lib/media/fade.ts';
 
 	/**
 	 * Calendar (P4-F), as the Django page (events/calendar.html): the month
@@ -147,7 +148,16 @@
 {#snippet row(release: CalendarRelease)}
 	{@const href = detailHref(release.href)}
 	<a class="ct-agenda-row" {href} data-sveltekit-reload={reloadFor(href) || undefined}>
-		<img class="ct-agenda-poster" src={release.poster} alt="" width="40" height="60" loading="lazy" decoding="async" />
+		<img
+			class="ct-agenda-poster ct-fade-img"
+			src={release.poster}
+			alt=""
+			width="40"
+			height="60"
+			loading="lazy"
+			decoding="async"
+			use:fadeIn
+		/>
 		<span class="ct-agenda-text">
 			<span class="ct-agenda-title">{release.title}</span>
 			<span class="ct-agenda-sub">

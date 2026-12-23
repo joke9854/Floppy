@@ -5,11 +5,12 @@
 	import GripVertical from '@lucide/svelte/icons/grip-vertical';
 	import PanelLeft from '@lucide/svelte/icons/panel-left';
 	import ImageIcon from '@lucide/svelte/icons/image';
-	import Save from '@lucide/svelte/icons/save';
 	import { MEDIA_ICONS } from '#lib/shell/nav.ts';
 	import { invalidateAll } from '$app/navigation';
 	import { djangoForm } from '#lib/csrf.ts';
+	import SaveBar from './SaveBar.svelte';
 	import { st } from './strings.ts';
+	import { trackEdits } from './unsaved.svelte.ts';
 	import { mediaTypesForm, moveEntry, readAnswer, type SettingsMediaType, type SettingsScreen } from './types.ts';
 
 	/**
@@ -42,11 +43,13 @@
 	let status = $state('');
 	let failed = $state(false);
 	let busy = $state(false);
+	const edits = trackEdits(() => [types.map((type) => [type.value, type.enabled]), clickable]);
 
 	async function save(event: SubmitEvent) {
 		event.preventDefault();
 		busy = true;
 		status = '';
+		const sent = edits.sending();
 		try {
 			const answer = await readAnswer(
 				await djangoForm(sidebar.save_url, mediaTypesForm(types, clickable), { json: true })
@@ -57,7 +60,10 @@
 					? st.noChanges
 					: st.mediaTypesSaved
 				: (answer.message ?? st.failed);
-			if (answer.saved) await invalidateAll();
+			if (answer.saved) {
+				sent();
+				await invalidateAll();
+			}
 		} catch {
 			failed = true;
 			status = st.failed;
@@ -69,10 +75,7 @@
 
 <form class="ct-settings-rows" onsubmit={save}>
 	<section class="ct-settings-section">
-		<div>
-			<h2><PanelLeft class="ct-settings-icon" aria-hidden="true" />{st.sidebar}</h2>
-			<p class="ct-settings-note">{st.mediaTypesNote}</p>
-		</div>
+		<h2><PanelLeft class="ct-settings-icon" aria-hidden="true" />{st.touchScreens}</h2>
 		<div class="ct-settings-toggles">
 			<label class="ct-settings-toggle">
 				<ImageIcon class="size-4" aria-hidden="true" />
@@ -131,10 +134,5 @@
 			{/each}
 		</ul>
 	</section>
-	<div class="ct-settings-actions">
-		{#if status}<span class={['ct-settings-status', failed && 'is-error']} role="status">{status}</span>{/if}
-		<button type="submit" class="ct-settings-button is-primary" disabled={busy}>
-			<Save class="size-4" aria-hidden="true" />{st.savePreferences}
-		</button>
-	</div>
+	<SaveBar dirty={edits.dirty} label={st.savePreferences} {status} {failed} {busy} />
 </form>

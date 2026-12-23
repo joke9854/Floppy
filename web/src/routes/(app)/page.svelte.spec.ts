@@ -32,6 +32,9 @@ const recentCard = (key: number, title: string) => ({
 	url: `/details/${key}`,
 	poster: POSTER,
 	poster_srcset: '',
+	landscape: POSTER as string | null,
+	landscape_srcset: '',
+	episode_label: null as string | null,
 	subtitle: 'Yesterday',
 	status: 'Completed',
 	progress: null,
@@ -142,6 +145,25 @@ describe('/next Home', () => {
 		await expect.element(check).toBeVisible();
 		expect(check.element().closest(place)).not.toBeNull();
 		expect(document.querySelectorAll('.ct-check')).toHaveLength(1);
+	});
+
+	it('shows Recently Watched as wide cards, with the poster when there is no wide picture', async () => {
+		renderHome({
+			...emptyHome,
+			recent: [
+				{ ...recentCard(3, 'Friends'), media_type: 'tv', episode_label: 'S1 E5', status: 'In progress' },
+				{ ...recentCard(4, 'Heat'), landscape: null }
+			]
+		});
+
+		await expect.element(page.getByText('S1 E5 · Yesterday')).toBeVisible();
+		const wide = page.getByRole('img', { name: 'Friends' }).element();
+		const poster = page.getByRole('img', { name: 'Heat' }).element();
+		expect(wide.closest('.is-landscape')).not.toBeNull();
+		expect(wide.classList).not.toContain('is-poster');
+		expect(poster.classList).toContain('is-poster');
+		// A link reads its title, then its status.
+		await expect.element(page.getByRole('link', { name: /Friends.*In progress/ })).toBeInTheDocument();
 	});
 
 	describe('poster card actions', () => {

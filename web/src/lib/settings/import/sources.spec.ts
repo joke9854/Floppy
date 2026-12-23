@@ -53,8 +53,8 @@ describe('import sources', () => {
 	it('labels the console sync by frequency', () => {
 		for (const key of ['xbox', 'psn']) {
 			const account = IMPORT_SOURCES[key].account!;
-			expect(account.syncLabel({ frequency: 'once', pollInterval: 5, absPollInterval: 5 })).toBe('Sync Now');
-			expect(account.syncLabel({ frequency: 'daily', pollInterval: 5, absPollInterval: 5 })).toBe('Schedule Sync');
+			expect(account.syncLabel({ frequency: 'once', pollInterval: 5, absPollInterval: 5 })).toBe('Sync now');
+			expect(account.syncLabel({ frequency: 'daily', pollInterval: 5, absPollInterval: 5 })).toBe('Schedule sync');
 		}
 	});
 	it('puts the Last.fm poll interval in its texts', () => {
@@ -126,8 +126,8 @@ describe('plex dialog logic', () => {
 	});
 	it('words the primary button and disables it', () => {
 		expect(plexPrimaryLabel('update_collection', false)).toBe('Update');
-		expect(plexPrimaryLabel('watchlist', false)).toBe('Enable Sync');
-		expect(plexPrimaryLabel('watchlist', true)).toBe('Sync Now');
+		expect(plexPrimaryLabel('watchlist', false)).toBe('Enable sync');
+		expect(plexPrimaryLabel('watchlist', true)).toBe('Sync now');
 		expect(plexPrimaryLabel('new', true)).toBe('Import');
 		expect(plexSubmitDisabled('error', 'new', initialSelection(), true)).toBe(true);
 		expect(plexSubmitDisabled('connected', 'new', initialSelection(), false)).toBe(true);

@@ -4,6 +4,7 @@
 	import type { components } from '#lib/api/client.ts';
 	import { t } from '#lib/strings.ts';
 	import { weekday, dayOfMonth } from './dates.ts';
+	import { fadeIn } from '#lib/media/fade.ts';
 
 	type Release = components['schemas']['HomeRelease'];
 
@@ -17,7 +18,16 @@
 			<span>{weekday(release.day)}</span>
 			<strong>{dayOfMonth(release.day)}</strong>
 		</span>
-		<img alt="" class="ct-airing-poster" src={release.poster} width="50" height="75" loading="lazy" decoding="async" />
+		<img
+			alt=""
+			class="ct-airing-poster ct-fade-img"
+			src={release.poster}
+			width="50"
+			height="75"
+			loading="lazy"
+			decoding="async"
+			use:fadeIn
+		/>
 		<span class="ct-airing-text">
 			<span class="ct-airing-title">{release.title}</span>
 			<span class="ct-airing-sub">

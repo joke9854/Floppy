@@ -96,19 +96,47 @@
 	outline-offset: 2px;
 }
 
-/* Posters fade in once decoded (M7); without scripting they show at once. */
+/*
+ * Pictures (fade.ts): a skeleton until loaded, then they fade in (M7). While
+ * loading, the picture itself is moved out of its box, so neither the one it
+ * replaces nor its first lines show. Without scripting they show at once.
+ */
 @media (scripting: enabled) {
-	.ct-fade-img {
-		opacity: 0;
-		transition: opacity var(--motion-medium) var(--ease-standard);
+	.ct-fade-img:not([data-picture='loaded'], [data-picture='faded']) {
+		background-color: rgb(255 255 255 / 7%);
+		color: transparent;
+		object-position: -100vmax -100vmax;
 	}
 
-	.ct-fade-img.is-loaded {
-		opacity: 1;
+	/* Over something that already shows: nothing until the picture is there. */
+	.ct-fade-img.is-plain:not([data-picture='loaded'], [data-picture='faded']) {
+		background-color: transparent;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.ct-fade-img[data-picture='waiting']:not(.is-plain) {
+		animation: ct-skeleton-pulse 1.8s ease-in-out infinite;
+	}
+
+	.ct-fade-img[data-picture='faded'] {
+		animation: ct-picture-in var(--motion-medium) var(--ease-standard);
+	}
+}
+
+@keyframes ct-skeleton-pulse {
+	50% {
+		opacity: 0.45;
+	}
+}
+
+@keyframes ct-picture-in {
+	from {
+		opacity: 0;
 	}
 }
 
 /* An image that could not load: its frame's panel shows instead (fade.ts). */
-.ct-fade-img.is-broken {
+.ct-fade-img[data-picture='broken'] {
 	visibility: hidden;
 }

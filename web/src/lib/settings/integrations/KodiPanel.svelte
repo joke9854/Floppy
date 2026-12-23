@@ -9,10 +9,10 @@
 
 <section class="ct-settings-section">
 	<div>
-		<h2>Kodi Integration</h2>
+		<h2>Kodi integration</h2>
 		<p class="ct-settings-note">Connect Kodi to automatically track your watching progress.</p>
 	</div>
-	<h3>Setup Instructions</h3>
+	<h3>Setup instructions</h3>
 	<ol class="ct-settings-steps">
 		<li>
 			You will need TMDB and/or TVDB metadata sources enabled in Kodi so that external IDs are included in webhook
