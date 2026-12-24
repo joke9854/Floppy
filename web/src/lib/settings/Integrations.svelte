@@ -106,7 +106,9 @@
 				{@const action = actionText(card.state)}
 				<li class="ct-settings-card">
 					<div class="ct-settings-card__head">
-						<span class="ct-settings-card__logo"><img src={card.logo} alt="" width="22" height="22" /></span>
+						<span class="ct-settings-card__logo">
+							<img src={card.logo} alt="" width="22" height="22" loading="lazy" decoding="async" />
+						</span>
 						<span>{card.name}<small>{card.method}</small></span>
 					</div>
 					<div class="ct-settings-card__foot">

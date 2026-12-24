@@ -306,6 +306,13 @@
 	cursor: pointer;
 }
 
+/* Setup's app list: each check is its own box, so it keeps real space around it. */
+.ct-settings-check.is-boxed {
+	min-height: 44px;
+	margin-block: 0;
+	padding: 12px;
+}
+
 .ct-settings-check input {
 	width: 18px;
 	height: 18px;
@@ -714,6 +721,9 @@ button.ct-settings-link {
 
 .ct-settings-search input {
 	width: 100%;
+}
+
+.ct-settings-search > svg + input {
 	padding-left: 36px;
 }
 
@@ -1333,6 +1343,13 @@ button.ct-settings-link {
 
 @container settings (min-width: 720px) {
 	.ct-settings-tiles {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+/* Setup is not a Settings page, so it has no container to ask. */
+@media (min-width: 1024px) {
+	.ct-settings-tiles.is-setup {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
 }

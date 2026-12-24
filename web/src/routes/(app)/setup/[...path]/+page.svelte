@@ -120,7 +120,7 @@
 		<h1 class="text-2xl font-bold tracking-tight">{su.mediaTitle}</h1>
 		<p class="mt-2 text-sm text-muted">{su.mediaIntro}</p>
 		<!-- Settings > Media types' tiles: icon, switch, drag or arrows to reorder. -->
-		<ul class="ct-settings-tiles mt-6">
+		<ul class="ct-settings-tiles is-setup mt-6">
 			{#each types as type, index (type.value)}
 				{@const Icon = MEDIA_ICONS[type.value]}
 				<li
@@ -191,7 +191,7 @@
 			<ul class="mt-6 grid gap-3 sm:grid-cols-2">
 				{#each services.candidates as source (source.slug)}
 					<li>
-						<label class="ct-settings-check rounded-ct-md bg-white/5 p-3">
+						<label class="ct-settings-check is-boxed rounded-ct-md bg-white/5">
 							<input
 								type="checkbox"
 								checked={picked.includes(source.slug)}

@@ -3,6 +3,13 @@
 	import { BASE } from '#lib/paths.ts';
 	import Button from '#lib/ui/Button.svelte';
 
+	// SvelteKit's own words for a page that failed to load say nothing to the reader.
+	const message = $derived(
+		page.error?.message === 'Internal Error'
+			? 'Floppy could not load this page. Check your connection, then try again.'
+			: page.error?.message
+	);
+
 	// An in-app navigation to a page Django draws (v2 P5-D, djangoAnswers):
 	// load it in full, which the server hands to Django.
 	const toDjango = $derived(page.status === 409 && page.error?.django === true);
@@ -28,8 +35,8 @@
 					Something went wrong.
 				{/if}
 			</h1>
-			{#if page.error?.message && page.status !== 404}
-				<p class="mt-3 text-muted">{page.error.message}</p>
+			{#if message && page.status !== 404}
+				<p class="mt-3 text-muted">{message}</p>
 			{/if}
 			<div class="mt-6 flex justify-center gap-3">
 				{#if page.error?.settings}

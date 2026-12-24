@@ -173,7 +173,7 @@
 					</label>
 				{/if}
 				{#each conflicts as [field, values] (field)}
-					<label class="ct-settings-field ct-match__conflict">
+					<label class="ct-settings-field">
 						{field}: {conflictValue(values.source)} / {conflictValue(values.destination)}
 						<select required bind:value={decisions[field]}>
 							<option value="">{mf.choose}</option>

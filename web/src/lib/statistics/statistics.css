@@ -219,6 +219,10 @@ details[open] > summary .ct-stats-caret {
 	color: var(--color-text);
 }
 
+.ct-stats-menu__item[aria-current='true'] small {
+	color: var(--color-text-secondary);
+}
+
 .ct-stats-tabs {
 	display: flex;
 	gap: 4px;
@@ -452,19 +456,31 @@ a.ct-highlight:hover {
 .ct-highlights__dots {
 	display: none;
 	justify-content: center;
-	gap: 8px;
-	margin-top: 10px;
+	margin-block: 2px -8px;
 }
 
+/* 8px dots in 24px buttons, so a finger can hit one. */
 .ct-highlights__dots button {
+	display: grid;
+	width: 24px;
+	height: 24px;
+	place-items: center;
+	cursor: pointer;
+}
+
+.ct-highlights__dots button::before {
 	width: 8px;
 	height: 8px;
 	border-radius: 999px;
 	background-color: rgb(255 255 255 / 30%);
-	cursor: pointer;
+	content: '';
 }
 
 .ct-highlights__dots button[aria-current='true'] {
+	width: 32px;
+}
+
+.ct-highlights__dots button[aria-current='true']::before {
 	width: 20px;
 	background-color: var(--color-text);
 }
