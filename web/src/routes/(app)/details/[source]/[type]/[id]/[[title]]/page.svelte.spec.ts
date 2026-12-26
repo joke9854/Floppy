@@ -226,9 +226,7 @@ describe('/next detail page', () => {
 				return new Response('{"saved":true,"message":"Added."}');
 			}
 			if (path.endsWith('/trailers/')) return new Response('{"trailers":[]}');
-			return new Response(
-				JSON.stringify(shell({ media_type: 'movie', action: { kind: 'watched', episode: null } }))
-			);
+			return new Response(JSON.stringify(shell({ media_type: 'movie', action: { kind: 'watched', episode: null } })));
 		});
 		renderDetail(
 			{ media_type: 'movie', action: { kind: 'mark', episode: null } },
