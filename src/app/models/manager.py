@@ -92,6 +92,12 @@ _MEDIA_LIST_DEFERRED_ITEM_FIELDS = (
 )
 
 
+# What a list never reads of a season's own item: its JSON columns.
+LIST_UNREAD_SEASON_ITEM_FIELDS = tuple(
+    field.name for field in Item._meta.concrete_fields if isinstance(field, models.JSONField)
+)
+
+
 def _media_list_deferred_item_fields(*, needs_watch_providers):
     """Return the item columns a media list never reads.
 
@@ -1057,8 +1063,14 @@ class MediaManager(models.Manager):
         if media_type == MediaTypes.TV.value or (
             media_type == MediaTypes.ANIME.value and queryset.model == TV
         ):
+            season_qs = Season.objects.select_related("item")
             episode_qs = Episode.objects.select_related("item")
             if list_mode:
+                # A season's lists of names are never shown in a list, and
+                # decoding them took longer than its query.
+                season_qs = season_qs.defer(
+                    *(f"item__{field}" for field in LIST_UNREAD_SEASON_ITEM_FIELDS)
+                )
                 # Load only the fields accessed in the list path:
                 # ep.item.episode_number, ep.end_date, and ep.status. Deferring
                 # the remaining ~30 Item columns cuts Django object
@@ -1074,7 +1086,7 @@ class MediaManager(models.Manager):
             return queryset.prefetch_related(
                 Prefetch(
                     "seasons",
-                    queryset=Season.objects.select_related("item"),
+                    queryset=season_qs,
                 ),
                 Prefetch(
                     "seasons__item__event_set",

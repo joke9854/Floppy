@@ -451,10 +451,6 @@ details[open] > .ct-discover-actions {
 	aspect-ratio: 1;
 }
 
-.ct-discover-card.is-busy {
-	opacity: 0.5;
-}
-
 /* In a row's See All grid the column sets the width. */
 .ct-library-grid .ct-discover-card {
 	width: auto;

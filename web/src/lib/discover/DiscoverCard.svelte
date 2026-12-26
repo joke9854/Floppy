@@ -16,22 +16,17 @@
 	let {
 		card,
 		square = false,
-		busy = false,
 		onaction,
 		onlists
 	}: {
 		card: DiscoverCard;
 		square?: boolean;
-		busy?: boolean;
 		onaction: (action: 'planning' | 'dismiss', card: DiscoverCard) => void;
 		onlists: (card: DiscoverCard) => void;
 	} = $props();
 </script>
 
-<article
-	class={['ct-poster-card ct-discover-card', square && 'is-square', busy && 'is-busy']}
-	data-media-type={card.media_type}
->
+<article class={['ct-poster-card ct-discover-card', square && 'is-square']} data-media-type={card.media_type}>
 	<a {...detailLink(card.href)} class="ct-poster-link">
 		<span class="ct-poster-frame">
 			<img
@@ -56,7 +51,6 @@
 			class="ct-discover-card__action"
 			title={dc.addToPlanning}
 			aria-label="{dc.addToPlanning}: {card.title}"
-			disabled={busy}
 			onclick={() => onaction('planning', card)}
 		>
 			<Plus class="size-4" aria-hidden="true" />
@@ -66,7 +60,6 @@
 			class="ct-discover-card__action"
 			title={dc.hide}
 			aria-label="{dc.hide}: {card.title}"
-			disabled={busy}
 			onclick={() => onaction('dismiss', card)}
 		>
 			<EyeOff class="size-4" aria-hidden="true" />

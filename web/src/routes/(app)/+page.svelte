@@ -37,10 +37,13 @@
 	);
 	const { catch_up, catch_up_shows, airing_count } = $derived(home.summary);
 
-	// Let the check show green for a moment, then read Home again (the save
-	// cleared Django's Home cache), as the Django card refreshes its row.
+	// Read Home again after a check (the save cleared Django's copy, so it
+	// builds a new one: the check shows green meanwhile). One read for checks
+	// close together, and none left over from below: two at once build it twice.
+	let next: ReturnType<typeof setTimeout> | undefined;
 	function refreshSoon() {
-		setTimeout(() => invalidate('floppy:home'), 700);
+		clearTimeout(next);
+		next = setTimeout(() => invalidate('floppy:home'), 200);
 	}
 
 	// The sections are a saved copy Django is rebuilding: read them again soon,
@@ -52,11 +55,12 @@
 			return;
 		}
 		if (rereads >= 4) return;
-		const timer = setTimeout(() => {
+		clearTimeout(next);
+		next = setTimeout(() => {
 			rereads++;
 			invalidate('floppy:home');
 		}, 3000);
-		return () => clearTimeout(timer);
+		return () => clearTimeout(next);
 	});
 
 	// A poster card's custom lists dialog (Discover's), loaded on first use so

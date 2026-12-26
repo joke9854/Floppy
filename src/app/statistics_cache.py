@@ -16,7 +16,7 @@ from django.apps import apps
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
-from django.db.models import Max, Min, Q
+from django.db.models import Max, Min, Model, Q
 from django.db.models.functions import ExtractDay, ExtractMonth, TruncDate
 from django.utils import timezone
 
@@ -85,6 +85,8 @@ STATISTICS_CACHE_PREFIX = f"statistics_page_v{STATISTICS_CACHE_VERSION}"
 STATISTICS_CACHE_TIMEOUT = 60 * 60 * 6  # 6 hours
 # Retain page snapshots between visits; freshness is checked independently.
 STATISTICS_RANGE_CACHE_TIMEOUT = 60 * 60 * 24 * 7
+# Paging through recap months or comparing two ranges adds them up once.
+STATISTICS_CUSTOM_RANGE_TIMEOUT = 60 * 10
 STATISTICS_STALE_AFTER = timedelta(minutes=15)
 STATISTICS_REFRESH_LOCK_PREFIX = f"{STATISTICS_CACHE_PREFIX}_refresh_lock"
 STATISTICS_DAY_DIRTY_PREFIX = "stats:dirty"
@@ -149,6 +151,20 @@ def _cache_key(user_id: int, range_name: str) -> str:
     """Generate cache key for statistics data."""
     normalized = _normalize_range_name(range_name)
     return f"{STATISTICS_CACHE_PREFIX}_{user_id}_{normalized}"
+
+
+def _custom_range_key(user, start_date, end_date) -> str:
+    """Return the key of a custom range (or a recap month) added up before.
+
+    It names the history version, so a change to the history is a new key, and
+    the duration format, as the entries hold written-out durations.
+    """
+    span = "_".join(day.strftime("%Y%m%d") if day else "all" for day in (start_date, end_date))
+    today = timezone.localdate().isoformat()
+    return (
+        f"{STATISTICS_CACHE_PREFIX}_{user.id}_custom_{span}_{today}_"
+        f"{getattr(user, 'duration_format', '')}_{_get_history_version(user.id)}"
+    )
 
 
 def _refresh_lock_key(user_id: int, range_name: str) -> str:
@@ -788,6 +804,26 @@ def _get_empty_statistics_data():
     }
 
 
+def _without_prefetched(value):
+    """Drop what the pages never read from the titles in a statistics payload.
+
+    A top-rated show came with every season and episode it has: reading one
+    saved range unpacked thousands of records. Changes the records in place.
+    """
+    if isinstance(value, dict):
+        for entry in value.values():
+            _without_prefetched(entry)
+    elif isinstance(value, list | tuple):
+        for entry in value:
+            _without_prefetched(entry)
+    elif isinstance(value, Model):
+        value.__dict__.pop("_prefetched_objects_cache", None)
+        item = value._state.fields_cache.get("item")
+        if item is not None:
+            item.__dict__.pop("watch_providers", None)
+    return value
+
+
 def cache_statistics_data(
     user_id: int, range_name: str, data: dict, history_version: str | None = None
 ):
@@ -795,7 +831,7 @@ def cache_statistics_data(
     cache_key = _cache_key(user_id, range_name)
     _normalize_hours_per_media_type(data.get("hours_per_media_type"))
     cache_entry = {
-        "data": data,
+        "data": _without_prefetched(data),
         "built_at": timezone.now(),
         "history_version": history_version or _get_history_version(user_id),
     }
@@ -960,22 +996,22 @@ def _has_missing_day_caches(user_id, day_list) -> bool:
     return False
 
 
-def _schedule_missing_day_builds(user, day_list, start_date, end_date) -> None:
+def _schedule_missing_day_builds(user, day_list, start_date, end_date) -> bool:
     """Queue a background build of missing per-day stat caches.
 
     Request paths must never build day caches inline (a cold multi-year
     range means thousands of queries and a multi-second block); instead
     the missing days are built in Celery and the page self-corrects on a
-    later visit.
+    later visit. Returns whether any day was missing.
     """
     if not _has_missing_day_caches(user.id, day_list):
-        return
+        return False
 
     start_token = start_date.isoformat() if start_date else "all"
     end_token = end_date.isoformat() if end_date else "all"
     guard_key = f"stats:daybuild:{user.id}:{start_token}:{end_token}"
     if not cache.add(guard_key, True, 60 * 5):
-        return
+        return True
 
     try:
         from app.tasks import build_statistics_days_task
@@ -991,6 +1027,7 @@ def _schedule_missing_day_builds(user, day_list, start_date, end_date) -> None:
             user.id,
             exc_info=True,
         )
+    return True
 
 
 def get_statistics_minutes_by_type(user, start_date, end_date, range_name=None):
@@ -1050,15 +1087,24 @@ def get_statistics_data(user, start_date, end_date, range_name=None):
         if not day_list:
             return _get_empty_statistics_data()
         build_missing = _eager_statistics_mode()
-        data = _aggregate_statistics_from_days(
-            user,
-            day_list,
-            start_date,
-            end_date,
-            build_missing=build_missing,
-        )
-        if not build_missing:
-            _schedule_missing_day_builds(user, day_list, start_date, end_date)
+        cache_key = _custom_range_key(user, start_date, end_date)
+        data = None if build_missing else cache.get(cache_key)
+        if data is None:
+            data = _aggregate_statistics_from_days(
+                user,
+                day_list,
+                start_date,
+                end_date,
+                build_missing=build_missing,
+            )
+            if not build_missing and not _schedule_missing_day_builds(
+                user, day_list, start_date, end_date
+            ):
+                cache.set(
+                    cache_key,
+                    _without_prefetched(data),
+                    timeout=STATISTICS_CUSTOM_RANGE_TIMEOUT,
+                )
         _normalize_hours_per_media_type(data.get("hours_per_media_type"))
         _normalize_history_highlight_images(data.get("history_highlights"))
         _normalize_history_highlights_by_type(data.get("history_highlights_by_type"))

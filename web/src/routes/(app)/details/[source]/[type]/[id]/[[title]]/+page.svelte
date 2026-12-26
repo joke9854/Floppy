@@ -24,13 +24,13 @@
 	} from '#lib/details/api.ts';
 	import Dialog from '#lib/ui/LazyDialog.svelte';
 	import { lazyAccent } from '#lib/media/lazyAccent.ts';
-	import { csrfToken } from '#lib/csrf.ts';
+	import { djangoForm } from '#lib/csrf.ts';
 	import { markWatched, type CheckOutcome, type Click } from '#lib/home/check.ts';
 	import { fadeIn } from '#lib/media/fade.ts';
 	import { detailHref, libraryHref } from '#lib/shell/nav.ts';
 	import { t } from '#lib/strings.ts';
 	import { dt } from '#lib/details/strings.ts';
-	import { openTrack, preloadTrack } from '#lib/track/open.svelte.ts';
+	import { notify, openTrack, preloadTrack } from '#lib/track/open.svelte.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -174,26 +174,39 @@
 		}
 	}
 
-	// "Mark as watched" for a movie is the Django form, posted as is.
+	// "Mark as watched" for a movie: the Django form's fields, saved in place.
+	// Posting the form itself loaded the whole page again.
 	let movieBusy = $state(false);
-	// The form needs the CSRF token and the watch time, which only the
-	// hydrated page fills in: a click before that would post an empty form.
+	// Off until the page can answer a click.
 	let hydrated = $state(false);
 	onMount(() => (hydrated = true));
-	async function markMovie(event: SubmitEvent) {
-		event.preventDefault();
+	async function markMovie() {
 		if (movieBusy) return;
 		movieBusy = true;
-		const form = event.currentTarget as HTMLFormElement;
-		(form.elements.namedItem('end_date') as HTMLInputElement).value = formWatchNow(new Date(), shell.track_time);
+		heroProblem = null;
 		try {
-			(form.elements.namedItem('csrfmiddlewaretoken') as HTMLInputElement).value = await csrfToken();
+			const response = await djangoForm(
+				'/media_save',
+				{
+					media_id: shell.media_id,
+					source: shell.source,
+					media_type: shell.media_type,
+					status: 'Completed',
+					save_as_new_entry: '1',
+					next: page.url.pathname + page.url.search,
+					end_date: formWatchNow(new Date(), shell.track_time)
+				},
+				{ json: true }
+			);
+			const body = await response.json().catch(() => ({}));
+			if (!response.ok || body.saved === false) throw new Error(body.error ?? '');
+			await refresh();
+			notify(body.message ?? '');
 		} catch {
-			movieBusy = false;
 			heroProblem = 'failed';
-			return;
+		} finally {
+			movieBusy = false;
 		}
-		form.submit();
 	}
 
 	// The synopsis is clamped to 3 lines with Read more, as the Django page.
@@ -583,20 +596,10 @@
 
 				<div class="ct-detail-actions">
 					{#if shell.action?.kind === 'mark'}
-						<form method="post" action="/media_save" class="contents" onsubmit={markMovie}>
-							<input type="hidden" name="csrfmiddlewaretoken" value="" />
-							<input type="hidden" name="media_id" value={shell.media_id} />
-							<input type="hidden" name="source" value={shell.source} />
-							<input type="hidden" name="media_type" value={shell.media_type} />
-							<input type="hidden" name="status" value="Completed" />
-							<input type="hidden" name="save_as_new_entry" value="1" />
-							<input type="hidden" name="next" value={page.url.pathname + page.url.search} />
-							<input type="hidden" name="end_date" value="" />
-							<button type="submit" class="ct-btn-primary" disabled={movieBusy || !hydrated}>
-								<Check class="size-5" aria-hidden="true" />
-								<span>{dt.markAsWatched}</span>
-							</button>
-						</form>
+						<button type="button" class="ct-btn-primary" disabled={movieBusy || !hydrated} onclick={markMovie}>
+							<Check class="size-5" aria-hidden="true" />
+							<span>{dt.markAsWatched}</span>
+						</button>
 					{:else if shell.action?.kind === 'watched'}
 						<!-- The track dialog, which logs another play or edits this one. -->
 						<button type="button" class="ct-btn-primary is-watched" onclick={trackTitle}>

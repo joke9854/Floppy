@@ -477,7 +477,7 @@ def build_continue_watching(user) -> list[ContinueEntry]:
     if not candidates:
         return []
     items = dedupe_cross_provider_items(
-        list(Item.objects.filter(id__in=candidates)),
+        list(Item.objects.filter(id__in=candidates).defer(*HOME_CARD_UNREAD_ITEM_FIELDS)),
         getattr(user, "tv_metadata_source_default", Sources.TMDB.value),
     )
     media_lookup = _media_lookup_for_items(user, items)
@@ -707,8 +707,9 @@ def _media_lookup_for_items(
             queryset = queryset.select_related("show", "episode")
         if actual_media_type == MediaTypes.MUSIC.value:
             queryset = queryset.select_related("album")
+        # list_mode: a show's episodes with only the fields its progress reads.
         queryset = BasicMedia.objects._apply_prefetch_related(
-            queryset, actual_media_type
+            queryset, actual_media_type, list_mode=True
         )
         media_entries = list(queryset)
 
@@ -796,6 +797,13 @@ def _recently_watched(user) -> list[HomeRowEntry]:
     episodes = (
         Episode.objects.filter(id__in=latest.values())
         .select_related("item", "related_season__item", "related_season__related_tv__item")
+        .defer(
+            *(
+                f"{item}__{field}"
+                for item in ("item", "related_season__item", "related_season__related_tv__item")
+                for field in HOME_CARD_UNREAD_ITEM_FIELDS
+            )
+        )
         .order_by("-end_date")
     )
     for episode in episodes:
@@ -815,6 +823,7 @@ def _recently_watched(user) -> list[HomeRowEntry]:
         Movie.objects.filter(user=user, end_date__isnull=False)
         .exclude(status=Status.PLANNING.value)
         .select_related("item")
+        .defer(*(f"item__{field}" for field in HOME_CARD_UNREAD_ITEM_FIELDS))
         .order_by("-end_date")[:RECENT_LIMIT]
     )
     for movie in movies:
@@ -873,7 +882,7 @@ def _catch_up(user, now: datetime) -> tuple[int, int]:
 
 
 def _sections_cache_key(user, today) -> str:
-    return f"{HOME_ROW_CACHE_PREFIX}_{user.id}_v8_sections_{today.isoformat()}"
+    return f"{HOME_ROW_CACHE_PREFIX}_{user.id}_v9_sections_{today.isoformat()}"
 
 
 def _in_progress_section(user) -> dict:
@@ -898,6 +907,7 @@ def refresh_in_progress_section(user) -> dict:
     included, cost several heavy event queries for a row that did not change.
     """
     section = _in_progress_section(user)
+    _lighten(section["in_progress"])
     cache_key = _sections_cache_key(user, timezone.localdate())
     saved = cache.get(cache_key)
     if saved is not None:
@@ -943,6 +953,23 @@ def _rebuild_later(user) -> bool:
     return True
 
 
+def _lighten(entries) -> None:
+    """Drop what the cards never read from the records about to be saved.
+
+    A show came with every season and episode it has, so a visit unpacked
+    thousands of records to draw fifty cards. The one count read from them is
+    kept (completed_episode_count is cached on the record); anything else
+    still works, by reading the database.
+    """
+    for entry in entries:
+        media = entry.media
+        if media is not None:
+            if entry.item.media_type in (MediaTypes.TV.value, MediaTypes.ANIME.value):
+                getattr(media, "completed_episode_count", None)
+            media.__dict__.pop("_prefetched_objects_cache", None)
+        entry.item.__dict__.pop("watch_providers", None)
+
+
 def rebuild_home_sections(user) -> dict:
     """Build the sections from the library and save them."""
     today = timezone.localdate()
@@ -960,6 +987,7 @@ def rebuild_home_sections(user) -> dict:
         "catch_up": catch_up,
         "catch_up_shows": catch_up_shows,
     }
+    _lighten([*sections["in_progress"], *sections["recent"]])
     # A write during the build cleared the rows: what was read may be older.
     if home_row_generation(user.id) == generation:
         cache_key = _sections_cache_key(user, today)

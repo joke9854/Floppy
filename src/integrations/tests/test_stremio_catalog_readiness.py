@@ -76,3 +76,29 @@ class CatalogReadinessTests(TestCase):
 
         self.assertEqual(row["publishable"], len(metas))
         self.assertEqual(row["unresolved"], unresolved_count)
+
+    def test_a_status_catalog_counts_what_it_would_serve(self):
+        """The count reads fewer columns than the catalog, not other titles."""
+        spec = next(spec for spec in stremio_catalog.CATALOG_SPECS if spec.statuses)
+        model = stremio_catalog.TRACKED_MODELS[spec.media_type]
+        for media_id, external_ids in ((1, {"imdb_id": "tt0903747"}), (2, {})):
+            item = Item.objects.create(
+                media_id=str(media_id),
+                source=Sources.TMDB.value,
+                media_type=spec.media_type,
+                title=f"Title {media_id}",
+                provider_external_ids=external_ids,
+            )
+            model.objects.bulk_create(
+                [model(user=self.user, item=item, status=spec.statuses[0])]
+            )
+
+        _metas, unresolved = stremio_catalog.project_catalog(self.user, spec, 0)
+        row = next(
+            row
+            for row in stremio_catalog.catalog_readiness(self.user)
+            if row["total"] == 2
+        )
+
+        self.assertEqual(row["unresolved"], unresolved)
+        self.assertEqual(row["publishable"], 1)

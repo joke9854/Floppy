@@ -110,6 +110,23 @@ class DiscoverTabCacheTests(TestCase):
         )
 
     @patch("app.discover.service.get_discover_rows")
+    @patch("app.discover.tab_cache.schedule_tab_refresh", return_value=False)
+    def test_stale_rows_are_not_rebuilt_while_a_refresh_is_already_running(
+        self, _mock_schedule, mock_build
+    ):
+        """A visit right after a change shows the saved rows, not a second build."""
+        tab_cache.set_tab_cache(self.user.id, "movie", [self._row(title="Saved")])
+        tab_cache.bump_activity_version(self.user.id, "movie")
+
+        rows = tab_cache.get_tab_rows(
+            self.user, "movie", show_more=False, allow_inline_bootstrap=True
+        )
+
+        self.assertEqual(rows[0].items[0].title, "Saved")
+        self.assertTrue(rows[0].is_stale)
+        mock_build.assert_not_called()
+
+    @patch("app.discover.service.get_discover_rows")
     def test_get_tab_rows_inline_bootstrap_ignores_cache_write_failures(
         self,
         mock_get_discover_rows,

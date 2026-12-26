@@ -358,7 +358,7 @@ def catalog_readiness(user):
     readiness = []
     for spec in CATALOG_SPECS:
         if spec.statuses:
-            items = status_source_items(user, spec)
+            items = _status_items_to_count(user, spec)
         else:
             if select_source_list(user, spec) is None:
                 continue
@@ -484,6 +484,24 @@ def status_source_items(user, spec):
         last_watched_queryset(model, spec.media_type, user, spec.statuses)
         .select_related("item")
         .order_by(F("last_watched").desc(nulls_last=True), "-id")
+    )
+    for entry in tracked.iterator():
+        yield entry.item
+
+
+def _status_items_to_count(user, spec):
+    """Yield the items status_source_items does, unordered and with id fields only.
+
+    Counting a large library needs neither the last-watched date nor the rest
+    of each item, whose JSON columns took most of the settings page's time.
+    """
+    model = TRACKED_MODELS.get(spec.media_type)
+    if model is None:
+        return
+    tracked = (
+        model.objects.filter(user=user, status__in=spec.statuses)
+        .select_related("item")
+        .only("item__source", "item__media_id", "item__provider_external_ids")
     )
     for entry in tracked.iterator():
         yield entry.item

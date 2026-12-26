@@ -1714,6 +1714,33 @@ class ActivityScreenTests(TestCase):
         self.assertFalse(Episode.objects.filter(id=self.episode.id).exists())
         self.assertEqual(self._activity()["entries"], [])
 
+    def test_a_play_saved_in_bulk_is_listed_and_deletes(self):
+        # The web's check and CineTrack's sync save plays without a record.
+        watched = datetime.datetime(2019, 3, 4, 20, 15, tzinfo=datetime.UTC)
+        Episode.objects.filter(id=self.episode.id).update(end_date=watched)
+        Episode.history.filter(id=self.episode.id).delete()
+
+        entries = self._activity()["entries"]
+
+        self.assertEqual([entry["instance_id"] for entry in entries], [self.episode.id])
+        # The day it was watched, not the day it reached Floppy.
+        self.assertIn("2019", " ".join(entries[0]["changes"]))
+        self.assertEqual(Episode.objects.get(id=self.episode.id).end_date, watched)
+        self.assertEqual(Episode.history.get(id=self.episode.id).end_date, watched)
+        self.assertEqual(self._activity()["entries"], entries)
+        self.assertEqual(self.client.delete(entries[0]["delete_url"]).status_code, 200)
+        self.assertFalse(Episode.objects.filter(id=self.episode.id).exists())
+
+    def test_shows_and_seasons_have_a_history(self):
+        # Neither model stores an end date, and the filter on it failed.
+        for media_type, numbers in (("tv", {}), ("season", {"season_number": 1})):
+            with self.subTest(media_type=media_type):
+                response = self.client.get(
+                    reverse("api_activity_screen", args=[media_type, "tmdb", "ep-1"]), numbers
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertTrue(response.json()["entries"])
+
     def test_bad_numbers_and_types_are_refused(self):
         bad = self.client.get(
             reverse("api_activity_screen", args=["episode", "tmdb", "ep-1"]), {"season_number": "x"}

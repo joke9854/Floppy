@@ -216,7 +216,20 @@ describe('/next detail page', () => {
 		await expect.element(page.getByRole('button', { name: /as watched/ })).not.toBeInTheDocument();
 	});
 
-	it('posts the Django form to mark an untracked movie', async () => {
+	it('marks an untracked movie watched in place', async () => {
+		const posts: URLSearchParams[] = [];
+		document.cookie = 'csrftoken=test';
+		vi.stubGlobal('fetch', async (path: string, init?: RequestInit) => {
+			if (init?.method === 'POST') {
+				expect(path).toBe('/media_save');
+				posts.push(init.body as URLSearchParams);
+				return new Response('{"saved":true,"message":"Added."}');
+			}
+			if (path.endsWith('/trailers/')) return new Response('{"trailers":[]}');
+			return new Response(
+				JSON.stringify(shell({ media_type: 'movie', action: { kind: 'watched', episode: null } }))
+			);
+		});
 		renderDetail(
 			{ media_type: 'movie', action: { kind: 'mark', episode: null } },
 			{
@@ -230,6 +243,12 @@ describe('/next detail page', () => {
 		const button = page.getByRole('button', { name: 'Mark as watched' });
 		await expect.element(button).toBeVisible();
 		await expect.element(button).toBeEnabled();
+		await button.click();
+
+		await expect.element(page.getByRole('button', { name: 'Watched', exact: true })).toBeVisible();
+		expect(posts).toHaveLength(1);
+		expect(Object.fromEntries(posts[0])).toMatchObject({ status: 'Completed', save_as_new_entry: '1' });
+		expect(posts[0].get('end_date')).toBeTruthy();
 	});
 
 	it('shows a book with its series and progress, a Track button and no primary action', async () => {

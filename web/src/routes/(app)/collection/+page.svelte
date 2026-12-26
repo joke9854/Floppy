@@ -135,7 +135,7 @@
 			(items) => {
 				if (items.some((item) => item.isIntersecting)) loadMore();
 			},
-			{ rootMargin: '400px 0px' }
+			{ rootMargin: '1200px 0px' }
 		);
 		observer.observe(sentinel);
 		return () => observer.disconnect();

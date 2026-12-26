@@ -46,9 +46,9 @@
 	let unhiding = $state<number | null>(null);
 	let refreshing = $state(false);
 	let refreshedNote = $state(false);
-	// Items hidden or planned here: they leave the rows and the hero as soon as
-	// the action is saved, as the Django page swaps the row in, while the
-	// screen reloads behind (a rebuild can take long).
+	// Items hidden or planned here: they leave the rows and the hero at the
+	// press, while the action is saved and the screen reloads behind (a rebuild
+	// can take long).
 	const actions = new DiscoverActions(
 		() => screen,
 		() => invalidate('floppy:discover')
@@ -289,11 +289,7 @@
 
 		{#if screen.rows.length}
 			{#if slides.length}
-				<Hero
-					{slides}
-					busy={actions.busy}
-					onplan={(slide) => actions.act('planning', slide.key, slide.key, slide.action)}
-				/>
+				<Hero {slides} onplan={(slide) => actions.act('planning', slide.key, slide.action)} />
 			{/if}
 			<div class="ct-discover-rows">
 				<!-- All repeats row keys (one Trending Right Now per type): rows go by position. -->
@@ -314,9 +310,7 @@
 									<DiscoverCard
 										{card}
 										square={row.square}
-										busy={actions.busy === `${index}:${card.key}`}
-										onaction={(action, target) =>
-											actions.act(action, `${index}:${target.key}`, target.key, target.action)}
+										onaction={(action, target) => actions.act(action, target.key, target.action)}
 										onlists={(target) => (listsUrl = target.lists_url)}
 									/>
 								{/each}

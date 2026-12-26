@@ -51,6 +51,7 @@ from app.models import (
     Tag,
     prefill_episode_runtime_index,
 )
+from app.models.manager import _media_list_deferred_item_fields
 from app.providers import tmdb
 from app.release_years import prefill_display_release_years
 from app.search_views import _mark_grouped_anime_route
@@ -169,8 +170,10 @@ def _hydrate_time_left_page(user, order_slice):
     item_pks = [
         o["item_pk"] for o in order_slice if not o.get("media_pk") and o.get("item_pk")
     ]
-    media_queryset = TV.objects.filter(user=user, pk__in=media_pks).select_related(
-        "item",
+    media_queryset = (
+        TV.objects.filter(user=user, pk__in=media_pks)
+        .select_related("item")
+        .defer(*_media_list_deferred_item_fields(needs_watch_providers=False))
     )
     # Same season/episode prefetch profile as get_media_list, so per-page
     # progress annotation doesn't devolve into per-season queries.
@@ -237,9 +240,13 @@ def _hydrate_media_list_page(user, media_type, order_slice):
     media_by_key = {}
     for model_name, media_pks in pks_by_model.items():
         model = django_apps.get_model(app_label="app", model_name=model_name)
-        media_queryset = model.objects.filter(
-            user=user, pk__in=media_pks
-        ).select_related("item")
+        # Without the columns no card reads, as get_media_list leaves them out:
+        # a title's watch providers alone are around 146 KiB of JSON.
+        media_queryset = (
+            model.objects.filter(user=user, pk__in=media_pks)
+            .select_related("item")
+            .defer(*_media_list_deferred_item_fields(needs_watch_providers=False))
+        )
         # Same prefetch profile as get_media_list, so per-page progress/runtime
         # annotation doesn't devolve into per-item queries.
         media_queryset = BasicMedia.objects._apply_prefetch_related(

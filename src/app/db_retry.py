@@ -169,7 +169,16 @@ def update_or_create_race_safe(manager, *, defaults: dict, **lookup):
        (e.g. same provider_media_id already linked to a *different* item).
        GET finds nothing, INSERT fails, and the retry also fails.  In this
        case we return (None, False) so the caller can continue rather than crash.
+
+    A row that already holds the defaults is returned without a write: opening
+    a title saves the same provider links each time, and SQLite lets one
+    writer in at a time.
     """
+    existing = manager.filter(**lookup).first()
+    if existing is not None and all(
+        getattr(existing, field) == value for field, value in defaults.items()
+    ):
+        return existing, False
     try:
         with transaction.atomic():
             return manager.update_or_create(**lookup, defaults=defaults)

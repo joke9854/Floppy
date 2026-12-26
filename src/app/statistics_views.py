@@ -1691,7 +1691,8 @@ def build_recap(user, month: str) -> dict:
     except ValueError:
         month_start = today.replace(day=1)
     month_start = min(month_start, today.replace(day=1))
-    month_end = month_start + relativedelta(months=1) - timedelta(days=1)
+    # Days to come have no plays, and waiting for theirs kept the month "counting".
+    month_end = min(month_start + relativedelta(months=1) - timedelta(days=1), today)
 
     start = _statistics_day_boundary(month_start)
     end = _statistics_day_boundary(month_end, end_of_day=True)

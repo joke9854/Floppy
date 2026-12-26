@@ -11,11 +11,7 @@
 	 * Planning and Details. The dots follow the scroll; it advances every 7 s
 	 * unless hovered, focused or the user prefers reduced motion.
 	 */
-	let {
-		slides,
-		busy = '',
-		onplan
-	}: { slides: DiscoverSlide[]; busy?: string; onplan: (slide: DiscoverSlide) => void } = $props();
+	let { slides, onplan }: { slides: DiscoverSlide[]; onplan: (slide: DiscoverSlide) => void } = $props();
 
 	let track: HTMLDivElement;
 	let current = $state(0);
@@ -85,12 +81,7 @@
 					</a>
 					<p class="ct-discover-hero__meta">{slide.meta}</p>
 					<div class="ct-discover-hero__actions">
-						<button
-							type="button"
-							class="ct-discover-hero__primary"
-							disabled={busy === slide.key}
-							onclick={() => onplan(slide)}
-						>
+						<button type="button" class="ct-discover-hero__primary" onclick={() => onplan(slide)}>
 							<Plus class="size-4" aria-hidden="true" />
 							{dc.addToPlanning}
 						</button>

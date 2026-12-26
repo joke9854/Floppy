@@ -137,8 +137,7 @@
 				<DiscoverCard
 					{card}
 					square={list.square}
-					busy={actions.busy === card.key}
-					onaction={(action, target) => actions.act(action, target.key, target.key, target.action)}
+					onaction={(action, target) => actions.act(action, target.key, target.action)}
 					onlists={(target) => (listsUrl = target.lists_url)}
 				/>
 			{/each}

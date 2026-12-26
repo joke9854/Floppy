@@ -37,6 +37,27 @@ class UpdateOrCreateRaceSafeTests(TestCase):
         self.assertTrue(created)
         self.assertEqual(link.provider_media_id, "111")
 
+    def test_a_row_that_already_matches_is_not_written(self):
+        """Opening a title again saves the same link: one read, no write."""
+        link = ItemProviderLink.objects.create(
+            item=self.item_a,
+            provider=Sources.TVDB.value,
+            provider_media_type=MediaTypes.SEASON.value,
+            season_number=1,
+            provider_media_id="111",
+        )
+        with self.assertNumQueries(1):
+            same, created = update_or_create_race_safe(
+                ItemProviderLink.objects,
+                item=self.item_a,
+                provider=Sources.TVDB.value,
+                provider_media_type=MediaTypes.SEASON.value,
+                season_number=1,
+                defaults={"provider_media_id": "111"},
+            )
+        self.assertFalse(created)
+        self.assertEqual(same.pk, link.pk)
+
     def test_updates_existing_row_on_matching_lookup(self):
         """A second call with the same lookup updates in place."""
         update_or_create_race_safe(

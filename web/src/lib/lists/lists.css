@@ -479,10 +479,6 @@
 	gap: 6px;
 }
 
-.ct-list-page__cell.is-busy {
-	opacity: 0.5;
-}
-
 .ct-list-page__move {
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));

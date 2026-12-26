@@ -69,11 +69,12 @@ def _image(value) -> str:
     return str(app_tags.image_url(value) or "")
 
 
-def _media_entry(media, caption: str) -> dict:
+def _media_entry(media, caption: str, user) -> dict:
+    # The statistics are ``user``'s own: media.user would be a query per title.
     item = getattr(media, "item", None)
     image = getattr(item, "image", None)
     return {
-        "title": str(app_tags.display_title(item, getattr(media, "user", None)) or getattr(item, "title", "") or ""),
+        "title": str(app_tags.display_title(item, user) or getattr(item, "title", "") or ""),
         "href": str(app_tags.media_url(item) or "") if item else "",
         "image": _image(image),
         "caption": caption,
@@ -98,7 +99,7 @@ def _top_rated(context, media_type) -> dict:
         if score is None:
             score = getattr(media, "score", None)
         caption = f"{chr(0x2605)} {app_tags.score_display(score, user)}" if score is not None else ""
-        entries.append(_media_entry(media, caption))
+        entries.append(_media_entry(media, caption, user))
     return _list(_("Top Rated"), entries, _("No ratings yet."))
 
 
@@ -121,7 +122,7 @@ def _played_caption(entry, unit: str) -> str:
 
 def _most_played(context, media_type, unit, hint="") -> dict:
     entries = [
-        _media_entry(entry.get("media"), _played_caption(entry, unit))
+        _media_entry(entry.get("media"), _played_caption(entry, unit), context.get("user"))
         for entry in (context.get("top_played") or {}).get(media_type) or []
         if isinstance(entry, dict) and entry.get("media") is not None
     ]
@@ -274,6 +275,7 @@ def _reading(context, media_type, consumption, media_name: str) -> tuple[list, l
         most_read.append(_media_entry(
             entry["media"],
             f"{entry.get('formatted_units') or ''}{_reading_count(noun, entry.get('entry_count'))}",
+            context.get("user"),
         ))
     lists = [_list(_("Most Read"), most_read, _("No reading data available."))]
     authors = consumption.get("top_authors") or []
@@ -416,7 +418,7 @@ def build_overviews(context, user) -> list[dict]:
 def build_board_games(context) -> list[dict]:
     """Return the board games Most Played grid (statistics.html)."""
     return [
-        _media_entry(entry.get("media"), str(entry.get("formatted_duration") or ""))
+        _media_entry(entry.get("media"), str(entry.get("formatted_duration") or ""), context.get("user"))
         for entry in (context.get("top_played") or {}).get("boardgame") or []
         if isinstance(entry, dict) and entry.get("media") is not None
     ]

@@ -8,6 +8,7 @@ import logging
 import tempfile
 import time
 from contextlib import suppress
+from functools import lru_cache
 from ipaddress import ip_address
 from pathlib import Path
 from urllib.parse import urlencode, urljoin, urlparse
@@ -106,6 +107,9 @@ IMMUTABLE_MAX_AGE_SECONDS = 365 * DAY_SECONDS
 _render_versions = {}
 _UNKNOWN = object()
 RENDER_VERSIONS_MAX = 2048
+# Checking and signing an address gives the same answer every time, and a page
+# of cards does both for each size of each poster: the latest are remembered.
+URLS_REMEMBERED = 4096
 # A picture the provider says it does not have is not asked for again for this
 # long. Discover asked for the same missing posters on every visit, each one a
 # download that other pictures waited for.
@@ -236,6 +240,11 @@ def _public_hostname(url):
 
 def is_approved_url(url):
     """Return whether a URL is safe to proxy as provider artwork."""
+    return isinstance(url, str) and _is_approved(url)
+
+
+@lru_cache(maxsize=URLS_REMEMBERED)
+def _is_approved(url):
     hostname = _public_hostname(url)
     return hostname is not None and (
         hostname in APPROVED_IMAGE_HOSTS
@@ -255,6 +264,7 @@ def _may_follow(source_url, url):
     )
 
 
+@lru_cache(maxsize=URLS_REMEMBERED)
 def _token_for_url(url):
     payload = base64.urlsafe_b64encode(url.encode("utf-8")).decode("ascii")
     return Signer(salt=SIGNER_SALT).sign(payload)

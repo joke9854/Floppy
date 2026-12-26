@@ -66,6 +66,22 @@ const screen: DiscoverScreen = {
 describe('/next/discover actions', () => {
 	afterEach(() => vi.unstubAllGlobals());
 
+	it('takes a card out at the press, and puts it back when it could not be saved', async () => {
+		document.cookie = 'csrftoken=test';
+		let answer = (_response: Response) => {};
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(() => new Promise<Response>((resolve) => (answer = resolve)))
+		);
+		render(Page, { props: { data: { screen }, params: {} } as never });
+
+		await page.getByRole('button', { name: 'Hide from Discover: First Film' }).click();
+		await expect.element(page.getByText('First Film', { exact: true })).not.toBeInTheDocument();
+
+		answer(new Response('', { status: 500 }));
+		await expect.element(page.getByText('First Film', { exact: true })).toBeVisible();
+	});
+
 	it('hides a card and shows the toast at once, and Undo brings it back, without waiting for the reload', async () => {
 		document.cookie = 'csrftoken=test';
 		const fetch = vi.fn(async (_url: string, init?: RequestInit) => {

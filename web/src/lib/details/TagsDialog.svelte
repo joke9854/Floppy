@@ -101,6 +101,7 @@
 						class={['ct-lists-toggle', tag.has_item && 'is-on']}
 						disabled={busy === tag.id}
 						aria-pressed={tag.has_item}
+						aria-label="{tag.has_item ? dt.removeTag : dt.addTag}: {tag.name}"
 						onclick={() => toggle(tag.id)}
 					>
 						{tag.has_item ? dt.removeTag : dt.addTag}

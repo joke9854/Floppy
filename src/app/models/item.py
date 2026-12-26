@@ -14,6 +14,7 @@ import app
 from app import providers
 from app.mixins import CalendarTriggerMixin
 from app.models.choices import MediaTypes, Sources
+from app.models.fields import LazyJSONField
 
 logger = logging.getLogger(__name__)
 
@@ -70,7 +71,7 @@ class Item(CalendarTriggerMixin, models.Model):
     release_datetime = models.DateTimeField(null=True, blank=True)
     genres = models.JSONField(default=list, blank=True)
     implied_genres = models.JSONField(default=list, blank=True)
-    watch_providers = models.JSONField(
+    watch_providers = LazyJSONField(
         default=dict,
         blank=True,
         help_text="TMDB watch-provider data by region, e.g. {region: {flatrate: [...]}}",

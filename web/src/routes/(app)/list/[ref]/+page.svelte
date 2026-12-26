@@ -58,13 +58,18 @@
 	});
 	let nextPage = $derived(carried ? carried.next : screen.has_next ? (screen.page ?? 1) + 1 : 0);
 	let lastPage = $derived(carried?.last ?? screen.page ?? 1);
-	const cards = $derived([...(screen.cards ?? []), ...extra]);
+	const loadedCards = $derived([...(screen.cards ?? []), ...extra]);
+	// The order after a move, on screen before the server answers. The page's
+	// next data (or a failed save) replaces it.
+	let arranged = $state.raw<{ for: ListPage; cards: Card[] } | null>(null);
+	const cards = $derived(arranged?.for === screen ? arranged.cards : loadedCards);
 	let loadingMore = $state(false);
 	let sentinel = $state<HTMLDivElement>();
 	let search = $derived(screen.q ?? '');
 	let searchTimer: ReturnType<typeof setTimeout> | undefined;
 	let editingOrder = $state(false);
-	let moving = $state<number | null>(null);
+	let lastMove: Promise<unknown> = Promise.resolve();
+	let movesWaiting = 0;
 	let notice = $state('');
 	let actionsMenu = $state<HTMLDetailsElement>();
 	let sortMenu = $state<HTMLDetailsElement>();
@@ -148,24 +153,40 @@
 			(entries) => {
 				if (entries.some((entry) => entry.isIntersecting)) loadMore();
 			},
-			{ rootMargin: '400px 0px' }
+			{ rootMargin: '1200px 0px' }
 		);
 		observer.observe(sentinel);
 		return () => observer.disconnect();
 	});
 
+	/** The cards with one moved; null when its new place is not on screen. */
+	function rearranged(key: number, action: 'first' | 'back' | 'next' | 'last'): Card[] | null {
+		// In a filtered list, the next place in the whole list may be a hidden item's.
+		if (filtering && (action === 'back' || action === 'next')) return null;
+		const from = cards.findIndex((card) => card.key === key);
+		if (from < 0 || (nextPage && (action === 'last' || from === cards.length - 1))) return null;
+		const to = { first: 0, back: Math.max(0, from - 1), next: from + 1, last: cards.length }[action];
+		const rest = cards.filter((card) => card.key !== key);
+		return [...rest.slice(0, to), cards[from], ...rest.slice(to)];
+	}
+
 	async function move(key: number, action: 'first' | 'back' | 'next' | 'last') {
-		moving = key;
-		try {
-			// The page's move buttons: the whole list is renumbered, so items
-			// beyond the loaded page keep their order.
-			const response = await djangoForm(screen.urls!.reorder, { item_id: String(key), action });
-			if (!response.ok) throw new Error(String(response.status));
-			await refresh();
-		} catch {
-			notice = ld.failed;
-		}
-		moving = null;
+		const next = rearranged(key, action);
+		if (next) arranged = { for: screen, cards: next };
+		movesWaiting += 1;
+		// Saved one after another, in the order they were pressed. The whole
+		// list is renumbered, so items beyond the loaded page keep their order.
+		const saved = lastMove.then(async () => {
+			const response = await djangoForm(screen.urls!.reorder, { item_id: String(key), action }).catch(() => null);
+			if (!response?.ok) notice = ld.failed;
+		});
+		lastMove = saved;
+		await saved;
+		movesWaiting -= 1;
+		if (movesWaiting) return;
+		// The server's own order, once the last move is in.
+		await refresh();
+		if (!movesWaiting) arranged = null;
 	}
 
 	function openDialog(which: 'activity' | 'recommendations') {
@@ -540,7 +561,7 @@
 			{#await import('#lib/library/LibraryCard.svelte') then { default: LibraryCard }}
 				<div class="ct-library-grid" data-phone-grid={data.mobileGrid}>
 					{#each cards as card (card.key)}
-						<div class={['ct-list-page__cell', moving === card.key && 'is-busy']}>
+						<div class="ct-list-page__cell">
 							<LibraryCard
 								{card}
 								lists={screen.card_lists ?? []}

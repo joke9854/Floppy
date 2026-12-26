@@ -1191,6 +1191,25 @@ def history_modal(
     )
 
 
+def _record_missing_play(media, media_type, user):
+    """Give a play saved without a history record its first one.
+
+    CineTrack's sync and the web app's check save plays in bulk, which skips
+    simple_history. Without a record the dialog said the play was never
+    tracked, and there was nothing to delete.
+    """
+    if (
+        media_type in (MediaTypes.MOVIE.value, MediaTypes.EPISODE.value)
+        and media.end_date
+        and not media.history.exists()
+    ):
+        type(media).history.bulk_history_create(
+            [media],
+            default_user=user,
+            default_date=media.created_at,
+        )
+
+
 def build_history_context(
     request,
     source,
@@ -1242,11 +1261,11 @@ def build_history_context(
     for index, media in enumerate(user_medias, start=1):
         # Filter history to only include records with end_date (completed plays)
         # This prevents showing invalid history records from in-progress episodes
-        history = (
-            media.history.filter(end_date__isnull=False)
-            if hasattr(media.history, "filter")
-            else [h for h in media.history.all() if h.end_date]
-        )
+        _record_missing_play(media, media_type, request.user)
+        # (shows and seasons have no end date of their own: all their records).
+        history = media.history.all()
+        if any(field.name == "end_date" for field in history.model._meta.fields):
+            history = history.filter(end_date__isnull=False)
         if history:
             media_entry_number = total_medias - index + 1
             timeline_entries.extend(

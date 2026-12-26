@@ -1104,7 +1104,11 @@ def get_tab_rows(
                 countdown=DISCOVER_PRIORITY_REFRESH_COUNTDOWN,
                 priority=DISCOVER_TASK_PRIORITY_INTERACTIVE,
             )
-            if allow_inline_bootstrap and not refresh_scheduled:
+            # Saved rows are shown as they are, with the page's refreshing note,
+            # also when no refresh was queued here: mostly one is running or
+            # just ran, and a visit right after a change used to wait seconds
+            # for a second build. A later visit asks again.
+            if allow_inline_bootstrap and not refresh_scheduled and not rows:
                 rows = get_discover_rows(
                     user,
                     media_type,

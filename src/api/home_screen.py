@@ -222,7 +222,7 @@ def _coming_soon_actions(user, releases) -> dict[int, dict]:
             targets[entry.event.id] = item
     shows: dict[tuple[str, str], Item] = {}
     if show_keys:
-        for show in Item.objects.filter(
+        for show in Item.objects.defer("watch_providers").filter(
             media_type=MediaTypes.TV.value,
             media_id__in={media_id for media_id, _ in show_keys},
             source__in={source for _, source in show_keys},
@@ -246,6 +246,7 @@ def _coming_soon_actions(user, releases) -> dict[int, dict]:
         for record in (
             model.objects.filter(user=user, item_id__in=item_ids)
             .select_related("item")
+            .defer("item__watch_providers")
             .order_by("created_at")
         ):
             records[record.item_id] = record

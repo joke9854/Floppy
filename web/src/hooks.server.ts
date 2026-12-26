@@ -30,6 +30,16 @@ function arrivalOf(event: Parameters<Handle>[0]['event']) {
 	};
 }
 
+/**
+ * Whether part of a page may stream in behind the rest (a details page's
+ * sections). nginx holds a reply until it is whole or its buffers are full,
+ * which made the page wait for the part meant to come later; the header this
+ * decides tells nginx to pass each piece on as it comes.
+ */
+function streams(response: Response): boolean {
+	return /^text\/(html|sveltekit-data)\b/.test(response.headers.get('content-type') ?? '');
+}
+
 /** Answer the visitor's request from Django, unchanged but for the web's base. */
 function toDjango(event: Parameters<Handle>[0]['event']): Promise<Response> {
 	const call = visitorCall(
@@ -91,6 +101,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		// is never_cache too).
 		response.headers.set('cache-control', 'private, no-store');
 	}
+	if (streams(response)) response.headers.set('x-accel-buffering', 'no');
 	return response;
 };
 

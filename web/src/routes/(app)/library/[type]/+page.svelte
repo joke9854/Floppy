@@ -74,7 +74,7 @@
 			(entries) => {
 				if (entries.some((entry) => entry.isIntersecting)) loadMore();
 			},
-			{ rootMargin: '600px 0px' }
+			{ rootMargin: '1600px 0px' }
 		);
 		observer.observe(node);
 		return { destroy: () => observer.disconnect() };
