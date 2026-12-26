@@ -18,7 +18,8 @@ from django.conf import settings
 from django.urls import reverse
 from rest_framework import serializers
 
-from app import backdrops, helpers
+from app import backdrops, episode_names, helpers
+from app.episode_names import EpisodeKey
 from app.models import Item, MediaTypes, Status
 from app.providers import fanart
 from app.templatetags import app_tags
@@ -59,17 +60,58 @@ def _duration_label(seconds: int | None) -> str | None:
     return f"{days}d {hours}h" if hours else f"{days}d"
 
 
-def _episode_title(title: str | None, item, user) -> str | None:
-    """Return the episode's name, or None for the show's name in its place.
-
-    Floppy stores the show's title on an episode whose own name it never got.
-    """
-    if not title or title in {item.title, app_tags.display_title(item, user)}:
+def _in_progress_key(entry) -> EpisodeKey | None:
+    """Return the episode an In Progress card names."""
+    if entry.target_season_number is None or entry.target_episode_number is None:
         return None
-    return title
+    item = entry.item
+    return EpisodeKey(
+        item.media_id, item.source, entry.target_season_number, entry.target_episode_number
+    )
 
 
-def _in_progress_card(entry, user) -> dict:
+def _recent_key(entry) -> EpisodeKey | None:
+    """Return the episode a Recently Watched card names."""
+    item, episode = entry.item, entry.watched_episode
+    if episode is None:
+        return None
+    return EpisodeKey(
+        item.media_id, item.source, episode.season_number, episode.episode_number
+    )
+
+
+def _release_key(entry) -> EpisodeKey | None:
+    """Return the episode a release is, or None for another kind of release."""
+    item, number = entry.event.item, entry.event.content_number
+    if item.media_type != MediaTypes.SEASON.value or item.season_number is None or not number:
+        return None
+    return EpisodeKey(item.media_id, item.source, item.season_number, number)
+
+
+def _episode_names(sections: dict, user) -> dict[EpisodeKey, str]:
+    """Return the names of every episode the sections show, in one query.
+
+    Read on each request, not cached with the sections, so a name that was
+    just fetched shows on the next visit.
+    """
+    wanted: dict[EpisodeKey, set[str]] = {}
+    releases = [entry for column in sections["airing"] for entry in column]
+    for key, item in (
+        *((_in_progress_key(entry), entry.item) for entry in sections["in_progress"]),
+        *((_recent_key(entry), entry.item) for entry in sections["recent"]),
+        *(
+            (_release_key(entry), entry.event.item)
+            for entry in (*releases, *sections["coming_soon"])
+        ),
+    ):
+        if key is not None:
+            wanted.setdefault(key, set()).update(
+                (item.title, app_tags.display_title(item, user))
+            )
+    return episode_names.names_for(wanted)
+
+
+def _in_progress_card(entry, user, names) -> dict:
     """One In Progress card, as ct/progress_card.html renders it."""
     item, media = entry.item, entry.media
     next_episode = app_tags.ct_next_episode(entry)
@@ -96,7 +138,7 @@ def _in_progress_card(entry, user) -> dict:
         episode = {
             "season_number": next_episode["season_number"],
             "episode_number": next_episode["episode_number"],
-            "title": _episode_title(next_episode.get("episode_title"), item, user),
+            "title": names.get(_in_progress_key(entry)),
             "runtime_label": _duration_label(60 * (entry.episode_runtime_minutes or 0)),
         }
         check = {
@@ -213,7 +255,7 @@ def _coming_soon_actions(user, releases) -> dict[int, dict]:
     }
 
 
-def _release(entry, user, poster_size: str, actions: dict | None = None) -> dict:
+def _release(entry, user, names, poster_size: str, actions: dict | None = None) -> dict:
     """One Airing This Week or Coming Soon release."""
     event = entry.event
     item = event.item
@@ -230,6 +272,7 @@ def _release(entry, user, poster_size: str, actions: dict | None = None) -> dict
         # user_event_time reads "at 21:00"; the screen shows just the time.
         "time": time[3:] if time else None,
         "label": _release_label(item, event),
+        "episode_title": names.get(_release_key(entry)),
         "tag": entry.tag,
         "actions": actions,
     }
@@ -259,7 +302,7 @@ def _landscape(entry, user) -> tuple[str | None, str]:
     )
 
 
-def _recent_card(entry, user) -> dict:
+def _recent_card(entry, user, names) -> dict:
     """One Recently Watched card: a wide picture with the title under it."""
     item, media = entry.item, entry.media
     if item.media_type == MediaTypes.SEASON.value:
@@ -269,21 +312,6 @@ def _recent_card(entry, user) -> dict:
     poster, srcset = _poster(item, "w342", "w185,w342,w500")
     landscape, landscape_srcset = _landscape(entry, user)
     episode = entry.watched_episode
-    progress = None
-    if media is not None and user.progress_bar:
-        status = getattr(media, "aggregated_status", None) or getattr(media, "status", None)
-        max_progress = getattr(media, "max_progress", None)
-        count = getattr(media, "progress", None)
-        if (
-            status in (Status.IN_PROGRESS.value, Status.PAUSED.value)
-            and item.media_type != MediaTypes.MOVIE.value
-            and max_progress
-            and count
-        ):
-            percent = app_tags.safe_attr(media, "progress_percentage")
-            if percent is None:
-                percent = round(count * 100 / max_progress)
-            progress = {"percent": int(percent), "paused": status == Status.PAUSED.value}
     if entry.subtitle_override:
         subtitle = str(app_tags.ct_relative_day(entry.subtitle_override))
     else:
@@ -301,9 +329,9 @@ def _recent_card(entry, user) -> dict:
         "episode_label": (
             f"S{episode.season_number} E{episode.episode_number}" if episode else None
         ),
+        "episode_title": names.get(_recent_key(entry)),
         "subtitle": subtitle,
         "status": getattr(media, "status", None) if media is not None else None,
-        "progress": progress,
         "actions": _actions(media, item),
     }
 
@@ -316,7 +344,9 @@ def build_home_screen(user) -> dict:
     app_tags.ct_prefetch_posters([*sections["in_progress"], *sections["recent"]], "item")
     airing = [entry for column in sections["airing"] for entry in column]
     coming_actions = _coming_soon_actions(user, sections["coming_soon"])
+    names = _episode_names(sections, user)
     return {
+        "refreshing": sections["refreshing"],
         "track_time": settings.TRACK_TIME,
         "mobile_grid_layout": user.mobile_grid_layout,
         "progress_card_layout": user.progress_card_layout,
@@ -325,12 +355,14 @@ def build_home_screen(user) -> dict:
             "catch_up_shows": sections["catch_up_shows"],
             "airing_count": sections["airing_count"],
         },
-        "in_progress": [_in_progress_card(entry, user) for entry in sections["in_progress"]],
+        "in_progress": [
+            _in_progress_card(entry, user, names) for entry in sections["in_progress"]
+        ],
         "in_progress_kinds": list(sections["in_progress_kinds"]),
-        "airing": [_release(entry, user, "w154") for entry in airing],
-        "recent": [_recent_card(entry, user) for entry in sections["recent"]],
+        "airing": [_release(entry, user, names, "w154") for entry in airing],
+        "recent": [_recent_card(entry, user, names) for entry in sections["recent"]],
         "coming_soon": [
-            _release(entry, user, "w342", coming_actions.get(entry.event.id))
+            _release(entry, user, names, "w342", coming_actions.get(entry.event.id))
             for entry in sections["coming_soon"]
         ],
         "statuses": _status_choices(),
@@ -343,7 +375,8 @@ class HomeEpisodeSerializer(serializers.Serializer):
     season_number = serializers.IntegerField()
     episode_number = serializers.IntegerField()
     title = serializers.CharField(
-        allow_null=True, help_text="Null when unknown or the same as the show's."
+        allow_null=True,
+        help_text="The episode's own name; null when unknown (or just its number).",
     )
     runtime_label = serializers.CharField(
         allow_null=True, help_text='The episode\'s length, such as "46m".'
@@ -428,17 +461,14 @@ class HomeReleaseSerializer(serializers.Serializer):
         allow_null=True, help_text="In the user's time format; null when unknown."
     )
     label = serializers.CharField(help_text='"S2 E5", or the release kind.')
+    episode_title = serializers.CharField(
+        allow_null=True,
+        help_text="The episode's own name; null when unknown (or just its number).",
+    )
     tag = serializers.ChoiceField(choices=("premiere", "finale"), allow_null=True)
     actions = HomeCardActionsSerializer(
         allow_null=True, help_text="Coming Soon only; null in Airing This Week."
     )
-
-
-class HomeCardProgressSerializer(serializers.Serializer):
-    """The progress line on a poster card."""
-
-    percent = serializers.IntegerField()
-    paused = serializers.BooleanField()
 
 
 class HomeRecentCardSerializer(serializers.Serializer):
@@ -461,11 +491,14 @@ class HomeRecentCardSerializer(serializers.Serializer):
     episode_label = serializers.CharField(
         allow_null=True, help_text='The episode watched last, "S2 E5"; null for a movie.'
     )
+    episode_title = serializers.CharField(
+        allow_null=True,
+        help_text="That episode's own name; null when unknown (or just its number).",
+    )
     subtitle = serializers.CharField(
         allow_blank=True, help_text='When it was watched ("Today", "2 Nov"), else the year.'
     )
     status = serializers.CharField(allow_null=True)
-    progress = HomeCardProgressSerializer(allow_null=True)
     actions = HomeCardActionsSerializer()
 
 
@@ -480,6 +513,12 @@ class HomeSummarySerializer(serializers.Serializer):
 class HomeScreenSerializer(serializers.Serializer):
     """The Home screen: header counts and its four sections, in order."""
 
+    refreshing = serializers.BooleanField(
+        help_text=(
+            "The sections are a saved copy that is being rebuilt: read them "
+            "again in a few seconds."
+        )
+    )
     track_time = serializers.BooleanField(
         help_text=(
             "The instance records watch times. When false a check sends the "

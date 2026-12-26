@@ -52,7 +52,11 @@
 			{/if}
 		</span>
 		<span class="ct-poster-title">{release.title}</span>
-		<span class="ct-poster-sub">{release.label}</span>
+		<!-- A narrow card: the name takes a second line before it is cut. -->
+		<span class="ct-poster-sub is-two-lines">
+			<b>{release.label}</b>
+			{#if release.episode_title}· {release.episode_title}{/if}
+		</span>
 	</a>
 	{#if release.actions}
 		<CardActions actions={release.actions} {statuses} title={release.title} {onlists} {onchanged} />

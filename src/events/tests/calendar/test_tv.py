@@ -539,6 +539,42 @@ class CalendarTVTests(CalendarFixturesMixin, TestCase):
 
         self.assertEqual(events_bulk, [])
 
+    def test_process_season_episodes_stores_each_episode_s_own_name(self):
+        """A name the provider has replaces the show's title or a stand-in."""
+        show = self.season_item.title
+        coordinates = {
+            "media_id": self.season_item.media_id,
+            "source": self.season_item.source,
+            "media_type": MediaTypes.EPISODE.value,
+            "season_number": self.season_item.season_number,
+        }
+        episodes = Item.objects.filter(**coordinates)
+        episodes.delete()
+        for number, title in ((2, show), (3, "Episode 3"), (4, "Nome Locale")):
+            Item.objects.create(
+                **coordinates, episode_number=number, title=title, image=settings.IMG_NONE
+            )
+
+        process_season_episodes(
+            self.season_item,
+            {
+                "season_number": self.season_item.season_number,
+                "episodes": [
+                    {"episode_number": 1, "name": "Pilot", "air_date": "2020-01-01"},
+                    {"episode_number": 2, "name": "Second", "air_date": "2020-01-08"},
+                    {"episode_number": 3, "name": "Third", "air_date": "2020-01-15"},
+                    {"episode_number": 4, "name": "Fourth", "air_date": "2020-01-22"},
+                    {"episode_number": 5},
+                ],
+            },
+            [],
+        )
+
+        self.assertEqual(
+            dict(episodes.values_list("episode_number", "title")),
+            {1: "Pilot", 2: "Second", 3: "Third", 4: "Nome Locale", 5: show},
+        )
+
     def test_process_season_episodes_infers_undated_gaps_only_before_aired(self):
         """Undated gaps inherit the next aired date; the undated tail is unreleased.
 

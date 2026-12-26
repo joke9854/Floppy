@@ -10,6 +10,7 @@ from django.utils import timezone
 from simple_history.utils import bulk_create_with_history, bulk_update_with_history
 
 from app import cache_utils, helpers
+from app.episode_names import TITLE_FIELDS, name_episode
 from app.models import TV, Item, MediaTypes, Season, Sources, Status
 from app.providers import services, tmdb, tvdb
 from events.models import UNKNOWN_EVENT_DATETIMES, UNKNOWN_UNRELEASED_DATETIME, Event
@@ -480,7 +481,10 @@ def process_season_episodes(item, metadata, events_bulk, tv_metadata=None):
                 media_id=item.media_id,
                 source=item.source,
                 media_type=MediaTypes.EPISODE.value,
-                title=item.title,
+                **Item.title_fields_from_episode_metadata(
+                    episode,
+                    fallback_title=item.title,
+                ),
                 image=image,
                 library_media_type=(
                     item.library_media_type
@@ -514,7 +518,7 @@ def process_season_episodes(item, metadata, events_bulk, tv_metadata=None):
         elif release_datetime:
             runtime_minutes = 999998
 
-        updated = False
+        updated = name_episode(episode_item, episode, {item.title})
         if episode_item.image == settings.IMG_NONE and image != settings.IMG_NONE:
             episode_item.image = image
             updated = True
@@ -533,7 +537,7 @@ def process_season_episodes(item, metadata, events_bulk, tv_metadata=None):
     if items_to_update:
         Item.objects.bulk_update(
             items_to_update,
-            ["image", "release_datetime", "runtime_minutes"],
+            [*TITLE_FIELDS, "image", "release_datetime", "runtime_minutes"],
             batch_size=100,
         )
 

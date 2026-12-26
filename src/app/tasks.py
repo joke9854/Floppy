@@ -116,6 +116,27 @@ def fetch_tmdb_seasons(media_id, season_numbers, language=None, lock_key=None):
             cache.delete(lock_key)
 
 
+@shared_task(name="Refresh Home sections", ignore_result=True)
+def refresh_home_sections(user_id):
+    """Rebuild a user's saved Home sections (home_sections.build_home_sections)."""
+    from django.contrib.auth import get_user_model
+
+    from app import home_sections
+
+    user = get_user_model().objects.filter(id=user_id).first()
+    # A Home visit may have built them since this was queued.
+    if user is not None and not home_sections.sections_are_fresh(user):
+        home_sections.rebuild_home_sections(user)
+
+
+@shared_task(name="Fill episode names", ignore_result=True)
+def fill_episode_names(seasons):
+    """Store the names Home's episodes lack (see episode_names)."""
+    from app import episode_names
+
+    return episode_names.fill(seasons)
+
+
 @shared_task(name="Refresh sign-in poster wall", ignore_result=True)
 def refresh_login_wall_posters():
     """Cache TMDB trending posters for the public sign-in page."""

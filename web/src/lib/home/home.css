@@ -171,7 +171,7 @@
 .ct-progress-title {
 	display: block;
 	overflow: hidden;
-	font-size: 15px;
+	font-size: 16px;
 	font-weight: 600;
 	line-height: 1.3;
 	text-overflow: ellipsis;
@@ -187,15 +187,58 @@
 	margin-top: 2px;
 	overflow: hidden;
 	color: var(--color-muted);
-	font-size: 13px;
+	font-size: 14px;
 	line-height: 1.4;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
-.ct-progress-episode b {
+.ct-progress-episode b,
+.ct-home .ct-poster-sub b,
+.ct-episode-line b {
 	color: var(--color-text-secondary);
 	font-weight: 600;
+}
+
+/* "S1 E6 · Pilot · 13 Nov": only the episode's name is cut. */
+.ct-episode-line {
+	display: flex;
+	gap: 0.2em;
+	white-space: nowrap;
+}
+
+.ct-episode-line > * {
+	flex: none;
+}
+
+.ct-episode-line > .ct-episode-name {
+	flex: 0 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.ct-episode-line > * + *::before {
+	content: '· ';
+}
+
+/* Home's cards read a step larger than the poster grids. */
+.ct-home .ct-poster-title {
+	font-size: 15px;
+}
+
+.ct-home .ct-poster-sub {
+	margin-top: 1px;
+	font-size: 13px;
+	line-height: 1.35;
+}
+
+.ct-home .ct-poster-sub.is-two-lines {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
 }
 
 .ct-count-pill {
@@ -384,13 +427,29 @@
 }
 
 .ct-airing-title {
-	font-size: 15px;
+	font-size: 16px;
 	font-weight: 600;
 }
 
 .ct-airing-sub {
 	color: var(--color-muted);
-	font-size: 13px;
+	font-size: 14px;
+}
+
+/* Phones: the name gets a line of its own, under the number and the time. */
+@media (max-width: 47.98rem) {
+	.ct-airing-sub .ct-episode-line {
+		flex-wrap: wrap;
+	}
+
+	.ct-airing-sub .ct-episode-name {
+		flex-basis: 100%;
+		order: 1;
+	}
+
+	.ct-airing-sub .ct-episode-name::before {
+		content: none;
+	}
 }
 
 .ct-airing-tag {

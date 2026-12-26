@@ -17,6 +17,7 @@ from django.conf import settings
 from django.core.cache import cache
 from django.core.signals import request_started
 from django.core.signing import BadSignature, Signer
+from django.db import connection
 from django.http import FileResponse, HttpResponse, HttpResponseNotFound
 from django.urls import reverse
 
@@ -52,6 +53,8 @@ REQUEST_TIMEOUT = (5, 15)
 MAX_REDIRECTS = 3
 HTTP_OK = 200
 HTTP_MULTIPLE_CHOICES = 300
+HTTP_BAD_REQUEST = 400
+HTTP_SERVER_ERROR = 500
 BYTES_PER_UNIT = 1024
 SIGNER_SALT = "floppy.image-cache"
 
@@ -76,6 +79,11 @@ APPROVED_IMAGE_HOSTS = frozenset(
     },
 )
 APPROVED_IMAGE_HOST_SUFFIXES = (".mzstatic.com",)
+# These keep their pictures at the Internet Archive and answer with a redirect
+# there. Anyone can upload to it, so it is followed from these hosts only and
+# is not approved as a picture's own address.
+ARCHIVE_BACKED_HOSTS = frozenset({"covers.openlibrary.org", "coverartarchive.org"})
+ARCHIVE_HOST = "archive.org"
 
 # Card sizes (v2 P2-C). A cached original wider than a requested width gets a
 # resized copy beside it, made on its first request and named after the
@@ -98,6 +106,12 @@ IMMUTABLE_MAX_AGE_SECONDS = 365 * DAY_SECONDS
 _render_versions = {}
 _UNKNOWN = object()
 RENDER_VERSIONS_MAX = 2048
+# A picture the provider says it does not have is not asked for again for this
+# long. Discover asked for the same missing posters on every visit, each one a
+# download that other pictures waited for.
+MISSING_IMAGE_SECONDS = 6 * 60 * 60
+# Answers that may be different a moment later: these are asked again.
+RETRY_STATUSES = frozenset({408, 425, 429})
 
 
 def cache_root():
@@ -196,30 +210,48 @@ def _is_private_or_local_hostname(hostname):
     )
 
 
-def is_approved_url(url):
-    """Return whether a URL is safe to proxy as provider artwork."""
+def _public_hostname(url):
+    """Return a plain http(s) URL's public hostname, or None if it is unsafe."""
     if not isinstance(url, str) or not url:
-        return False
+        return None
     try:
         parsed = urlparse(url)
     except ValueError:
-        return False
+        return None
     if parsed.scheme.lower() not in {"http", "https"}:
-        return False
+        return None
     try:
         has_credentials_or_port = (
             parsed.username or parsed.password or parsed.port
         )
     except ValueError:
-        return False
+        return None
     if has_credentials_or_port:
-        return False
+        return None
     hostname = parsed.hostname
     if _is_private_or_local_hostname(hostname):
-        return False
-    hostname = hostname.lower().rstrip(".")
-    return hostname in APPROVED_IMAGE_HOSTS or any(
-        hostname.endswith(suffix) for suffix in APPROVED_IMAGE_HOST_SUFFIXES
+        return None
+    return hostname.lower().rstrip(".")
+
+
+def is_approved_url(url):
+    """Return whether a URL is safe to proxy as provider artwork."""
+    hostname = _public_hostname(url)
+    return hostname is not None and (
+        hostname in APPROVED_IMAGE_HOSTS
+        or any(hostname.endswith(suffix) for suffix in APPROVED_IMAGE_HOST_SUFFIXES)
+    )
+
+
+def _may_follow(source_url, url):
+    """Return whether a redirect of source_url's picture may be followed to url."""
+    if is_approved_url(url):
+        return True
+    hostname = _public_hostname(url)
+    return (
+        hostname is not None
+        and _public_hostname(source_url) in ARCHIVE_BACKED_HOSTS
+        and (hostname == ARCHIVE_HOST or hostname.endswith(f".{ARCHIVE_HOST}"))
     )
 
 
@@ -238,6 +270,10 @@ def _url_for_token(token):
 
 def _cache_key(url):
     return hashlib.sha256(url.encode("utf-8")).hexdigest()
+
+
+def _missing_key(url):
+    return f"image_cache_missing_{_cache_key(url)}"
 
 
 def _paths(url):
@@ -331,12 +367,14 @@ def _remove_temp(path):
 
 def _fetch_to_disk(url):
     """Fetch one approved URL and atomically publish validated image files."""
+    if not is_approved_url(url):
+        return False
     current_url = url
     response = None
     temporary_data = None
     try:
         for _ in range(MAX_REDIRECTS + 1):
-            if not is_approved_url(current_url):
+            if not _may_follow(url, current_url):
                 return False
             response = requests.get(
                 current_url,
@@ -358,6 +396,12 @@ def _fetch_to_disk(url):
             return False
 
         if response is None or not HTTP_OK <= response.status_code < HTTP_MULTIPLE_CHOICES:
+            if (
+                response is not None
+                and HTTP_BAD_REQUEST <= response.status_code < HTTP_SERVER_ERROR
+                and response.status_code not in RETRY_STATUSES
+            ):
+                cache.set(_missing_key(url), value=True, timeout=MISSING_IMAGE_SECONDS)
             return False
         content_type = response.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
         if not content_type.startswith("image/") or content_type == "image/svg+xml":
@@ -595,7 +639,13 @@ def serve_cached_image(token, request):
     data_path, metadata_path = _paths(url)
     metadata = _metadata(data_path, metadata_path)
     if not data_path.is_file() or metadata is None:
-        if not is_enabled() or not _fetch_to_disk(url):
+        if not is_enabled() or cache.get(_missing_key(url)):
+            return HttpResponseNotFound()
+        # The toggle may have been read from the database: give the connection
+        # back, or slow downloads would hold the pages' share of the pool.
+        if not connection.in_atomic_block:
+            connection.close()
+        if not _fetch_to_disk(url):
             return HttpResponseNotFound()
         metadata = _metadata(data_path, metadata_path)
         if metadata is None:

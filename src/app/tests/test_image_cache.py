@@ -4,7 +4,7 @@ import os
 import tempfile
 import time
 from io import BytesIO
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
@@ -245,6 +245,32 @@ class ImageCacheServiceTests(TestCase):
                 404,
             )
 
+    def test_the_internet_archive_is_followed_only_from_the_cover_sites(self):
+        def fetch(source, *locations):
+            answers = [
+                _response(b"", status_code=302, Location=location)
+                for location in locations
+            ]
+            answers.append(_response(_png_bytes()))
+            with patch("app.image_cache.requests.get", side_effect=answers):
+                return image_cache._fetch_to_disk(source)
+
+        cover = "https://covers.openlibrary.org/b/id/1-L.jpg"
+        archive = "https://archive.org/download/covers/1-L.jpg"
+        node = "https://ia600404.us.archive.org/view_archive.php?file=1-L.jpg"
+        self.assertTrue(fetch(cover, archive, node))
+        self.assertTrue(fetch("https://coverartarchive.org/release/1/2.jpg", archive))
+
+        self.assertFalse(image_cache.is_approved_url(archive))
+        self.assertFalse(fetch(archive))
+        self.assertFalse(fetch("https://image.tmdb.org/t/p/w500/1.jpg", archive))
+        for elsewhere in (
+            "https://notarchive.org/1.jpg",
+            "https://archive.org.example.com/1.jpg",
+            "http://127.0.0.1/1.jpg",
+        ):
+            self.assertFalse(fetch(cover, archive, elsewhere), elsewhere)
+
     def test_revalidation_refetches_expired_copies_and_drops_legacy_ones(self):
         image_cache.set_enabled(True)
         image_cache.set_retention_days(7)
@@ -354,6 +380,60 @@ def _image_bytes(size, image_format, mode="RGB"):
     color = (200, 30, 30, 128) if mode == "RGBA" else "red"
     Image.new(mode, size, color).save(output, format=image_format)
     return output.getvalue()
+
+
+class MissingPictureTests(TestCase):
+    """A picture the provider does not have is not asked for on every visit."""
+
+    def _ask_twice(self, status):
+        cache.clear()
+        response = Mock(status_code=status, headers={}, is_redirect=False)
+        response.is_permanent_redirect = False
+        token = image_cache._token_for_url(f"https://image.tmdb.org/t/p/w500/{status}.jpg")
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            override_settings(FLOPPY_DATA_DIR=folder),
+            patch("app.image_cache.is_enabled", return_value=True),
+            patch("app.image_cache.requests.get", return_value=response) as fetch,
+        ):
+            for _ in range(2):
+                answer = image_cache.serve_cached_image(token, RequestFactory().get("/"))
+                self.assertEqual(answer.status_code, 404)
+        return fetch.call_count
+
+    def test_a_missing_picture_is_asked_for_once(self):
+        self.assertEqual(self._ask_twice(404), 1)
+
+    def test_a_busy_or_failing_provider_is_asked_again(self):
+        self.assertEqual(self._ask_twice(429), 2)
+        self.assertEqual(self._ask_twice(503), 2)
+
+
+class PosterDownloadConnectionTests(TestCase):
+    """A poster holds no database connection while it downloads."""
+
+    def test_the_connection_is_given_back_before_the_download(self):
+        url = "https://image.tmdb.org/t/p/w500/not-saved-yet.jpg"
+        calls = Mock()
+        calls.connection.in_atomic_block = False
+        calls.is_enabled.return_value = True
+        calls.fetch.return_value = False
+
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            override_settings(FLOPPY_DATA_DIR=folder),
+            patch("app.image_cache.connection", calls.connection),
+            patch("app.image_cache.is_enabled", calls.is_enabled),
+            patch("app.image_cache._fetch_to_disk", calls.fetch),
+        ):
+            image_cache.serve_cached_image(
+                image_cache._token_for_url(url), RequestFactory().get("/")
+            )
+
+        self.assertEqual(
+            calls.mock_calls,
+            [call.is_enabled(), call.connection.close(), call.fetch(url)],
+        )
 
 
 class ImageVariantTests(TestCase):

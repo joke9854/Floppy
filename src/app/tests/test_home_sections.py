@@ -1,3 +1,4 @@
+import time
 from datetime import timedelta
 from unittest.mock import patch
 
@@ -8,7 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from app import home_sections
-from app.cache_utils import clear_home_row_cache_for_user
+from app.cache_utils import HOME_ROW_CACHE_TTL, clear_home_row_cache_for_user
 from app.models import (
     TV,
     Anime,
@@ -21,6 +22,7 @@ from app.models import (
     Sources,
     Status,
 )
+from app.tasks import refresh_home_sections
 from events.models import Event
 from integrations.models import IntegrationToken
 from users.models import ThemeChoices
@@ -316,6 +318,65 @@ class HomeSectionsTests(TestCase):
             count.return_value = (0, 0)
             home_sections.build_home_sections(self.user)
             count.assert_called_once()
+
+    def test_old_sections_show_at_once_and_are_rebuilt_behind(self):
+        self.assertFalse(home_sections.build_home_sections(self.user)["refreshing"])
+        later = time.time() + HOME_ROW_CACHE_TTL + 1
+
+        with (
+            patch.object(home_sections.time, "time", return_value=later),
+            patch("app.tasks.refresh_home_sections.delay") as rebuild,
+            patch.object(home_sections, "_catch_up") as count,
+        ):
+            for _ in range(2):
+                sections = home_sections.build_home_sections(self.user)
+                self.assertTrue(sections["refreshing"])
+            self.assertTrue(sections["in_progress"])
+            count.assert_not_called()
+            rebuild.assert_called_once_with(self.user.id)
+
+            count.return_value = (9, 9)
+            refresh_home_sections(self.user.id)
+            sections = home_sections.build_home_sections(self.user)
+        self.assertEqual((sections["refreshing"], sections["catch_up"]), (False, 9))
+
+    def test_a_rebuild_that_was_not_queued_is_tried_on_the_next_visit(self):
+        home_sections.build_home_sections(self.user)
+        later = time.time() + HOME_ROW_CACHE_TTL + 1
+        with (
+            patch.object(home_sections.time, "time", return_value=later),
+            patch(
+                "app.tasks.refresh_home_sections.delay", side_effect=[OSError, None]
+            ),
+        ):
+            shown = [home_sections.build_home_sections(self.user) for _ in range(2)]
+        self.assertEqual([s["refreshing"] for s in shown], [False, True])
+
+    def test_a_write_has_the_sections_built_again_behind(self):
+        home_sections.build_home_sections(self.user)
+        with (
+            patch("app.tasks.refresh_home_sections.apply_async") as rebuild,
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            for _ in range(3):
+                clear_home_row_cache_for_user(self.user.id)
+        rebuild.assert_called_once()
+
+        refresh_home_sections(self.user.id)
+        with patch.object(home_sections, "_catch_up") as count:
+            home_sections.build_home_sections(self.user)
+            refresh_home_sections(self.user.id)
+        count.assert_not_called()
+
+    def test_a_rebuild_a_write_overtook_is_not_saved(self):
+        def write_meanwhile(*_args):
+            clear_home_row_cache_for_user(self.user.id)
+            return 1, 1
+
+        with patch.object(home_sections, "_catch_up", side_effect=write_meanwhile):
+            home_sections.build_home_sections(self.user)
+
+        self.assertNotEqual(home_sections.build_home_sections(self.user)["catch_up"], 1)
 
     def test_cinetrack_home_renders_the_sections(self):
         self.user.theme = ThemeChoices.CINETRACK

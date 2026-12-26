@@ -5,10 +5,11 @@
 	import { t } from '#lib/strings.ts';
 	import { weekday, dayOfMonth } from './dates.ts';
 	import { fadeIn } from '#lib/media/fade.ts';
+	import EpisodeLine from './EpisodeLine.svelte';
 
 	type Release = components['schemas']['HomeRelease'];
 
-	/** One release in Airing This Week: day, poster, title, "S2 E5 · 21:00", tag. */
+	/** One release in Airing This Week: day, poster, title, "S2 E5 · Pilot · 21:00", tag. */
 	let { release }: { release: Release } = $props();
 </script>
 
@@ -31,7 +32,7 @@
 		<span class="ct-airing-text">
 			<span class="ct-airing-title">{release.title}</span>
 			<span class="ct-airing-sub">
-				{release.label}{#if release.time}&nbsp;· {release.time}{/if}
+				<EpisodeLine label={release.label} title={release.episode_title} tail={release.time} />
 			</span>
 		</span>
 		{#if release.tag === 'finale'}

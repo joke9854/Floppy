@@ -1857,6 +1857,11 @@ CELERY_TASK_ROUTES = {
         "queue": "interactive",
         "priority": CELERY_TASK_PRIORITY_INTERACTIVE,
     },
+    # Home shows its saved sections meanwhile and reads them again in seconds.
+    "Refresh Home sections": {
+        "queue": "interactive",
+        "priority": CELERY_TASK_PRIORITY_INTERACTIVE,
+    },
     # Fill-in artwork resolution for the home-page playback card; keeps the
     # HTTP request path free of provider calls.
     "Resolve live playback image": {

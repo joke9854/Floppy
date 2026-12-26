@@ -34,6 +34,27 @@ class ConcurrencyLimitTests(SimpleTestCase):
     def test_requests_wait_for_a_slot(self):
         self.assertEqual(self._run(2, ["/api/v1/media/movie/"] * 8), 2)
 
+    def test_posters_do_not_keep_a_page_waiting(self):
+        order = []
+
+        async def app(scope, receive, send):
+            await asyncio.sleep(0.05 if "image-cache" in scope["path"] else 0.01)
+            order.append(scope["path"])
+
+        limited = ConcurrencyLimit(app, 2)
+
+        async def main():
+            paths = ["/image-cache/token"] * 8 + ["/api/v1/home/sections/"]
+            await asyncio.gather(
+                *(limited({"type": "http", "path": p}, None, None) for p in paths)
+            )
+
+        asyncio.run(main())
+        self.assertEqual(order[0], "/api/v1/home/sections/")
+
+    def test_posters_wait_for_their_own_slots(self):
+        self.assertEqual(self._run(2, ["/image-cache/token"] * 8), 2)
+
     def test_event_streams_do_not_take_a_slot(self):
         self.assertEqual(self._run(1, ["/api/v1/events/"] * 4), 4)
 

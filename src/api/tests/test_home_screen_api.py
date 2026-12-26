@@ -7,7 +7,7 @@ from django.core.cache import cache
 from django.test import Client, override_settings
 from django.urls import reverse
 
-from app.models import Episode, Item, Movie, Status
+from app.models import Episode, Item, Movie, Season, Status
 from app.tests.test_home_sections import HomeSectionsTests, InProgressFixtures
 from events.models import Event
 from integrations.models import IntegrationToken
@@ -35,6 +35,7 @@ class HomeScreenAccessTests(InProgressFixtures):
         self.assertEqual(
             body,
             {
+                "refreshing": False,
                 "track_time": True,
                 "mobile_grid_layout": "compact",
                 "progress_card_layout": "title",
@@ -188,9 +189,13 @@ class HomeScreenInProgressTests(InProgressFixtures):
         card = self.client.get(URL).json()["in_progress"][0]
         self.assertIsNone(card["episode"]["title"])
 
-        episode.title = "Gray Matter"
-        episode.save(update_fields=["title"])
-        cache.clear()
+        # Nor does the provider's stand-in, which only repeats the number.
+        Item.objects.filter(pk=episode.pk).update(title="Episode 2")
+        card = self.client.get(URL).json()["in_progress"][0]
+        self.assertIsNone(card["episode"]["title"])
+
+        # The name shows without waiting for the cached sections.
+        Item.objects.filter(pk=episode.pk).update(title="Gray Matter")
         card = self.client.get(URL).json()["in_progress"][0]
         self.assertEqual(card["episode"]["title"], "Gray Matter")
 
@@ -236,6 +241,41 @@ class HomeScreenSectionsTests(HomeSectionsTests):
         self.assertIn("/season/1/episode/9", first["url"])
         self.assertFalse(first["is_today"])
         self.assertTrue(first["day"])
+
+    def test_every_row_names_its_episode(self):
+        for number, days in ((9, 1), (20, 30)):
+            Event.objects.create(
+                item=self.season_item,
+                content_number=number,
+                datetime=self.now + timedelta(days=days),
+            )
+        other = Item.objects.create(
+            media_id="77", source="tmdb", media_type="season", season_number=2,
+            title="Andor", image=settings.IMG_NONE,
+        )
+        Season.objects.create(item=other, user=self.user, status=Status.IN_PROGRESS.value)
+        Event.objects.create(
+            item=other, content_number=1, datetime=self.now + timedelta(days=40)
+        )
+        Item.objects.filter(media_id="1668", episode_number=4).update(title="The Fourth")
+        for media_id, season, number, title in (
+            ("1668", 1, 9, "The Ninth"),
+            ("77", 2, 1, "One Year Later"),
+        ):
+            Item.objects.create(
+                media_id=media_id, source="tmdb", media_type="episode",
+                season_number=season, episode_number=number, title=title,
+                image=settings.IMG_NONE,
+            )
+
+        body = self.client.get(URL).json()
+
+        self.assertEqual(body["airing"][0]["episode_title"], "The Ninth")
+        self.assertEqual(body["recent"][0]["episode_title"], "The Fourth")
+        self.assertEqual(
+            [(card["title"], card["episode_title"]) for card in body["coming_soon"]],
+            [("Andor", "One Year Later")],
+        )
 
     def test_recently_watched_says_when(self):
         body = self.client.get(URL).json()

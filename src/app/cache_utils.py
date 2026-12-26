@@ -1,8 +1,10 @@
 import logging
+import uuid
 from typing import TYPE_CHECKING
 
 from django.conf import settings
 from django.core.cache import cache
+from django.db import transaction
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -259,11 +261,26 @@ HOME_ROW_CACHE_PREFIX = "home_row_v1"
 # actions), so the TTL only bounds what no write reaches: preference changes and
 # item metadata refreshes. At 60 s nearly every first Home visit rebuilt every row.
 HOME_ROW_CACHE_TTL = 60 * 10
+# Past HOME_ROW_CACHE_TTL the Home sections are still shown at once, while a
+# background task rebuilds them: a rebuild takes seconds on a large library.
+HOME_SECTIONS_KEEP_SECONDS = 24 * 60 * 60
+# After a write the sections are built again this much later, so an episode
+# finished on the TV does not make the next Home visit wait. An import's many
+# writes clear saved sections once per rebuild, so they queue few of these.
+HOME_REBUILD_DELAY_SECONDS = 5
 _HOME_ROW_REGISTRY_TEMPLATE = f"{HOME_ROW_CACHE_PREFIX}_registry_{{user_id}}"
 
 
 def _home_row_registry_key(user_id: int) -> str:
     return _HOME_ROW_REGISTRY_TEMPLATE.format(user_id=user_id)
+
+
+def home_row_generation(user_id: int):
+    """Return a value that changes with every clear of the user's Home rows.
+
+    A rebuild that began before a write must not be stored after it.
+    """
+    return cache.get(f"{HOME_ROW_CACHE_PREFIX}_generation_{user_id}")
 
 
 def register_home_row_cache_key(user_id: int, cache_key: str) -> None:
@@ -278,6 +295,11 @@ def register_home_row_cache_key(user_id: int, cache_key: str) -> None:
 
 def clear_home_row_cache_for_user(user_id: int) -> None:
     """Invalidate all cached home rows for a user (called on media change)."""
+    cache.set(
+        f"{HOME_ROW_CACHE_PREFIX}_generation_{user_id}",
+        uuid.uuid4().hex,
+        HOME_SECTIONS_KEEP_SECONDS,
+    )
     registry_key = _home_row_registry_key(user_id)
     keys: Iterable[str] | None = cache.get(registry_key)
 
@@ -289,12 +311,25 @@ def clear_home_row_cache_for_user(user_id: int) -> None:
         if cache.delete(key):
             deleted += 1
     cache.delete(registry_key)
+    if deleted:
+        transaction.on_commit(lambda: _rebuild_home_later(user_id))
 
     logger.debug(
         "Cleared %s home_row cache entries for user %s",
         deleted,
         user_id,
     )
+
+
+def _rebuild_home_later(user_id: int) -> None:
+    from app.tasks import refresh_home_sections
+
+    try:
+        refresh_home_sections.apply_async(
+            (user_id,), countdown=HOME_REBUILD_DELAY_SECONDS
+        )
+    except Exception:  # deliberate best-effort; the next visit builds them
+        logger.warning("Home sections rebuild not queued user_id=%s", user_id)
 
 
 def _media_list_registry_key(user_id: int) -> str:

@@ -123,8 +123,8 @@ jobs:
               "http://127.0.0.1:8000/login?next=%2F"
             # Django's own pages send visitors to the web sign-in (LOGIN_URL), the
             # OAuth authorize page included, keeping where they were going.
-            curl -s -o /dev/null -w '%{redirect_url}' --max-time 10 'http://127.0.0.1:8000/o/authorize/?client_id=x' |
-              grep -Fq 'http://127.0.0.1:8000/login?next=/o/authorize/'
+            authorize_redirect=$(curl -s -o /dev/null -w '%{redirect_url}' --max-time 10 'http://127.0.0.1:8000/o/authorize/?client_id=x')
+            grep -Fq 'http://127.0.0.1:8000/login?next=/o/authorize/' <<<"$authorize_redirect"
             # Captured first: grep -q closing the pipe early fails curl
             # ("Failed writing body", exit 23) under pipefail.
             login_page=$(curl -fsS --max-time 10 http://127.0.0.1:8000/login)
@@ -140,10 +140,11 @@ jobs:
             done
             # no-store for the workers: Cloudflare passes them through untouched.
             for worker in service-worker.js next/service-worker.js; do
-              curl -fsS -D - -o /dev/null --max-time 10 "http://127.0.0.1:8000/$worker" |
-                grep -iq '^cache-control: no-cache, no-store, must-revalidate'
+              headers=$(curl -fsS -D - -o /dev/null --max-time 10 "http://127.0.0.1:8000/$worker")
+              grep -iq '^cache-control: no-cache, no-store, must-revalidate' <<<"$headers"
             done
-            curl -fsS --max-time 10 http://127.0.0.1:8000/next/service-worker.js | grep -Fq 'registration'
+            retiring_worker=$(curl -fsS --max-time 10 http://127.0.0.1:8000/next/service-worker.js)
+            grep -Fq 'registration' <<<"$retiring_worker"
             # No X-Forwarded-Proto (plain http): nginx sends the scheme, so a
             # same-origin form post passes the app's origin check (403 is the
             # refusal). The sign-in page's form action answers it.

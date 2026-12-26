@@ -6968,11 +6968,6 @@ export interface components {
             /** @description The custom lists dialog's data; empty when none. */
             lists_url: string;
         };
-        /** @description The progress line on a poster card. */
-        HomeCardProgress: {
-            percent: number;
-            paused: boolean;
-        };
         /** @description What the card's check marks watched, in the episode ensure route's terms. */
         HomeCheckTarget: {
             source: string;
@@ -6985,7 +6980,7 @@ export interface components {
         HomeEpisode: {
             season_number: number;
             episode_number: number;
-            /** @description Null when unknown or the same as the show's. */
+            /** @description The episode's own name; null when unknown (or just its number). */
             title: string | null;
             /** @description The episode's length, such as "46m". */
             runtime_label: string | null;
@@ -7041,10 +7036,11 @@ export interface components {
             landscape_srcset: string;
             /** @description The episode watched last, "S2 E5"; null for a movie. */
             episode_label: string | null;
+            /** @description That episode's own name; null when unknown (or just its number). */
+            episode_title: string | null;
             /** @description When it was watched ("Today", "2 Nov"), else the year. */
             subtitle: string;
             status: string | null;
-            progress: components["schemas"]["HomeCardProgress"] | null;
             actions: components["schemas"]["HomeCardActions"];
         };
         /** @description A release in Airing This Week or Coming Soon. */
@@ -7062,6 +7058,8 @@ export interface components {
             time: string | null;
             /** @description "S2 E5", or the release kind. */
             label: string;
+            /** @description The episode's own name; null when unknown (or just its number). */
+            episode_title: string | null;
             tag: (components["schemas"]["TagEnum"] | components["schemas"]["NullEnum"]) | null;
             /** @description Coming Soon only; null in Airing This Week. */
             actions: components["schemas"]["HomeCardActions"] | null;
@@ -7078,6 +7076,8 @@ export interface components {
         };
         /** @description The Home screen: header counts and its four sections, in order. */
         HomeScreen: {
+            /** @description The sections are a saved copy that is being rebuilt: read them again in a few seconds. */
+            refreshing: boolean;
             /** @description The instance records watch times. When false a check sends the local date only, as the Django forms do. */
             track_time: boolean;
             /** @description Poster cards per row on phones: "compact" (3) or "comfortable" (2). */

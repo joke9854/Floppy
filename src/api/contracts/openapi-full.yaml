@@ -25073,17 +25073,6 @@ components:
       - status
       - status_fields
       - status_url
-    HomeCardProgress:
-      type: object
-      description: The progress line on a poster card.
-      properties:
-        percent:
-          type: integer
-        paused:
-          type: boolean
-      required:
-      - paused
-      - percent
     HomeCheckTarget:
       type: object
       description: What the card's check marks watched, in the episode ensure route's
@@ -25117,7 +25106,7 @@ components:
         title:
           type: string
           nullable: true
-          description: Null when unknown or the same as the show's.
+          description: The episode's own name; null when unknown (or just its number).
         runtime_label:
           type: string
           nullable: true
@@ -25251,28 +25240,28 @@ components:
           type: string
           nullable: true
           description: The episode watched last, "S2 E5"; null for a movie.
+        episode_title:
+          type: string
+          nullable: true
+          description: That episode's own name; null when unknown (or just its number).
         subtitle:
           type: string
           description: When it was watched ("Today", "2 Nov"), else the year.
         status:
           type: string
           nullable: true
-        progress:
-          allOf:
-          - $ref: '#/components/schemas/HomeCardProgress'
-          nullable: true
         actions:
           $ref: '#/components/schemas/HomeCardActions'
       required:
       - actions
       - episode_label
+      - episode_title
       - key
       - landscape
       - landscape_srcset
       - media_type
       - poster
       - poster_srcset
-      - progress
       - status
       - subtitle
       - title
@@ -25304,6 +25293,10 @@ components:
         label:
           type: string
           description: '"S2 E5", or the release kind.'
+        episode_title:
+          type: string
+          nullable: true
+          description: The episode's own name; null when unknown (or just its number).
         tag:
           nullable: true
           oneOf:
@@ -25317,6 +25310,7 @@ components:
       required:
       - actions
       - day
+      - episode_title
       - is_today
       - key
       - label
@@ -25357,6 +25351,10 @@ components:
       type: object
       description: 'The Home screen: header counts and its four sections, in order.'
       properties:
+        refreshing:
+          type: boolean
+          description: 'The sections are a saved copy that is being rebuilt: read
+            them again in a few seconds.'
         track_time:
           type: boolean
           description: The instance records watch times. When false a check sends
@@ -25404,6 +25402,7 @@ components:
       - mobile_grid_layout
       - progress_card_layout
       - recent
+      - refreshing
       - statuses
       - summary
       - track_time

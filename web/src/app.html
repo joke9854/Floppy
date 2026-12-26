@@ -6,7 +6,9 @@
 		<meta name="text-scale" content="scale" />
 		%sveltekit.head%
 	</head>
-	<body data-sveltekit-preload-data="hover">
+	<!-- Hover loads a page's code; its data waits for the press. Passing over the
+	     sidebar used to load every page's data and keep the server busy. -->
+	<body data-sveltekit-preload-code="hover" data-sveltekit-preload-data="tap">
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>
 </html>

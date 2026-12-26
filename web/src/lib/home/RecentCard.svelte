@@ -3,6 +3,7 @@
 	import type { components } from '#lib/api/client.ts';
 	import { fadeIn } from '#lib/media/fade.ts';
 	import CardActions from './CardActions.svelte';
+	import EpisodeLine from './EpisodeLine.svelte';
 	import StatusChip from './StatusChip.svelte';
 
 	type Card = components['schemas']['HomeRecentCard'];
@@ -47,7 +48,9 @@
 		</span>
 		<StatusChip status={card.status} />
 		<span class="ct-poster-title">{card.title}</span>
-		<span class="ct-poster-sub">{[card.episode_label, card.subtitle].filter(Boolean).join(' · ')}</span>
+		<span class="ct-poster-sub">
+			<EpisodeLine label={card.episode_label} title={card.episode_title} tail={card.subtitle} />
+		</span>
 	</a>
 	<CardActions actions={card.actions} {statuses} title={card.title} {onlists} {onchanged} />
 </article>

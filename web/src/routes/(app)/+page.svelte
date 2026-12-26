@@ -43,6 +43,22 @@
 		setTimeout(() => invalidate('floppy:home'), 700);
 	}
 
+	// The sections are a saved copy Django is rebuilding: read them again soon,
+	// a few times at most (each answer runs this again).
+	let rereads = 0;
+	$effect(() => {
+		if (!home.refreshing) {
+			rereads = 0;
+			return;
+		}
+		if (rereads >= 4) return;
+		const timer = setTimeout(() => {
+			rereads++;
+			invalidate('floppy:home');
+		}, 3000);
+		return () => clearTimeout(timer);
+	});
+
 	// A poster card's custom lists dialog (Discover's), loaded on first use so
 	// Home's bundle stays within budget, and its status change.
 	let listsUrl = $state<string | null>(null);

@@ -6,6 +6,8 @@ user per day with the Home cache keys, and are cleared by the same writes
 (``clear_home_row_cache_for_user``).
 """
 
+import logging
+import time
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
@@ -22,6 +24,8 @@ from app.activity_builders import _annotate_home_card_images
 from app.cache_utils import (
     HOME_ROW_CACHE_PREFIX,
     HOME_ROW_CACHE_TTL,
+    HOME_SECTIONS_KEEP_SECONDS,
+    home_row_generation,
     register_home_row_cache_key,
 )
 from app.models import (
@@ -45,6 +49,8 @@ from app.templatetags.app_tags import slug
 from events.models import Event
 from events.notifications import annotate_finale_events
 
+logger = logging.getLogger(__name__)
+
 IN_PROGRESS_SHOW_STATUSES = (
     Status.IN_PROGRESS.value,
     Status.PLANNING.value,
@@ -64,6 +70,8 @@ RECENT_LIMIT = 12
 # Episode rows scanned for Recently Watched: binges repeat a show, so the
 # scan is wider than the shelf, but bounded.
 RECENT_EPISODE_SCAN = 300
+# How long one queued rebuild keeps others from being queued.
+REFRESH_AGAIN_SECONDS = 60
 HOME_CARD_UNREAD_ITEM_FIELDS = ("watch_providers",)
 
 
@@ -196,9 +204,11 @@ def _airing_entries(events: list[Event], today: date) -> list[AiringEntry]:
     return entries
 
 
-def _airing_this_week(user, today: date) -> tuple[list[AiringEntry], int]:
+def _airing_this_week(user, today: date, scope) -> tuple[list[AiringEntry], int]:
     """Return the next AIRING_LIMIT releases this week and the week's total."""
-    queryset = Event.objects.get_user_events(user, today, today + timedelta(days=6))
+    queryset = Event.objects.get_user_events(
+        user, today, today + timedelta(days=6), scope
+    )
     events = list(queryset[:AIRING_LIMIT])
     total = len(events) if len(events) < AIRING_LIMIT else queryset.count()
     return _airing_entries(events, today), total
@@ -211,12 +221,12 @@ def _title_key(media_type: str, media_id: str, item_id: int) -> tuple:
     return ("item", item_id)
 
 
-def _coming_soon(user, today: date) -> list[AiringEntry]:
+def _coming_soon(user, today: date, scope) -> list[AiringEntry]:
     """Upcoming releases after this week, soonest first, one per title.
 
     A title that airs this week is left out, so it never shows in both.
     """
-    week = Event.objects.get_user_events(user, today, today + timedelta(days=6))
+    week = Event.objects.get_user_events(user, today, today + timedelta(days=6), scope)
     airing_keys = {
         _title_key(media_type, media_id, item_id)
         for media_type, media_id, item_id in week.values_list(
@@ -229,6 +239,7 @@ def _coming_soon(user, today: date) -> list[AiringEntry]:
         user,
         today + timedelta(days=7),
         today + timedelta(days=COMING_SOON_DAYS),
+        scope,
     )
     seen = set()
     events = []
@@ -770,10 +781,22 @@ def _recently_watched(user) -> list[HomeRowEntry]:
     """Return the latest watch of each show and movie, newest first."""
     # Keyed by title, so a show appears once with its latest episode's time.
     watched: dict[tuple[str, int], tuple[datetime, object, WatchedEpisode | None]] = {}
-    episodes = (
+    # Ids first: a binge is hundreds of episodes of the same few shows.
+    latest: dict[int, int] = {}
+    for episode_id, tv_item_id, season_item_id in (
         Episode.objects.filter(related_season__user=user, end_date__isnull=False)
+        .order_by("-end_date")
+        .values_list(
+            "id", "related_season__related_tv__item_id", "related_season__item_id"
+        )[:RECENT_EPISODE_SCAN]
+    ):
+        latest.setdefault(tv_item_id or season_item_id, episode_id)
+        if len(latest) >= RECENT_LIMIT:
+            break
+    episodes = (
+        Episode.objects.filter(id__in=latest.values())
         .select_related("item", "related_season__item", "related_season__related_tv__item")
-        .order_by("-end_date")[:RECENT_EPISODE_SCAN]
+        .order_by("-end_date")
     )
     for episode in episodes:
         season = episode.related_season
@@ -788,8 +811,6 @@ def _recently_watched(user) -> list[HomeRowEntry]:
             ("tv", media.item_id),
             (episode.end_date, media, _watched_episode(episode, media)),
         )
-        if len(watched) >= RECENT_LIMIT:
-            break
     movies = (
         Movie.objects.filter(user=user, end_date__isnull=False)
         .exclude(status=Status.PLANNING.value)
@@ -852,7 +873,7 @@ def _catch_up(user, now: datetime) -> tuple[int, int]:
 
 
 def _sections_cache_key(user, today) -> str:
-    return f"{HOME_ROW_CACHE_PREFIX}_{user.id}_v7_sections_{today.isoformat()}"
+    return f"{HOME_ROW_CACHE_PREFIX}_{user.id}_v8_sections_{today.isoformat()}"
 
 
 def _in_progress_section(user) -> dict:
@@ -878,31 +899,74 @@ def refresh_in_progress_section(user) -> dict:
     """
     section = _in_progress_section(user)
     cache_key = _sections_cache_key(user, timezone.localdate())
-    sections = cache.get(cache_key)
-    if sections is not None:
-        sections.update(section)
-        cache.set(cache_key, sections, HOME_ROW_CACHE_TTL)
+    saved = cache.get(cache_key)
+    if saved is not None:
+        saved["sections"].update(section)
+        cache.set(cache_key, saved, HOME_SECTIONS_KEEP_SECONDS)
     return section
 
 
 def build_home_sections(user) -> dict:
-    """Return the v2 Home sections for a user, cached with the Home rows."""
+    """Return the v2 Home sections for a user, cached with the Home rows.
+
+    A write clears them, so the next visit builds them. Sections that are only
+    old (HOME_ROW_CACHE_TTL) are returned as they are with ``refreshing`` set,
+    and rebuilt in the background.
+    """
+    saved = cache.get(_sections_cache_key(user, timezone.localdate()))
+    if saved is None:
+        return {**rebuild_home_sections(user), "refreshing": False}
+    refreshing = (
+        time.time() - saved["built_at"] > HOME_ROW_CACHE_TTL and _rebuild_later(user)
+    )
+    return {**saved["sections"], "refreshing": refreshing}
+
+
+def sections_are_fresh(user) -> bool:
+    """Return whether the saved sections need no rebuild yet."""
+    saved = cache.get(_sections_cache_key(user, timezone.localdate()))
+    return saved is not None and time.time() - saved["built_at"] <= HOME_ROW_CACHE_TTL
+
+
+def _rebuild_later(user) -> bool:
+    """Queue one rebuild of the user's sections; False when it can't be queued."""
+    from app.tasks import refresh_home_sections
+
+    lock = f"home_sections_refresh_queued_{user.id}"
+    if cache.add(lock, value=True, timeout=REFRESH_AGAIN_SECONDS):
+        try:
+            refresh_home_sections.delay(user.id)
+        except Exception:  # deliberate best-effort; the saved sections still show
+            logger.warning("Home sections refresh not queued user_id=%s", user.id)
+            cache.delete(lock)
+            return False
+    return True
+
+
+def rebuild_home_sections(user) -> dict:
+    """Build the sections from the library and save them."""
     today = timezone.localdate()
-    cache_key = _sections_cache_key(user, today)
-    sections = cache.get(cache_key)
-    if sections is None:
-        airing, airing_count = _airing_this_week(user, today)
-        catch_up, catch_up_shows = _catch_up(user, timezone.now())
-        sections = {
-            **_in_progress_section(user),
-            # Two columns of three on desktop (A1); phones show the first.
-            "airing": [column for column in (airing[:3], airing[3:]) if column],
-            "airing_count": airing_count,
-            "recent": _recently_watched(user),
-            "coming_soon": _coming_soon(user, today),
-            "catch_up": catch_up,
-            "catch_up_shows": catch_up_shows,
-        }
-        cache.set(cache_key, sections, HOME_ROW_CACHE_TTL)
+    generation = home_row_generation(user.id)
+    scope = Event.objects.user_event_scope(user)
+    airing, airing_count = _airing_this_week(user, today, scope)
+    catch_up, catch_up_shows = _catch_up(user, timezone.now())
+    sections = {
+        **_in_progress_section(user),
+        # Two columns of three on desktop (A1); phones show the first.
+        "airing": [column for column in (airing[:3], airing[3:]) if column],
+        "airing_count": airing_count,
+        "recent": _recently_watched(user),
+        "coming_soon": _coming_soon(user, today, scope),
+        "catch_up": catch_up,
+        "catch_up_shows": catch_up_shows,
+    }
+    # A write during the build cleared the rows: what was read may be older.
+    if home_row_generation(user.id) == generation:
+        cache_key = _sections_cache_key(user, today)
+        cache.set(
+            cache_key,
+            {"built_at": time.time(), "sections": sections},
+            HOME_SECTIONS_KEEP_SECONDS,
+        )
         register_home_row_cache_key(user.id, cache_key)
     return sections

@@ -3,9 +3,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import Page from './+page.svelte';
 
+const { invalidate } = vi.hoisted(() => ({ invalidate: vi.fn() }));
+vi.mock('$app/navigation', () => ({ goto: vi.fn(), invalidate, invalidateAll: vi.fn() }));
+
 const POSTER = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
 
 const emptyHome = {
+	refreshing: false,
 	track_time: true,
 	mobile_grid_layout: 'compact',
 	progress_card_layout: 'title',
@@ -35,9 +39,9 @@ const recentCard = (key: number, title: string) => ({
 	landscape: POSTER as string | null,
 	landscape_srcset: '',
 	episode_label: null as string | null,
+	episode_title: null as string | null,
 	subtitle: 'Yesterday',
 	status: 'Completed',
-	progress: null,
 	actions: actions(key, 'Completed')
 });
 
@@ -90,6 +94,18 @@ const renderHome = (home: object, nowPlaying: object = { active: false }) =>
 	});
 
 describe('/next Home', () => {
+	// First: the other tests leave a delayed refresh behind, which would count here.
+	it('reads Home again while a saved copy is being rebuilt', async () => {
+		vi.useFakeTimers();
+		try {
+			await renderHome({ ...emptyHome, refreshing: true });
+			await vi.advanceTimersByTimeAsync(3100);
+			expect(invalidate).toHaveBeenCalledExactlyOnceWith('floppy:home');
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
 	it('shows the empty state when no section has entries', async () => {
 		renderHome(emptyHome);
 
@@ -151,12 +167,20 @@ describe('/next Home', () => {
 		renderHome({
 			...emptyHome,
 			recent: [
-				{ ...recentCard(3, 'Friends'), media_type: 'tv', episode_label: 'S1 E5', status: 'In progress' },
+				{
+					...recentCard(3, 'Friends'),
+					media_type: 'tv',
+					episode_label: 'S1 E5',
+					episode_title: 'The East German Laundry Detergent',
+					status: 'In progress'
+				},
 				{ ...recentCard(4, 'Heat'), landscape: null }
 			]
 		});
 
-		await expect.element(page.getByText('S1 E5 · Yesterday')).toBeVisible();
+		await expect
+			.element(page.getByRole('link', { name: /S1 E5 · The East German Laundry Detergent · Yesterday/ }))
+			.toBeVisible();
 		const wide = page.getByRole('img', { name: 'Friends' }).element();
 		const poster = page.getByRole('img', { name: 'Heat' }).element();
 		expect(wide.closest('.is-landscape')).not.toBeNull();

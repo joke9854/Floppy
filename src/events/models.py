@@ -1,5 +1,6 @@
 import re
 from datetime import UTC, datetime
+from typing import NamedTuple
 
 from django.db import models
 from django.db.models import (
@@ -72,18 +73,30 @@ class SentinelDatetime:
     MICROSECOND = 999999
 
 
+# What dedupe_cross_provider_items reads. Whole Items of every season of every
+# show were a large part of building Home.
+_DEDUPE_ITEM_FIELDS = (
+    "id",
+    "media_id",
+    "source",
+    "media_type",
+    "season_number",
+    "provider_external_ids",
+)
+
+
+class UserEventScope(NamedTuple):
+    """Which events are a user's: the same for every date range."""
+
+    query: Q
+    hidden_item_ids: set
+
+
 class EventManager(models.Manager):
     """Custom manager for the Event model."""
 
-    def get_user_events(self, user, first_day, last_day):
-        """Get all upcoming media events of the specified user."""
-        start_datetime = timezone.make_aware(
-            datetime.combine(first_day, datetime.min.time()),
-        )
-        end_datetime = timezone.make_aware(
-            datetime.combine(last_day, datetime.max.time()),
-        )
-
+    def user_event_scope(self, user) -> UserEventScope:
+        """Work out which events are the user's, to share between date ranges."""
         enabled_types = user.get_enabled_media_types()
         non_tv_types = [
             media_type
@@ -101,22 +114,38 @@ class EventManager(models.Manager):
                 **{f"item__{media_type}__status__in": INACTIVE_TRACKING_STATUSES},
             )
 
-        tv_query = self._build_tv_query(user, enabled_types)
-        combined_query = (user_query & active_status_query) | tv_query
+        active_tv_shows = self._active_tv_show_media_ids(user)
+        tv_query = self._build_tv_query(user, enabled_types, active_tv_shows)
+        return UserEventScope(
+            (user_query & active_status_query) | tv_query,
+            self.hidden_duplicate_item_ids(user, enabled_types, active_tv_shows),
+        )
 
+    def get_user_events(self, user, first_day, last_day, scope=None):
+        """Get all upcoming media events of the specified user.
+
+        Pass one ``user_event_scope`` when asking for several date ranges.
+        """
+        start_datetime = timezone.make_aware(
+            datetime.combine(first_day, datetime.min.time()),
+        )
+        end_datetime = timezone.make_aware(
+            datetime.combine(last_day, datetime.max.time()),
+        )
+
+        scope = scope or self.user_event_scope(user)
         queryset = self.filter(
-            combined_query,
+            scope.query,
             datetime__gte=start_datetime,
             datetime__lte=end_datetime,
         ).exclude(datetime__in=UNKNOWN_EVENT_DATETIMES).select_related("item")
 
-        hidden_item_ids = self.hidden_duplicate_item_ids(user, enabled_types)
-        if hidden_item_ids:
-            queryset = queryset.exclude(item_id__in=hidden_item_ids)
+        if scope.hidden_item_ids:
+            queryset = queryset.exclude(item_id__in=scope.hidden_item_ids)
 
         return self.sort_with_sentinel_last(queryset)
 
-    def hidden_duplicate_item_ids(self, user, enabled_types):
+    def hidden_duplicate_item_ids(self, user, enabled_types, active_tv_shows=None):
         """Return `Item` ids to exclude because a preferred duplicate exists.
 
         Combines the TMDB/TVDB cross-provider dedup (#639) with the
@@ -126,6 +155,7 @@ class EventManager(models.Manager):
         return self._cross_provider_hidden_season_item_ids(
             user,
             enabled_types,
+            active_tv_shows,
         ) | self._cross_bucket_hidden_anime_item_ids(
             user,
             enabled_types,
@@ -137,7 +167,9 @@ class EventManager(models.Manager):
             Item.objects.filter(
                 tv__user=user,
                 media_type=MediaTypes.TV.value,
-            ).exclude(tv__status__in=INACTIVE_TRACKING_STATUSES),
+            )
+            .exclude(tv__status__in=INACTIVE_TRACKING_STATUSES)
+            .only(*_DEDUPE_ITEM_FIELDS),
         )
         if not items:
             return []
@@ -150,7 +182,9 @@ class EventManager(models.Manager):
         deduped = dedupe_cross_provider_items(items, preferred_source)
         return [item.media_id for item in deduped]
 
-    def _cross_provider_hidden_season_item_ids(self, user, enabled_types):
+    def _cross_provider_hidden_season_item_ids(
+        self, user, enabled_types, active_tv_shows=None
+    ):
         """Return Season `Item` ids to hide because a preferred counterpart exists.
 
         A user can legitimately track the same show under both a TMDB and a
@@ -167,7 +201,8 @@ class EventManager(models.Manager):
         ):
             return set()
 
-        active_tv_shows = self._active_tv_show_media_ids(user)
+        if active_tv_shows is None:
+            active_tv_shows = self._active_tv_show_media_ids(user)
         if not active_tv_shows:
             return set()
 
@@ -175,7 +210,7 @@ class EventManager(models.Manager):
             Item.objects.filter(
                 media_type=MediaTypes.SEASON.value,
                 media_id__in=active_tv_shows,
-            ),
+            ).only(*_DEDUPE_ITEM_FIELDS),
         )
         if not season_items:
             return set()
@@ -258,16 +293,13 @@ class EventManager(models.Manager):
 
         return hidden_ids
 
-    def _build_tv_query(self, user, enabled_types):
+    def _build_tv_query(self, user, enabled_types, active_tv_shows):
         """Build query for TV shows based on TV status and season statuses."""
         if not (
             MediaTypes.TV.value in enabled_types
             or MediaTypes.SEASON.value in enabled_types
         ):
             return Q()
-
-        # Get active TV shows
-        active_tv_shows = self._active_tv_show_media_ids(user)
 
         if not active_tv_shows:
             return Q()
